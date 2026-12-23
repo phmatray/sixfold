@@ -39,6 +39,22 @@ Cargo workspace, four crates with one-way dependencies `web -> meta -> engine`, 
 
 When adding game logic, the model lives in `engine` (a duel rule) or `meta` (campaign, world, economy, saves) with a unit test; the UI in `web` consumes it. A change that needs a browser to verify belongs in `web`; a change you can assert with plain Rust belongs in `engine` or `meta`.
 
+## Debug tooling
+
+Reach for these before reading `world.js` to diagnose a world or duel bug, and extend them when a task needs more
+(debug builds only, never in the release bundle). All but the last need a debug build: `cd web && trunk serve`.
+
+- `?debug` — eight level-design overlays (`web/world/debug.js`, drawn from `ld.js`, the analysis `tools/check-maps.mjs`
+  shares): keys 1–8, 0 for a clean capture; from the console or a test, `await el.sixfoldDebug(["visibility", "pois"])`.
+- `?edit` — the in-game map editor (`web/world/editor.js`); `?edit&studio` authors camera shots with Theatre Studio
+  (run `tools/theatre-dev.sh` first; see `docs/WORLD_DESIGN.md`, *Authoring a shot*).
+- `?trials` — the field-puzzle hall (`docs/PUZZLES.md`).
+- `?autoplay` — the Hard AI plays your seat too, to watch whole duels or reach the credits.
+- `sixfoldAudio.debug().levels` — each audio group's level in dBFS.
+- Placement: the `sixfold-placement` MCP server (`.mcp.json`, `tools/placement-mcp.mjs`) lists, explains, fixes and
+  waives `tools/placement.rules` findings; `node tools/placement-review.mjs` is the same review in a browser
+  (http://localhost:8095).
+
 ## Game design reference
 
 The owner's design reference is Jesse Schell, **_The Art of Game Design: A Book of Lenses_**. Judge and explain design
