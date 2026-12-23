@@ -249,7 +249,9 @@ fn gear_icon(t: &Gear) -> &'static str {
         // Search: a magnifier.
         Some(Effect::Search(_)) => "M10 4a6 6 0 1 0 0 12a6 6 0 1 0 0-12ZM14.5 14.5L20 20",
         // Draw: two cards.
-        Some(Effect::Draw(_) | Effect::DiscardHand) => "M5 7h9v13H5ZM10 4h9v13",
+        Some(Effect::Draw(_) | Effect::DiscardHand | Effect::DrawPerPrizeTaken { .. }) => {
+            "M5 7h9v13H5ZM10 4h9v13"
+        }
         // Heal: a heart (not a cross: no shape that reads as a faith's symbol).
         Some(Effect::Heal(_) | Effect::HealAll(_)) => {
             "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"

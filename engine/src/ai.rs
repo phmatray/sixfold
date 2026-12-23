@@ -1054,6 +1054,13 @@ fn gear_step(x: &Ctx, effects: &[Effect]) -> Option<Step> {
         Draw(_) => yes(Step::Draw, deck >= 10),
         Search(find) => yes(Step::Draw, deck >= 5 && search_wanted(x, find)),
         Recover(_) => Some(Step::Draw),
+        DrawPerPrizeTaken { base } => yes(Step::Draw, deck >= 10 && base > 0),
+        Trade => yes(Step::Draw, deck >= 5),
+        // Only to rescue a badly hurt Benched Hexon.
+        PickUp => yes(
+            Step::Support,
+            x.mine().bench.iter().any(|c| c.damage() >= 30),
+        ),
         Heal(n) => yes(Step::Support, active.damage() >= n.min(heal_at(x))),
         HealAll(n) => yes(Step::Support, side_damage(x.mine(), n) >= heal_at(x)),
         AttachFromDeck(_) => {
@@ -1452,6 +1459,10 @@ fn choice_score(x: &Ctx, effect: Effect, choice: Choice) -> i32 {
             if player == x.me {
                 match effect {
                     AttachMinus20 => i32::from(slot == 0),
+                    // Scoop up the most hurt one with the least invested.
+                    PickUp => {
+                        c.damage() as i32 - 10 * c.energy.len() as i32 - 5 * c.stack.len() as i32
+                    }
                     _ => bring_in_score(x, c),
                 }
             } else if let SwitchDefender { .. } = effect {
@@ -1509,6 +1520,10 @@ fn choice_score(x: &Ctx, effect: Effect, choice: Choice) -> i32 {
         }
         Choice::Card(id) => card_score(x, id),
         Choice::Evolve { slot, .. } => i32::from(slot == 0),
+        Choice::Trade { hand, deck } => {
+            let given = x.v.hand.get(hand).map_or(0, |&h| card_score(x, h));
+            card_score(x, deck) - given
+        }
     }
 }
 

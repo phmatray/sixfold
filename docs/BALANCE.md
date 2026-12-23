@@ -687,6 +687,9 @@ the same damage-equivalent scale as the attack curve:
 | `StageSkip` | 20 | a Stage 2 goes straight onto a settled Basic: a fast-evolve engine |
 | `AddPerBench` | 10 | +`per` for each own Benched Hexon (the Neutral ones only with `neutral_only`): priced as the other per-count damage effects |
 | `BenchFromDeck` | 20 | a Basic from the deck straight onto the Bench: a search that also develops the board |
+| `Trade` | 10 | a Hexon from the hand swapped for one from the deck: a narrow search |
+| `PickUp` | 10 | a Benched Hexon back to the hand, its other cards discarded: a reset, free of tempo only for a cheap Basic |
+| `DrawPerPrizeTaken { base }` | 10 × `base` + 10 | draws `base` plus one per prize the opponent has taken: `Draw` with a comeback margin |
 | `DiscardHand` | −20 | discards the whole hand: a drawback for whoever plays it |
 
 `OwnResistance` (10) and `IgnoreWeaknessResistance` (5) already had prices and are unchanged. Every
