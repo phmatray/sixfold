@@ -6,7 +6,7 @@ seeded packs of every booster. The numbers below come from `booster_report`, whi
 booster and completes each set 400 times:
 
 ```bash
-cargo test --release -p sixfold-engine booster_report -- --ignored --nocapture
+cargo test --release -p sixfold-meta booster_report -- --ignored --nocapture
 ```
 
 *La version française suit la version anglaise.*
@@ -22,7 +22,7 @@ cargo test --release -p sixfold-engine booster_report -- --ignored --nocapture
 - **A themed pack is about its themes.** In the 1.x packs, Ember drew evenly from everything it held:
   only 44 % of its Commons were Ember or Stone, and 70 % of its Rares were Gear cards. Now the share of
   each slot is chosen on purpose.
-- **A chase card.** Holo Rares (the Awaken 2 Hexons) are the cards a deck is built around. They turn up
+- **A chase card.** Holo Rares (the Rare Hexons: the Awaken 2s, and Rare Basics from Crossroads on) are the cards a deck is built around. They turn up
   in three packs of five, with their own foil, so the Rare slot is a Hexon more often than not (it was
   one pack in three until 1.3, when the slot was a creature only a third of the time).
 - **Transparent odds.** The shop and the pack screen show the numbers below, taken from the same
@@ -41,8 +41,8 @@ cargo test --release -p sixfold-engine booster_report -- --ignored --nocapture
 | 7–9 | Uncommon | the same |
 | 10 | Rare slot | **Holo Rare in 3 packs of 5** (60 %), otherwise a Rare (40 %) |
 
-- **Holo Rare**: the 12 Awaken 2 Hexons. A themed pack only holds its own types' Holos; Wild holds
-  all 12.
+- **Holo Rare**: a Rare Hexon of any stage: the 12 Awaken 2 Hexons today, and Rare Basics from
+  Crossroads on. A themed pack only holds its own types' Holos; Wild holds all of them.
 - **Rare**: the 8 Rare Gear cards and the special energy (9 cards, the same in every pack).
 - **Duplicate protection**: the Rare slot skips any card you already hold 4 of (a full playset) while
   another card of that slot is left. Rares can't be crafted until you've pulled one, so this slot must
@@ -145,7 +145,7 @@ campaign playthrough and `economy_sim`.
 - **Un booster à thème parle de ses thèmes.** Dans les boosters 1.x, Braise tirait uniformément dans
   tout ce qu'il contenait : 44 % seulement de ses Communes étaient Braise ou Roc, et 70 % de ses Rares
   des Objets. La part de chaque emplacement est désormais choisie.
-- **Une carte à chasser.** Les Rares Holo (les Hexons d'Éveil 2) sont les cartes autour desquelles on
+- **Une carte à chasser.** Les Rares Holo (les Hexons Rares : les Éveil 2, et les Rares de base à partir de Crossroads) sont les cartes autour desquelles on
   construit un deck. Elles sortent dans trois boosters sur cinq, avec leur propre effet holographique :
   l'emplacement Rare est donc le plus souvent un Hexon (jusqu'à la 1.3, une Holo sortait un booster
   sur trois et l'emplacement n'était un Hexon qu'une fois sur trois).
@@ -165,8 +165,9 @@ campaign playthrough and `economy_sim`.
 | 7–9 | Peu commune | idem |
 | 10 | emplacement Rare | **Rare Holo dans 3 boosters sur 5** (60 %), sinon une Rare (40 %) |
 
-- **Rare Holo** : les 12 Hexons d'Éveil 2. Un booster à thème ne contient que les Holo de ses types ;
-  Sauvage contient les 12.
+- **Rare Holo** : un Hexon Rare de n'importe quel stade : les 12 Hexons d'Éveil 2 aujourd'hui, et les
+  Rares de base à partir de Crossroads. Un booster à thème ne contient que les Holo de ses types ;
+  Sauvage les contient toutes.
 - **Rare** : les 8 Objets Rares et l'énergie spéciale (9 cartes, les mêmes dans tous les boosters).
 - **Protection anti-doublons** : l'emplacement Rare saute toute carte que vous avez déjà en 4
   exemplaires (un jeu complet), tant qu'il reste une autre carte possible. Une Rare ne se fabrique

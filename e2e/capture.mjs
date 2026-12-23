@@ -1,0 +1,53 @@
+// The CDP screencast recorder behind life-clips.mjs; the trailer's takes will reuse it (#209).
+//
+// Frames stream to a temp folder as Chrome draws them, so a long take never holds its JPEGs in memory. The
+// frames carry timestamps, so ffmpeg rebuilds a steady 60 fps clip from whatever the machine really drew.
+// Imports only node:* modules, so `node --test` loads it on CI without Playwright installed.
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+// The ffmpeg concat-demuxer text for frames at `stamps` (seconds, ascending) named `names`.
+export function concatList(stamps, names) {
+  if (stamps.length < 2) throw new Error("the screencast drew no frames");
+  const list = names.map((name, i) => {
+    const next = stamps[i + 1] ?? stamps[i] + 1 / 60;
+    return `file '${name}'\nduration ${(next - stamps[i]).toFixed(5)}`;
+  });
+  list.push(`file '${names.at(-1)}'`); // concat ignores the last duration without a repeat
+  return list.join("\n");
+}
+
+// Records `seconds` of `page` into `out` (an .mp4) and returns the achieved-fps summary line.
+export async function record(ctx, page, seconds, out, { width = 1920, height = 1080, crf = 17 } = {}) {
+  const cdp = await ctx.newCDPSession(page);
+  const dir = mkdtempSync(join(tmpdir(), "screencast-"));
+  const stamps = [];
+  let stopped = false;
+  cdp.on("Page.screencastFrame", (f) => {
+    if (!stopped) {
+      const i = stamps.length;
+      stamps.push(f.metadata.timestamp);
+      writeFileSync(join(dir, i + ".jpg"), Buffer.from(f.data, "base64"));
+    }
+    cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
+  });
+  try {
+    try {
+      await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: width, maxHeight: height, everyNthFrame: 1 });
+      await page.waitForTimeout(seconds * 1000);
+    } finally {
+      stopped = true;
+      await cdp.send("Page.stopScreencast").catch(() => {});
+      await cdp.detach().catch(() => {});
+    }
+    const names = stamps.map((_, i) => i + ".jpg");
+    writeFileSync(join(dir, "list.txt"), concatList(stamps, names));
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", join(dir, "list.txt"), "-vf", "fps=60,format=yuv420p", "-c:v", "libx264", "-crf", String(crf), "-preset", "medium", "-r", "60", "-movflags", "+faststart", out]);
+    const span = stamps.at(-1) - stamps[0];
+    return `${stamps.length} real frames over ${span.toFixed(1)} s = ${(stamps.length / span).toFixed(0)} fps drawn`;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
