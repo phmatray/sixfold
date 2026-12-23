@@ -53,8 +53,38 @@ impl Game {
         if !pl.effects.doubling_pending {
             pl.effects.doubled = false;
         }
+        self.mend(t, ev);
         ev.push(Event::TurnEnded { player: t });
         self.steps.push_front(Step::BetweenTurns);
+    }
+
+    /// R-ENERGY-07: each Mending energy heals its Hexon 10 as its owner's turn ends.
+    fn mend(&mut self, p: usize, ev: &mut Vec<Event>) {
+        let pl = &mut self.players[p];
+        for s in 0..=pl.bench.len() {
+            let Some(c) = pl.slot_mut(s) else { continue };
+            let n = c
+                .energy
+                .iter()
+                .filter(|&&e| {
+                    matches!(
+                        crate::card::card(e).kind,
+                        crate::CardKind::Energy(crate::EnergyCard::Mending)
+                    )
+                })
+                .count() as u16;
+            let amount = (10 * n).min(c.damage());
+            if c.hp > 0 && amount > 0 {
+                c.hp += amount;
+                ev.push(Event::Healed {
+                    player: p,
+                    slot: s,
+                    uid: c.uid,
+                    creature: c.top(),
+                    amount,
+                });
+            }
+        }
     }
 
     /// R-STATUS-07, with T = the player whose turn just ended.
@@ -614,5 +644,20 @@ mod tests {
                 ..
             }
         )));
+    }
+
+    /// R-ENERGY-07: Mending heals its Hexon 10 as its owner's turn ends, not the other's.
+    #[test]
+    fn mending_energy_heals_10_at_end_of_own_turn() {
+        let mut g = main_phase(0);
+        for pl in &mut g.players {
+            let a = pl.active.as_mut().unwrap();
+            a.energy = vec![MENDING_E];
+            a.hp -= 30;
+        }
+        let hurt = [hp(&g, 0, 0), hp(&g, 1, 0)];
+        ok(&mut g, Action::Done);
+        assert_eq!(hp(&g, 0, 0), hurt[0] + 10);
+        assert_eq!(hp(&g, 1, 0), hurt[1]);
     }
 }

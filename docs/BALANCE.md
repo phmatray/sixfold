@@ -715,3 +715,19 @@ Hexons no campaign deck plays. `rivals_rise_gently_against_the_starter` now read
 
 Each stays inside the budget (`every_creature_is_within_its_budget`: the +10 for a resistance is
 within every card's ceiling). `deck_sweep` still wins 42 to 58% for every prebuilt.
+
+## Set 2: one-unit special energies (#283)
+
+These four exist as fixture cards only; the real cards come with the Crossroads set. Special energies pay for themselves in the deck slot, not in the Hexon budget. Each is one unit, so
+none is a Twin Energy; the price is what it gives up for its rule:
+
+| Energy | Rarity | Gives | Costs |
+|---|---|---|---|
+| Any-colour | Uncommon | pays any coloured symbol: the splash | its Hexon's attacks do 10 less |
+| Homing | Uncommon | comes back to the hand on a Knock Out | nothing: a Neutral unit only |
+| Mending | Uncommon | heals its Hexon 10 at the end of the owner's turn (worth 10 a turn) | a Neutral unit only |
+| Anchored | Uncommon | can't be picked by Drain Brush | a Neutral unit only |
+
+All four count against the 4-copy limit (R-DECK-03). The AI values them in `card_score`
+(`engine/src/ai.rs`): any-colour 30, Homing and Mending 20, Anchored 15, against 25 for Twin Energy
+and 15 to 40 for a basic energy.

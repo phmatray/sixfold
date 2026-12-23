@@ -17,6 +17,28 @@ pub fn reduced_motion() -> bool {
         .is_some_and(|m| m.matches())
 }
 
+/// What a one-unit special energy does (R-ENERGY-05..08).
+fn special_text(e: EnergyCard) -> (&'static str, &'static str) {
+    match e {
+        EnergyCard::AnyColour => (
+            "Provides 1 energy of any colour. Its Hexon's attacks do 10 less damage.",
+            "Fournit 1 énergie de n'importe quelle couleur. Les attaques de son Hexon font 10 dégâts de moins.",
+        ),
+        EnergyCard::Homing => (
+            "Provides 1 Neutral energy. Returns to your hand when its Hexon is knocked out.",
+            "Fournit 1 énergie Neutre. Retourne dans votre main quand son Hexon est mis K.O.",
+        ),
+        EnergyCard::Mending => (
+            "Provides 1 Neutral energy. Heals its Hexon 10 at the end of your turn.",
+            "Fournit 1 énergie Neutre. Soigne son Hexon de 10 à la fin de votre tour.",
+        ),
+        _ => (
+            "Provides 1 Neutral energy. Your opponent's cards can't discard it.",
+            "Fournit 1 énergie Neutre. Les cartes adverses ne peuvent pas la défausser.",
+        ),
+    }
+}
+
 pub fn kind_label(def: &CardDef) -> String {
     match &def.kind {
         CardKind::Creature(c) => c.stage.to_string(),
@@ -24,9 +46,7 @@ pub fn kind_label(def: &CardDef) -> String {
             tr("Gear played as a Basic", "Objet joué comme Hexon de Base").into()
         }
         CardKind::Energy(EnergyCard::Basic(_)) => tr("Basic energy", "Énergie de base").into(),
-        CardKind::Energy(EnergyCard::DoubleColorless) => {
-            tr("Special energy", "Énergie spéciale").into()
-        }
+        CardKind::Energy(_) => tr("Special energy", "Énergie spéciale").into(),
         CardKind::Gear(_) => tr("Gear", "Objet").into(),
     }
 }
@@ -211,6 +231,10 @@ fn body(def: &'static CardDef) -> AnyView {
             <p class="card-text">{tr("Provides 2 Neutral energy.", "Fournit 2 énergies Neutres.")}</p>
         }
         .into_any(),
+        CardKind::Energy(e) => {
+            let (en, fr) = special_text(*e);
+            view! { <p class="card-text">{tr(en, fr)}</p> }.into_any()
+        }
     }
 }
 
@@ -441,6 +465,10 @@ pub fn CardDetails(id: CardId) -> impl IntoView {
             )}</p>
         }
         .into_any(),
+        CardKind::Energy(e) => {
+            let (en, fr) = special_text(*e);
+            view! { <p class="detail-text">{tr(en, fr)}</p> }.into_any()
+        }
     };
     let hp = def
         .creature()

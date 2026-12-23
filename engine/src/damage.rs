@@ -3,7 +3,7 @@
 //! only at the end (R-DMG-01).
 
 use crate::action::Event;
-use crate::card::{Color, PowerKind, Stage};
+use crate::card::{card, CardKind, Color, EnergyCard, PowerKind, Stage};
 use crate::condition::{Placed, Shield};
 use crate::effect::Effect;
 use crate::game::Game;
@@ -126,6 +126,16 @@ impl Game {
             .map_or(0, |a| 10 * a.attached(Effect::AttachPlus10) as i32)
     }
 
+    /// R-ENERGY-05: an attacker holding an any-colour energy does 10 less.
+    fn dulled(&self, p: usize) -> i32 {
+        let dull = self.players[p].active.as_ref().is_some_and(|a| {
+            a.energy
+                .iter()
+                .any(|&e| matches!(card(e).kind, CardKind::Energy(EnergyCard::AnyColour)))
+        });
+        10 * dull as i32
+    }
+
     fn minus20(&self, q: usize, slot: usize) -> i32 {
         self.players[q]
             .slot(slot)
@@ -157,6 +167,7 @@ impl Game {
         }
         d += self.plus10(p);
         d -= self.minus20(q, 0);
+        d -= self.dulled(p);
         d = self.reduce(p, q, 0, d, negated, false);
         hit.amount = d.max(0) as u16;
         hit
@@ -897,5 +908,23 @@ mod tests {
         g.players[1].active = Some(creature(THORNBACK, &[]));
         let ev = attack_with(&mut g, 0, &[AddPerHeads { coins: 0, per: 0 }]);
         assert!(damage_to(&ev, 0, 0).is_empty());
+    }
+
+    /// R-ENERGY-05: an any-colour energy takes 10 off the attack, after
+    /// weakness, and never below 0.
+    #[test]
+    fn any_colour_energy_lowers_the_attack_by_10() {
+        use crate::fixtures::*;
+        use crate::testkit::*;
+        let mut g = main_phase(0);
+        let plain = damage_to(&attack_with(&mut g, 30, &[]), 1, 0);
+        let mut g = main_phase(0);
+        g.players[0].active.as_mut().unwrap().energy = vec![ANY_E];
+        let dull = damage_to(&attack_with(&mut g, 30, &[]), 1, 0);
+        assert_eq!(plain[0] - dull[0], 10);
+        let mut g = main_phase(0);
+        g.players[0].active.as_mut().unwrap().energy = vec![ANY_E];
+        let ev = attack_with(&mut g, 10, &[Effect::IgnoreWeaknessResistance]);
+        assert_eq!(damage_to(&ev, 1, 0).first().copied().unwrap_or(0), 0);
     }
 }

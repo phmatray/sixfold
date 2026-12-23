@@ -389,6 +389,34 @@ unit test that should cover it.
   empty/Power rejection at `48C3-48D2`.
 - **Test.** `attack_cost_colorless_paid_by_surplus`, `special_energy_cannot_pay_typed_cost`
 
+### R-ENERGY-05: Any-colour energy
+- **Rule.** Sixfold addition (not in the handheld source). An any-colour special energy is 1 unit that
+  pays any coloured symbol; it fills what typed units are short of, then counts as Neutral. The
+  attack of a Hexon holding one does 10 less damage, after weakness and resistance and never below 0.
+- **Status.** SIXFOLD
+- **Test.** `one_unit_special_energies_count_and_pay`, `any_colour_energy_lowers_the_attack_by_10`
+
+### R-ENERGY-06: Homing energy
+- **Rule.** Sixfold addition. A Homing energy is 1 Neutral unit. When its Hexon is knocked out it goes
+  to its owner's hand instead of the discard pile. A discard effect still discards it.
+- **Status.** SIXFOLD
+- **Test.** `homing_energy_returns_to_hand_on_ko`, `discard_defender_energy_skips_anchored`
+
+### R-ENERGY-07: Mending energy
+- **Rule.** Sixfold addition. A Mending energy is 1 Neutral unit. At the end of its owner's turn each
+  one heals its Hexon 10 damage (not above full health).
+- **Status.** SIXFOLD
+- **Test.** `mending_energy_heals_10_at_end_of_own_turn`
+
+### R-ENERGY-08: Anchored energy
+- **Rule.** Sixfold addition. An Anchored energy is 1 Neutral unit. Discarding the defender's energy
+  (Drain Brush) can't pick it, and offers no choice if it is the only energy left.
+- **Status.** SIXFOLD
+- **Test.** `discard_defender_energy_skips_anchored`
+
+The four count against R-DECK-03's 4-copy limit (`one_unit_special_energies_limited_to_four`); only
+Twin Energy stays a two-unit energy.
+
 ---
 
 ## 4. Retreat (R-RETREAT)

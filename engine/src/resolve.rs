@@ -118,6 +118,10 @@ fn does_direct_damage(damage: u16, effects: &[Effect]) -> bool {
             .any(|e| matches!(e, Effect::AddPerHeads { .. } | Effect::AddPerDamage { .. }))
 }
 
+pub(crate) fn is_anchored(id: CardId) -> bool {
+    matches!(card(id).kind, CardKind::Energy(e) if e.is_anchored())
+}
+
 /// A basic energy card of `color` (`Colorless`: any basic energy).
 pub(crate) fn is_energy_of(color: crate::Color, id: CardId) -> bool {
     matches!(card(id).kind, CardKind::Energy(EnergyCard::Basic(c)) if color == crate::Color::Colorless || c == color)
@@ -304,8 +308,12 @@ impl Game {
             DisableAttack => (0..defender_attacks().len()).map(Choice::Attack).collect(),
             CopyAttack => self.copy_options(p),
             DiscardDefenderEnergy => {
-                let n = opp.active.as_ref().map_or(0, |a| a.energy.len());
-                (0..n).map(Choice::Energy).collect()
+                // R-ENERGY-08: an Anchored energy isn't an option.
+                let energy = opp.active.as_ref().map_or(&[][..], |a| &a.energy[..]);
+                (0..energy.len())
+                    .filter(|&i| !is_anchored(energy[i]))
+                    .map(Choice::Energy)
+                    .collect()
             }
             Snipe(_) => all(q),
             SwitchDefender {
@@ -689,7 +697,7 @@ impl Game {
                 let Some(active) = opp.active.as_mut() else {
                     return;
                 };
-                if negated || k >= active.energy.len() {
+                if negated || k >= active.energy.len() || is_anchored(active.energy[k]) {
                     return;
                 }
                 let card = active.energy.remove(k);
@@ -2181,5 +2189,25 @@ mod tests {
         ok(&mut g, Action::Choose(1));
         assert_eq!(g.players[0].bench[0].gears, vec![BUCKLER]);
         assert!(g.players[0].discard.is_empty());
+    }
+
+    /// R-ENERGY-08: Drain Brush can't pick Anchored; R-ENERGY-06: a discard
+    /// effect doesn't send Homing home.
+    #[test]
+    fn discard_defender_energy_skips_anchored() {
+        let mut g = main_phase(0);
+        g.players[1].active.as_mut().unwrap().energy = vec![ANCHOR_E, HOMING_E];
+        attack_with(&mut g, 0, &[DiscardDefenderEnergy]);
+        let (_, options, _) = choose_options(&g);
+        assert_eq!(options, vec![Choice::Energy(1)]);
+        ok(&mut g, Action::Choose(0));
+        assert_eq!(g.players[1].discard, vec![HOMING_E]);
+        assert!(!g.players[1].hand.contains(&HOMING_E));
+        let mut g = main_phase(0);
+        g.players[1].active.as_mut().unwrap().energy = vec![ANCHOR_E];
+        assert_eq!(
+            g.effect_check(0, 0, &DiscardDefenderEnergy, super::Source::Gear),
+            Err(RuleError::NoTarget)
+        );
     }
 }
