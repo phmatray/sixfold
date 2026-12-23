@@ -2931,5 +2931,23 @@
       1,
       9
     ]
+  ],
+  "scripts": [
+    {
+      "id": "reveal_rootholm",
+      "if": "!flag:reveal_rootholm",
+      "on": "enter",
+      "caption": "Rootholm",
+      "caption_fr": "Racinemont",
+      "steps": [
+        {
+          "do": [
+            "shot:reveal_rootholm",
+            "cam:hero",
+            "flag:reveal_rootholm"
+          ]
+        }
+      ]
+    }
   ]
 }
