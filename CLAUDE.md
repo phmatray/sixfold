@@ -12,7 +12,9 @@ Only the game's **rules and mechanics** are implemented here — those are not c
 
 ## Commands
 
-Toolchain is **rustup** (not Homebrew rust). rustup is keg-only at `/opt/homebrew/opt/rustup/bin`; if a shell can't find `cargo`/`rustc`, that path (plus `$HOME/.cargo/bin`) is missing from PATH — it's appended in `~/.zshrc`.
+Toolchain is **rustup** (not Homebrew rust). CI installs the floating `stable` (`dtolnay/rust-toolchain@stable`),
+which can be newer than the local one and bring new clippy lints. When CI's lint is red on code the PR didn't
+touch, compare `rustc --version` with the CI log and run `cargo +<that version> clippy …` locally. rustup is keg-only at `/opt/homebrew/opt/rustup/bin`; if a shell can't find `cargo`/`rustc`, that path (plus `$HOME/.cargo/bin`) is missing from PATH — it's appended in `~/.zshrc`.
 
 ```bash
 # Run the web app (first build is slow ~2min; serves on http://localhost:8080)
