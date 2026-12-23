@@ -442,6 +442,8 @@ pub struct Gear { pub text: &'static str, pub effects: &'static [Effect] }
 | `Heal(n)` | Remove up to n damage from your Active. |
 | `HealAll(n)` | Remove up to n damage from each of your Hexons. |
 | `AttachFromDeck(Color)` | The player picks a basic energy of that colour (`Colorless`: any) from the deck; it is attached to self (the holder for a Power, your Active for a Gear card), then the deck is shuffled. It doesn't use up the turn's attachment. |
+| `AddPerBench { per, neutral_only }` | +`per` damage for each of your Benched Hexons (only Neutral ones with `neutral_only`), counted before weakness. `preview_attack` includes it. |
+| `BenchFromDeck(Find)` | The player picks a matching Basic Hexon from the deck; it goes onto the Bench and the deck is shuffled. Refused with a full Bench or an empty deck. No on-play Power fires. |
 | `Devolve` | The defender returns to its previous stage; the top card goes to its owner's hand. |
 | `StageSkip` | Gear only: put an Awaken 2 from the hand straight onto a matching settled Basic. |
 | `Draw(n)`, `DiscardHand` | Draw, or discard the hand. Use `[DiscardHand, Draw(7)]` for "discard your hand and draw 7". |

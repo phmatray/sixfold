@@ -19,6 +19,10 @@ pub enum Effect {
     /// or on the defender, counted before damage (R-EFFECT-04 "add to the
     /// damage"; an engine extension).
     AddPerDamage { per: u16, own: bool },
+    /// The attack does `per` more damage for each of the player's own Benched
+    /// Hexons, only the Neutral (colourless) ones with `neutral_only`
+    /// (R-EFFECT-04, an engine extension).
+    AddPerBench { per: u16, neutral_only: bool },
     /// This attack's damage skips weakness and resistance (R-DMG-10).
     IgnoreWeaknessResistance,
     /// Self's attack on its owner's next turn does double damage (R-DMG-08).
@@ -107,6 +111,10 @@ pub enum Effect {
     Search(Find),
     /// Put a matching card from the discard pile into the hand (R-ZONE-05).
     Recover(Find),
+    /// Put a matching Basic Hexon from the deck straight onto the Bench, then
+    /// shuffle (R-ZONE-03, R-EFFECT-04). Refused with a full Bench or an empty
+    /// deck. No on-play Power fires (R-POWER-06).
+    BenchFromDeck(Find),
     /// Gear: this card stays attached to the own Active as a +10 Gear
     /// (R-DMG-01, R-GEAR-05).
     AttachPlus10,
@@ -132,6 +140,8 @@ pub enum Find {
     Creature,
     BasicEnergy,
     Gear,
+    /// A Hexon card of Awaken 1 or Awaken 2.
+    Awakened,
 }
 
 /// One option of a `PromptKind::Choose`.
@@ -167,6 +177,7 @@ impl Effect {
             DiscardEnergy { .. } | DiscardAllEnergy | OnceWhileInPlay => Phase::Cost,
             AddPerHeads { .. }
             | AddPerDamage { .. }
+            | AddPerBench { .. }
             | IgnoreWeaknessResistance
             | DoubleNextAttack
             | Inflict { .. }

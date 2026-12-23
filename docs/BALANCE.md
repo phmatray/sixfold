@@ -685,6 +685,8 @@ the same damage-equivalent scale as the attack curve:
 | `AttachMinus20` | 20 | Gear: −20 on a creature the player picks: a drawback for its target |
 | `Devolve` | 15 | the defender goes back a stage and gives up its top card: a tempo tech |
 | `StageSkip` | 20 | a Stage 2 goes straight onto a settled Basic: a fast-evolve engine |
+| `AddPerBench` | 10 | +`per` for each own Benched Hexon (the Neutral ones only with `neutral_only`): priced as the other per-count damage effects |
+| `BenchFromDeck` | 20 | a Basic from the deck straight onto the Bench: a search that also develops the board |
 | `DiscardHand` | −20 | discards the whole hand: a drawback for whoever plays it |
 
 `OwnResistance` (10) and `IgnoreWeaknessResistance` (5) already had prices and are unchanged. Every

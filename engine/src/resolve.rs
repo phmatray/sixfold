@@ -113,9 +113,14 @@ pub(crate) struct Pending {
 
 fn does_direct_damage(damage: u16, effects: &[Effect]) -> bool {
     damage > 0
-        || effects
-            .iter()
-            .any(|e| matches!(e, Effect::AddPerHeads { .. } | Effect::AddPerDamage { .. }))
+        || effects.iter().any(|e| {
+            matches!(
+                e,
+                Effect::AddPerHeads { .. }
+                    | Effect::AddPerDamage { .. }
+                    | Effect::AddPerBench { .. }
+            )
+        })
 }
 
 pub(crate) fn is_anchored(id: CardId) -> bool {
@@ -136,6 +141,7 @@ pub(crate) fn matches(find: Find, id: CardId) -> bool {
         Find::Creature => matches!(def.kind, CardKind::Creature(_)),
         Find::BasicEnergy => matches!(def.kind, CardKind::Energy(EnergyCard::Basic(_))),
         Find::Gear => matches!(def.kind, CardKind::Gear(_) | CardKind::GearBasic(_)),
+        Find::Awakened => matches!(&def.kind, CardKind::Creature(c) if c.stage != CardStage::Basic),
     }
 }
 
@@ -323,6 +329,10 @@ impl Game {
             // RULES: R-ZONE-04 — a search can't be declined while a match exists.
             Search(find) => distinct(&me.deck, find),
             Recover(find) => distinct(&me.discard, find),
+            BenchFromDeck(find) => distinct(&me.deck, find)
+                .into_iter()
+                .filter(|c| matches!(c, Choice::Card(id) if card(*id).is_basic()))
+                .collect(),
             AttachFromDeck(color) => distinct(&me.deck, Find::BasicEnergy)
                 .into_iter()
                 .filter(|c| matches!(c, Choice::Card(id) if is_energy_of(color, *id)))
@@ -607,6 +617,10 @@ impl Game {
                 let bonus = self.effect_bonus(p, &[effect]);
                 self.pd_mut().damage += bonus;
             }
+            AddPerBench { .. } => {
+                let bonus = self.effect_bonus(p, &[effect]);
+                self.pd_mut().damage += bonus;
+            }
             IgnoreWeaknessResistance => self.pd_mut().ignore_wr = true,
             DoubleNextAttack => {
                 self.players[p].effects.doubling_pending = true;
@@ -812,6 +826,28 @@ impl Game {
                             player: p,
                             card,
                             from_deck: true,
+                        });
+                    }
+                }
+                // R-ZONE-03: searching shuffles afterwards.
+                self.players[p].shuffle(&mut self.rng);
+                ev.push(Event::Shuffled { player: p });
+            }
+            BenchFromDeck(_) => {
+                if let Some(Choice::Card(id)) = choice {
+                    if let Some(card) = self.players[p].take_from_deck(id) {
+                        self.last_uid += 1;
+                        let uid = self.last_uid;
+                        let pl = &mut self.players[p];
+                        pl.bench.push(crate::player::InPlay {
+                            uid,
+                            ..crate::player::InPlay::new(card)
+                        });
+                        ev.push(Event::Placed {
+                            player: p,
+                            slot: pl.bench.len(),
+                            uid,
+                            card,
                         });
                     }
                 }
@@ -1056,6 +1092,7 @@ mod tests {
     use crate::fixtures::*;
     use crate::resolve::Source;
     use crate::testkit::*;
+    use crate::{Find, InPlay};
 
     fn pos(ev: &[Event], f: impl Fn(&Event) -> bool) -> usize {
         ev.iter().position(f).expect("event")
@@ -1653,6 +1690,86 @@ mod tests {
         // An attack without a match just goes on.
         let ev = attack_with(&mut g, 10, &[AttachFromDeck(Grass)]);
         assert_eq!(damage_to(&ev, 1, 0), vec![20]);
+    }
+
+    /// R-EFFECT-04 (extension): +damage for each Benched Hexon, only the
+    /// Neutral ones with `neutral_only`.
+    #[test]
+    fn add_per_bench_counts_benched_hexons() {
+        let mut g = main_phase(0);
+        for uid in 41..44 {
+            g.players[0].bench.push(InPlay {
+                uid,
+                ..creature(MOSSLING, &[])
+            });
+        }
+        g.players[0].bench.push(InPlay {
+            uid: 44,
+            ..creature(STRAW_DECOY, &[])
+        });
+        let eff = |neutral_only| {
+            [AddPerBench {
+                per: 10,
+                neutral_only,
+            }]
+        };
+        assert_eq!(g.effect_bonus(0, &eff(false)), 40);
+        assert_eq!(g.effect_bonus(0, &eff(true)), 10);
+        // (10 + 4×10) ×2 weakness = 100.
+        let ev = attack_with(
+            &mut g,
+            10,
+            &[AddPerBench {
+                per: 10,
+                neutral_only: false,
+            }],
+        );
+        assert_eq!(damage_to(&ev, 1, 0), vec![100]);
+    }
+
+    /// R-EFFECT-04, R-ZONE-03: a matching Basic goes from the deck to the
+    /// Bench, the deck is shuffled; a full Bench refuses it.
+    #[test]
+    fn bench_from_deck_places_a_basic_and_refuses_a_full_bench() {
+        let mut g = main_phase(0);
+        g.players[0].deck = vec![MOSSBACK, FIRE_E, EMBERKIT, MOSSLING];
+        attack_with(&mut g, 0, &[BenchFromDeck(Find::Basic)]);
+        let (_, options, _) = choose_options(&g);
+        assert_eq!(
+            options,
+            vec![Choice::Card(EMBERKIT), Choice::Card(MOSSLING)]
+        );
+        let ev = ok(&mut g, Action::Choose(0));
+        assert!(ev.iter().any(
+            |e| matches!(e, Event::Placed { player: 0, slot: 1, card, .. } if *card == EMBERKIT)
+        ));
+        assert!(ev.contains(&Event::Shuffled { player: 0 }));
+        assert_eq!(g.players[0].bench.len(), 1);
+        assert_eq!(g.players[0].deck.len(), 3);
+        let mut g = main_phase(0);
+        for uid in 41..46 {
+            g.players[0].bench.push(InPlay {
+                uid,
+                ..creature(MOSSLING, &[])
+            });
+        }
+        assert_eq!(
+            g.effect_check(0, 0, &BenchFromDeck(Find::Basic), Source::Attack),
+            Err(RuleError::BenchFull)
+        );
+    }
+
+    /// R-ZONE-04: `Find::Awakened` finds Awaken 1 and Awaken 2 cards only.
+    #[test]
+    fn search_awakened_finds_only_awaken_cards() {
+        let mut g = main_phase(0);
+        g.players[0].deck = vec![MOSSLING, MOSSBACK, FIRE_E, MOSSGIANT];
+        attack_with(&mut g, 0, &[Search(Find::Awakened)]);
+        let (_, options, _) = choose_options(&g);
+        assert_eq!(
+            options,
+            vec![Choice::Card(MOSSBACK), Choice::Card(MOSSGIANT)]
+        );
     }
 
     // ----- Shields and placed effects -----
