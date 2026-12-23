@@ -38,5 +38,5 @@ test("the plan is maps x arrivals x 2 hours x 2 viewports with distinct out-path
   assert.equal(p.length, n * 4);
   const paths = p.flatMap((s) => [s.ld, s.clean]);
   assert.equal(new Set(paths).size, paths.length);
-  assert.match(p[0].ld, /^[a-z_]+-0-12:00-1440x900-ld\.jpg$/);
+  assert.match(p[0].ld, /^[a-z_]+-0-1200-1440x900-ld\.jpg$/);
 });

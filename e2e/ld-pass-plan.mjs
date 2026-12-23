@@ -23,6 +23,6 @@ export const arrivals = (m) => [
 
 export const plan = (dir) => outdoorMaps(dir).flatMap((map) =>
   arrivals(readMap(dir, map)).flatMap((a, i) => HOURS.flatMap((hour) => VIEWPORTS.map((viewport) => {
-    const stem = `${map}-${i}-${hour}-${viewport}`;
+    const stem = `${map}-${i}-${hour.replace(":", "")}-${viewport}`; // no colon in a file name
     return { map, i, ...a, hour, viewport, ld: `${stem}-ld.jpg`, clean: `${stem}-clean.jpg` };
   }))));
