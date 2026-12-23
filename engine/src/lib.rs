@@ -59,5 +59,6 @@ pub use game::{Config, End, Game, GameSummary, SetupError, MAX_BENCH};
 pub use lang::{fr, lang, set_lang, tr, Lang, T};
 pub use player::InPlay;
 pub use rng::Rng;
+pub use set::SetId;
 pub use setup::OPENING_HAND;
 pub use view::{Side, View};
