@@ -2146,6 +2146,35 @@ mod tests {
         assert_eq!(expected(&g), 10.0, "Luckshell flips half the time");
     }
 
+    /// The estimate's consumers follow it: the attack score and the knock-out
+    /// chance both halve under coin prevention. A Doubled Splash of 80 KOs a
+    /// 50 HP defender on two heads (chance 1/4).
+    #[test]
+    fn consumers_see_the_coin_flip() {
+        let scores = |g: &Game| {
+            let x = Ctx {
+                game: g,
+                v: g.view(0),
+                me: 0,
+                legal: g.legal_actions(),
+                style: Style::default(),
+            };
+            (attack_score(&x, 0), ko_chance(&x, 1.0))
+        };
+        let mut g = main_phase(2);
+        g.players[0].active = Some(creature(TIDEPUP, &[WATER_E]));
+        g.players[0].effects.doubled = true;
+        g.players[1].active = Some(creature(TIDEPUP, &[]));
+        g.players[1].active.as_mut().unwrap().hp = 50;
+        let (score, ko) = scores(&g);
+        assert_eq!(ko, 0.25, "two heads KO: no coin prevention");
+        g.players[1].active = Some(creature(LUCKSHELL, &[]));
+        g.players[1].active.as_mut().unwrap().hp = 50;
+        let (flip_score, flip_ko) = scores(&g);
+        assert_eq!(flip_ko, 0.125, "Luckshell flips the KO half the time");
+        assert_eq!(flip_score, score / 2.0, "the score halves with the flip");
+    }
+
     /// R-AI-12: draw-2 needs at least 10 cards left in the deck.
     #[test]
     fn ai_skips_draw_gear_on_small_deck() {
