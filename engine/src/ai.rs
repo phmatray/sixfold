@@ -1285,8 +1285,8 @@ fn effect_value(x: &Ctx, me: &InPlay, def: &InPlay, e: &Effect) -> f32 {
                     Shield::PreventDamage => 35.0,
                     Shield::Reduce(n) => n as f32,
                     Shield::PreventBelow(n) => n as f32 / 2.0,
-                    Shield::Halve => 25.0,
-                    Shield::CounterKo => 20.0,
+                    Shield::Halve => Shield::HALVE_PRICE as f32,
+                    Shield::CounterKo => Shield::COUNTER_KO_PRICE as f32,
                 }
         }
         DisableAttack if !negated => 15.0,
@@ -2026,6 +2026,33 @@ mod tests {
         };
         assert_eq!(pick(Style::Balanced), 1, "Knollop is weak to Grass");
         assert_eq!(pick(Style::BenchSniper), 2, "Puddock has 30 HP left");
+    }
+
+    /// The AI and the deck budget price the two shared shields from one
+    /// constant each (`Shield::HALVE_PRICE`, `Shield::COUNTER_KO_PRICE`).
+    #[test]
+    fn ai_prices_shared_shields_like_the_budget() {
+        let g = threatened_active(false);
+        let x = Ctx {
+            game: &g,
+            v: g.view(0),
+            me: 0,
+            legal: vec![],
+            style: Style::Balanced,
+        };
+        let (me, def) = (x.mine().active.unwrap(), x.theirs().active.unwrap());
+        let protect = |shield| Effect::Protect {
+            shield,
+            coin: false,
+        };
+        assert_eq!(
+            effect_value(&x, me, def, &protect(Shield::Halve)),
+            Shield::HALVE_PRICE as f32
+        );
+        assert_eq!(
+            effect_value(&x, me, def, &protect(Shield::CounterKo)),
+            Shield::COUNTER_KO_PRICE as f32
+        );
     }
 
     /// R-AI-07: a poisoned Active the defender can knock out retreats, once,
