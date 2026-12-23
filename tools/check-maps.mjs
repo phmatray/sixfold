@@ -314,7 +314,7 @@ function scripts(name, m, solid, inMap, reached) {
     if (s.id?.startsWith("reveal_")) {
       const cams = fx.filter((e) => e.startsWith("cam:")).length, waits = fx.reduce((t, e) => t + (e.startsWith("wait:") ? +e.slice(5) || 0 : 0), 0);
       if (cams > 3 || waits > 2000) fail.push(`${at}: a reveal keeps to 3 cams and 2000 ms of waits (has ${cams} and ${waits} ms)`);
-      if (fx.some((e) => e.startsWith("shot:")) && !fx.includes("stone:wake") && (s.caption !== m.title || s.caption_fr !== m.title_fr))
+      if (fx.some((e) => e.startsWith("shot:")) && (s.caption !== m.title || s.caption_fr !== m.title_fr))
         fail.push(`${at}: a reveal shot names its place: caption "${m.title}", caption_fr "${m.title_fr}"`);
     }
     const keeper = s.id?.startsWith("entrance_") && !(s.on === "enter" && !s.at) && npcs[s.id.slice(9)];
