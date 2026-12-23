@@ -1374,41 +1374,27 @@ fn status_immune(x: &Ctx) -> bool {
 }
 
 /// Player `p`'s attack `i` on the opposing Active, as (chance, damage) for each
-/// number of heads. It starts from the engine's all-tails preview; each heads
-/// adds its damage through weakness (and resistance, for a 0-damage attack).
+/// number of heads. Each count goes through the duel's own damage rule
+/// (`attack_damage`), so weakness, resistance, the any-colour energy's -10,
+/// +10 and -20, doubling and shields all count here as they do in play.
 fn outcomes(x: &Ctx, p: usize, i: usize) -> Vec<(f32, u16)> {
-    let Some(tails) = x.game.preview_attack(p, i) else {
+    if x.game.preview_attack(p, i).is_none() {
         return Vec::new();
-    };
-    let (att_side, def_side) = (&x.v.sides[p], &x.v.sides[1 - p]);
-    let (Some(att), Some(def)) = (att_side.active, def_side.active) else {
+    }
+    let Some(att) = x.v.sides[p].active else {
         return Vec::new();
     };
     let atk = &att.creature().attacks[i];
     let (coins, per) = heads(atk);
     let ignore = atk.effects.contains(&Effect::IgnoreWeaknessResistance);
-    let weak = !ignore && weakness(def_side, def) == Some(color(att));
-    let resist = !ignore && resistance(def_side, def) == Some(color(att));
-    let blocked = matches!(
-        def_side.effects.shield,
-        Some(Shield::PreventAll | Shield::PreventDamage)
-    );
+    let base = atk.damage as i32 + x.game.effect_bonus(p, atk.effects);
+    let negated = x.game.attack_negated(p);
     let n = coins as u32;
     (0..=n)
         .map(|h| {
             let chance = binomial(n, h) as f32 / (1u32 << n) as f32;
-            let extra = h as i32 * per as i32 * if weak { 2 } else { 1 };
-            let d = if blocked {
-                0
-            } else if atk.damage == 0 && extra > 0 {
-                // R-DMG-02: the heads are the whole damage, so resistance applies too.
-                extra - if resist { 30 } else { 0 }
-            } else if tails.amount == 0 && atk.damage > 0 {
-                0
-            } else {
-                tails.amount as i32 + extra
-            };
-            (chance, d.max(0) as u16)
+            let dmg = base + h as i32 * per as i32;
+            (chance, x.game.attack_damage(p, dmg, ignore, negated).amount)
         })
         .collect()
 }
@@ -1620,16 +1606,6 @@ fn weakness(side: &Side, c: &InPlay) -> Option<Color> {
     let active = side.active.is_some_and(|a| a.uid == c.uid);
     let changed = if active { side.effects.weakness } else { None };
     changed.or(c.creature().weakness)
-}
-
-fn resistance(side: &Side, c: &InPlay) -> Option<Color> {
-    let active = side.active.is_some_and(|a| a.uid == c.uid);
-    let changed = if active {
-        side.effects.resistance
-    } else {
-        None
-    };
-    changed.or(c.creature().resistance)
 }
 
 /// A rough average of what `att` could do to `def` with its best attack that
@@ -2095,6 +2071,23 @@ mod tests {
             };
             assert_eq!(pick(&g), expected, "defender at {hp} HP");
         }
+    }
+
+    /// R-ENERGY-05: the estimate takes the attacker's any-colour energy's -10
+    /// off every heads outcome, as the duel does. Tidepup's Splash is all heads.
+    #[test]
+    fn estimate_applies_any_colour_dull() {
+        let mut g = main_phase(2);
+        g.players[0].active = Some(creature(TIDEPUP, &[ANY_E]));
+        let x = Ctx {
+            game: &g,
+            v: g.view(0),
+            me: 0,
+            legal: g.legal_actions(),
+            style: Style::default(),
+        };
+        let got: Vec<u16> = outcomes(&x, 0, 0).iter().map(|&(_, d)| d).collect();
+        assert_eq!(got, vec![0, 10, 30], "0, 1 or 2 heads of 20 each, less 10");
     }
 
     /// R-AI-12: draw-2 needs at least 10 cards left in the deck.
