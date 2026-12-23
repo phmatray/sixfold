@@ -168,6 +168,8 @@ struct Opt {
     label: String,
     visual: Visual,
     extra: Option<String>,
+    /// Trade's first step: this click picks the hand card, it plays nothing yet.
+    pick_hand: Option<usize>,
 }
 
 #[derive(Clone, PartialEq)]
@@ -177,9 +179,25 @@ struct Dialog {
     options: Vec<Opt>,
     cancel: bool,
     grid: bool,
+    /// Trade's second step: a way back to the hand cards.
+    back: bool,
 }
 
-fn dialog_model(g: &Game, legal: &[Action]) -> Option<Dialog> {
+/// Trade is two picks on one screen: first the hand card, then the deck card it swaps for.
+/// The engine offers every pair; the hand cards (by index, first of equal copies) come first.
+fn trade_hands(options: &[Choice]) -> Vec<usize> {
+    let mut hands: Vec<usize> = options
+        .iter()
+        .filter_map(|c| match *c {
+            Choice::Trade { hand, .. } => Some(hand),
+            _ => None,
+        })
+        .collect();
+    hands.dedup();
+    hands
+}
+
+fn dialog_model(g: &Game, legal: &[Action], trade_hand: Option<usize>) -> Option<Dialog> {
     let v = g.view(HUMAN);
     let prompt = v.prompt.filter(|p| is_modal(&p.kind))?;
     let creature_at = |player: usize, slot: usize| {
@@ -198,7 +216,36 @@ fn dialog_model(g: &Game, legal: &[Action]) -> Option<Dialog> {
         })
     };
     let mut options = vec![];
+    let mut trade_step = None;
+    if let PromptKind::Choose { options: o, .. } = &prompt.kind {
+        let hands = trade_hands(o);
+        if !hands.is_empty() {
+            let picked = trade_hand.filter(|h| hands.contains(h));
+            trade_step = Some(picked);
+            if picked.is_none() {
+                for h in hands {
+                    let Some(&id) = v.hand.get(h) else { continue };
+                    let Some(i) = o
+                        .iter()
+                        .position(|c| matches!(c, Choice::Trade { hand, .. } if *hand == h))
+                    else {
+                        continue;
+                    };
+                    options.push(Opt {
+                        action: Action::Choose(i),
+                        label: sixfold_engine::card(id).label().to_string(),
+                        visual: Visual::Card(id),
+                        extra: None,
+                        pick_hand: Some(h),
+                    });
+                }
+            }
+        }
+    }
     for &a in legal {
+        if matches!(trade_step, Some(None)) {
+            break;
+        }
         let (visual, extra) = match a {
             Action::Cancel => continue,
             Action::Promote(slot) => (
@@ -233,7 +280,10 @@ fn dialog_model(g: &Game, legal: &[Action]) -> Option<Dialog> {
                             .map_or(Visual::Text, |&id| Visual::Card(id)),
                         None,
                     ),
-                    Some(&Choice::Trade { deck, .. }) => (Visual::Card(deck), None),
+                    Some(&Choice::Trade { hand, deck }) if trade_step == Some(Some(hand)) => {
+                        (Visual::Card(deck), None)
+                    }
+                    Some(&Choice::Trade { .. }) => continue,
                     Some(&Choice::Attack(_)) | None => (Visual::Text, None),
                 },
                 _ => (Visual::Text, None),
@@ -242,9 +292,21 @@ fn dialog_model(g: &Game, legal: &[Action]) -> Option<Dialog> {
         };
         options.push(Opt {
             action: a,
-            label: v.describe_action(a),
+            label: match (a, trade_step) {
+                (Action::Choose(i), Some(_)) => match &prompt.kind {
+                    PromptKind::Choose { options: o, .. } => match o.get(i) {
+                        Some(&Choice::Trade { deck, .. }) => {
+                            sixfold_engine::card(deck).label().to_string()
+                        }
+                        _ => v.describe_action(a),
+                    },
+                    _ => v.describe_action(a),
+                },
+                _ => v.describe_action(a),
+            },
             visual,
             extra,
+            pick_hand: None,
         });
     }
     // Benched Hexons are offered in the order they sit on the table, left to right.
@@ -267,6 +329,25 @@ fn dialog_model(g: &Game, legal: &[Action]) -> Option<Dialog> {
         options.sort_by_key(|o: &Opt| place(o.action).unwrap_or(0));
     }
     let sub = match &prompt.kind {
+        PromptKind::Choose { .. } if trade_step == Some(None) => Some(
+            tr(
+                "First pick the Hexon in your hand to swap away.",
+                "Choisissez d'abord le Hexon de votre main à échanger.",
+            )
+            .into(),
+        ),
+        PromptKind::Choose { .. } if trade_step.is_some() => {
+            let give = trade_step
+                .flatten()
+                .and_then(|h| v.hand.get(h))
+                .map_or("?", |&id| sixfold_engine::card(id).label());
+            Some(tr(
+                format!("Swapping away {give}. Now pick the Hexon from your deck to take."),
+                format!(
+                    "Échange de {give}. Choisissez maintenant le Hexon de votre deck à prendre."
+                ),
+            ))
+        }
         PromptKind::Choose { effect, .. } => Some(effect.to_string()),
         PromptKind::ChooseRetreatEnergy { cost, chosen } => {
             let active = v.sides[HUMAN].active;
@@ -307,6 +388,7 @@ fn dialog_model(g: &Game, legal: &[Action]) -> Option<Dialog> {
         cancel: legal.contains(&Action::Cancel),
         options,
         grid,
+        back: matches!(trade_step, Some(Some(_))),
     })
 }
 
@@ -316,10 +398,12 @@ pub fn PromptModal() -> impl IntoView {
     let ctl = expect_context::<Ctl>();
     let Legal(legal) = expect_context::<Legal>();
     let peek = RwSignal::new(false);
+    let trade_hand = RwSignal::new(None::<usize>);
     let dialog = Memo::new(move |_| {
+        let th = trade_hand.get();
         legal.with(|l| {
             ctl.shown
-                .with(|g| g.as_ref().and_then(|g| dialog_model(g, l)))
+                .with(|g| g.as_ref().and_then(|g| dialog_model(g, l, th)))
         })
     });
     // A new prompt always opens the dialog again.
@@ -362,6 +446,7 @@ pub fn PromptModal() -> impl IntoView {
             .into_iter()
             .map(|o| {
                 let action = o.action;
+                let pick = o.pick_hand;
                 let art = match o.visual {
                     Visual::Card(id) => {
                         view! { <span class="opt-card" aria-hidden="true"><CardFace id=id /></span> }.into_any()
@@ -375,7 +460,13 @@ pub fn PromptModal() -> impl IntoView {
                     Visual::Text => ().into_any(),
                 };
                 view! {
-                    <button class="opt" on:click=move |_| ctl.act(action)>
+                    <button class="opt" on:click=move |_| match pick {
+                        Some(h) => trade_hand.set(Some(h)),
+                        None => {
+                            trade_hand.set(None);
+                            ctl.act(action)
+                        }
+                    }>
                         {art}
                         <span class="opt-label">{o.label}</span>
                         {o.extra.map(|e| view! { <span class="opt-extra">{e}</span> })}
@@ -385,15 +476,18 @@ pub fn PromptModal() -> impl IntoView {
             .collect_view();
         Some(
             view! {
-                <div class="scrim" on:keydown=move |e| { if cancel && e.key() == "Escape" { ctl.act(Action::Cancel) } }>
+                <div class="scrim" on:keydown=move |e| { if cancel && e.key() == "Escape" { trade_hand.set(None); ctl.act(Action::Cancel) } }>
                     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" node_ref=panel>
                         <h2 id="dialog-title">{d.title}</h2>
                         {d.sub.map(|s| view! { <p class="dialog-sub">{s}</p> })}
                         <div class=if d.grid { "opts grid" } else { "opts" }>{options}</div>
                         <div class="dialog-foot">
                             <button class="btn ghost" on:click=move |_| peek.set(true)>{tr("Look at the table", "Voir la table")}</button>
+                            {d.back.then(|| view! {
+                                <button class="btn ghost" on:click=move |_| trade_hand.set(None)>{tr("Back", "Retour")}</button>
+                            })}
                             {d.cancel.then(|| view! {
-                                <button class="btn ghost" on:click=move |_| ctl.act(Action::Cancel)>{tr("Cancel", "Annuler")}</button>
+                                <button class="btn ghost" on:click=move |_| { trade_hand.set(None); ctl.act(Action::Cancel) }>{tr("Cancel", "Annuler")}</button>
                             })}
                         </div>
                     </div>
@@ -401,5 +495,18 @@ pub fn PromptModal() -> impl IntoView {
             }
             .into_any(),
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn trade_offers_each_hand_card_once() {
+        let id = CardId(0);
+        let t = |hand| Choice::Trade { hand, deck: id };
+        assert_eq!(trade_hands(&[t(0), t(0), t(2), t(2), t(2)]), vec![0, 2]);
+        assert!(trade_hands(&[Choice::Card(id)]).is_empty());
     }
 }

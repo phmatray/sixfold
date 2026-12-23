@@ -78,10 +78,24 @@ pub(crate) fn glyph_path(c: Color) -> &'static str {
 
 /// A standalone icon for a colour.
 pub fn glyph_svg(c: Color) -> String {
+    path_svg(glyph_path(c))
+}
+
+fn path_svg(d: &str) -> String {
     format!(
-        r#"<svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path fill-rule="evenodd" d="{}"/></svg>"#,
-        glyph_path(c)
+        r#"<svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path fill-rule="evenodd" d="{d}"/></svg>"#
     )
+}
+
+/// The frame badge's icon: a special energy shows its own mark, not the
+/// Colorless glyph its frame colour falls back to (#428).
+pub fn badge_svg(def: &CardDef) -> Option<String> {
+    if let CardKind::Energy(e) = &def.kind {
+        if let Some(d) = special_path(*e) {
+            return Some(path_svg(d));
+        }
+    }
+    card_color(def).map(glyph_svg)
 }
 
 /// Tiny deterministic sequence (splitmix64) seeded from the card name.
@@ -340,6 +354,41 @@ mod tests {
             for b in &specials[i + 1..] {
                 assert_ne!(a, b, "two special energies share a mark");
             }
+        }
+    }
+
+    #[test]
+    fn special_energy_badges_are_not_the_neutral_glyph() {
+        use sixfold_engine::Rarity;
+        let neutral = glyph_svg(Color::Colorless);
+        let mut seen = Vec::new();
+        for e in [
+            EnergyCard::AnyColour,
+            EnergyCard::Homing,
+            EnergyCard::Mending,
+            EnergyCard::Anchored,
+        ] {
+            let def = CardDef {
+                name: "x",
+                rarity: Rarity::Energy,
+                kind: CardKind::Energy(e),
+            };
+            let badge = badge_svg(&def).expect("a special energy has a badge");
+            let mark = special_path(e).expect("a special energy has a mark");
+            assert_eq!(
+                badge,
+                path_svg(mark),
+                "{e:?} badge is not its picture-window mark"
+            );
+            assert_ne!(
+                badge, neutral,
+                "{e:?} badge falls back to the Neutral glyph"
+            );
+            assert!(
+                !seen.contains(&badge),
+                "{e:?} badge repeats another special's"
+            );
+            seen.push(badge);
         }
     }
 

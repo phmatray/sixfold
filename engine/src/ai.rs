@@ -964,16 +964,38 @@ fn bench(x: &Ctx) -> Option<Action> {
 }
 
 /// R-AI-05: evolving keeps the damage and the energy and adds HP, better
-/// attacks and a cure, so the AI always evolves, the Active first.
+/// attacks and a cure, so the AI always evolves, the Active first. A branching
+/// line (several awakenings of one Basic in hand) takes the awakening worth
+/// the most with the energy already attached ([`evolve_value`]).
 fn evolve(x: &Ctx) -> Option<Action> {
     x.legal
         .iter()
         .copied()
-        .filter(|a| matches!(a, Action::Evolve { .. }))
-        .min_by_key(|a| match a {
-            Action::Evolve { slot, .. } => *slot,
-            _ => 0,
+        .filter_map(|a| match a {
+            Action::Evolve { hand, slot } => Some((slot, evolve_value(x, hand, slot), a)),
+            _ => None,
         })
+        .min_by_key(|&(slot, value, _)| (slot, std::cmp::Reverse(value)))
+        .map(|(_, _, a)| a)
+}
+
+/// What evolving this slot into this hand card is worth: its best attack's
+/// damage, less 15 for each energy unit it still lacks, then its HP.
+fn evolve_value(x: &Ctx, hand: usize, slot: usize) -> (i32, u16) {
+    let Some(c) = x.at(x.me, slot) else {
+        return (0, 0);
+    };
+    let units = c.units();
+    let Some(to) = card(x.v.hand[hand]).creature() else {
+        return (0, 0);
+    };
+    let attack = to
+        .attacks
+        .iter()
+        .map(|a| a.damage as i32 - 15 * missing(&units, a.cost) as i32)
+        .max()
+        .unwrap_or(0);
+    (attack, to.hp)
 }
 
 /// R-AI-06: attach to the creature the energy helps most. It must bring an
@@ -1869,6 +1891,39 @@ mod tests {
         g.players[0].condition.special = Some(Special::Confused);
         set_hand(&mut g, 0, &[MOSSBACK]);
         assert_eq!(pick(&g), Action::Evolve { hand: 0, slot: 0 });
+    }
+
+    /// A branching line: with two awakenings in hand, the AI takes the one its
+    /// attached energy can already pay for, whichever order they sit in hand.
+    #[test]
+    fn ai_picks_the_awakening_its_energy_pays_for() {
+        for hand in [[CROSS_FIRE, CROSS_WATER], [CROSS_WATER, CROSS_FIRE]] {
+            let mut g = main_phase(2);
+            g.players[0].active = Some(creature(CROSSLING, &[WATER_E]));
+            set_hand(&mut g, 0, &hand);
+            let want = hand.iter().position(|&c| c == CROSS_WATER).unwrap();
+            assert_eq!(
+                pick(&g),
+                Action::Evolve {
+                    hand: want,
+                    slot: 0
+                }
+            );
+        }
+    }
+
+    /// 50 seeded AI-vs-AI games with a deck of every Crossroads primitive
+    /// (branching line, Bench-counting attack, Trade, Pick Up, Comeback,
+    /// Bench from deck, the four special energies) end with only listed actions.
+    #[test]
+    fn ai_plays_every_crossroads_primitive_legally() {
+        for seed in 0..50 {
+            play(
+                [crossroads_deck(), crossroads_deck()],
+                seed,
+                [Some(Difficulty::Normal), Some(Difficulty::Hard)],
+            );
+        }
     }
 
     /// R-AI-06: the energy goes to the Active when it enables a knock-out,
