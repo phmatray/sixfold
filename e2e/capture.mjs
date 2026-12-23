@@ -22,12 +22,15 @@ export function concatList(stamps, names) {
 // The default ffmpeg runner; a test passes its own through `run`.
 const ffmpeg = (args) => execFileSync("ffmpeg", args);
 
-// Records `seconds` of `page` into `out` (an .mp4) and returns the achieved-fps summary line.
+// Records `seconds` of `page` into `out` (an .mp4) and returns the achieved-fps summary line. The clip is
+// exactly width x height: headed Chrome's screencast never draws above the viewport's CSS size whatever the
+// context's deviceScaleFactor, so a larger size is an upscale of the same frames.
 export async function record(ctx, page, seconds, out, { width = 1920, height = 1080, crf = 17, run = ffmpeg, exit = process.exit } = {}) {
   const cdp = await ctx.newCDPSession(page);
   let dir;
   const stamps = [];
   let stopped = false;
+  const t0 = Date.now() / 1000;
   // Ctrl-C skips the finally below, so the handler removes the frames itself before exiting.
   const onInt = () => {
     if (dir) rmSync(dir, { recursive: true, force: true });
@@ -54,10 +57,14 @@ export async function record(ctx, page, seconds, out, { width = 1920, height = 1
       await cdp.send("Page.stopScreencast").catch(() => {});
       await cdp.detach().catch(() => {});
     }
+    // The first frame can be one Chrome drew before the screencast began, stamped with that earlier time.
+    if (stamps[1] > t0 && stamps[0] < t0) stamps[0] = t0;
     const names = stamps.map((_, i) => i + ".jpg");
     writeFileSync(join(dir, "list.txt"), concatList(stamps, names));
+    // Chrome sends no frame while the page is still, so a calm tail is held by tpad: the clip is `seconds` long.
+    const hold = Math.max(0, t0 + seconds - stamps.at(-1) - 1 / 60).toFixed(3);
     try {
-      run(["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", join(dir, "list.txt"), "-vf", "fps=60,format=yuv420p", "-c:v", "libx264", "-crf", String(crf), "-preset", "medium", "-r", "60", "-movflags", "+faststart", out]);
+      run(["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", join(dir, "list.txt"), "-vf", `scale=${width}:${height}:flags=lanczos,fps=60,tpad=stop_mode=clone:stop_duration=${hold},format=yuv420p`, "-c:v", "libx264", "-crf", String(crf), "-preset", "medium", "-r", "60", "-movflags", "+faststart", out]);
     } catch (e) {
       rmSync(out, { force: true }); // a truncated clip must not pass for a finished one
       throw e;
