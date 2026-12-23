@@ -49,7 +49,33 @@ scale factor, so a 4K clip is the 1080p frames upscaled; it is not extra detail.
 
 The `duel` seed holds: two runs' frames at 4 s match (SSIM 0.997). The world takes are a sibling slice.
 
-### Audio (to fill in)
+### Audio
+
+```
+cd e2e && node serve.mjs 4409 &
+node trailer/audio.mjs http://127.0.0.1:4409/    # the live site if no url is given
+```
+
+Only the game's own synthesis: `web/audio/audio.js` builds every note with WebAudio. An init script mirrors each
+connection to the context's speakers into a `MediaStreamAudioDestinationNode`, so the game's mix (after its
+compressor) is recorded by `MediaRecorder` in headless Chromium, with no change to the game. ffmpeg decodes each
+recording to a 48 kHz stereo WAV in `e2e/clips/trailer/audio/` (git-ignored): `music-<track>.wav` (60 s) and
+`sfx-<name>.wav` (3 s), one per distinct cue in `storyboard.json` (`audio-cues.mjs`, tested on CI). Needs
+Chromium (`npx playwright install chromium`) and ffmpeg. Loudness is not normalised; a file whose peak never
+passes -60 dB is reported `FAIL` (`flip` is a 60 ms tick, so its 3 s mean is low and a mean check would reject it).
+
+| File | Mean volume on the last local run |
+|------|-----------------------------------|
+| `music-title` | -38.9 dB |
+| `music-duel` | -38.8 dB |
+| `sfx-ko` | -31.7 dB |
+| `sfx-fly` | -53.0 dB |
+| `sfx-flip` | -66.5 dB (peak -32 dB) |
+| `sfx-rare` | -41.3 dB |
+| `sfx-seal` | -29.7 dB |
+| `sfx-sting` | -29.9 dB |
+
+Both music files' RMS changes second to second (not one tone). Checked by numbers, not by ear.
 
 ### Remotion cut (to fill in)
 
