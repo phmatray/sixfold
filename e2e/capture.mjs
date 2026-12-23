@@ -1,4 +1,4 @@
-// The CDP screencast recorder shared by life-clips.mjs and the trailer's take runner (#209).
+// The CDP screencast recorder behind life-clips.mjs; the trailer's takes will reuse it (#209).
 //
 // Frames stream to a temp folder as Chrome draws them, so a long take never holds its JPEGs in memory. The
 // frames carry timestamps, so ffmpeg rebuilds a steady 60 fps clip from whatever the machine really drew.
@@ -34,11 +34,14 @@ export async function record(ctx, page, seconds, out, { width = 1920, height = 1
     cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
   });
   try {
-    await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: width, maxHeight: height, everyNthFrame: 1 });
-    await page.waitForTimeout(seconds * 1000);
-    stopped = true;
-    await cdp.send("Page.stopScreencast");
-    await cdp.detach();
+    try {
+      await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: width, maxHeight: height, everyNthFrame: 1 });
+      await page.waitForTimeout(seconds * 1000);
+    } finally {
+      stopped = true;
+      await cdp.send("Page.stopScreencast").catch(() => {});
+      await cdp.detach().catch(() => {});
+    }
     const names = stamps.map((_, i) => i + ".jpg");
     writeFileSync(join(dir, "list.txt"), concatList(stamps, names));
     execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", join(dir, "list.txt"), "-vf", "fps=60,format=yuv420p", "-c:v", "libx264", "-crf", String(crf), "-preset", "medium", "-r", "60", "-movflags", "+faststart", out]);

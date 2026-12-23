@@ -9,7 +9,7 @@
 // blank), with motion on. It records a CDP screencast, not Playwright's recordVideo (fixed 25 fps, VP8): the
 // frames carry timestamps, so ffmpeg rebuilds a 60 fps clip from whatever the machine really drew. On a
 // loaded machine that is fewer real frames; the script prints the achieved fps per clip. The recorder
-// itself lives in capture.mjs, shared with the trailer's take runner.
+// itself lives in capture.mjs, which the trailer's takes will reuse (#209).
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { record } from "./capture.mjs";
