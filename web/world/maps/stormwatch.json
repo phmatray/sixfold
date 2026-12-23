@@ -1979,6 +1979,22 @@
           ]
         }
       ]
+    },
+    {
+      "id": "reveal_stormwatch",
+      "if": "!flag:reveal_stormwatch",
+      "on": "enter",
+      "caption": "Stormwatch",
+      "caption_fr": "Guette-Orage",
+      "steps": [
+        {
+          "do": [
+            "shot:reveal_stormwatch",
+            "cam:hero",
+            "flag:reveal_stormwatch"
+          ]
+        }
+      ]
     }
   ],
   "life": {
