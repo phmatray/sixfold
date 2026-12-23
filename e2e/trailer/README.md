@@ -20,7 +20,7 @@ Shots run in that section order. The end card is `close` in the storyboard, not 
 
 ## Pipeline
 
-1. **Takes**: `by: "trailer"` takes are recorded by `e2e/trailer/record.mjs`; `by: "life-clips"` takes by `e2e/life-clips.mjs`.
+1. **Takes**: `by: "trailer"` takes are recorded by `e2e/trailer/record.mjs` (a later step); `by: "life-clips"` takes by `e2e/life-clips.mjs`.
 2. **Audio**: the music and sound-effect cues in the storyboard are mixed onto the takes.
 3. **Remotion**: the cut is assembled from the storyboard.
 4. **QA**: the storyboard test and the output's length and caption checks.
