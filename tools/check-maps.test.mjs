@@ -493,7 +493,7 @@ test("#116: a sound needs a secret, a tile on the map, sfx hum and a radius of 1
 // pitch 35-65 degrees and fov 30-55 at every keyframe.
 const shotWorld = (id, shot, file) => {
   const dir = world((m) => {
-    m.vale.scripts = [{ id, if: "true", on: "enter", steps: [{ do: [`shot:${shot}`] }] }];
+    m.vale.scripts = [{ id, if: "true", on: "enter", ...(id.startsWith("reveal_") && { caption: "Vale", caption_fr: "Val" }), steps: [{ do: [`shot:${shot}`] }] }];
   });
   if (file) {
     mkdirSync(join(dir, "shots"));
@@ -509,6 +509,8 @@ const theatre = (shot, length, frames) => {
 };
 // camera 5 up and 5 back from its target: pitch 45 degrees
 const ok = { t: 0, x: 0, y: 5, z: 5, tx: 0, ty: 0, tz: 0, fov: 40 };
+// ...and aimed at Vale's tree
+const aimed = { ...ok, x: 4.5, z: 9.5, tx: 4.5, tz: 4.5 };
 const shotFails = (dir, re) => {
   const r = run(dir, "--strict");
   assert.notEqual(r.code, 0, r.out);
@@ -519,8 +521,20 @@ test("#255: a shot cue with no file fails", () => shotFails(shotWorld("scene", "
 test("#255: a shot name outside a-z, 0-9 and _ fails", () => shotFails(shotWorld("scene", "../maps/vale"), /is shot:<name> of a-z, 0-9 and _/));
 test("#255: a 5 s shot in a reveal_ script fails; 3.5 s passes, and so does 5 s elsewhere", () => {
   shotFails(shotWorld("reveal_x", "s", theatre("s", 5, [ok])), /a reveal shot lasts at most 4 s/);
-  passes(shotWorld("reveal_x", "s", theatre("s", 3.5, [ok])));
+  passes(shotWorld("reveal_x", "s", theatre("s", 3.5, [aimed])));
   passes(shotWorld("scene", "s", theatre("s", 5, [ok])));
+});
+test("#381: a reveal shot aimed 10 tiles from the landmark fails; aimed at it passes; a plain shot may aim anywhere", () => {
+  shotFails(shotWorld("reveal_x", "s", theatre("s", 3.5, [{ ...aimed, x: 14.5, tx: 14.5 }])), /never looks at a landmark/);
+  passes(shotWorld("reveal_x", "s", theatre("s", 3.5, [aimed])));
+  passes(shotWorld("scene", "s", theatre("s", 3.5, [{ ...aimed, x: 14.5, tx: 14.5 }])));
+});
+test("#381: a reveal shot with no caption fails", () => {
+  const dir = shotWorld("reveal_x", "s", theatre("s", 3.5, [aimed]));
+  const f = join(dir, "maps", "vale.json"), m = JSON.parse(readFileSync(f, "utf8"));
+  delete m.scripts[0].caption;
+  writeFileSync(f, JSON.stringify(m));
+  shotFails(dir, /a reveal shot names its place/);
 });
 test("#255: a keyframe pitched straight down, or with fov 70, fails", () => {
   shotFails(shotWorld("scene", "s", theatre("s", 3, [ok, { ...ok, t: 2, z: 0 }])), /pitches 90 degrees at 2 s/);

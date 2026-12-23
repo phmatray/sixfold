@@ -82,6 +82,26 @@ test("the first entry to Cinderwick plays the reveal shot, hands back with no ju
   expect((await log(page)).some((c) => c.shot)).toBe(false);
 });
 
+// The places that reveal themselves on the first entry (#123): map, a tile to warp to, the name on the caption.
+const REVEALS: [map: string, x: number, z: number, name: string][] = [["cinderwick", 25, 30, "Cinderwick"]];
+for (const [map, x, z, name] of REVEALS)
+  test(`the first entry to ${map} reveals it under its name, once`, async ({ page }) => {
+    await intoWorld(page);
+    await warpTo(page, map, x, z);
+    await expect(page.locator(".scene-caption")).toHaveText(name, { timeout: 90_000 });
+    const flag = async () => (await readSave(page)).progress?.[0]?.split(",").includes(`f:reveal_${map}`);
+    await expect.poll(flag, { timeout: 90_000 }).toBe(true);
+    // Reduced motion (the suite's default): one held framing, no pan.
+    expect(new Set((await log(page)).filter((c) => c.shot).map((c) => c.pitch.toFixed(1))).size).toBeLessThanOrEqual(1);
+    await warpTo(page, "overworld", 22, 17);
+    await expect.poll(async () => (await stats(page)).area).toBe("overworld");
+    await page.evaluate(() => ((window as any).__cam.length = 0));
+    await warpTo(page, map, x, z);
+    await expect.poll(async () => (await stats(page)).area).toBe(map);
+    await page.waitForTimeout(1500);
+    expect((await log(page)).some((c) => c.shot)).toBe(false);
+  });
+
 test("Escape during the shot ends the scene with the camera back on the hero", async ({ page }) => {
   await intoWorld(page);
   await withMotion(page);

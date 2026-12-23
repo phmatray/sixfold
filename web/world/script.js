@@ -48,7 +48,7 @@ export function scenes(env) {
     // `hold_music`: the scene's music outlasts it, until the next map tunes (#177: the sealed door's
     // bells keep Sable's theme through the door, never the hall's track for a moment).
     leaves = !!s.hold_music;
-    caption = s.caption ? [s.caption, s.caption_fr ?? s.caption] : null; // said as the stone wakes (a reveal's, #155)
+    caption = s.caption ? [s.caption, s.caption_fr ?? s.caption] : null; // said at the first shot or stone wake (#123, #155)
     w.path = [];
     // Each `say` carries its speaker's name (the hero's own lines have none).
     // Someone not out (Sable behind the sealed door, #154) still speaks under their own name.
@@ -102,6 +102,7 @@ export function scenes(env) {
       if (a) a.face = toward(a, c.face);
       me.done();
     } else if (c.shot !== undefined) {
+      if (caption) env.caption(...caption), (caption = null);
       me.shot = env.shot(c.shot);
       me.shot.done.then(me.done); // update() leaves a shot to report itself
     } else if (c.cam !== undefined) {
