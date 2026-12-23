@@ -835,7 +835,7 @@ pub static CARDS: &[CardDef] = &[
     }),
     creature("Shalepup", Common, Creature {
         stage: Stage::Basic, evolves_from: None, hp: 50, color: Fighting,
-        weakness: Some(Grass), resistance: None, retreat_cost: 1,
+        weakness: Some(Grass), resistance: Some(Lightning), retreat_cost: 1,
         attacks: &[
             atk("Gravel Kick", "Flip a coin. If heads, this attack does 10 more damage.",
                 &[Fighting], 10, &[AddPerHeads { coins: 1, per: 10 }]),
@@ -887,7 +887,7 @@ pub static CARDS: &[CardDef] = &[
     }),
     creature("Dozel", Common, Creature {
         stage: Stage::Basic, evolves_from: None, hp: 60, color: Psychic,
-        weakness: Some(Psychic), resistance: None, retreat_cost: 2,
+        weakness: Some(Psychic), resistance: Some(Fighting), retreat_cost: 2,
         attacks: &[
             atk("Drowse Gaze", "Flip a coin. If heads, the defending Hexon is now Asleep.",
                 &[Psychic], 10, &[Inflict { status: Status::Asleep, coin: true }]),
@@ -953,7 +953,7 @@ pub static CARDS: &[CardDef] = &[
     // ----- Colorless: utility, draw, switching -----
     creature("Burrowbit", Common, Creature {
         stage: Stage::Basic, evolves_from: None, hp: 50, color: Colorless,
-        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        weakness: Some(Fighting), resistance: Some(Grass), retreat_cost: 1,
         attacks: &[
             atk("Rummage", "Draw a card.", &[Colorless], 10, &[Draw(1)]),
             atk("Bowl Over", "", &[Colorless, Colorless], 20, &[]),
@@ -1006,7 +1006,7 @@ pub static CARDS: &[CardDef] = &[
     }),
     creature("Echopup", Uncommon, Creature {
         stage: Stage::Basic, evolves_from: None, hp: 50, color: Colorless,
-        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        weakness: Some(Fighting), resistance: Some(Psychic), retreat_cost: 1,
         attacks: &[
             atk("Yip", "", &[Colorless], 10, &[]),
             atk("Echo Back", "Choose 1 of the defending Hexon's attacks and use it as this attack.",
@@ -1026,7 +1026,7 @@ pub static CARDS: &[CardDef] = &[
     }),
     creature("Pocketmouse", Common, Creature {
         stage: Stage::Basic, evolves_from: None, hp: 40, color: Colorless,
-        weakness: Some(Fighting), resistance: None, retreat_cost: 0,
+        weakness: Some(Fighting), resistance: Some(Psychic), retreat_cost: 0,
         attacks: &[atk("Crumb Nip", "", &[Colorless], 10, &[])],
         power: Some(Power {
             name: "Scurry",
@@ -1093,7 +1093,7 @@ pub static CARDS: &[CardDef] = &[
     }),
     creature("Kilnfox", Rare, Creature {
         stage: Stage::Basic, evolves_from: None, hp: 60, color: Fire,
-        weakness: Some(Water), resistance: None, retreat_cost: 1,
+        weakness: Some(Water), resistance: Some(Fire), retreat_cost: 1,
         attacks: &[
             atk("Stoke", "Search your deck for an Ember energy card and attach it to this Hexon, then shuffle your deck.",
                 &[Fire], 10, &[AttachFromDeck(Fire)]),
@@ -1425,7 +1425,10 @@ pub mod budget {
                 match shield {
                     Shield::PreventDamage | Shield::PreventAll => 30,
                     Shield::Reduce(x) => i32::from(*x) / 2,
-                    _ => 15,
+                    // Zeroes every hit under the threshold: most attacks, so close to PreventDamage.
+                    Shield::PreventBelow(_) => 30,
+                    Shield::Halve => 20,
+                    Shield::CounterKo => 15,
                 },
                 *c,
             ),
@@ -1456,7 +1459,18 @@ pub mod budget {
             Draw(n) => 10 * i32::from(*n),
             Search(_) | Recover(_) => 15,
             CopyAttack => 30,
-            _ => 0,
+            // Recolours the holder: a utility, close to free.
+            SetOwnColor(_) => 5,
+            // Gear: +10 stays attached to the own Active.
+            AttachPlus10 => 10,
+            // Gear: −20 on a creature the player picks: a drawback for its target.
+            AttachMinus20 => 20,
+            // The defender goes back a stage and the top card goes to hand: a tempo tech.
+            Devolve => 15,
+            // A Stage 2 goes straight onto a settled Basic: a fast-evolve engine.
+            StageSkip => 20,
+            // Discards the whole hand: a drawback for whoever plays it.
+            DiscardHand => -20,
         }
     }
 
@@ -1466,6 +1480,16 @@ pub mod budget {
             PowerKind::FreeAttach(_) => 30,
             PowerKind::RetreatReducer | PowerKind::StatusImmune => 10,
             PowerKind::Retaliate => 15,
+            // Stops every other Power, both sides': a tech, worth less than a lock.
+            PowerKind::Blocker => 15,
+            // Nobody evolves while it is in play.
+            PowerKind::EvolutionLock => 25,
+            // Prevents any hit of at least this much: half its threshold.
+            PowerKind::PreventAtLeast(n) => i32::from(*n) / 2,
+            PowerKind::HalveDamage => 25,
+            PowerKind::ShieldFromEvolved => 30,
+            // A coin: half of the damage it blocks, on average.
+            PowerKind::CoinPrevention => 15,
             PowerKind::OnPlay(effects) => effects.iter().map(effect_value).sum(),
             // Used every turn: worth about two uses, less if it must wait a turn.
             PowerKind::Activated {
@@ -1480,7 +1504,6 @@ pub mod budget {
                     v
                 }
             }
-            _ => 20,
         }
     }
 
@@ -1633,5 +1656,113 @@ pub mod budget {
             }
         }
         assert!(off.is_empty(), "off budget:\n{}", off.join("\n"));
+    }
+
+    /// The budget's score of a plain Basic Hexon carrying `kind` as its Power.
+    #[cfg(test)]
+    fn with_power(kind: PowerKind) -> Score {
+        const JAB: &[Attack] = &[Attack {
+            name: "Jab",
+            text: "",
+            cost: &[crate::card::Color::Fire],
+            damage: 10,
+            effects: &[],
+        }];
+        score(&Creature {
+            stage: Stage::Basic,
+            evolves_from: None,
+            hp: 50,
+            color: crate::card::Color::Fire,
+            weakness: None,
+            resistance: None,
+            retreat_cost: 1,
+            attacks: JAB,
+            power: Some(Power {
+                name: "Test",
+                text: "",
+                kind,
+            }),
+        })
+    }
+
+    /// Every dormant hook has its own price, none falls through to the catch-all 20.
+    #[cfg(test)]
+    #[test]
+    fn dormant_hooks_are_priced() {
+        assert_eq!(with_power(PowerKind::Blocker).power, 15);
+        assert_eq!(with_power(PowerKind::EvolutionLock).power, 25);
+        assert_eq!(with_power(PowerKind::PreventAtLeast(40)).power, 20);
+        assert_eq!(with_power(PowerKind::PreventAtLeast(60)).power, 30);
+        assert_eq!(with_power(PowerKind::HalveDamage).power, 25);
+        assert_eq!(with_power(PowerKind::ShieldFromEvolved).power, 30);
+        assert_eq!(with_power(PowerKind::CoinPrevention).power, 15);
+        let protect = |shield| Effect::Protect {
+            shield,
+            coin: false,
+        };
+        assert_eq!(effect_value(&protect(Shield::Halve)), 20);
+        assert_eq!(effect_value(&protect(Shield::PreventBelow(40))), 30);
+        assert_eq!(effect_value(&protect(Shield::CounterKo)), 15);
+        assert_eq!(
+            effect_value(&Effect::SetOwnColor(crate::card::Color::Fire)),
+            5
+        );
+        assert_eq!(effect_value(&Effect::IgnoreWeaknessResistance), 5);
+        assert_eq!(
+            effect_value(&Effect::OwnResistance(crate::card::Color::Fire)),
+            10
+        );
+    }
+}
+
+#[cfg(test)]
+mod resistance_tests {
+    use super::*;
+
+    /// Resistances are common enough to matter (15 to 25% of the Hexons), not on every card.
+    #[test]
+    fn resistance_share_in_band() {
+        let creatures: Vec<_> = CARDS.iter().filter_map(|c| c.creature()).collect();
+        let with = creatures
+            .iter()
+            .filter(|cr| cr.resistance.is_some())
+            .count();
+        let share = with * 100 / creatures.len();
+        assert!(
+            (15..=25).contains(&share),
+            "resistance share {share}% ({with} of {})",
+            creatures.len()
+        );
+    }
+
+    /// The six errata, by name: the share test counts them but cannot tell which card got one.
+    #[test]
+    fn errata_resistances_are_pinned() {
+        use crate::card::Color::*;
+        let errata = [
+            ("Shalepup", Lightning),
+            ("Burrowbit", Grass),
+            ("Kilnfox", Fire),
+            ("Echopup", Psychic),
+            ("Pocketmouse", Psychic),
+            ("Dozel", Fighting),
+        ];
+        for (name, res) in errata {
+            let c = CARDS.iter().find(|c| c.name == name).unwrap();
+            assert_eq!(c.creature().unwrap().resistance, Some(res), "{name}");
+        }
+    }
+
+    /// A Hexon never resists its own weakness: that pairing would cancel its one vulnerability.
+    #[test]
+    fn no_resistance_to_own_weakness() {
+        for c in CARDS {
+            let Some(cr) = c.creature() else { continue };
+            assert!(
+                cr.resistance.is_none() || cr.resistance != cr.weakness,
+                "{} resists its own weakness",
+                c.name
+            );
+        }
     }
 }
