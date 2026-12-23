@@ -19,21 +19,33 @@ export function concatList(stamps, names) {
   return list.join("\n");
 }
 
+// The default ffmpeg runner; a test passes its own through `run`.
+const ffmpeg = (args) => execFileSync("ffmpeg", args);
+
 // Records `seconds` of `page` into `out` (an .mp4) and returns the achieved-fps summary line.
-export async function record(ctx, page, seconds, out, { width = 1920, height = 1080, crf = 17 } = {}) {
+export async function record(ctx, page, seconds, out, { width = 1920, height = 1080, crf = 17, run = ffmpeg, exit = process.exit } = {}) {
   const cdp = await ctx.newCDPSession(page);
-  const dir = mkdtempSync(join(tmpdir(), "screencast-"));
+  let dir;
   const stamps = [];
   let stopped = false;
-  cdp.on("Page.screencastFrame", (f) => {
-    if (!stopped) {
-      const i = stamps.length;
-      stamps.push(f.metadata.timestamp);
-      writeFileSync(join(dir, i + ".jpg"), Buffer.from(f.data, "base64"));
-    }
-    cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
-  });
+  // Ctrl-C skips the finally below, so the handler removes the frames itself before exiting.
+  const onInt = () => {
+    if (dir) rmSync(dir, { recursive: true, force: true });
+    exit(130);
+  };
+  process.once("SIGINT", onInt);
   try {
+    dir = mkdtempSync(join(tmpdir(), "screencast-"));
+    cdp.on("Page.screencastFrame", (f) => {
+      if (!stopped) {
+        // A frame that fails to write is skipped, stamp and all, so the concat list matches the disk.
+        try {
+          writeFileSync(join(dir, stamps.length + ".jpg"), Buffer.from(f.data, "base64"));
+          stamps.push(f.metadata.timestamp);
+        } catch {}
+      }
+      cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
+    });
     try {
       await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: width, maxHeight: height, everyNthFrame: 1 });
       await page.waitForTimeout(seconds * 1000);
@@ -44,10 +56,18 @@ export async function record(ctx, page, seconds, out, { width = 1920, height = 1
     }
     const names = stamps.map((_, i) => i + ".jpg");
     writeFileSync(join(dir, "list.txt"), concatList(stamps, names));
-    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", join(dir, "list.txt"), "-vf", "fps=60,format=yuv420p", "-c:v", "libx264", "-crf", String(crf), "-preset", "medium", "-r", "60", "-movflags", "+faststart", out]);
+    try {
+      run(["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", join(dir, "list.txt"), "-vf", "fps=60,format=yuv420p", "-c:v", "libx264", "-crf", String(crf), "-preset", "medium", "-r", "60", "-movflags", "+faststart", out]);
+    } catch (e) {
+      rmSync(out, { force: true }); // a truncated clip must not pass for a finished one
+      throw e;
+    }
     const span = stamps.at(-1) - stamps[0];
+    if (span <= 0) return `${stamps.length} real frames over a zero span (fps not measurable)`;
     return `${stamps.length} real frames over ${span.toFixed(1)} s = ${(stamps.length / span).toFixed(0)} fps drawn`;
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    process.off("SIGINT", onInt);
+    await cdp.detach().catch(() => {}); // when mkdtemp throws, the inner finally above never ran
+    if (dir) rmSync(dir, { recursive: true, force: true });
   }
 }

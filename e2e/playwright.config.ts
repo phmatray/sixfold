@@ -8,7 +8,9 @@ const PORT = Number(process.env.PW_PORT ?? 4173);
 
 export default defineConfig({
   testDir: ".",
-  // The trailer's storyboard test is a node:test file for the unit-test line, not a Playwright spec.
+  // Only the specs: the *.test.mjs files are node:test files for the unit-test line, and Playwright
+  // loading one would run its cases (and their emitted SIGINT) inside the Playwright process.
+  testMatch: "*.spec.ts",
   testIgnore: ["trailer/**"],
   timeout: 180_000,
   expect: { timeout: 15_000 },
