@@ -62,7 +62,7 @@ export async function record(ctx, page, seconds, out, { width = 1920, height = 1
     const names = stamps.map((_, i) => i + ".jpg");
     writeFileSync(join(dir, "list.txt"), concatList(stamps, names));
     // Chrome sends no frame while the page is still, so a calm tail is held by tpad: the clip is `seconds` long.
-    const hold = Math.max(0, t0 + seconds - stamps.at(-1) - 1 / 60).toFixed(3);
+    const hold = Math.max(0, seconds - (stamps.at(-1) - stamps[0]) - 1 / 60).toFixed(3);
     try {
       run(["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", join(dir, "list.txt"), "-vf", `scale=${width}:${height}:flags=lanczos,fps=60,tpad=stop_mode=clone:stop_duration=${hold},format=yuv420p`, "-c:v", "libx264", "-crf", String(crf), "-preset", "medium", "-r", "60", "-movflags", "+faststart", out]);
     } catch (e) {

@@ -152,5 +152,5 @@ test("record scales to the asked size and holds the last frame to the take's len
   const { ctx, page } = fakeCapture([{ data: jpg, t: now + 0.1 }, { data: jpg, t: now + 0.2 }]);
   let vf;
   await record(ctx, page, 5, "unused.mp4", { width: 640, height: 360, run: (a) => (vf = a[a.indexOf("-vf") + 1]) });
-  assert.match(vf, /^scale=640:360:flags=lanczos,fps=60,tpad=stop_mode=clone:stop_duration=4\.[67]\d\d,/);
+  assert.match(vf, /^scale=640:360:flags=lanczos,fps=60,tpad=stop_mode=clone:stop_duration=4\.8\d\d,/);
 });

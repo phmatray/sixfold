@@ -36,10 +36,10 @@ for (const [name, take] of Object.entries(TAKES)) {
     await page.goto(URL_);
     await page.addStyleTag({ content: "*{cursor:none!important}" });
     await take.setup(page);
-    const [summary] = await Promise.all([
-      record(ctx, page, take.seconds, OUT + name + ".mp4", { width: 1920 * SCALE, height: 1080 * SCALE }),
-      take.play(page),
-    ]);
+    const rec = record(ctx, page, take.seconds, OUT + name + ".mp4", { width: 1920 * SCALE, height: 1080 * SCALE });
+    // A play that throws must not leave the recording rejecting unobserved.
+    await take.play(page).catch((e) => { rec.catch(() => {}); throw e; });
+    const summary = await rec;
     console.log(`ok   ${name} ${summary}`);
   } catch (e) {
     console.log(`FAIL ${name} ${String(e.message ?? e).split("\n")[0]}`);
