@@ -34,10 +34,10 @@ impl Game {
             self.redeal(0, ev);
             self.redeal(1, ev);
             if !self.players[0].has_basic_in_hand() && !self.players[1].has_basic_in_hand() {
-                for p in 0..2 {
+                for (p, pl) in self.players.iter().enumerate() {
                     ev.push(Event::Mulligan {
                         player: p,
-                        hand: self.players[p].hand.clone(),
+                        hand: pl.hand.clone(),
                     });
                 }
                 ev.push(Event::SetupRestarted);
@@ -97,8 +97,7 @@ impl Game {
     /// first. R-SETUP-06: then one coin; heads, player 0 (the flipper) starts.
     pub(crate) fn set_prizes_and_flip(&mut self, ev: &mut Vec<Event>) {
         let n = self.prize_count;
-        for p in 0..2 {
-            let pl = &mut self.players[p];
+        for (p, pl) in self.players.iter_mut().enumerate() {
             pl.prizes = (0..n).map(|_| pl.deck.pop()).collect();
             ev.push(Event::PrizesSet {
                 player: p,
@@ -160,9 +159,9 @@ mod tests {
     #[test]
     fn setup_draws_seven_cards_each_player() {
         let g = Game::new([deck(), deck()], 1, Config::default()).unwrap();
-        for p in 0..2 {
-            assert_eq!(g.players[p].hand.len(), 7);
-            assert_eq!(g.players[p].deck.len(), 53);
+        for pl in &g.players {
+            assert_eq!(pl.hand.len(), 7);
+            assert_eq!(pl.deck.len(), 53);
         }
         assert_eq!(g.prompt.as_ref().unwrap().kind, PromptKind::ChooseActive);
         assert_eq!(g.prompt.as_ref().unwrap().player, 0);
@@ -187,9 +186,9 @@ mod tests {
         let g = find_seed([one_basic_deck(), one_basic_deck()], |g| {
             g.log.contains(&Event::SetupRestarted)
         });
-        for p in 0..2 {
-            assert!(g.players[p].hand.contains(&MOSSLING));
-            assert_eq!(g.players[p].hand.len(), 7);
+        for pl in &g.players {
+            assert!(pl.hand.contains(&MOSSLING));
+            assert_eq!(pl.hand.len(), 7);
         }
     }
 

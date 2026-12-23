@@ -290,8 +290,8 @@ mod tests {
         }
         set_hand(&mut g, 0, &[HUSHMOTH]);
         ok(&mut g, Action::PlayBasic(0));
-        for p in 0..2 {
-            assert_eq!(g.players[p].active.as_ref().unwrap().color_override, None);
+        for pl in &g.players {
+            assert_eq!(pl.active.as_ref().unwrap().color_override, None);
         }
     }
 
