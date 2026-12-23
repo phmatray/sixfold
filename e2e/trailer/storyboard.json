@@ -1,0 +1,47 @@
+{
+  "fps": 60,
+  "seconds": 60,
+  "takes": [
+    { "name": "meadow-routines", "by": "trailer" },
+    { "name": "fernhollow-rabbits-leaves", "by": "life-clips" },
+    { "name": "gullhaven-boat-docking", "by": "life-clips" },
+    { "name": "cinderwick-lizards-embers", "by": "life-clips" },
+    { "name": "duel", "by": "trailer" },
+    { "name": "booster-reveal", "by": "trailer" },
+    { "name": "binder", "by": "trailer" },
+    { "name": "inn-upstairs", "by": "trailer" },
+    { "name": "keeper-entrance", "by": "trailer" },
+    { "name": "warden-entrance", "by": "trailer" },
+    { "name": "title-menu", "by": "trailer" }
+  ],
+  "shots": [
+    { "take": "meadow-routines", "from": 0, "seconds": 4, "section": "hook", "caption": "Sixfold Meadow wakes up" },
+    { "take": "fernhollow-rabbits-leaves", "from": 0, "seconds": 2.5, "section": "hook" },
+    { "take": "gullhaven-boat-docking", "from": 3, "seconds": 2.5, "section": "hook" },
+    { "take": "cinderwick-lizards-embers", "from": 0, "seconds": 2, "section": "hook", "caption": "Six regions, all alive" },
+    { "take": "duel", "from": 2, "seconds": 5, "section": "core", "caption": "Build a deck. Duel." },
+    { "take": "duel", "from": 20, "seconds": 3, "section": "core" },
+    { "take": "duel", "from": 30, "seconds": 3, "section": "core", "caption": "Knock them out" },
+    { "take": "duel", "from": 36, "seconds": 3, "section": "core", "caption": "Every prize counts" },
+    { "take": "booster-reveal", "from": 0, "seconds": 5, "section": "collection", "caption": "Tear open a booster" },
+    { "take": "binder", "from": 0, "seconds": 3, "section": "collection", "caption": "Fill your binder" },
+    { "take": "inn-upstairs", "from": 0, "seconds": 3.5, "section": "journey", "caption": "Rest at the inn" },
+    { "take": "keeper-entrance", "from": 0, "seconds": 4.5, "section": "journey", "caption": "Earn six seals" },
+    { "take": "warden-entrance", "from": 0, "seconds": 4.5, "section": "journey", "caption": "Then face the Warden" },
+    { "take": "title-menu", "from": 0, "seconds": 5.5, "section": "close" }
+  ],
+  "close": { "title": "Sixfold", "badge": "Beta", "where": "phmatray.github.io/sixfold", "studio": "Atypical Play", "seconds": 9 },
+  "music": [
+    { "track": "title", "at": 0 },
+    { "track": "duel", "at": 11 },
+    { "track": "title", "at": 45.5 }
+  ],
+  "sfx": [
+    { "name": "ko", "at": 19.5 },
+    { "name": "fly", "at": 22.5 },
+    { "name": "flip", "at": 25.5 },
+    { "name": "rare", "at": 28 },
+    { "name": "seal", "at": 38 },
+    { "name": "sting", "at": 51 }
+  ]
+}
