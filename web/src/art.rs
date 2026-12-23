@@ -78,10 +78,24 @@ pub(crate) fn glyph_path(c: Color) -> &'static str {
 
 /// A standalone icon for a colour.
 pub fn glyph_svg(c: Color) -> String {
+    path_svg(glyph_path(c))
+}
+
+fn path_svg(d: &str) -> String {
     format!(
-        r#"<svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path fill-rule="evenodd" d="{}"/></svg>"#,
-        glyph_path(c)
+        r#"<svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path fill-rule="evenodd" d="{d}"/></svg>"#
     )
+}
+
+/// The frame badge's icon: a special energy shows its own mark, not the
+/// Colorless glyph its frame colour falls back to (#428).
+pub fn badge_svg(def: &CardDef) -> Option<String> {
+    if let CardKind::Energy(e) = &def.kind {
+        if let Some(d) = special_path(*e) {
+            return Some(path_svg(d));
+        }
+    }
+    card_color(def).map(glyph_svg)
 }
 
 /// Tiny deterministic sequence (splitmix64) seeded from the card name.
