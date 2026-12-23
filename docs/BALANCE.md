@@ -662,3 +662,56 @@ decision, so a Normal tie-break that draws from the RNG can add a few departures
 and the two `candidates()` cuts were tuned on this mirror's fixed seeds, so they are a measured
 improvement (182 to 185 of 300 overall, Dream Veil 22 to 26), not a proven one. If the mirrors slip
 again, rerun `hard_deviations_dream_veil` before touching the constants.
+
+## Set 2: priced dormant mechanics (#130)
+
+Until now every dormant Power fell through to a flat 20 and the effects in `Shield::PreventBelow`,
+`Shield::Halve`, `SetOwnColor` scored 0 or 15 without a reason. The budget now prices each variant on
+the same damage-equivalent scale as the attack curve:
+
+| Hook | Price | Reason |
+|---|---|---|
+| `Blocker` | 15 | stops every other Power on both sides: a tech |
+| `EvolutionLock` | 25 | nobody evolves while it is in play |
+| `PreventAtLeast(n)` | n / 2 | prevents any hit of n or more: half its threshold (40 → 20, 60 → 30) |
+| `HalveDamage` | 25 | every hit halved on the holder, always on |
+| `ShieldFromEvolved` | 30 | all effects of evolved attackers prevented: strongest wall |
+| `CoinPrevention` | 15 | half the damage it blocks on average |
+| `Shield::PreventBelow(n)` | 30 | zeroes every hit under n, most attacks: close to `PreventDamage` |
+| `Shield::Halve` | 20 | halves an attack, as `HalveDamage` does, but only once |
+| `Shield::CounterKo` | 15 | the attacker goes down with the holder: a deterrent |
+| `SetOwnColor` | 5 | recolours the holder: a utility, close to free |
+| `AttachPlus10` | 10 | Gear: +10 stays on the own Active |
+| `AttachMinus20` | 20 | Gear: −20 on a creature the player picks: a drawback for its target |
+| `Devolve` | 15 | the defender goes back a stage and gives up its top card: a tempo tech |
+| `StageSkip` | 20 | a Stage 2 goes straight onto a settled Basic: a fast-evolve engine |
+| `DiscardHand` | −20 | discards the whole hand: a drawback for whoever plays it |
+
+`OwnResistance` (10) and `IgnoreWeaknessResistance` (5) already had prices and are unchanged. Every
+`Effect` and `PowerKind` variant now has an explicit arm, so a new one fails to compile until priced.
+
+The AI values the same shields on its own per-turn scale (`engine/src/ai.rs`: `Halve` 25, `CounterKo`
+20), so it can rate a shield above this budget does. The budget prices a card; the AI prices a turn.
+`dormant_hooks_are_priced` in `engine/src/set.rs` pins each value, on a fixture Hexon through `score`, so a later edit has to change the
+table and the test together.
+
+### Resistance errata (#130)
+
+Resistances sat at 9 of 78 Hexons (11%). The band is now 15 to 25%, and six more got one, each a
+resistance that fits the card's grain and never its own weakness (`no_resistance_to_own_weakness`):
+
+| Hexon | Weakness | Resistance | Reason |
+|---|---|---|---|
+| Shalepup | Grass | Lightning | a rock pup shrugs off a shock |
+| Burrowbit | Fighting | Grass | a burrowing creature sits in the roots |
+| Kilnfox | Water | Fire | a kiln-born fox shrugs off heat |
+| Echopup | Fighting | Psychic | a pup that hears the echo of a blow before it lands |
+| Pocketmouse | Fighting | Psychic | a small quick mouse dodges what it senses coming |
+| Dozel | Psychic | Fighting | a sleepy Psychic creature resists a blunt blow |
+
+Kelpup and Puddock were first picked, but both sit in Marlo's campaign deck (four copies each). Their
+resistance moved that duel's rate from 45% to 47%, past the slope test's 30-point step, so they went to
+Hexons no campaign deck plays. `rivals_rise_gently_against_the_starter` now reads the same rates as before.
+
+Each stays inside the budget (`every_creature_is_within_its_budget`: the +10 for a resistance is
+within every card's ceiling). `deck_sweep` still wins 42 to 58% for every prebuilt.
