@@ -150,16 +150,40 @@ pub fn is_promo(id: CardId) -> bool {
     PROMOS.contains(&id)
 }
 
-/// A Holo Rare: a Rare Hexon (all 12 are Awaken 2s) found in a pack's
-/// upgraded Rare slot (see `sixfold_meta::booster`). Promos are not.
+/// A Holo Rare: a Rare Hexon, of any stage (the 12 Awaken 2s today; Rare
+/// Basics from Crossroads on), found in a pack's upgraded Rare slot (see
+/// `sixfold_meta::booster`). Promos are not.
 pub fn is_holo(id: CardId) -> bool {
-    let c = &CARDS[id.0 as usize];
+    let c = crate::card::card(id);
     c.rarity == Rare && matches!(c.kind, CardKind::Creature(_)) && !is_promo(id)
 }
 
 /// Every card id in the set, in registry order (for card lists in the UI).
 pub fn ids() -> impl Iterator<Item = CardId> {
     (0..CARDS.len() as u16).map(CardId)
+}
+
+/// A set of cards. Card ids are append-only save positions, so a set is a
+/// contiguous run of ids starting at its entry in [`SET_STARTS`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SetId {
+    Base,
+}
+
+const SET_STARTS: &[(SetId, u16)] = &[(SetId::Base, 0)];
+
+/// The set a card belongs to. An id past the last start belongs to the last set.
+pub fn set_of(id: CardId) -> SetId {
+    SET_STARTS
+        .iter()
+        .take_while(|(_, start)| *start <= id.0)
+        .last()
+        .map_or(SET_STARTS[0].0, |(set, _)| *set)
+}
+
+/// Every card id in one set, in registry order.
+pub fn ids_in(set: SetId) -> impl Iterator<Item = CardId> {
+    ids().filter(move |&id| set_of(id) == set)
 }
 
 /// The basic energy card of a colour (`None` for Colorless).
@@ -1764,5 +1788,25 @@ mod resistance_tests {
                 c.name
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod set_mark_tests {
+    use super::*;
+
+    #[test]
+    fn every_card_is_in_the_base_set() {
+        assert!(ids().all(|id| set_of(id) == SetId::Base));
+    }
+
+    #[test]
+    fn set_starts_are_strictly_increasing() {
+        assert!(SET_STARTS.windows(2).all(|w| w[0].1 < w[1].1));
+    }
+
+    #[test]
+    fn base_set_holds_every_card() {
+        assert_eq!(ids_in(SetId::Base).count(), CARDS.len());
     }
 }

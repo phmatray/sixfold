@@ -2,8 +2,8 @@
 //! seed. The design and its odds are in `docs/BOOSTERS.md`.
 //!
 //! A pack is 6 Commons, 3 Uncommons and a Rare slot, in that (reveal)
-//! order, all distinct. The Rare slot holds a Holo Rare (an Awaken 2
-//! Hexon, [`is_holo`]) at the odds of [`HOLO_ODDS`]; otherwise a Rare Gear
+//! order, all distinct. The Rare slot holds a Holo Rare (a Rare Hexon,
+//! [`is_holo`], of any stage) at the odds of [`HOLO_ODDS`]; otherwise a Rare Gear
 //! or the special energy. A themed pack fills each Common and Uncommon slot from its own
 //! types, Gear cards and Colorless Hexons, or the other types, by
 //! [`SHARES`], and its Holo Rares are its own types; the Wild pack draws
@@ -147,8 +147,17 @@ impl Booster {
     /// The cards one slot draws from, by group, in id order: `Rare` with
     /// `holo` for the upgraded Rare slot.
     pub fn pool(&self, rarity: Rarity, holo: bool) -> Groups {
+        self.pool_of(
+            &sixfold_engine::set::ids().collect::<Vec<_>>(),
+            rarity,
+            holo,
+        )
+    }
+
+    /// [`pool`](Self::pool) over the given cards, so a test can add one.
+    fn pool_of(&self, cards: &[CardId], rarity: Rarity, holo: bool) -> Groups {
         let mut g = Groups::default();
-        for id in sixfold_engine::set::ids().filter(|&id| {
+        for &id in cards.iter().filter(|&&id| {
             card(id).rarity == rarity
                 && self.holds(id)
                 && (rarity != Rarity::Rare || is_holo(id) == holo)
@@ -161,17 +170,22 @@ impl Booster {
     /// Opens a pack: the same seed and collection always give the same
     /// [`PACK_SIZE`] cards. `owned` only steers the Rare slot.
     pub fn open(&self, seed: u64, owned: &Collection) -> Vec<CardId> {
+        self.open_of(&sixfold_engine::set::ids().collect::<Vec<_>>(), seed, owned)
+    }
+
+    /// [`open`](Self::open) drawing from the given cards.
+    fn open_of(&self, cards: &[CardId], seed: u64, owned: &Collection) -> Vec<CardId> {
         let mut rng = Rng::new(seed);
         let mut pack = Vec::with_capacity(PACK_SIZE);
         for (rarity, n) in [(Rarity::Common, COMMONS), (Rarity::Uncommon, UNCOMMONS)] {
-            let pool = self.pool(rarity, false);
+            let pool = self.pool_of(cards, rarity, false);
             for _ in 0..n {
                 let id = draw(&mut rng, &pool, SHARES, &pack);
                 pack.push(id);
             }
         }
         let holo = rng.below(HOLO_ODDS.1) < HOLO_ODDS.0;
-        let mut pool = self.pool(Rarity::Rare, holo);
+        let mut pool = self.pool_of(cards, Rarity::Rare, holo);
         let spare = |id: &CardId| owned.count(*id) < MAX_COPIES;
         if pool.iter().flatten().any(spare) {
             pool.iter_mut().for_each(|g| g.retain(spare));
@@ -276,14 +290,12 @@ mod tests {
         assert!(BOOSTERS.iter().all(|b| !b.holds(FIRE_ENERGY)));
         assert!(sixfold_engine::set::ids()
             .all(|id| WILD_PACK.holds(id) == (!is_promo(id) && !card(id).is_basic_energy())));
-        // Holo Rares are the Awaken 2 Hexons.
+        // Holo Rares are the Rare Hexons: the 12 Awaken 2s in the set today.
         let holos: Vec<CardId> = sixfold_engine::set::ids()
             .filter(|&id| is_holo(id))
             .collect();
         assert_eq!(holos.len(), 12);
-        assert!(holos
-            .iter()
-            .all(|&id| card(id).creature().unwrap().stage == sixfold_engine::Stage::Stage2));
+        assert!(holos.iter().all(|&id| card(id).creature().is_some()));
     }
 
     #[test]
@@ -368,8 +380,27 @@ mod tests {
         }
     }
 
+    /// A Rare Basic Hexon is a Holo: it turns up in the upgraded Rare slot of
+    /// its colour's pack, as a Rare Hexon always does.
+    #[test]
+    fn rare_basic_is_a_holo() {
+        use sixfold_engine::fixtures::CINDERWISP;
+        assert!(is_holo(CINDERWISP));
+        assert!(EMBER_PACK.holds(CINDERWISP) && !TIDE_PACK.holds(CINDERWISP));
+        let cards: Vec<CardId> = sixfold_engine::set::ids().chain([CINDERWISP]).collect();
+        let mut hits = 0;
+        for seed in 0..3000 {
+            let pack = EMBER_PACK.open_of(&cards, seed, &fresh());
+            if pack[PACK_SIZE - 1] == CINDERWISP {
+                hits += 1;
+            }
+        }
+        // Fire is Ember's own type: about 3000 * 3/5 * 1/5 packs.
+        assert!(hits > 200, "Cinderwisp in {hits} of 3000 Ember packs");
+    }
+
     /// Prints the per-card odds and packs-to-complete table of
-    /// `docs/BOOSTERS.md`: `cargo test -p sixfold-engine booster_report -- --ignored --nocapture`.
+    /// `docs/BOOSTERS.md`: `cargo test -p sixfold-meta booster_report -- --ignored --nocapture`.
     #[test]
     #[ignore]
     fn booster_report() {

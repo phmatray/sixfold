@@ -93,6 +93,8 @@ pub const MOTHWING: CardId = id(45);
 pub const PRISMOTH: CardId = id(46);
 pub const SHELLBACK: CardId = id(47);
 pub const VINEKIN: CardId = id(48);
+/// A Rare Basic Hexon: a Holo Rare with no Stage 1 or 2 (Crossroads' kind).
+pub const CINDERWISP: CardId = id(49);
 
 const VINE_POKE: Attack = Attack {
     name: "Vine Poke",
@@ -752,6 +754,17 @@ pub static CARDS: &[CardDef] = &[
         ],
         None,
     ),
+    CardDef {
+        rarity: Rarity::Rare,
+        ..basic(
+            "Cinderwisp",
+            70,
+            Fire,
+            Some(Water),
+            &[atk("Flare", &[Fire], 30, &[])],
+            None,
+        )
+    },
 ];
 
 /// A legal 60-card deck: 12 Basics, a Stage 1/2 line, 4 Gear cards, 39 energy.
