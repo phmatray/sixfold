@@ -1451,6 +1451,7 @@ pub mod budget {
                     Shield::Reduce(x) => i32::from(*x) / 2,
                     // Zeroes every hit under the threshold: most attacks, so close to PreventDamage.
                     Shield::PreventBelow(_) => 30,
+                    // Budget scale; the AI prices these on its own scale (ai.rs AI_HALVE_PRICE).
                     Shield::Halve => 20,
                     Shield::CounterKo => 15,
                 },
