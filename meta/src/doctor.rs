@@ -209,6 +209,10 @@ impl Chart<'_> {
     }
 }
 
+fn from_name(evo: CardId) -> Option<&'static str> {
+    card(evo).creature().and_then(|c| c.evolves_from)
+}
+
 fn swap(out: Option<CardId>, into: Option<CardId>) -> Option<Swap> {
     Some(Swap {
         out: out?,
@@ -291,8 +295,23 @@ pub fn diagnose(deck: &[CardId], owned: &Collection) -> Vec<Advice> {
                 Issue::BrokenLine(evo),
                 swap(Some(evo), into),
             );
-        } else if x.n(evo) > under {
-            say(Severity::Tip, Issue::TopHeavy(evo), swap(Some(evo), into));
+        } else {
+            // A branching line (one Basic, several awakenings) is top-heavy
+            // only when all its awakenings together outnumber the Basic; the
+            // tip names the awakening the deck holds most of.
+            let siblings: Vec<CardId> = evolutions
+                .iter()
+                .copied()
+                .filter(|&e| from_name(e) == from_name(evo))
+                .collect();
+            let heaviest = siblings
+                .iter()
+                .copied()
+                .max_by_key(|&e| (x.n(e), std::cmp::Reverse(e)));
+            let total: usize = siblings.iter().map(|&e| x.n(e)).sum();
+            if total > under && heaviest == Some(evo) {
+                say(Severity::Tip, Issue::TopHeavy(evo), swap(Some(evo), into));
+            }
         }
     }
 
@@ -443,6 +462,37 @@ mod tests {
             .find(|a| a.issue == Issue::TopHeavy(FLARROW))
             .unwrap();
         assert_eq!(t.swap, None);
+    }
+
+    /// A branching line (one Neutral Basic, several awakenings) counts all its
+    /// awakenings against the Basic, not each on its own.
+    #[test]
+    fn a_branching_line_is_top_heavy_by_its_summed_awakenings() {
+        use sixfold_engine::fixtures::*;
+        let mut owned = Collection::new();
+        for id in [CROSSLING, CROSS_FIRE, CROSS_WATER] {
+            owned.add(id, 8);
+        }
+        let deck = |basics: usize, fire: usize, water: usize| {
+            let mut d = vec![CROSSLING; basics];
+            d.extend(vec![CROSS_FIRE; fire]);
+            d.extend(vec![CROSS_WATER; water]);
+            d
+        };
+        // Four Basics under four awakenings (two of each): fine.
+        assert!(!issues(&deck(4, 2, 2), &owned).contains(&Issue::TopHeavy(CROSS_FIRE)));
+        assert!(!issues(&deck(4, 2, 2), &owned).contains(&Issue::TopHeavy(CROSS_WATER)));
+        // Two Basics under three awakenings: top-heavy, named once.
+        let a = issues(&deck(2, 2, 1), &owned);
+        assert_eq!(
+            a.iter().filter(|i| matches!(i, Issue::TopHeavy(_))).count(),
+            1
+        );
+        assert!(a.contains(&Issue::TopHeavy(CROSS_FIRE)));
+        // No Basic at all stays a broken line for each awakening.
+        let a = issues(&deck(0, 1, 1), &owned);
+        assert!(a.contains(&Issue::BrokenLine(CROSS_FIRE)));
+        assert!(a.contains(&Issue::BrokenLine(CROSS_WATER)));
     }
 
     #[test]
