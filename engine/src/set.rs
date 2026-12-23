@@ -168,9 +168,14 @@ pub fn ids() -> impl Iterator<Item = CardId> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SetId {
     Base,
+    Crossroads,
 }
 
-const SET_STARTS: &[(SetId, u16)] = &[(SetId::Base, 0)];
+/// The id of the first Crossroads card: the registry's length when the set
+/// was marked. Append-only, like every card id.
+const CROSSROADS_START: u16 = 110;
+
+const SET_STARTS: &[(SetId, u16)] = &[(SetId::Base, 0), (SetId::Crossroads, CROSSROADS_START)];
 
 /// The set a card belongs to. An id past the last start belongs to the last set.
 pub fn set_of(id: CardId) -> SetId {
@@ -1805,7 +1810,17 @@ mod set_mark_tests {
 
     #[test]
     fn every_card_is_in_the_base_set() {
-        assert!(ids().all(|id| set_of(id) == SetId::Base));
+        assert!(ids()
+            .take(CROSSROADS_START as usize)
+            .all(|id| set_of(id) == SetId::Base));
+        assert!(CARDS.len() >= CROSSROADS_START as usize, "{}", CARDS.len());
+    }
+
+    #[test]
+    fn the_first_crossroads_card_is_in_crossroads() {
+        assert_eq!(set_of(CardId(CROSSROADS_START - 1)), SetId::Base);
+        assert_eq!(set_of(CardId(CROSSROADS_START)), SetId::Crossroads);
+        assert_eq!(set_of(CardId(CROSSROADS_START + 63)), SetId::Crossroads);
     }
 
     #[test]
@@ -1815,6 +1830,9 @@ mod set_mark_tests {
 
     #[test]
     fn base_set_holds_every_card() {
-        assert_eq!(ids_in(SetId::Base).count(), CARDS.len());
+        assert_eq!(
+            ids_in(SetId::Base).count() + ids_in(SetId::Crossroads).count(),
+            CARDS.len()
+        );
     }
 }
