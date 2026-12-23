@@ -17,7 +17,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { plan } from "./ld-pass-plan.mjs";
 
-const argv = process.argv.slice(2);
+const argv = process.argv.slice(2).flatMap((a) => (a.startsWith("--maps=") ? ["--maps", a.slice(7)] : [a])); // --maps a,b or --maps=a,b
 const mi = argv.indexOf("--maps");
 const only = mi >= 0 ? argv[mi + 1]?.split(",") : null;
 if (mi >= 0 && !only?.[0]) throw new Error("--maps takes a comma-separated list of map ids");
