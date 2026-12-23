@@ -6,7 +6,7 @@ seeded packs of every booster. The numbers below come from `booster_report`, whi
 booster and completes each set 400 times:
 
 ```bash
-cargo test --release -p sixfold-engine booster_report -- --ignored --nocapture
+cargo test --release -p sixfold-meta booster_report -- --ignored --nocapture
 ```
 
 *La version française suit la version anglaise.*

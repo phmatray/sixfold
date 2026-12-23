@@ -398,7 +398,7 @@ mod tests {
     }
 
     /// Prints the per-card odds and packs-to-complete table of
-    /// `docs/BOOSTERS.md`: `cargo test -p sixfold-engine booster_report -- --ignored --nocapture`.
+    /// `docs/BOOSTERS.md`: `cargo test -p sixfold-meta booster_report -- --ignored --nocapture`.
     #[test]
     #[ignore]
     fn booster_report() {
