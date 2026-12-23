@@ -188,3 +188,20 @@ test("High picked in Options before the probe has decided stays High: the choice
   await expect.poll(() => graphics(page), { timeout: 30_000 }).toBe("high");
   expect(await probing(page)).toBe(false);
 });
+
+test("the world's stats count its live point lights, at most six on square at 22:00", async ({ page }) => {
+  await title(page);
+  await enterWorld(page);
+  await skipScene(page);
+  await page.evaluate(() => {
+    const el = document.querySelector(".world-host") as any;
+    el.sixfoldWarp("square", 12, 8);
+    el.sixfoldClock(22 * 60);
+  });
+  const stats = () => page.evaluate(() => (document.querySelector(".world-host") as any)?.sixfoldStats?.());
+  // Lamps are only lit after dark, so wait for square and 22:00 before reading the count.
+  await expect.poll(async () => { const s = await stats(); return s?.area === "square" && s.minute >= 22 * 60; }, { timeout: 30_000 }).toBe(true);
+  const lights = (await stats()).lights;
+  expect(typeof lights).toBe("number");
+  expect(lights).toBeLessThanOrEqual(6);
+});

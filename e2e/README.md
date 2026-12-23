@@ -32,6 +32,7 @@ actually in force, since the world's frame-time probe may step High down to Low.
 `node perf-night-tide-storm.mjs [url]` (after the release build) measures the phone night frame (390x844, CPU slowed 4x, 22:00) on the
 Tide and Storm maps, one after the other, and exits 1 when a map's median main-thread time per frame is over 16.7 ms
 (`--maps a,b`, `--runs N`, `--throttle N`, `--budget ms`; `PW_PORT` picks the port, so use a free one) (#268).
+`node perf-night-world.mjs [url] [--maps a,b] [--runs 3] [--throttle 4] [--ms 8000] [--budget 16.7]` (after the release build, #358) measures the same phone night frame on the six busiest maps (`downs`, `rootholm`, `square`, `gullhaven`, `cinderwick`, `lanternmere`) and prints one row per map with the live point lights; it exits 1 when a map's busy p95 is over `--budget` or it has more than 6 live lights. `HEADLESS=1` runs it on SwiftShader, where the numbers are not worth reading against the budget
 
 `node life-clips.mjs [url]` records an ~8 s, 1920x1080, 60 fps MP4 of each region's ambient life (#190: critters,
 perching birds, leaves, embers, Gullhaven's docking boat, the seal-site calm) by day with the HUD hidden, into

@@ -725,7 +725,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     .catch(fail);
 
   // ---------- Loop ----------
-  let stats = { calls: 0, triangles: 0 };
+  let stats = { calls: 0, triangles: 0, lights: 0 };
   // The frame-time probe (#225), the title's: frames 30 to 120 from the rAF clock (paused ones skipped),
   // counted again whenever the tier in force changes (the look loading). Its first full window on High
   // decides: under 45 fps, Low for this visit, not saved (and Auto then means Low: `slow`). It never steps
@@ -958,7 +958,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     renderer.render(scene, shadowEye);
     post.render(dt);
     book.render(renderer, dt);
-    stats = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+    stats = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, lights: (world?.day?.lamps ?? []).reduce((n, l) => n + (l.intensity > 0), 0) };
     if (!readySent) (readySent = true), cb("ready", "", "");
   }
   // The clock, from the save or an inn's rest (`minute` at a phase's start: shown
