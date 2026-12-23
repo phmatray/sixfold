@@ -150,10 +150,11 @@ pub fn is_promo(id: CardId) -> bool {
     PROMOS.contains(&id)
 }
 
-/// A Holo Rare: a Rare Hexon (all 12 are Awaken 2s) found in a pack's
-/// upgraded Rare slot (see `sixfold_meta::booster`). Promos are not.
+/// A Holo Rare: a Rare Hexon, of any stage (the 12 Awaken 2s today; Rare
+/// Basics from Crossroads on), found in a pack's upgraded Rare slot (see
+/// `sixfold_meta::booster`). Promos are not.
 pub fn is_holo(id: CardId) -> bool {
-    let c = &CARDS[id.0 as usize];
+    let c = crate::card::card(id);
     c.rarity == Rare && matches!(c.kind, CardKind::Creature(_)) && !is_promo(id)
 }
 
