@@ -718,7 +718,7 @@ within every card's ceiling). `deck_sweep` still wins 42 to 58% for every prebui
 
 ## Set 2: one-unit special energies (#283)
 
-Special energies pay for themselves in the deck slot, not in the Hexon budget. Each is one unit, so
+These four exist as fixture cards only; the real cards come with the Crossroads set. Special energies pay for themselves in the deck slot, not in the Hexon budget. Each is one unit, so
 none is a Twin Energy; the price is what it gives up for its rule:
 
 | Energy | Rarity | Gives | Costs |
@@ -731,4 +731,3 @@ none is a Twin Energy; the price is what it gives up for its rule:
 All four count against the 4-copy limit (R-DECK-03). The AI values them in `card_score`
 (`engine/src/ai.rs`): any-colour 30, Homing and Mending 20, Anchored 15, against 25 for Twin Energy
 and 15 to 40 for a basic energy.
-
