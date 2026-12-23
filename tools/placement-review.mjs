@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { join, resolve, normalize, extname } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { parseRules, tables, world, check, proposals, place, ridersOf, waivers, WAIVERS } from "./placement.mjs";
+import { parseRules, tables, world, check, proposals, place, ridersOf, twinsOf, highest, stand, waivers, WAIVERS } from "./placement.mjs";
 import * as ld from "../web/world/ld.js";
 
 const RULES = fileURLToPath(new URL("./placement.rules", import.meta.url));
@@ -22,11 +22,11 @@ const PAGE = fileURLToPath(new URL("./placement-review.html", import.meta.url));
 const VENDOR = fileURLToPath(new URL("../web/vendor/three/", import.meta.url)); // three.js and its loaders, for the 3D view
 
 // The review desk over one world folder: what the app and the MCP server both call.
-export function desk(dir = "web/world") {
+export function desk(dir = "web/world", rulesFile = RULES) { // rulesFile: the shipped rules, or another for a test
   const t = tables(dir);
   const file = (name) => `${dir}/maps/${name}.json`;
   const names = () => readdirSync(`${dir}/maps`).map((f) => f.replace(".json", "")).sort();
-  const rules = () => parseRules(readFileSync(RULES, "utf8")).rules; // read fresh: the rules may change while it runs
+  const rules = () => parseRules(readFileSync(rulesFile, "utf8")).rules; // read fresh: the rules may change while it runs
   const load = (name) => world(name, JSON.parse(readFileSync(file(name), "utf8")), t);
   const undo = []; // [{ path, text | null, what }]
   const known = (name) => { if (!names().includes(name)) throw new Error(`no map ${name}`); };
@@ -79,7 +79,7 @@ export function desk(dir = "web/world") {
   // (a find's crates and opened crates, each with an `if`, on one tile) moved alongside, and the ground re-laid.
   function patchMap(m, p, patch) {
     const dx = (patch.x ?? p.x) - p.x, dz = (patch.z ?? p.z) - p.z;
-    const twins = p.if ? m.props.filter((q) => q !== p && q.if && q.x === p.x && q.z === p.z) : [];
+    const twins = twinsOf(m.props, p);
     const riders = ridersOf(m.props, p, t), dy = ("y" in patch ? patch.y ?? 0 : p.y ?? 0) - (p.y ?? 0); // crates set on it go with it
     for (const i of patch.spots ?? []) (m.interactions[i].x += dx), (m.interactions[i].z += dz);
     for (const q of [p, ...twins]) for (const k of ["x", "z", "rot", "y"]) if (k in patch) patch[k] === undefined || patch[k] === null ? delete q[k] : (q[k] = patch[k]);
@@ -212,10 +212,12 @@ export function desk(dir = "web/world") {
     if (!p) throw Object.assign(new Error(`${map} changed since: no ${asset} at ${x},${z}. Reload.`), { status: 409 });
     const [fw, fd] = ld.foot(p, t.FOOT), on = (px, pz, w, d, sx, sz) => sx >= px && sx < px + w && sz >= pz && sz < pz + d;
     const spots = (m.interactions ?? []).flatMap((s, i) => (on(p.x, p.z, fw, fd, s.x, s.z) ? [i] : []));
-    const floor = (tx, tz) => { const c = m.tiles[tz]?.[tx]; return c >= "1" && c <= "9" ? +c : c === "=" ? t.DECK.boardwalk[0] : c === "H" ? t.DECK.pier[0] : 0; };
     const patch = { x: chosen.x, z: chosen.z, rot: chosen.rot ?? p.rot ?? 0, ...(spots.length && { spots }) };
     if (chosen.y !== undefined) patch.y = chosen.y || undefined;
-    else { const y = +(floor(chosen.x, chosen.z) + Math.max(0, (p.y ?? 0) - floor(p.x, p.z))).toFixed(2); patch.y = y || undefined; }
+    else { // the floor under its whole footprint there (the highest tile of it), as proposals() reads it
+      const w0 = world(map, m, t), y = +(highest(w0, { ...p, x: chosen.x, z: chosen.z, rot: patch.rot }) + Math.max(0, (p.y ?? 0) - highest(w0, p))).toFixed(2);
+      patch.y = y || undefined;
+    }
     const after = patched(map, [{ index, patch }]), w = world(map, after, t);
     const broken = check(w, rules()).filter((f) => f.index === index).map((f) => f.rule);
     const r = holds(map, [{ index, patch }]);
@@ -230,22 +232,7 @@ export function desk(dir = "web/world") {
     return m;
   }
 
-  // Where the hero stands for a game shot: the nearest tile two rows south of [cx, cz] (the camera looks north) that no
-  // standing prop's footprint covers, off walls, fences and water.
-  function stand(m, [cx, cz]) {
-    const taken = new Set();
-    for (const p of m.props) {
-      if (t.WALKABLE.has(p.asset) || t.DECK[p.asset]) continue;
-      const [w, dd] = ld.foot(p, t.FOOT);
-      for (let x = p.x; x < p.x + w; x++) for (let z = p.z; z < p.z + dd; z++) taken.add(`${x},${z}`);
-    }
-    const open = (x, z) => m.tiles[z]?.[x] !== undefined && !"#fWV~".includes(m.tiles[z][x]) && !taken.has(`${x},${z}`);
-    const x0 = Math.round(cx), z0 = Math.round(cz) + 2;
-    for (let r = 0; r < 12; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) if (Math.max(Math.abs(dx), Math.abs(dz)) === r && open(x0 + dx, z0 + dz)) return [x0 + dx, z0 + dz];
-    return [x0, z0];
-  }
-
-  return { dir, names, rules, blocks, find, mapView, offered, plan, apply, reject, patched, stand, tryFix, undo: undoLast, lastUndo: () => undo.at(-1)?.what ?? null, checkMaps: () => checkMaps() };
+  return { dir, names, rules, blocks, find, mapView, offered, plan, apply, reject, patched, stand: (m, at) => stand(m, t, at), tryFix, undo: undoLast, lastUndo: () => undo.at(-1)?.what ?? null, checkMaps: () => checkMaps() };
 }
 
 // ----- The game view: the running game, driven headless, photographs a map before and after its fixes -----

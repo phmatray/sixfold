@@ -2,10 +2,13 @@
 // fixes it proposes hold, and the shipped rules (tools/placement.rules) name only assets that exist.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, mkdtempSync, mkdirSync, symlinkSync, unlinkSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve } from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { parseRules, world, check, evaluate, tables, proposals, findingId, ridersOf, place } from "./placement.mjs";
+import { desk } from "./placement-review.mjs";
 
 test("the MCP server answers the handshake, lists its tools, and lists the findings (read only)", async () => {
   const srv = spawn(process.execPath, [fileURLToPath(new URL("./placement-mcp.mjs", import.meta.url)), "web/world"], { stdio: ["pipe", "pipe", "ignore"] });
@@ -193,14 +196,124 @@ test("a finding's id is short, the same every run, and follows its prop", () => 
   assert.deepEqual(check(w, rules).map((f) => f.id), [findingId("test", "lamp", lampA), findingId("test", "lamp", lampB)]);
 });
 
-test("the shipped rules parse and name only assets that exist", () => {
-  const { tags, rules } = parseRules(readFileSync(new URL("./placement.rules", import.meta.url), "utf8"));
-  const names = new Set(Object.keys(tables().FOOT));
-  for (const f of readdirSync(new URL("../web/world/maps/", import.meta.url)))
-    for (const p of JSON.parse(readFileSync(new URL(`../web/world/maps/${f}`, import.meta.url), "utf8")).props) names.add(p.asset);
+// Every asset a parsed rules file names: in its tags, its `for`, `when` and `need` clauses, and its `swap` targets.
+function assetsNamed({ tags, rules }) {
   const named = new Set();
   const walk = (e) => { if (Array.isArray(e)) e.forEach(walk); else if (e && typeof e === "object") { if (typeof e.asset === "string") named.add(e.asset); Object.values(e).forEach(walk); } };
   walk([Object.values(tags), rules.map((r) => [r.for, r.when, r.need])]);
-  const unknown = [...named].filter((a) => !names.has(a));
+  for (const r of rules) for (const [from, to] of Object.entries(r.swap ?? {})) named.add(from), to.forEach((a) => named.add(a));
+  return named;
+}
+
+test("the shipped rules parse and name only assets that exist", () => {
+  const parsed = parseRules(readFileSync(new URL("./placement.rules", import.meta.url), "utf8"));
+  const names = new Set(Object.keys(tables().FOOT));
+  for (const f of readdirSync(new URL("../web/world/maps/", import.meta.url)))
+    for (const p of JSON.parse(readFileSync(new URL(`../web/world/maps/${f}`, import.meta.url), "utf8")).props) names.add(p.asset);
+  const unknown = [...assetsNamed(parsed)].filter((a) => !names.has(a));
   assert.deepEqual(unknown, [], `placement.rules names assets no map uses: ${unknown.join(", ")}`);
+});
+
+test("the asset check reads swap targets (-> asset)", () => {
+  const named = assetsNamed(parseRules(`rule r warn "x"\n for reeds\n need true\n swap reeds -> rock_typo | bush`));
+  assert.ok(named.has("rock_typo") && named.has("bush"), "a typo after -> is walked, so the test above would fail on it");
+});
+
+// ----- The fix planner: twins, spots, except, the floor (#351) -----
+
+// A copy of web/world (links, and one map copied and edited) where the review desk can write and check-maps still runs.
+function tmpWorld(map, edit) {
+  const src = "web/world", dir = mkdtempSync(`${tmpdir()}/placement-test-`);
+  mkdirSync(`${dir}/maps`);
+  for (const f of readdirSync(src)) if (f !== "maps") symlinkSync(resolve(src, f), `${dir}/${f}`);
+  for (const f of readdirSync(`${src}/maps`)) if (f !== `${map}.json`) symlinkSync(resolve(src, "maps", f), `${dir}/maps/${f}`);
+  const m = JSON.parse(readFileSync(`${src}/maps/${map}.json`, "utf8"));
+  edit(m);
+  writeFileSync(`${dir}/maps/${map}.json`, JSON.stringify(m, null, 2));
+  return { dir, m, read: () => JSON.parse(readFileSync(`${dir}/maps/${map}.json`, "utf8")), done: () => rmSync(dir, { recursive: true, force: true }) };
+}
+const twins = (x, z, y) => [{ asset: "crates", x, z, rot: 0, ...(y && { y }), if: "!flag:aa" }, { asset: "crates_open", x, z, rot: 0, ...(y && { y }), if: "flag:aa" }];
+
+test("twin if props: a lift is offered in place, and a fix moves both", () => {
+  const m = structuredClone(MAP);
+  m.props[3] = { ...m.props[3], if: "a" }; // the sunk crates, and its twin on the same tile
+  m.props.push({ asset: "crates_open", x: 0, z: 4, rot: 0, if: "b" });
+  const v = world("test", m, T), { rules } = parseRules(`rule ground warn "rests"\n for crates | crates_open\n need grounded`);
+  const [lift] = proposals(v, m.props[3], rules);
+  assert.deepEqual([lift?.kind, lift?.patch.y], ["lift", 1], "its twin on the tile no longer blocks the lift");
+  place(v, m.props[3], { x: 0, z: 3 });
+  assert.deepEqual(m.props[5], { asset: "crates_open", x: 0, z: 3, rot: 0, if: "b" }, "the twin went with it");
+  assert.deepEqual(v.at.get("0,3")?.map((p) => p.asset), ["crates", "crates_open"], "and the index follows both");
+});
+
+test("a block plan keeps twins together, and a block fix through MCP applies with riders", async () => {
+  const rules = `${tmpdir()}/placement-test-${process.pid}.rules`;
+  writeFileSync(rules, `rule t.stack warn "x"\n  for counter | crates_open\n  need near(1, lantern)\n`);
+  // Twin crates set on a counter: a fix of the counter carries them, and they still break the rule where they land.
+  const fx = tmpWorld("rodspire", (m) => m.props.push({ asset: "counter", x: 16, z: 19, rot: 0 }, ...twins(18, 19, 1)));
+  try {
+    const d = desk(fx.dir, rules), [b] = d.blocks().filter((b) => b.map === "rodspire" && b.rule === "t.stack");
+    assert.deepEqual(b.members.map((q) => q.asset), ["counter", "crates_open"]);
+    const { items } = d.plan("rodspire", b.members.map((q) => q.index));
+    assert.ok(items.every((i) => i.fix), "both props get a fix");
+    // Through MCP: the plan's coordinates for the crates follow the counter's move; the file still holds them where they were.
+    const srv = spawn(process.execPath, [fileURLToPath(new URL("./placement-mcp.mjs", import.meta.url)), fx.dir, rules], { stdio: ["pipe", "pipe", "ignore"] });
+    let buf = "";
+    const replies = [];
+    srv.stdout.on("data", (c) => { buf += c; let i; while ((i = buf.indexOf("\n")) >= 0) replies.push(JSON.parse(buf.slice(0, i))), (buf = buf.slice(i + 1)); });
+    srv.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "placement_fix", arguments: { id: findingId("rodspire", "t.stack", b.members[0]), block: true } } }) + "\n");
+    for (let t = 0; !replies.length && t < 400; t++) await new Promise((r) => setTimeout(r, 50));
+    srv.kill();
+    const text = replies[0].result.content[0].text;
+    assert.ok(!replies[0].result.isError && !/changed since/.test(text), text);
+    assert.match(text, /^Applied 2 fix/);
+    const [c, k, o] = fx.read().props.slice(-3);
+    assert.ok(k.x === o.x && k.z === o.z && k.y === o.y, "the twins stand on one tile after the block is applied");
+    assert.notEqual(`${c.x},${c.z}`, "16,19", "and the counter moved");
+  } finally { fx.done(); rmSync(rules); }
+});
+
+test("a plan for twins alone moves both to one tile", () => {
+  const fx = tmpWorld("rodspire", (m) => m.props.push(...twins(16, 19)));
+  try {
+    const d = desk(fx.dir), [b] = d.blocks().filter((b) => b.map === "rodspire" && b.rule === "crates.purpose" && b.members.some((q) => q.x === 16 && q.z === 19));
+    d.apply({ map: "rodspire", items: d.plan("rodspire", b.members.map((q) => q.index)).items.filter((i) => i.fix).map((i) => ({ index: i.index, asset: i.asset, x: i.x, z: i.z, patch: i.fix.patch })) });
+    const [a, o] = fx.read().props.slice(-2);
+    assert.ok(a.x === o.x && a.z === o.z && (a.x !== 16 || a.z !== 19), `twins on ${a.x},${a.z} and ${o.x},${o.z}`);
+  } finally { fx.done(); }
+});
+
+test("a spot two interactions share survives a prop crossing it and coming back", () => {
+  const m = structuredClone(MAP);
+  m.interactions = [{ x: 3, z: 2, kind: "sign" }, { x: 2, z: 2, kind: "sign" }]; // the first under lampB, the second where it would go
+  const v = world("test", m, T), { rules } = parseRules(`rule lamp warn "by a path"\n for lantern\n need near(1, tile:p)`);
+  const keys = () => [...v.spots].sort(), before = keys();
+  const moves = proposals(v, m.props[1], rules);
+  assert.equal(moves[0].kind, "move");
+  assert.deepEqual(keys(), before, "a trial leaves every spot's key as it was");
+  place(v, m.props[1], { x: 2, z: 2, spots: [0] });
+  assert.equal(v.spots.get("2,2"), 2, "both stand on the tile now");
+  place(v, m.props[1], { x: 3, z: 2, spots: [0] });
+  assert.ok(v.spots.has("2,2") && v.spots.has("3,2"), "moving one off leaves the other");
+});
+
+test("except stays on a target when count and is split it", () => {
+  const m = structuredClone(MAP);
+  m.props.push({ asset: "stairs", x: 1, z: 1, rot: 0 });
+  const v = world("test", m, T), at = (src, p) => evaluate(v, p, parseRules(`rule r warn "r"\n for *\n need ${src}`).rules[0].need[0].e);
+  assert.equal(at("count(1, tile:p) == 3", lampA), true, "three path tiles round the lantern");
+  assert.equal(at("count(1, tile:p except stairs) == 2", lampA), true, "the stairs' tile is not counted");
+  assert.equal(at("is(lantern except lantern)", lampA), false);
+  assert.equal(at("is(* except house)", lampA), true);
+});
+
+test("a dragged prop stands on the highest tile of its footprint", () => {
+  // A 2 x 2 tree dragged so one of its tiles rests on the 1 m terrace at 14,3.
+  const fx = tmpWorld("rodspire", (m) => m.props.push({ asset: "tree", x: 12, z: 4, rot: 0 }));
+  try {
+    const d = desk(fx.dir), index = fx.m.props.length - 1;
+    assert.equal(fx.m.tiles[3][14], "1");
+    const r = d.tryFix("rodspire", { index, asset: "tree", x: 12, z: 4 }, { x: 13, z: 3 });
+    assert.equal(r.patch.y, 1);
+  } finally { fx.done(); }
 });
