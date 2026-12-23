@@ -104,8 +104,14 @@ impl DeckList {
             }
             DeckListError::Illegal(DeckError::UnknownCard(id)) => self.cards.retain(|&c| c != id),
             DeckListError::Illegal(DeckError::NoBasic) => {}
-            DeckListError::Illegal(DeckError::TooManyCopies(name)) => {
-                let mut keep = MAX_COPIES;
+            DeckListError::Illegal(
+                e @ (DeckError::TooManyCopies(name) | DeckError::OnePerDeck(name)),
+            ) => {
+                let mut keep = if matches!(e, DeckError::OnePerDeck(_)) {
+                    1
+                } else {
+                    MAX_COPIES
+                };
                 self.cards.retain(|&c| {
                     if try_card(c).is_none_or(|d| d.name != name) {
                         return true;
@@ -154,7 +160,7 @@ impl DeckList {
         if self.cards.len() >= DECK_SIZE {
             return Err(AddError::DeckFull);
         }
-        if !def.is_basic_energy() && self.copies(def.name) >= MAX_COPIES {
+        if !def.is_basic_energy() && self.copies(def.name) >= def.max_copies() {
             return Err(AddError::TooManyCopies);
         }
         if self.cards.iter().filter(|&&c| c == id).count() >= owned.count(id) {
@@ -520,6 +526,19 @@ mod repair_tests {
         let mut odd = list(&[MOSSLING, CardId(9999)]);
         assert!(odd.repair(d_err(2), &owned));
         assert_eq!(odd.cards.len(), DECK_SIZE);
+    }
+
+    /// R-DECK-04: a one-per-deck card is refused twice and repaired down to one.
+    #[test]
+    fn one_per_deck_card_is_refused_and_repaired() {
+        let mut owned = Collection::new();
+        owned.add(HUSHMOTH, 2);
+        let mut d = list(&[HUSHMOTH]);
+        assert_eq!(d.check_add(HUSHMOTH, &owned), Err(AddError::TooManyCopies));
+        d.cards.push(HUSHMOTH);
+        let e = DeckListError::Illegal(DeckError::OnePerDeck("Hushmoth"));
+        assert!(d.repair(e, &owned));
+        assert_eq!(d.copies("Hushmoth"), 1);
     }
 
     #[test]

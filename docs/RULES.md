@@ -1244,6 +1244,14 @@ Awakening was called evolution before the rename; the rule IDs keep the `R-EVO` 
     wrote `50 04`.
 - **Test.** `max_four_copies_by_name`, `basic_energy_unlimited`, `special_energy_limited_to_four`
 
+### R-DECK-04: One copy of a one-per-deck card
+- **Rule.** A card marked one-per-deck (`CardDef::limit_one`) may appear once in a deck; a second copy is
+  `DeckError::OnePerDeck`, and the deck editor refuses to add it. Every card whose Power locks the duel
+  (`Blocker`, `EvolutionLock`) carries the mark (`validate_cards`). This takes the place of R-DECK-03's 4 for
+  those cards.
+- **Status.** DESIGN (original rule, not in the reference ROM; `docs/SET_DESIGN.md` §6.1).
+- **Test.** `one_per_deck_card_limited_to_one`, `validate_cards_checks_evolution_chain`
+
   In the clean engine every card name belongs to exactly one card id (`validate_cards` rejects a
   duplicate name), so counting by name and by id agree; "different versions with the same name"
   cannot occur in a valid card set.

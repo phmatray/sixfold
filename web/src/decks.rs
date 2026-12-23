@@ -41,6 +41,13 @@ pub fn deck_problem(d: &DeckList, owned: &Collection) -> Option<String> {
                 format!("plus de 4 exemplaires {}", de(name)),
             )
         }
+        DeckListError::Illegal(DeckError::OnePerDeck(name)) => {
+            let name = card_id(name).map_or(name, |id| card(id).label());
+            tr(
+                format!("only 1 {name} allowed"),
+                format!("un seul exemplaire {} autorisé", de(name)),
+            )
+        }
         DeckListError::Illegal(DeckError::UnknownCard(_)) => {
             tr("holds an unknown card", "contient une carte inconnue").into()
         }
@@ -61,6 +68,10 @@ fn add_reason(e: AddError, id: CardId, d: &DeckList, owned: &Collection) -> Stri
         AddError::DeckFull => tr(
             format!("The deck is full: {DECK_SIZE} cards."),
             format!("Le deck est plein : {DECK_SIZE} cartes."),
+        ),
+        AddError::TooManyCopies if card(id).limit_one => tr(
+            format!("One per deck: the deck already has {name}."),
+            format!("Un seul par deck\u{a0}: le deck a déjà {}.", de(name)),
         ),
         AddError::TooManyCopies => tr(
             format!("4-copy limit: the deck already has 4 {name}."),
@@ -216,6 +227,20 @@ fn explain(e: DeckListError, d: &DeckList, owned: &Collection) -> (String, Optio
                 ),
                 Some((
                     tr(format!("Keep {MAX_COPIES}"), format!("En garder {MAX_COPIES}")),
+                    Fix::Repair(e),
+                )),
+            )
+        }
+        DeckListError::Illegal(DeckError::OnePerDeck(name)) => {
+            let label = card_id(name).map_or(name, |id| card(id).label());
+            let n = d.copies(name);
+            (
+                tr(
+                    format!("{label} is limited to one per deck: {n} in this one."),
+                    format!("{} est limité à un par deck\u{a0}: {n} exemplaires.", label),
+                ),
+                Some((
+                    tr("Keep 1".to_string(), "En garder 1".to_string()),
                     Fix::Repair(e),
                 )),
             )

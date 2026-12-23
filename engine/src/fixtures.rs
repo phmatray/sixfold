@@ -178,6 +178,7 @@ const fn basic(
     power: Option<Power>,
 ) -> CardDef {
     CardDef {
+        limit_one: false,
         name,
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -197,6 +198,7 @@ const fn basic(
 /// An Awaken 1 of [`CROSSLING`].
 const fn branch(name: &'static str, color: Color, attacks: &'static [Attack]) -> CardDef {
     CardDef {
+        limit_one: false,
         name,
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -215,6 +217,7 @@ const fn branch(name: &'static str, color: Color, attacks: &'static [Attack]) ->
 
 const fn gear(name: &'static str, effects: &'static [Effect]) -> CardDef {
     CardDef {
+        limit_one: false,
         name,
         rarity: Rarity::Common,
         kind: CardKind::Gear(Gear { text: "", effects }),
@@ -243,6 +246,7 @@ const fn power(kind: PowerKind) -> Option<Power> {
 
 const fn energy(name: &'static str, kind: EnergyCard) -> CardDef {
     CardDef {
+        limit_one: false,
         name,
         rarity: match kind {
             EnergyCard::Basic(_) => Rarity::Energy,
@@ -255,6 +259,7 @@ const fn energy(name: &'static str, kind: EnergyCard) -> CardDef {
 
 pub static CARDS: &[CardDef] = &[
     CardDef {
+        limit_one: false,
         name: "Mossling",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -270,6 +275,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: false,
         name: "Mossback",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -285,6 +291,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: false,
         name: "Mossgiant",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -300,6 +307,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: false,
         name: "Emberkit",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -315,6 +323,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: false,
         name: "Pebblet",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -330,6 +339,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: false,
         name: "Driftling",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -345,6 +355,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: false,
         name: "Sproutwing",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -360,6 +371,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: true,
         name: "Hushmoth",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -375,6 +387,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: true,
         name: "Stillstone",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -390,6 +403,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: false,
         name: "Straw Decoy",
         rarity: Rarity::Common,
         kind: CardKind::GearBasic(Creature {
@@ -405,6 +419,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: false,
         name: "Field Notes",
         rarity: Rarity::Common,
         kind: CardKind::Gear(Gear {
@@ -452,6 +467,7 @@ pub static CARDS: &[CardDef] = &[
         power(PowerKind::OnPlay(&[Draw(1)])),
     ),
     CardDef {
+        limit_one: false,
         name: "Greeter Elder",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -649,6 +665,7 @@ pub static CARDS: &[CardDef] = &[
         None,
     ),
     CardDef {
+        limit_one: false,
         name: "Rocklet",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -690,6 +707,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: false,
         name: "Mothwing",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -797,6 +815,7 @@ pub static CARDS: &[CardDef] = &[
         None,
     ),
     CardDef {
+        limit_one: false,
         rarity: Rarity::Rare,
         ..basic(
             "Cinderwisp",
