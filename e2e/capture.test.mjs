@@ -6,6 +6,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { concatList, record } from "./capture.mjs";
 
+// The frame folders below are counted in the shared tmpdir, where a concurrent run's folders would skew the count.
+// os.tmpdir() reads TMPDIR on each call, so this file's frames land in a folder of its own.
+const scratch = mkdtempSync(join(tmpdir(), "capture-test-"));
+process.env.TMPDIR = scratch;
+process.on("exit", () => rmSync(scratch, { recursive: true, force: true }));
+
 // A stand-in for the browser: `frames` ({ data, t }) are emitted while the page waits, then `onWait` runs.
 // `onStop(cdp)` runs inside Page.stopScreencast, so a test can emit a frame that arrives after the stop.
 function fakeCapture(frames, { onWait, onStop } = {}) {
@@ -121,4 +127,22 @@ test("fakeCapture runs onStop when the screencast stops", async () => {
   const { ctx, page } = fakeCapture([{ data: jpg, t: 0 }, { data: jpg, t: 1 }], { onStop: () => { stopped = true; } });
   await record(ctx, page, 1, "unused.mp4", { run: () => {} });
   assert.equal(stopped, true);
+});
+
+test("record ignores frames that arrive after the stop", async () => {
+  const { run, lists } = listRun();
+  const lateFrame = (cdp) => cdp.emit("Page.screencastFrame", { data: jpg, metadata: { timestamp: 2 }, sessionId: 1 });
+  const { ctx, page } = fakeCapture([{ data: jpg, t: 0 }, { data: jpg, t: 1 }], { onStop: lateFrame });
+  await record(ctx, page, 1, "unused.mp4", { run });
+  assert.match(lists[0], /file '0\.jpg'/);
+  assert.match(lists[0], /file '1\.jpg'/);
+  assert.doesNotMatch(lists[0], /2\.jpg/);
+});
+
+test("record removes its frame folder after a normal stop", async () => {
+  const before = screencastDirs().length;
+  const { run } = listRun();
+  const { ctx, page } = fakeCapture([{ data: jpg, t: 0 }, { data: jpg, t: 1 }]);
+  await record(ctx, page, 1, "unused.mp4", { run });
+  assert.equal(screencastDirs().length, before);
 });
