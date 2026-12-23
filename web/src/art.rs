@@ -218,11 +218,24 @@ fn creature_art(name: &str, c: &Creature) -> String {
     s
 }
 
+/// The one-unit specials' own marks (original placeholder shapes, not the
+/// colour glyphs): a diamond, a triangle, a plus, a hexagon.
+fn special_path(e: EnergyCard) -> Option<&'static str> {
+    match e {
+        EnergyCard::AnyColour => Some("M12 2L22 12L12 22L2 12Z"),
+        EnergyCard::Homing => Some("M12 3L21.5 20H2.5Z"),
+        EnergyCard::Mending => Some("M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5Z"),
+        EnergyCard::Anchored => Some("M12 2l8.7 5v10L12 22l-8.7-5V7Z"),
+        _ => None,
+    }
+}
+
 fn energy_art(e: EnergyCard) -> String {
     let c = match e {
         EnergyCard::Basic(c) => c,
         _ => Color::Colorless,
     };
+    let mark = special_path(e).unwrap_or(glyph_path(c));
     let mut s = String::from(
         r#"<svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true">"#,
     );
@@ -236,7 +249,7 @@ fn energy_art(e: EnergyCard) -> String {
         let _ = write!(
             s,
             r#"<path class="crest" fill-rule="evenodd" transform="translate({x} 35) scale(1.25) translate(-12 -12)" d="{}"/>"#,
-            glyph_path(c)
+            mark
         );
     }
     s.push_str("</svg>");
@@ -304,4 +317,47 @@ fn gear_art(name: &str, t: &Gear) -> String {
     );
     s.push_str("</svg>");
     s
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn special_energies_each_get_their_own_mark() {
+        // The four one-unit specials, each against the other three and the
+        // shared Neutral art they used to reuse (#283, #408).
+        let neutral = energy_art(EnergyCard::Basic(Color::Colorless));
+        let specials = [
+            EnergyCard::AnyColour,
+            EnergyCard::Homing,
+            EnergyCard::Mending,
+            EnergyCard::Anchored,
+        ]
+        .map(energy_art);
+        for (i, a) in specials.iter().enumerate() {
+            assert_ne!(*a, neutral, "special {i} still shows the Neutral art");
+            for b in &specials[i + 1..] {
+                assert_ne!(a, b, "two special energies share a mark");
+            }
+        }
+    }
+
+    #[test]
+    fn card_art_routes_each_special_to_its_own_mark() {
+        use sixfold_engine::Rarity;
+        for e in [
+            EnergyCard::AnyColour,
+            EnergyCard::Homing,
+            EnergyCard::Mending,
+            EnergyCard::Anchored,
+        ] {
+            let def = CardDef {
+                name: "x",
+                rarity: Rarity::Energy,
+                kind: CardKind::Energy(e),
+            };
+            assert_eq!(card_art(&def), energy_art(e));
+        }
+    }
 }
