@@ -140,14 +140,6 @@ pub enum Shield {
     CounterKo,
 }
 
-impl Shield {
-    /// Budget and AI price of `Halve`, read by both `set::effect_value` and
-    /// `ai::effect_value`, so the two cannot value it differently.
-    pub const HALVE_PRICE: i32 = 20;
-    /// Budget and AI price of `CounterKo`, read by both readers (see `HALVE_PRICE`).
-    pub const COUNTER_KO_PRICE: i32 = 15;
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

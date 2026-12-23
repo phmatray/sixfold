@@ -1242,6 +1242,13 @@ fn attack_score(x: &Ctx, i: usize) -> f32 {
     s
 }
 
+/// The AI's price for the two shields the deck budget also prices (20 and 15 in
+/// `set::budget`). The AI prices a turn on its own scale (docs/BALANCE.md), so the
+/// two stay separate on purpose; retuning these changes AI play and needs
+/// `hard_deviations_dream_veil` rerun.
+const AI_HALVE_PRICE: f32 = 25.0;
+const AI_COUNTER_KO_PRICE: f32 = 20.0;
+
 /// What one attack effect is worth, in damage points.
 fn effect_value(x: &Ctx, me: &InPlay, def: &InPlay, e: &Effect) -> f32 {
     use Effect::*;
@@ -1285,8 +1292,8 @@ fn effect_value(x: &Ctx, me: &InPlay, def: &InPlay, e: &Effect) -> f32 {
                     Shield::PreventDamage => 35.0,
                     Shield::Reduce(n) => n as f32,
                     Shield::PreventBelow(n) => n as f32 / 2.0,
-                    Shield::Halve => Shield::HALVE_PRICE as f32,
-                    Shield::CounterKo => Shield::COUNTER_KO_PRICE as f32,
+                    Shield::Halve => AI_HALVE_PRICE,
+                    Shield::CounterKo => AI_COUNTER_KO_PRICE,
                 }
         }
         DisableAttack if !negated => 15.0,
@@ -2028,10 +2035,10 @@ mod tests {
         assert_eq!(pick(Style::BenchSniper), 2, "Puddock has 30 HP left");
     }
 
-    /// The AI and the deck budget price the two shared shields from one
-    /// constant each (`Shield::HALVE_PRICE`, `Shield::COUNTER_KO_PRICE`).
+    /// The AI keeps its own shield scale, separate from the deck budget's
+    /// (docs/BALANCE.md). Pinned so a change to either scale is deliberate.
     #[test]
-    fn ai_prices_shared_shields_like_the_budget() {
+    fn ai_keeps_its_own_shield_scale() {
         let g = threatened_active(false);
         let x = Ctx {
             game: &g,
@@ -2045,14 +2052,8 @@ mod tests {
             shield,
             coin: false,
         };
-        assert_eq!(
-            effect_value(&x, me, def, &protect(Shield::Halve)),
-            Shield::HALVE_PRICE as f32
-        );
-        assert_eq!(
-            effect_value(&x, me, def, &protect(Shield::CounterKo)),
-            Shield::COUNTER_KO_PRICE as f32
-        );
+        assert_eq!(effect_value(&x, me, def, &protect(Shield::Halve)), 25.0);
+        assert_eq!(effect_value(&x, me, def, &protect(Shield::CounterKo)), 20.0);
     }
 
     /// R-AI-07: a poisoned Active the defender can knock out retreats, once,
