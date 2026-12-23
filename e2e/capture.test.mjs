@@ -7,9 +7,12 @@ import { dirname, join } from "node:path";
 import { concatList, record } from "./capture.mjs";
 
 // A stand-in for the browser: `frames` ({ data, t }) are emitted while the page waits, then `onWait` runs.
-function fakeCapture(frames, { onWait } = {}) {
+// `onStop(cdp)` runs inside Page.stopScreencast, so a test can emit a frame that arrives after the stop.
+function fakeCapture(frames, { onWait, onStop } = {}) {
   const cdp = new EventEmitter();
-  cdp.send = async () => {};
+  cdp.send = async (method) => {
+    if (method === "Page.stopScreencast" && onStop) await onStop(cdp);
+  };
   cdp.detach = async () => {};
   const ctx = { newCDPSession: async () => cdp };
   const page = {
@@ -19,6 +22,13 @@ function fakeCapture(frames, { onWait } = {}) {
     },
   };
   return { ctx, page };
+}
+
+// A stand-in for the ffmpeg runner: it reads the concat list the recorder wrote and keeps its text.
+function listRun() {
+  const lists = [];
+  const run = (args) => lists.push(readFileSync(args[args.indexOf("-i") + 1], "utf8"));
+  return { run, lists };
 }
 
 const jpg = Buffer.from("x").toString("base64");
@@ -104,4 +114,11 @@ test("record leaves no SIGINT listener behind when nothing interrupts it", async
   const { ctx, page } = fakeCapture([{ data: jpg, t: 0 }, { data: jpg, t: 1 }]);
   await record(ctx, page, 1, "unused.mp4", { run: () => {} });
   assert.equal(process.listenerCount("SIGINT"), sigintListeners);
+});
+
+test("fakeCapture runs onStop when the screencast stops", async () => {
+  let stopped = false;
+  const { ctx, page } = fakeCapture([{ data: jpg, t: 0 }, { data: jpg, t: 1 }], { onStop: () => { stopped = true; } });
+  await record(ctx, page, 1, "unused.mp4", { run: () => {} });
+  assert.equal(stopped, true);
 });
