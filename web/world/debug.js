@@ -3,6 +3,7 @@
 // read at the real camera and show in screenshots: keys 1-8 (or the panel) toggle them, 0 hides the HUD and
 // the hero for a clean capture. From the console or a test: `await el.sixfoldDebug(["visibility", "pois"])`
 // turns exactly those layers on ("clean" in the list too), and returns what each layer drew.
+// `await el.sixfoldShotFrame("reveal_cinderwick", 1)` holds a shot's keyframe 1 (null lets the camera go).
 // The geometry is web/world/ld.js, the analysis tools/check-maps.mjs judges maps with, run on the map's file
 // as written (not the localized copy the game plays), so the overlay and CI agree.
 // Dev tooling: its labels are English only, like the editor's.
@@ -31,7 +32,7 @@ const read = () => {
   }
 };
 
-export function attach({ world, scene, camera, el }) {
+export function attach({ world, scene, camera, el, hold }) {
   const root = new THREE.Group();
   root.name = "debug";
   scene.add(root);
@@ -139,6 +140,20 @@ export function attach({ world, scene, camera, el }) {
     return { on: [...on], clean, counts: Object.fromEntries([...on].map((l) => [l, groups[l]?.userData.count ?? 0])) };
   };
 
+  // A shot's keyframe held as a still pose (the frame loop draws a held pose as a playing shot's), read straight
+  // from web/world/shots/<name>.json: at a keyframe's own time its value is the keyframe's value.
+  let asked = 0; // a later call, or a release, supersedes a fetch still pending
+  el.sixfoldShotFrame = async (name, i = 0) => {
+    const id = ++asked;
+    if (!name) return void hold(null);
+    const st = await (await fetch("world/shots/" + name + ".json")).json();
+    if (id !== asked || !alive) return;
+    const cam = st.sheetsById[name].sequence.tracksByObject.camera;
+    const pose = Object.fromEntries(Object.entries(cam.trackIdByPropPath).map(([p, id]) => [p.replace(/^\["|"\]$/g, ""), cam.trackData[id].keyframes[i]?.value]));
+    hold(pose);
+    return pose;
+  };
+
   return {
     stop() {
       alive = false;
@@ -152,6 +167,8 @@ export function attach({ world, scene, camera, el }) {
       panel.remove();
       style.remove();
       delete el.sixfoldDebug;
+      delete el.sixfoldShotFrame;
+      hold(null);
     },
   };
 }
