@@ -84,7 +84,10 @@ test("the first entry to Cinderwick plays the reveal shot, hands back with no ju
 });
 
 // The places that reveal themselves on the first entry (#123): map, a tile to warp to, the name on the caption.
-const REVEALS: [map: string, x: number, z: number, name: string][] = [["cinderwick", 25, 30, "Cinderwick"]];
+const REVEALS: [map: string, x: number, z: number, name: string][] = [
+  ["cinderwick", 25, 30, "Cinderwick"],
+  ["stormwatch", 25, 8, "Stormwatch"],
+];
 for (const [map, x, z, name] of REVEALS)
   test(`the first entry to ${map} reveals it under its name, once`, async ({ page }) => {
     await intoWorld(page);
