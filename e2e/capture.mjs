@@ -23,11 +23,17 @@ export function concatList(stamps, names) {
 const ffmpeg = (args) => execFileSync("ffmpeg", args);
 
 // Records `seconds` of `page` into `out` (an .mp4) and returns the achieved-fps summary line.
-export async function record(ctx, page, seconds, out, { width = 1920, height = 1080, crf = 17, run = ffmpeg } = {}) {
+export async function record(ctx, page, seconds, out, { width = 1920, height = 1080, crf = 17, run = ffmpeg, exit = process.exit } = {}) {
   const cdp = await ctx.newCDPSession(page);
   let dir;
   const stamps = [];
   let stopped = false;
+  // Ctrl-C skips the finally below, so the handler removes the frames itself before exiting.
+  const onInt = () => {
+    if (dir) rmSync(dir, { recursive: true, force: true });
+    exit(130);
+  };
+  process.once("SIGINT", onInt);
   try {
     dir = mkdtempSync(join(tmpdir(), "screencast-"));
     cdp.on("Page.screencastFrame", (f) => {
@@ -57,8 +63,10 @@ export async function record(ctx, page, seconds, out, { width = 1920, height = 1
       throw e;
     }
     const span = stamps.at(-1) - stamps[0];
+    if (span <= 0) return `${stamps.length} real frames over a zero span (fps not measurable)`;
     return `${stamps.length} real frames over ${span.toFixed(1)} s = ${(stamps.length / span).toFixed(0)} fps drawn`;
   } finally {
+    process.off("SIGINT", onInt);
     if (dir) rmSync(dir, { recursive: true, force: true });
   }
 }

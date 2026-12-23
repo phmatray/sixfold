@@ -73,3 +73,28 @@ test("record leaves no output file when ffmpeg fails", async () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("record removes its frame folder on SIGINT, and exits 130", async () => {
+  const before = screencastDirs().length;
+  const sigintListeners = process.listenerCount("SIGINT");
+  let code = null;
+  let duringExit = null;
+  const frames = [{ data: jpg, t: 0 }, { data: jpg, t: 1 }];
+  // process.exit never returns; the stub records the state at exit time and unwinds the same way.
+  const exit = (c) => {
+    code = c;
+    duringExit = screencastDirs().length;
+    throw new Error("exited");
+  };
+  const { ctx, page } = fakeCapture(frames, { onWait: () => process.emit("SIGINT") });
+  await assert.rejects(record(ctx, page, 1, "unused.mp4", { run: () => {}, exit }), /exited/);
+  assert.equal(duringExit, before);
+  assert.equal(code, 130);
+  assert.equal(process.listenerCount("SIGINT"), sigintListeners);
+});
+
+test("record reports no Infinity for a zero-span capture", async () => {
+  const { ctx, page } = fakeCapture([{ data: jpg, t: 5 }, { data: jpg, t: 5 }]);
+  const summary = await record(ctx, page, 1, "unused.mp4", { run: () => {} });
+  assert.doesNotMatch(summary, /Infinity/);
+});
