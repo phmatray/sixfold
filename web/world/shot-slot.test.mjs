@@ -30,3 +30,12 @@ test("a superseded shot's end is ignored", () => {
   assert.equal(s.isLive(), true);
   assert.deepEqual(seen, []);
 });
+
+test("a shot is live only once its pose exists", () => {
+  const s = shotSlot(() => {});
+  let loaded = null;
+  s.play({ pose: () => loaded });
+  assert.equal(s.isLive(), false);
+  loaded = pose;
+  assert.equal(s.isLive(), true);
+});
