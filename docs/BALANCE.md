@@ -662,3 +662,26 @@ decision, so a Normal tie-break that draws from the RNG can add a few departures
 and the two `candidates()` cuts were tuned on this mirror's fixed seeds, so they are a measured
 improvement (182 to 185 of 300 overall, Dream Veil 22 to 26), not a proven one. If the mirrors slip
 again, rerun `hard_deviations_dream_veil` before touching the constants.
+
+## Set 2: priced dormant mechanics (#130)
+
+Until now every dormant Power fell through to a flat 20 and the effects in `Shield::PreventBelow`,
+`Shield::Halve`, `SetOwnColor` scored 0 or 15 without a reason. The budget now prices each variant on
+the same damage-equivalent scale as the attack curve:
+
+| Hook | Price | Reason |
+|---|---|---|
+| `Blocker` | 15 | stops every other Power on both sides: a tech |
+| `EvolutionLock` | 25 | nobody evolves while it is in play |
+| `PreventAtLeast(n)` | n / 2 | prevents any hit of n or more: half its threshold (40 → 20, 60 → 30) |
+| `HalveDamage` | 25 | every hit halved on the holder, always on |
+| `ShieldFromEvolved` | 30 | all effects of evolved attackers prevented: strongest wall |
+| `CoinPrevention` | 15 | half the damage it blocks on average |
+| `Shield::PreventBelow(n)` | n / 2 | like `Reduce`: a threshold worth half its number |
+| `Shield::Halve` | 20 | halves an attack, as `HalveDamage` does, but only once |
+| `Shield::CounterKo` | 15 | the attacker goes down with the holder: a deterrent |
+| `SetOwnColor` | 5 | recolours the holder: a utility, close to free |
+
+`OwnResistance` (10) and `IgnoreWeaknessResistance` (5) already had prices and are unchanged.
+`dormant_hooks_are_priced` in `engine/src/set.rs` pins each value, so a later edit has to change the
+table and the test together.

@@ -1424,8 +1424,9 @@ pub mod budget {
             Protect { shield, coin: c } => coin(
                 match shield {
                     Shield::PreventDamage | Shield::PreventAll => 30,
-                    Shield::Reduce(x) => i32::from(*x) / 2,
-                    _ => 15,
+                    Shield::Reduce(x) | Shield::PreventBelow(x) => i32::from(*x) / 2,
+                    Shield::Halve => 20,
+                    Shield::CounterKo => 15,
                 },
                 *c,
             ),
@@ -1456,6 +1457,8 @@ pub mod budget {
             Draw(n) => 10 * i32::from(*n),
             Search(_) | Recover(_) => 15,
             CopyAttack => 30,
+            // Recolours the holder: a utility, close to free.
+            SetOwnColor(_) => 5,
             _ => 0,
         }
     }
@@ -1466,6 +1469,16 @@ pub mod budget {
             PowerKind::FreeAttach(_) => 30,
             PowerKind::RetreatReducer | PowerKind::StatusImmune => 10,
             PowerKind::Retaliate => 15,
+            // Stops every other Power, both sides': a tech, worth less than a lock.
+            PowerKind::Blocker => 15,
+            // Nobody evolves while it is in play.
+            PowerKind::EvolutionLock => 25,
+            // Prevents any hit of at least this much: half its threshold.
+            PowerKind::PreventAtLeast(n) => i32::from(*n) / 2,
+            PowerKind::HalveDamage => 25,
+            PowerKind::ShieldFromEvolved => 30,
+            // A coin: half of the damage it blocks, on average.
+            PowerKind::CoinPrevention => 15,
             PowerKind::OnPlay(effects) => effects.iter().map(effect_value).sum(),
             // Used every turn: worth about two uses, less if it must wait a turn.
             PowerKind::Activated {
@@ -1480,7 +1493,6 @@ pub mod budget {
                     v
                 }
             }
-            _ => 20,
         }
     }
 
@@ -1633,5 +1645,29 @@ pub mod budget {
             }
         }
         assert!(off.is_empty(), "off budget:\n{}", off.join("\n"));
+    }
+
+    /// Every dormant hook has its own price, none falls through to the catch-all 20.
+    #[cfg(test)]
+    #[test]
+    fn dormant_hooks_are_priced() {
+        assert_eq!(power_value(&PowerKind::Blocker), 15);
+        assert_eq!(power_value(&PowerKind::EvolutionLock), 25);
+        assert_eq!(power_value(&PowerKind::PreventAtLeast(40)), 20);
+        assert_eq!(power_value(&PowerKind::PreventAtLeast(60)), 30);
+        assert_eq!(power_value(&PowerKind::HalveDamage), 25);
+        assert_eq!(power_value(&PowerKind::ShieldFromEvolved), 30);
+        assert_eq!(power_value(&PowerKind::CoinPrevention), 15);
+        let halve = Effect::Protect {
+            shield: Shield::Halve,
+            coin: false,
+        };
+        let prevent_below = Effect::Protect {
+            shield: Shield::PreventBelow(40),
+            coin: false,
+        };
+        assert_eq!(effect_value(&halve), 20);
+        assert_eq!(effect_value(&prevent_below), 20);
+        assert_eq!(effect_value(&Effect::SetOwnColor(crate::card::Color::Fire)), 5);
     }
 }
