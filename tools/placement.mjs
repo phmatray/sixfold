@@ -281,7 +281,7 @@ export function evaluate(w, p, e) {
       const seen = new Set();
       let n = 0;
       for (const [x, z] of ring(w, p, e.args[0])) {
-        for (const q of w.at.get(key(x, z)) ?? []) if (q !== p && byProp.some((t) => !t.asset || t.asset === q.asset) && !(byProp.except && any(w, byProp.except, x, z, p))) seen.add(q);
+        for (const q of w.at.get(key(x, z)) ?? []) if (q !== p && byProp.some((t) => !t.asset || t.asset === q.asset) && !(byProp.except && propIs(w, byProp.except, q))) seen.add(q);
         if (any(w, byTile, x, z, p)) n++;
       }
       return n + seen.size;
@@ -385,7 +385,7 @@ function fits(w, p, from) {
   if (f.some((t) => "#fWV".includes(c(t)) || (c(t) === "~" && !from.water))) return false;
   if (!stands) return true;
   if (f.some(([x, z]) => c([x, z]) === "p" && !from.trail)) return false;
-  return f.every(([x, z]) => { const k = key(x, z); return !(w.at.get(k) ?? []).some((q) => q !== p && !q.if && !p.if && w.blocks(q)) && (from.host || from.own?.has(k) || ![w.doors, w.warps, w.spots, w.npcs, w.exits].some((s) => s.has(k))); });
+  return f.every(([x, z]) => { const k = key(x, z); return !(w.at.get(k) ?? []).some((q) => q !== p && !(p.if && q.if) && w.blocks(q)) && (from.host || from.own?.has(k) || ![w.doors, w.warps, w.spots, w.npcs, w.exits].some((s) => s.has(k))); });
 }
 
 const GROUND = { ".": "grass", s: "sand", p: "path", r: "plaza", "~": "water", "=": "boardwalk", H: "pier", ...Object.fromEntries([..."123456789"].map((d) => [d, `${d} m ground`])) };

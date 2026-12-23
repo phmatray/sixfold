@@ -239,8 +239,13 @@ test("twin if props: a lift is offered in place, and a fix moves both", () => {
   m.props[3] = { ...m.props[3], if: "a" }; // the sunk crates, and its twin on the same tile
   m.props.push({ asset: "crates_open", x: 0, z: 4, rot: 0, if: "b" });
   const v = world("test", m, T), { rules } = parseRules(`rule ground warn "rests"\n for crates | crates_open\n need grounded`);
+  const before = structuredClone(m);
   const [lift] = proposals(v, m.props[3], rules);
   assert.deepEqual([lift?.kind, lift?.patch.y], ["lift", 1], "its twin on the tile no longer blocks the lift");
+  assert.deepEqual(m, before, "trying fixes puts the twin back too");
+  m.props.push({ asset: "house", x: 0, z: 4, rot: 0 }); // a standing prop that is not its twin still blocks it
+  assert.deepEqual(proposals(world("test", m, T), m.props[3], rules).filter((p) => p.kind === "lift"), []);
+  m.props.pop();
   place(v, m.props[3], { x: 0, z: 3 });
   assert.deepEqual(m.props[5], { asset: "crates_open", x: 0, z: 3, rot: 0, if: "b" }, "the twin went with it");
   assert.deepEqual(v.at.get("0,3")?.map((p) => p.asset), ["crates", "crates_open"], "and the index follows both");
@@ -303,6 +308,11 @@ test("except stays on a target when count and is split it", () => {
   const v = world("test", m, T), at = (src, p) => evaluate(v, p, parseRules(`rule r warn "r"\n for *\n need ${src}`).rules[0].need[0].e);
   assert.equal(at("count(1, tile:p) == 3", lampA), true, "three path tiles round the lantern");
   assert.equal(at("count(1, tile:p except stairs) == 2", lampA), true, "the stairs' tile is not counted");
+  m.props.push({ asset: "crates", x: 3, z: 1, rot: 0 }, { asset: "lantern", x: 4, z: 1, rot: 0 }); // crates by lampA, a lantern by the crates
+  const v2 = world("test", m, T), at2 = (src, p) => evaluate(v2, p, parseRules(`rule r warn "r"\n for *\n need ${src}`).rules[0].need[0].e);
+  assert.equal(at2("count(1, crates) == 1", lampA), true);
+  assert.equal(at2("count(1, crates except lantern) == 1", lampA), true, "except tests the prop, not the tiles round it");
+  assert.equal(at2("count(1, crates except crates) == 0", lampA), true);
   assert.equal(at("is(lantern except lantern)", lampA), false);
   assert.equal(at("is(* except house)", lampA), true);
 });
