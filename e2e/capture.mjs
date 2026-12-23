@@ -18,3 +18,33 @@ export function concatList(stamps, names) {
   list.push(`file '${names.at(-1)}'`); // concat ignores the last duration without a repeat
   return list.join("\n");
 }
+
+// Records `seconds` of `page` into `out` (an .mp4) and returns the achieved-fps summary line.
+export async function record(ctx, page, seconds, out, { width = 1920, height = 1080, crf = 17 } = {}) {
+  const cdp = await ctx.newCDPSession(page);
+  const dir = mkdtempSync(join(tmpdir(), "screencast-"));
+  const stamps = [];
+  let stopped = false;
+  cdp.on("Page.screencastFrame", (f) => {
+    if (!stopped) {
+      const i = stamps.length;
+      stamps.push(f.metadata.timestamp);
+      writeFileSync(join(dir, i + ".jpg"), Buffer.from(f.data, "base64"));
+    }
+    cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
+  });
+  try {
+    await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: width, maxHeight: height, everyNthFrame: 1 });
+    await page.waitForTimeout(seconds * 1000);
+    stopped = true;
+    await cdp.send("Page.stopScreencast");
+    await cdp.detach();
+    const names = stamps.map((_, i) => i + ".jpg");
+    writeFileSync(join(dir, "list.txt"), concatList(stamps, names));
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", join(dir, "list.txt"), "-vf", "fps=60,format=yuv420p", "-c:v", "libx264", "-crf", String(crf), "-preset", "medium", "-r", "60", "-movflags", "+faststart", out]);
+    const span = stamps.at(-1) - stamps[0];
+    return `${stamps.length} real frames over ${span.toFixed(1)} s = ${(stamps.length / span).toFixed(0)} fps drawn`;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
