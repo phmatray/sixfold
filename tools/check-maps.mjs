@@ -253,9 +253,10 @@ for (const [name, m] of Object.entries(maps)) {
 // and the `camera` object's keyframed x, y, z (position), tx, ty, tz (target) and fov. The name is a-z, 0-9 and _ (as
 // parse_effect reads it), the file must exist, a shot in a `reveal_` script lasts at most 4 s, and at every keyframe time
 // (each prop's last keyframe at or before it) the camera pitches 35 to 65 degrees and the fov is 30 to 55. (`cam` cues
-// keep the fixed pitch; only a shot may move it.)
+// keep the fixed pitch; only a shot may move it.) A reveal shot also aims within 3 tiles of a `landmark: true` prop at some
+// keyframe, and a reveal script with a shot and no stone names its map (caption, caption_fr) as the shot starts (#123).
 // ponytail: sampled at keyframe times, not along the eased curve; sample between them if a shot overshoots in play.
-function shotRule(args, reveal, bad) {
+function shotRule(args, reveal, bad, marks) {
   const shot = args[0];
   if (args.length !== 1 || !/^[a-z0-9_]+$/.test(shot)) return void bad("is shot:<name> of a-z, 0-9 and _");
   const f = `${dir}/shots/${shot}.json`;
@@ -280,6 +281,9 @@ function shotRule(args, reveal, bad) {
     if (!(pitch >= 35 && pitch <= 65)) bad(`${shot} pitches ${pitch.toFixed(0)} degrees at ${t} s; a shot keeps 35 to 65`);
     if (!(at("fov", t) >= 30 && at("fov", t) <= 55)) bad(`${shot} has fov ${at("fov", t)} at ${t} s; a shot keeps 30 to 55`);
   }
+  const times = [...new Set(Object.values(keys).flat().map((k) => k.position))];
+  if (reveal && !times.some((t) => marks.some((p) => Math.abs(at("tx", t) - (p.x + 0.5)) <= 3 && Math.abs(at("tz", t) - (p.z + 0.5)) <= 3)))
+    bad(`${shot} never looks at a landmark (a prop with landmark: true, within 3 tiles at a keyframe)`);
 }
 // Cutscenes (WORLD_DESIGN §9.1): a unique id, an `if`, `on: "enter"` and/or in-bounds `at` tiles, and steps that are each
 // a `say` (an actor on the map or the hero, with lines; lines_fr is checked with the other text) or a `do` list. The
@@ -310,6 +314,8 @@ function scripts(name, m, solid, inMap, reached) {
     if (s.id?.startsWith("reveal_")) {
       const cams = fx.filter((e) => e.startsWith("cam:")).length, waits = fx.reduce((t, e) => t + (e.startsWith("wait:") ? +e.slice(5) || 0 : 0), 0);
       if (cams > 3 || waits > 2000) fail.push(`${at}: a reveal keeps to 3 cams and 2000 ms of waits (has ${cams} and ${waits} ms)`);
+      if (fx.some((e) => e.startsWith("shot:")) && !fx.includes("stone:wake") && (s.caption !== m.title || s.caption_fr !== m.title_fr))
+        fail.push(`${at}: a reveal shot names its place: caption "${m.title}", caption_fr "${m.title_fr}"`);
     }
     const keeper = s.id?.startsWith("entrance_") && !(s.on === "enter" && !s.at) && npcs[s.id.slice(9)];
     if (keeper) {
@@ -342,7 +348,7 @@ function scripts(name, m, solid, inMap, reached) {
         if (kind === "stone" && !((a.length === 1 && a[0] === "wake") || seal)) bad("is stone:wake or stone:seal:<keeper>");
         else if (kind === "stone" && seal && !(KEEPERS.includes(a[1]) && npcs[a[1]])) bad(`lights the seal of a keeper who stands here (${KEEPERS.join(", ")})`);
         else if (kind === "stone" && !(m.props ?? []).some((p) => p.asset === "seal_stone")) bad("this map has no seal_stone to wake");
-        if (kind === "shot") shotRule(a, s.id?.startsWith("reveal_"), bad);
+        if (kind === "shot") shotRule(a, s.id?.startsWith("reveal_"), bad, (m.props ?? []).filter((p) => p.landmark));
         if (kind === "cam" && !(a.length === 1 ? actor(a[0]) : a.length === 2 && inMap(+a[0], +a[1]))) bad("looks at hero, an actor on this map or a tile on it");
         if (kind === "walk") {
           if (!/^[nesw]+$/.test(a[1] ?? "")) bad("walks a path of n, e, s and w");

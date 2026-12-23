@@ -3673,6 +3673,8 @@
       "id": "reveal_cinderwick",
       "if": "!flag:reveal_cinderwick",
       "on": "enter",
+      "caption": "Cinderwick",
+      "caption_fr": "Mèche-Cendre",
       "steps": [
         {
           "do": [
