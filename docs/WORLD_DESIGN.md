@@ -849,6 +849,8 @@ keyframe time).
 5. Studio's menu, Export project, downloads the state: save it as `web/world/shots/<name>.json` (the same shape the
    player reads, nothing to convert) and reference it with a `shot:<name>` cue.
 6. `node tools/check-maps.mjs web/world --strict`, then play the scene in a normal build.
+7. Check a shot's framing without playing it: `el.sixfoldShotFrame(name, i)` at `?debug` holds keyframe `i` still
+   (`el.sixfoldShotFrame(null)` lets go), or `cd e2e && node reveal-shots.mjs <url>` photographs every reveal's keyframes.
 
 Studio is not loaded without `?studio`, and a release build never asks for it, with or without it.
 

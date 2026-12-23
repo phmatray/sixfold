@@ -14,7 +14,7 @@ import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 
 const URL_ = new URL(process.argv[2] ?? "http://127.0.0.1:8080/");
 URL_.searchParams.set("debug", "");
-const OUT = process.argv[3] ?? new URL("./shots/", import.meta.url).pathname;
+const OUT = (process.argv[3] ?? new URL("./shots/", import.meta.url).pathname).replace(/\/?$/, "/");
 const ONLY = new Set(process.argv.slice(4));
 mkdirSync(OUT, { recursive: true });
 

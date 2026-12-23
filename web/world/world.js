@@ -722,7 +722,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
         });
       if (debug)
         import("./debug.js")
-          .then((m) => alive && (stopDebug = m.attach({ world: () => world, scene, camera, el }).stop))
+          .then((m) => alive && (stopDebug = m.attach({ world: () => world, scene, camera, el, hold: (pose) => ((liveShot = pose ? { pose: () => pose, done: new Promise(() => {}), finish() {} } : null), (lastPose = null)) }).stop))
           .catch((e) => console.error("world: could not load the debug overlays", e));
     })
     .catch(fail);

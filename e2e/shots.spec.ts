@@ -126,3 +126,9 @@ test("a release build at ?edit&studio never requests Theatre Studio", async ({ p
   expect(urls.filter((u) => /studio|theatre-dev/i.test(new URL(u).pathname))).toEqual([]);
   expect(await page.locator("#theatrejs-studio-root").count()).toBe(0);
 });
+
+// The debug hold (#382) is for debug builds too: a release build, even at ?debug, never defines it.
+test("a release build at ?debug never defines the shot hold", async ({ page }) => {
+  await intoWorld(page, "?debug");
+  expect(await page.evaluate(() => typeof (document.querySelector(".world-host") as any).sixfoldShotFrame)).toBe("undefined");
+});
