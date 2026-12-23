@@ -22,7 +22,7 @@ test("the committed storyboard passes every rule", () => {
 
 test("a shot that moves the total off 60 seconds names the total", () => {
   const problems = run(copy((sb) => { sb.shots[0].seconds = 5; }));
-  assert.ok(problems.some((p) => p.includes("61")), problems.join("\n"));
+  assert.ok(problems.some((p) => p.includes("add up to 61 s")), problems.join("\n"));
 });
 
 test("a caption of 33 characters is named", () => {
@@ -43,7 +43,10 @@ test("a protected name anywhere in the storyboard is named", () => {
 
 test("a life-clips take that is not a clip in life-clips.mjs is named", () => {
   const problems = run(copy((sb) => { sb.takes.push({ name: "no-such-clip", by: "life-clips" }); }));
-  assert.ok(problems.some((p) => p.includes("no-such-clip")), problems.join("\n"));
+  assert.ok(
+    problems.some((p) => p.includes("no-such-clip") && p.includes("not a clip in e2e/life-clips.mjs")),
+    problems.join("\n"),
+  );
 });
 
 test("keysOf reads the sound and track names from audio.js", () => {
@@ -52,3 +55,29 @@ test("keysOf reads the sound and track names from audio.js", () => {
   const tracks = keysOf(audioSrc, "TRACKS");
   for (const k of ["title", "duel"]) assert.ok(tracks.includes(k), k);
 });
+
+// One copy-and-break per rule the Spec lists: each must be named by the checker.
+const cases = [
+  ["fps is not 60", (sb) => { sb.fps = 30; }, /fps is 30/],
+  ["a music track not in TRACKS", (sb) => { sb.music[0].track = "boom"; }, /music track "boom"/],
+  ["a music cue outside the cut", (sb) => { sb.music[2].at = 60; }, /outside \[0, 60\)/],
+  ["music out of order", (sb) => { sb.music.reverse(); }, /not sorted/],
+  ["an sfx cue outside the cut", (sb) => { sb.sfx[0].at = -1; }, /sfx "ko" at -1/],
+  ["a shot out of section order", (sb) => { sb.shots[0].section = "close"; }, /after a later section/],
+  ["an unknown section", (sb) => { sb.shots[0].section = "intro"; }, /has section "intro"/],
+  ["a section with no shot", (sb) => { sb.shots = sb.shots.filter((s) => s.section !== "journey"); }, /no shot in section "journey"/],
+  ["a take declared twice", (sb) => { sb.takes.push({ name: "duel", by: "trailer" }); }, /take "duel" is declared twice/],
+  ["a take with an unknown by", (sb) => { sb.takes[0].by = "phone"; }, /has by "phone"/],
+  ["a shot naming an undeclared take", (sb) => { sb.shots[0].take = "nope"; }, /take "nope", which is not in takes/],
+  ["a take used by no shot", (sb) => { sb.takes.push({ name: "spare", by: "trailer" }); }, /take "spare" is used by no shot/],
+  ["a caption with a non-ASCII letter", (sb) => { sb.shots[0].caption = "Café"; }, /outside printable ASCII/],
+  ["a close string over 32 characters", (sb) => { sb.close.where = "x".repeat(33); }, /33 characters/],
+  ["the studio changed", (sb) => { sb.close.studio = "Someone"; }, /close.studio is "Someone"/],
+  ["the badge changed", (sb) => { sb.close.badge = "Alpha"; }, /close.badge is "Alpha"/],
+];
+for (const [name, edit, want] of cases) {
+  test(`${name} is named`, () => {
+    const problems = run(copy(edit));
+    assert.ok(problems.some((p) => want.test(p)), problems.join("\n") || "no problem reported");
+  });
+}
