@@ -98,3 +98,10 @@ test("record reports no Infinity for a zero-span capture", async () => {
   const summary = await record(ctx, page, 1, "unused.mp4", { run: () => {} });
   assert.doesNotMatch(summary, /Infinity/);
 });
+
+test("record leaves no SIGINT listener behind when nothing interrupts it", async () => {
+  const sigintListeners = process.listenerCount("SIGINT");
+  const { ctx, page } = fakeCapture([{ data: jpg, t: 0 }, { data: jpg, t: 1 }]);
+  await record(ctx, page, 1, "unused.mp4", { run: () => {} });
+  assert.equal(process.listenerCount("SIGINT"), sigintListeners);
+});
