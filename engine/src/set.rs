@@ -1430,7 +1430,7 @@ pub mod budget {
         let coin = |v: i32, c: bool| if c { v / 2 } else { v };
         match e {
             AddPerHeads { coins, per } => i32::from(*coins) * i32::from(*per) / 2,
-            AddPerDamage { .. } | DoubleNextAttack | OwnResistance(_) => 10,
+            AddPerDamage { .. } | AddPerBench { .. } | DoubleNextAttack | OwnResistance(_) => 10,
             IgnoreWeaknessResistance => 5,
             Recoil(x) => -i32::from(*x) / 2,
             BenchDamage {
@@ -1482,6 +1482,8 @@ pub mod budget {
             HealAll(x) => i32::from(*x),
             Draw(n) => 10 * i32::from(*n),
             Search(_) | Recover(_) => 15,
+            // A free Basic on the Bench: a search that also develops the board.
+            BenchFromDeck(_) => 20,
             CopyAttack => 30,
             // Recolours the holder: a utility, close to free.
             SetOwnColor(_) => 5,

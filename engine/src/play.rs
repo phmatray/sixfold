@@ -201,6 +201,8 @@ impl Game {
             // RULES: R-TURN-02 — only a search needs deck cards (0B:42E0); a plain
             // draw can be played on an empty deck and draws nothing (01:4939).
             Search(_) if pl.deck.is_empty() => Err(RuleError::DeckEmpty),
+            BenchFromDeck(_) if pl.bench.len() >= MAX_BENCH => Err(RuleError::BenchFull),
+            BenchFromDeck(_) if pl.deck.is_empty() => Err(RuleError::DeckEmpty),
             Recover(find) => need(pl.discard.iter().any(|&c| matches(find, c))),
             // RULES: R-EFFECT-04 — "requiring some damage" is a precondition for
             // Gear cards and Powers; an attack's heal just does nothing.

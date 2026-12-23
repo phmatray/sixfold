@@ -1445,6 +1445,14 @@ Awakening was called evolution before the rename; the rule IDs keep the `R-EVO` 
   the deck to the acting Hexon, then shuffle (R-ZONE-03). Tests:
   `add_per_damage_counts_damage_on_self_or_defender`, `heal_all_heals_every_own_creature`,
   `attach_from_deck_puts_chosen_energy_on_self_and_shuffles`.
+- **Bench extensions.** `AddPerBench { per, neutral_only }` adds `per` damage for each of the
+  attacker's own Benched Hexons, counting only Neutral (colourless) ones with `neutral_only`, before
+  weakness. `BenchFromDeck(find)` puts a matching Basic Hexon from the deck onto the Bench, then
+  shuffles (R-ZONE-03); it is refused with a full Bench or an empty deck, and no on-play Power fires
+  (R-POWER-06). `Find::Awakened` matches Awaken 1 and Awaken 2 cards only (R-ZONE-04). Tests:
+  `add_per_bench_counts_benched_hexons`,
+  `bench_from_deck_places_a_basic_and_refuses_a_full_bench`,
+  `search_awakened_finds_only_awaken_cards`.
 - **Status.** CORRECTED. The force-switch is a phase-5 selection, not a precondition, and healing
   targets slot 0.
 - **Evidence.** `0B:4117`, `0B:4221`, `0B:425B`, `0B:4140`, `0B:4149`, `0B:6539`, `0B:500E`.
