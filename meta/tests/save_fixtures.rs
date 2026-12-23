@@ -686,7 +686,10 @@ fn a_save_on_the_stone_keeps_its_finds_and_lands_on_open_ground() {
                         && (pz..pz + d).contains(&z)
                 })
         };
-        assert_eq!(map["level_design"], 2, "{name} is on level design 2");
+        assert!(
+            map.get("level_design").is_none(),
+            "{name} carries no level_design"
+        );
         let spawn = (
             map["spawn"]["x"].as_i64().unwrap(),
             map["spawn"]["z"].as_i64().unwrap(),
@@ -761,7 +764,10 @@ fn a_save_in_the_storm_keeps_its_finds_and_lands_on_open_ground() {
     let at: Vec<&str> = s.get(WORLD_AT).unwrap().split(',').collect();
     for (name, finds, secrets) in storm {
         let (map, open) = open_ground(name);
-        assert_eq!(map["level_design"], 2, "{name} is on level design 2");
+        assert!(
+            map.get("level_design").is_none(),
+            "{name} carries no level_design"
+        );
         let on_map: Vec<&str> = map["interactions"]
             .as_array()
             .unwrap()
