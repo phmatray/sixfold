@@ -6,7 +6,7 @@
 import { createInterface } from "node:readline";
 import { desk } from "./placement-review.mjs";
 
-const d = desk(process.argv[2] ?? "web/world");
+const d = desk(process.argv[2] ?? "web/world", process.argv[3]); // argv[3]: a rules file, for tests
 const ids = { type: "string", description: "A finding's id, as the review app and placement.mjs print it (#k3f9a or k3f9a)." };
 
 const TOOLS = [
@@ -85,7 +85,8 @@ function call(name, a = {}) {
       let items;
       if (a.block) {
         const { items: plan } = d.plan(b.map, b.members.map((x) => x.index)), want = a.ids?.map((x) => String(x).replace(/^#/, ""));
-        items = plan.map((it, i) => ({ ...it, id: b.members[i].id })).filter((it) => it.fix && (!want || want.includes(it.id))).map((it) => ({ index: it.index, asset: it.asset, x: it.x, z: it.z, patch: it.fix.patch }));
+        // x,z as the file holds them: the plan's own follow its earlier fixes (a rider carried along with a locker).
+        items = plan.map((it, i) => ({ ...it, id: b.members[i].id, x: b.members[i].x, z: b.members[i].z })).filter((it) => it.fix && (!want || want.includes(it.id))).map((it) => ({ index: it.index, asset: it.asset, x: it.x, z: it.z, patch: it.fix.patch }));
       } else {
         const { proposals } = d.offered(b.map, m), f = proposals[(a.fix ?? 1) - 1];
         if (!f) throw new Error(`#${m.id} has ${proposals.length} fix(es); placement_finding lists them`);

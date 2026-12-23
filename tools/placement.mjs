@@ -145,6 +145,19 @@ const key = (x, z) => `${x},${z}`;
 const WET = /wet|mud|marsh|bog/;
 const MARKS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
+// The tiles that hold a spot, each with how many (two interactions can share one): a Map, so `.has` reads as a Set's.
+const spotCounts = (list) => list.reduce((n, i) => n.set(key(i.x, i.z), (n.get(key(i.x, i.z)) ?? 0) + 1), new Map());
+const bump = (spots, k, d) => { const n = (spots.get(k) ?? 0) + d; n > 0 ? spots.set(k, n) : spots.delete(k); };
+
+// The `if` props standing on p's tile with it, which take turns with it and so move with it (a find's crates and
+// opened crates).
+export const twinsOf = (props, p) => (p.if ? props.filter((q) => q !== p && q.if && q.x === p.x && q.z === p.z) : []);
+
+// Is prop q one of the terms (an asset, #tag, deck or any), and not one of its `except`?
+const propIs = (w, terms, q) => terms.some((t) => t.any || t.asset === q.asset || (t.builtin === "deck" && !!w.t.DECK[q.asset])) && !(terms.except && propIs(w, terms.except, q));
+// Some of a target's terms, with its `except` kept (a plain .filter() drops it).
+const keep = (terms, f) => Object.assign(terms.filter(f), terms.except && { except: terms.except });
+
 // Everything a rule asks about one map, indexed once.
 export function world(name, m, t) {
   const W = m.width, H = m.height, inMap = (x, z) => x >= 0 && z >= 0 && x < W && z < H;
@@ -161,7 +174,7 @@ export function world(name, m, t) {
     name, m, t, W, H, inMap, tiles, at, floor, cave, blocks,
     doors: set((m.warps ?? []).filter((w) => !w.dir).map((w) => [w.x, w.z])),
     warps: set((m.warps ?? []).map((w) => [w.x, w.z])),
-    npcs: set(people), spots: set((m.interactions ?? []).map((i) => [i.x, i.z])), exits: set(exits),
+    npcs: set(people), spots: spotCounts(m.interactions ?? []), exits: set(exits),
     // Each edge exit's tiles and the region of the map it leads to.
     exitRegion: new Map((m.exits ?? []).flatMap((e) => ld.edgeTiles(m, e).map(([x, z]) => [key(x, z), t.REGION?.[e.to] ?? null]))),
     wild: (x, z) => ["route", "site", "cave"].includes(m.kind) || (m.wild ?? []).some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1),
@@ -248,7 +261,7 @@ export function evaluate(w, p, e) {
     case "y": return p.y ?? 0;
     case "rot": return ((p.rot ?? 0) % 360 + 360) % 360;
     case "height": return w.t.tall(p.asset);
-    case "is": return e.args[0].some((t) => t.any || t.asset === p.asset || (t.builtin === "deck" && !!w.t.DECK[p.asset]));
+    case "is": return propIs(w, e.args[0], p);
     case "has": return e.args[0].some((k) => p[k] !== undefined);
     case "kind": return e.args[0].includes(w.m.kind);
     case "region": return e.args[0].includes(w.m.region);
@@ -264,11 +277,11 @@ export function evaluate(w, p, e) {
     case "blocking": { const mine = new Set(w.tiles(p).map(([x, z]) => key(x, z))); const is = (terms, q) => terms.some((t) => t.any || t.asset === q.asset || t.builtin === "prop") && !(terms.except && is(terms.except, q)); return w.m.props.some((q) => q !== p && is(e.args[0], q) && rows(w, q, 1, 1).some(([x, z]) => mine.has(key(x, z)))); }
     case "count": {
       // Props count once each (a 3-tile house is one house), tiles once per tile.
-      const isProp = (t) => t.asset || t.any || t.builtin === "prop", byProp = e.args[1].filter(isProp), byTile = e.args[1].filter((t) => !isProp(t));
+      const isProp = (t) => t.asset || t.any || t.builtin === "prop", byProp = keep(e.args[1], isProp), byTile = keep(e.args[1], (t) => !isProp(t));
       const seen = new Set();
       let n = 0;
       for (const [x, z] of ring(w, p, e.args[0])) {
-        for (const q of w.at.get(key(x, z)) ?? []) if (q !== p && byProp.some((t) => !t.asset || t.asset === q.asset)) seen.add(q);
+        for (const q of w.at.get(key(x, z)) ?? []) if (q !== p && byProp.some((t) => !t.asset || t.asset === q.asset) && !(byProp.except && propIs(w, byProp.except, q))) seen.add(q);
         if (any(w, byTile, x, z, p)) n++;
       }
       return n + seen.size;
@@ -321,7 +334,7 @@ export function check(w, rules, waived = new Set()) {
 // Run fn with prop p changed by patch ({ asset, x, z, rot, y, tiles }), the index kept in step, then put it back.
 function trial(w, p, patch, fn) {
   // What it changes, noted first and put back as it was (riders found again at the new place could be other props).
-  const saved = [p, ...ridersOf(w.m.props, p, w.t)].map((q) => ({ q, asset: q.asset, x: q.x, z: q.z, rot: q.rot, y: q.y }));
+  const saved = [p, ...twinsOf(w.m.props, p), ...ridersOf(w.m.props, p, w.t)].map((q) => ({ q, asset: q.asset, x: q.x, z: q.z, rot: q.rot, y: q.y }));
   const tiles = (patch.tiles ?? []).map(([x, z]) => [x, z, w.m.tiles[z][x]]);
   place(w, p, { ...patch, spots: undefined }); // the caller moves the spots of a trial (proposals' `better`)
   try { return fn(); } finally {
@@ -338,17 +351,18 @@ function trial(w, p, patch, fn) {
 // findings builds on the fixes before it.
 export function place(w, p, patch) {
   for (const [x, z, g] of patch.tiles ?? []) w.m.tiles[z] = w.m.tiles[z].slice(0, x) + g + w.m.tiles[z].slice(x + 1);
-  const index = (on) => { for (const [x, z] of w.tiles(p)) { const k = key(x, z), l = w.at.get(k) ?? w.at.set(k, []).get(k); on ? l.push(p) : l.splice(l.indexOf(p), 1); } };
+  const twins = twinsOf(w.m.props, p); // its `if` twins move with it, as patchMap does
+  const index = (on) => { for (const q of [p, ...twins]) for (const [x, z] of w.tiles(q)) { const k = key(x, z), l = w.at.get(k) ?? w.at.set(k, []).get(k); on ? l.push(q) : l.splice(l.indexOf(q), 1); } };
   const dx = (patch.x ?? p.x) - p.x, dz = (patch.z ?? p.z) - p.z;
   for (const i of patch.spots ?? []) {
     const s = w.m.interactions[i];
-    w.spots.delete(key(s.x, s.z)), (s.x += dx), (s.z += dz), w.spots.add(key(s.x, s.z));
+    bump(w.spots, key(s.x, s.z), -1), (s.x += dx), (s.z += dz), bump(w.spots, key(s.x, s.z), 1);
   }
   // What rests on it (crates on a locker) goes with it, as high above it as before.
   const riders = ridersOf(w.m.props, p, w.t), dy = ("y" in patch ? patch.y ?? 0 : p.y ?? 0) - (p.y ?? 0);
   index(false);
   for (const q of riders) for (const [x, z] of w.tiles(q)) { const l = w.at.get(key(x, z)); l?.splice(l.indexOf(q), 1); }
-  for (const k of ["asset", "x", "z", "rot", "y"]) if (k in patch) patch[k] === undefined ? delete p[k] : (p[k] = patch[k]);
+  for (const k of ["asset", "x", "z", "rot", "y"]) if (k in patch) for (const q of k === "asset" ? [p] : [p, ...twins]) patch[k] === undefined ? delete q[k] : (q[k] = patch[k]);
   for (const q of riders) {
     q.x += dx, q.z += dz, q.y = +((q.y ?? 0) + dy).toFixed(2);
     for (const [x, z] of w.tiles(q)) (w.at.get(key(x, z)) ?? w.at.set(key(x, z), []).get(key(x, z))).push(q);
@@ -371,11 +385,26 @@ function fits(w, p, from) {
   if (f.some((t) => "#fWV".includes(c(t)) || (c(t) === "~" && !from.water))) return false;
   if (!stands) return true;
   if (f.some(([x, z]) => c([x, z]) === "p" && !from.trail)) return false;
-  return f.every(([x, z]) => { const k = key(x, z); return !(w.at.get(k) ?? []).some((q) => q !== p && w.blocks(q)) && (from.host || from.own?.has(k) || ![w.doors, w.warps, w.spots, w.npcs, w.exits].some((s) => s.has(k))); });
+  return f.every(([x, z]) => { const k = key(x, z); return !(w.at.get(k) ?? []).some((q) => q !== p && !(p.if && q.if) && w.blocks(q)) && (from.host || from.own?.has(k) || ![w.doors, w.warps, w.spots, w.npcs, w.exits].some((s) => s.has(k))); });
 }
 
 const GROUND = { ".": "grass", s: "sand", p: "path", r: "plaza", "~": "water", "=": "boardwalk", H: "pier", ...Object.fromEntries([..."123456789"].map((d) => [d, `${d} m ground`])) };
-const highest = (w, p) => Math.max(...w.tiles(p).map(([x, z]) => w.floor(x, z)));
+export const highest = (w, p) => Math.max(...w.tiles(p).map(([x, z]) => w.floor(x, z)));
+// Where the hero stands for a game shot: the nearest tile two rows south of [cx, cz] (the camera looks north) that no
+// standing prop's footprint covers, off walls, fences and water. m is a map's JSON, t the props.js tables.
+export function stand(m, t, [cx, cz]) {
+  const taken = new Set();
+  for (const p of m.props) {
+    if (t.WALKABLE.has(p.asset) || t.DECK[p.asset]) continue;
+    const [w, dd] = ld.foot(p, t.FOOT);
+    for (let x = p.x; x < p.x + w; x++) for (let z = p.z; z < p.z + dd; z++) taken.add(key(x, z));
+  }
+  const open = (x, z) => m.tiles[z]?.[x] !== undefined && !"#fWV~".includes(m.tiles[z][x]) && !taken.has(key(x, z));
+  const x0 = Math.round(cx), z0 = Math.round(cz) + 2;
+  for (let r = 0; r < 12; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) if (Math.max(Math.abs(dx), Math.abs(dz)) === r && open(x0 + dx, z0 + dz)) return [x0 + dx, z0 + dz];
+  return [x0, z0];
+}
+
 const DIRS = { "0,-1": "north", "0,1": "south", "1,0": "east", "-1,0": "west" };
 function towards(dx, dz) {
   const parts = [];
@@ -405,10 +434,10 @@ export function proposals(w, p, rules, { radius = 5, max = 4 } = {}) {
     if (spots.length) {
       // The spots move with it while it is tried there.
       const moved = spots.map((i) => w.m.interactions[i]), dx = (patch.x ?? p.x) - p.x, dz = (patch.z ?? p.z) - p.z;
-      for (const s of moved) w.spots.delete(key(s.x, s.z));
-      for (const s of moved) w.spots.add(key(s.x + dx, s.z + dz));
+      for (const s of moved) bump(w.spots, key(s.x, s.z), -1);
+      for (const s of moved) bump(w.spots, key(s.x + dx, s.z + dz), 1);
       from.own = new Set(moved.map((s) => key(s.x + dx, s.z + dz)));
-      try { return holds(patch); } finally { from.own = null; for (const s of moved) w.spots.delete(key(s.x + dx, s.z + dz)); for (const s of moved) w.spots.add(key(s.x, s.z)); }
+      try { return holds(patch); } finally { from.own = null; for (const s of moved) bump(w.spots, key(s.x + dx, s.z + dz), -1); for (const s of moved) bump(w.spots, key(s.x, s.z), 1); }
     }
     return holds(patch);
   };

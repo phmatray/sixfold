@@ -13,24 +13,12 @@ const opt = (k) => { const i = args.indexOf(`--${k}`); return i < 0 ? null : arg
 const FROM = opt("from"), [part, parts] = (opt("part") ?? "0/1").split("/").map(Number);
 const spots = readJson(spotsPath);
 mkdirSync(`${out}/${phase}`, { recursive: true });
-const { tables } = await import(`${REPO}/tools/placement.mjs`);
+const { tables, stand: standAt } = await import(`${REPO}/tools/placement.mjs`);
 const T = tables(WORLD), maps = {};
 const mapOf = (n) => (maps[n] ??= readJson(FROM && existsSync(`${FROM}/${n}.json`) ? `${FROM}/${n}.json` : mapFile(n)));
 
 // Where the hero stands: the nearest open tile 2 rows south of the spot's centre (the camera looks north).
-function stand(spot) {
-  const m = mapOf(spot.map), xs = spot.members.map((p) => p.x), zs = spot.members.map((p) => p.z);
-  const cx = Math.round((Math.min(...xs) + Math.max(...xs)) / 2), cz = Math.max(...zs) + 2, taken = new Set();
-  for (const p of m.props) {
-    if (T.WALKABLE.has(p.asset) || T.DECK[p.asset]) continue;
-    let [w, d] = T.FOOT[p.asset] ?? [1, 1];
-    if (p.rot % 180 === 90) [w, d] = [d, w];
-    for (let x = p.x; x < p.x + w; x++) for (let z = p.z; z < p.z + d; z++) taken.add(`${x},${z}`);
-  }
-  const open = (x, z) => m.tiles[z]?.[x] !== undefined && !"#fWV~".includes(m.tiles[z][x]) && !taken.has(`${x},${z}`);
-  for (let r = 0; r < 12; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) if (Math.max(Math.abs(dx), Math.abs(dz)) === r && open(cx + dx, cz + dz)) return [cx + dx, cz + dz];
-  return [cx, cz];
-}
+const stand = (spot) => standAt(mapOf(spot.map), T, [(Math.min(...spot.members.map((p) => p.x)) + Math.max(...spot.members.map((p) => p.x))) / 2, Math.max(...spot.members.map((p) => p.z))]);
 
 const { chromium } = await playwright();
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
