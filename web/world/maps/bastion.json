@@ -4,7 +4,6 @@
   "region": "stone",
   "kind": "site",
   "music": "stone",
-  "level_design": 2,
   "life": {
     "critters": [
       {

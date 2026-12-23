@@ -233,7 +233,6 @@ Biome transitions (5.7, #118):
 
 Level design (§11):
 
-- `level_design: 2` (an outdoor map): the §11 rules are errors for this map. Without it they are only listed in the report.
 - `landmark: true` (a prop): the map's landmark. A big town may mark more than one.
 - `poi` (a prop, a spot, a person or a warp): its tier, `major`, `secondary`, `micro` or `secret`. Warps, waymarks, exit
   signposts and people who start a story duel (a rival, a seal keeper: a `duel:` cue in what they say) are `major` by default.
@@ -286,9 +285,7 @@ Secrets (#116; `docs/LEVEL_DESIGN.md` §3.3):
 
 Sections 1–9 say where a thing may stand. These rules check whether a map is **composed**: it has a landmark,
 what you must use can be seen, paths lead somewhere and connections hold. The geometry is `web/world/ld.js`
-(shared with the debug overlays); the budgets are in `tools/level-design.json`. A map opts in with
-`"level_design": 2`, and then each rule is an **error** with `--strict`. On the other outdoor maps they are listed
-in the report until their region pass opts them in (#112 first).
+(shared with the debug overlays); the budgets are in `tools/level-design.json`. Every outdoor map is held to them: each rule is an **error** with `--strict`. Interiors are exempt.
 
 The camera test casts a ray from the map's real camera (its `pitch` and `distance`, following the hero on the tile
 named) to the top centre of the target, once per outdoor angle (`ANGLES` in `web/world/camera.js`): the target must
@@ -308,8 +305,7 @@ target. Props are their bounding boxes (FOOT × height), which is strict; the te
 map it lists the landmark, POIs per tier against the budget for the map's kind, the longest walk without a
 discovery (a POI or a find) in seconds and tiles, crossroads with more than `crossroads_max` ways out, the
 scatter ratio (Clark–Evans: under 1 clumped, over `scatter_ratio_max` too even) and each 16 × 16 chunk's
-dominant asset, the density curve along the main path with its breathers, and the §11 findings of a map not yet
-on `level_design: 2`.
+dominant asset, the density curve along the main path with its breathers.
 
 ## 12. Placement rules — *règles de placement*
 

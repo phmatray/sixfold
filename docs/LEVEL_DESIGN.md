@@ -337,7 +337,7 @@ forest, a market and a seal site don't share quotas.
 3. **Blockout.** Paths, plazas, the closed border and exits. Walk it in the overhead view
    (`el.sixfoldCam({ distance: 40, pitch: 62 })`).
 4. **Dress by function**, district by district.
-5. **Check.** `node tools/check-maps.mjs web/world --strict` must pass (with `"level_design": 2` it holds the
+5. **Check.** `node tools/check-maps.mjs web/world --strict` must pass (it holds every outdoor map to the
    level-design rules, WORLD_RULES §11). Also read the per-map advisory report (`--report`).
 6. **Look.** Use the world debug overlays in a dev build (`?debug`): collisions, walkable ground,
    circulation, visibility and occlusion, POIs and secrets, NPC zones, lights, map links.
@@ -403,9 +403,9 @@ One advisory remains: the scatter ratio is about 1.25. Clark–Evans counts prop
 
 | Region | Maps | Issue | Status |
 |---|---|---|---|
-| Grove (reference) | `woodland` | #112 | done: `level_design: 2` |
-| Hub and Grove | `overworld`, `square`, `rootholm`, `elder_ring` | #119, #259 | done: `level_design: 2`, five-pass tested (#259, #336); phone-night frame time measured (`e2e/perf-night.mjs`), clues re-tested by a second explorer |
-| Ember and Stone | `quarry`, `cinderwick`, `kilnmouth`, `undermine`, `screepass`, `anvilstead`, `bastion` | #120 | done: `level_design: 2`, five-pass tested (#264; the Kilnmouth front stair and the glow ash clue in #339), phone night frame measured by `e2e/perf-night-ember-stone.mjs` |
-| Tide and Storm | `seaside`, `gullhaven`, `bellflats`, `downs`, `stormwatch`, `rodspire` | #121 | done: `level_design: 2`, five-pass tested (#268); phone-night frame time measured (`e2e/perf-night-tide-storm.mjs`) |
-| Dream | `hushlane`, `lanternmere`, `moonwell` | #122 | planned |
+| Grove (reference) | `woodland` | #112 | done |
+| Hub and Grove | `overworld`, `square`, `rootholm`, `elder_ring` | #119, #259 | done, five-pass tested (#259, #336); phone-night frame time measured (`e2e/perf-night.mjs`), clues re-tested by a second explorer |
+| Ember and Stone | `quarry`, `cinderwick`, `kilnmouth`, `undermine`, `screepass`, `anvilstead`, `bastion` | #120 | done, five-pass tested (#264; the Kilnmouth front stair and the glow ash clue in #339), phone night frame measured by `e2e/perf-night-ember-stone.mjs` |
+| Tide and Storm | `seaside`, `gullhaven`, `bellflats`, `downs`, `stormwatch`, `rodspire` | #121 | done, five-pass tested (#268); phone-night frame time measured (`e2e/perf-night-tide-storm.mjs`) |
+| Dream | `hushlane`, `lanternmere`, `moonwell` | #122, #271 | done, held to the same rules |
 | The whole world | the five-pass playtest and the final audit | #124 | planned |

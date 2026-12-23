@@ -26,8 +26,7 @@
 // in, size per `kind` in screens, exits 3 wide with a path to the edge, an open throat and a signpost naming where they
 // go, and a closed border everywhere else. No street lamp or house lamp in a cave (an error even without --strict).
 // Level design v2 (#110, WORLD_RULES §11): the six blocking rules (landmark, hidden-mandatory, dead-end,
-// exit-both-ways, unreachable, connection) for maps with `"level_design": 2`, errors with --strict; on other maps
-// they are only listed in the report. `--report` (or `--report=<file.md>`) prints an advisory section per outdoor
+// exit-both-ways, unreachable, connection) for every outdoor map (interiors are exempt), errors with --strict. `--report` (or `--report=<file.md>`) prints an advisory section per outdoor
 // map against the budgets in tools/level-design.json (`--budgets=<file>` for another), and never fails.
 // Secrets (#116, WORLD_RULES §9, always errors): `secretRules()` below.
 import { readFileSync, readdirSync, existsSync, writeFileSync } from "node:fs";
@@ -782,11 +781,10 @@ function transitions() {
 
 // Level design v2 (#110, docs/WORLD_RULES.md §11, docs/LEVEL_DESIGN.md). The geometry is web/world/ld.js, shared
 // with the browser overlays. The tags are checked on every map; the six blocking rules are errors (with --strict)
-// on maps with `"level_design": 2` and report lines on the rest.
+// on every outdoor map.
 function levelDesign() {
   for (const [name, m] of Object.entries(maps)) {
-    if (m.level_design !== undefined && m.level_design !== 2) fail.push(`${name}: level_design is 2 (or left out)`);
-    if (m.level_design === 2 && m.light.indoor) fail.push(`${name}: level_design 2 is for outdoor maps`);
+    if (m.level_design !== undefined) fail.push(`${name}: level_design is gone, v2 holds every outdoor map`);
     for (const v of views(m)) if (!isTile(v) || !onMap(m, v)) fail.push(`${name}: view ${JSON.stringify(v)} is not a tile on the map`);
     if (m.vista !== undefined && !(Array.isArray(m.vista) && m.vista.every((r) => Array.isArray(r) && r.length === 4 && r.every(Number.isInteger))))
       fail.push(`${name}: vista is [[x0, z0, x1, z1], …]`);
@@ -802,7 +800,7 @@ function levelDesign() {
   for (const [name, m] of Object.entries(maps)) {
     if (m.light.indoor) continue;
     const found = design(name).blocking;
-    if (m.level_design === 2) rule.push(...found.map((f) => `${name}: ${f}`));
+    rule.push(...found.map((f) => `${name}: ${f}`));
   }
   const flag = process.argv.find((a) => a === "--report" || a.startsWith("--report="));
   if (!flag) return;
@@ -944,10 +942,9 @@ function report(name) {
   for (const e of m.exits ?? []) if (e.span[1] - e.span[0] + 1 < BUDGET.exit_min) advice.push(`[exit] exit ${e.side} to ${e.to} is ${e.span[1] - e.span[0] + 1} wide (${BUDGET.exit_min} at least)`);
   const loop = loopOf(m, d.g, all, route);
   if (["route", "town", "hub", "village"].includes(m.kind) && !loop) advice.push(`[loop] no loop: no path of ${BUDGET.loop_min}+ tiles rings round other ground beside the main path ${a} → ${b}, so the way back is the way there`);
-  const v2 = m.level_design === 2;
   return [
     `## ${name} — ${m.title} (${m.kind})`, "",
-    `- level design: ${v2 ? "2 (the §11 rules are errors)" : "not opted in (the §11 rules are listed below, not enforced)"}`,
+    "- level design: 2 (the §11 rules are errors)",
     `- landmark: ${d.marks.map((p) => `${p.asset} ${p.x},${p.z}`).join(", ") || "none"}`,
     `- POIs: ${Object.entries(count).map(([t, n]) => `${n} ${t}`).join(", ")}${Object.keys(budget).length ? ` (budget: ${Object.entries(budget).map(([t, b]) => `${t} ${range(b)}`).join(", ")})` : ""}`,
     `- longest walk without a discovery: ${gapLine}`,
@@ -956,7 +953,6 @@ function report(name) {
     `- scatter: ratio ${sc.ratio?.toFixed(2) ?? "–"} (${BUDGET.scatter_ratio_max} at most); dominant: ${sc.chunks.filter((c) => c.n >= 8).sort((a, b) => b.share - a.share).slice(0, 3).map((c) => `${c.asset} ${Math.round(c.share * 100)}% of chunk ${c.chunk}`).join(", ") || "–"}`,
     `- density along the main path, a screen at a time: ${dn.curve.join(" · ") || "–"} (cv ${dn.cv.toFixed(2)}, ${BUDGET.density_cv_min} at least)${dn.breathers.length ? `; breathers at screens ${dn.breathers.map((i) => i + 1).join(", ")}` : ""}`,
     `- advisories:${advice.length ? "" : " none"}`, ...advice.map((s) => `  - ${s}`),
-    ...(v2 ? [] : [`- §11 findings:${d.blocking.length ? "" : " none"}`, ...d.blocking.map((s) => `  - ${s}`)]),
     "",
   ];
 }
@@ -1032,7 +1028,7 @@ function design(name) {
   // it leads to).
   for (const e of m.exits ?? []) {
     for (const [on, ex] of [[name, e], [e.to, maps[e.to]?.exits?.find((b) => b.side === BACK[e.side] && b.to === name)]]) {
-      if (!ex || !ctx[on] || (on !== name && maps[on].level_design === 2)) continue; // a v2 neighbour reports its own
+      if (!ex || !ctx[on] || (on !== name && !maps[on].light.indoor)) continue; // a v2 neighbour reports its own
       const n = exitSeen(on, ex);
       if (n < 2) blocking.push(`[exit-both-ways] ${on === name ? "" : `on ${on}, `}exit ${ex.side} to ${ex.to}: ${n} of its edge tiles can be seen from 4 tiles inside (2 needed)`);
     }
@@ -1055,7 +1051,7 @@ function design(name) {
   // its way out, not facing off the map (world.js tryStep).
   for (const [from, f] of Object.entries(maps))
     for (const w of f.warps ?? []) {
-      if (from !== name && (w.to !== name || f.level_design === 2)) continue; // a v2 map reports its own warps
+      if (from !== name && (w.to !== name || !f.light.indoor)) continue; // a v2 map reports its own warps
       const to = maps[w.to], s = w.spawn ?? to?.spawn;
       if (!to || !s || w.to === from) continue;
       const backs = (to.warps ?? []).filter((b) => b.to === from), on = backs.find((b) => b.x === s.x && b.z === s.z);
