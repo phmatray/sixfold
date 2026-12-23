@@ -22,7 +22,8 @@ export function check(sb, { audioSrc, lifeClipsSrc }) {
   if (sb.fps !== 60) bad(`fps is ${sb.fps}, want 60`);
   if (sb.seconds !== LENGTH) bad(`seconds is ${sb.seconds}, want ${LENGTH}`);
   const total = sb.shots.reduce((t, s) => t + s.seconds, 0) + sb.close.seconds;
-  if (Math.abs(total - LENGTH) > 1e-9) bad(`the shots and the close card add up to ${total} s, want ${LENGTH}`);
+  // Written so that NaN (a shot with no seconds) fails too: NaN > 1e-9 is false.
+  if (!(Math.abs(total - LENGTH) <= 1e-9)) bad(`the shots and the close card add up to ${total} s, want ${LENGTH}`);
 
   const names = sb.takes.map((t) => t.name);
   for (const n of new Set(names.filter((n, i) => names.indexOf(n) !== i))) bad(`take "${n}" is declared twice`);

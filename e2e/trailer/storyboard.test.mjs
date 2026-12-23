@@ -60,7 +60,14 @@ test("keysOf reads the sound and track names from audio.js", () => {
 const cases = [
   ["fps is not 60", (sb) => { sb.fps = 30; }, /fps is 30/],
   ["a music track not in TRACKS", (sb) => { sb.music[0].track = "boom"; }, /music track "boom"/],
-  ["a music cue outside the cut", (sb) => { sb.music[2].at = 60; }, /outside \[0, 60\)/],
+  ["a music cue past the cut", (sb) => { sb.music[2].at = 60; }, /music "title" at 60 is outside/],
+  ["a music cue before the cut", (sb) => { sb.music[0].at = -1; }, /music "title" at -1 is outside/],
+  ["an sfx cue past the cut", (sb) => { sb.sfx[5].at = 60; }, /sfx "sting" at 60 is outside/],
+  ["seconds is not 60", (sb) => { sb.seconds = 59; }, /seconds is 59, want 60/],
+  ["a shot without seconds", (sb) => { delete sb.shots[0].seconds; }, /add up to NaN/],
+  ["the word Nintendo", (sb) => { sb.shots[0].caption = "Nintendo"; }, /protected term: "Nintendo"/],
+  ["the word Pokémon", (sb) => { sb.shots[0].caption = "Pokémon"; }, /protected term: "Pokémon"/],
+  ["a close string with a non-ASCII letter", (sb) => { sb.close.title = "Café"; }, /outside printable ASCII/],
   ["music out of order", (sb) => { sb.music.reverse(); }, /not sorted/],
   ["an sfx cue outside the cut", (sb) => { sb.sfx[0].at = -1; }, /sfx "ko" at -1/],
   ["a shot out of section order", (sb) => { sb.shots[0].section = "close"; }, /after a later section/],
@@ -75,6 +82,10 @@ const cases = [
   ["the studio changed", (sb) => { sb.close.studio = "Someone"; }, /close.studio is "Someone"/],
   ["the badge changed", (sb) => { sb.close.badge = "Alpha"; }, /close.badge is "Alpha"/],
 ];
+test("a caption of exactly 32 characters passes", () => {
+  assert.deepEqual(run(copy((sb) => { sb.shots[0].caption = "x".repeat(32); })), []);
+});
+
 for (const [name, edit, want] of cases) {
   test(`${name} is named`, () => {
     const problems = run(copy(edit));
