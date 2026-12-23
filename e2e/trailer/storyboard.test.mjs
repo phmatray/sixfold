@@ -65,6 +65,8 @@ const cases = [
   ["an sfx cue past the cut", (sb) => { sb.sfx[5].at = 60; }, /sfx "sting" at 60 is outside/],
   ["seconds is not 60", (sb) => { sb.seconds = 59; }, /seconds is 59, want 60/],
   ["a shot without seconds", (sb) => { delete sb.shots[0].seconds; }, /add up to NaN/],
+  ["the words Game Freak", (sb) => { sb.shots[0].caption = "Game Freak"; }, /protected term: "Game Freak"/],
+  ["the words Creatures Inc", (sb) => { sb.shots[0].caption = "Creatures Inc"; }, /protected term: "Creatures Inc"/],
   ["the word Nintendo", (sb) => { sb.shots[0].caption = "Nintendo"; }, /protected term: "Nintendo"/],
   ["the word Pokémon", (sb) => { sb.shots[0].caption = "Pokémon"; }, /protected term: "Pokémon"/],
   ["a close string with a non-ASCII letter", (sb) => { sb.close.title = "Café"; }, /outside printable ASCII/],
@@ -82,6 +84,10 @@ const cases = [
   ["the studio changed", (sb) => { sb.close.studio = "Someone"; }, /close.studio is "Someone"/],
   ["the badge changed", (sb) => { sb.close.badge = "Alpha"; }, /close.badge is "Alpha"/],
 ];
+test("the allowed · and — pass", () => {
+  assert.deepEqual(run(copy((sb) => { sb.close.where = "a · b — c"; })), []);
+});
+
 test("a caption of exactly 32 characters passes", () => {
   assert.deepEqual(run(copy((sb) => { sb.shots[0].caption = "x".repeat(32); })), []);
 });
