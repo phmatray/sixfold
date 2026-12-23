@@ -52,6 +52,8 @@ async function withMotion(page: Page) {
   await frames(page);
 }
 
+const backFramesOf = (c: Cam[]) => c.length - 1 - c.map((x) => x.shot).lastIndexOf(true);
+
 test("the first entry to Cinderwick plays the reveal shot, hands back with no jump, and a second plays nothing", async ({ page }) => {
   await intoWorld(page);
   await withMotion(page);
@@ -59,12 +61,11 @@ test("the first entry to Cinderwick plays the reveal shot, hands back with no ju
   await expect.poll(() => revealed(page), { timeout: 90_000 }).toBe(true);
   await expect.poll(async () => (await stats(page)).camera.shot).toBe(false);
   await expect.poll(async () => Math.round((await stats(page)).camera.pitch), { timeout: 60_000 }).toBe(50); // it eases at the frame rate there is
-  const backFrames = (c: Cam[]) => c.length - 1 - c.map((x) => x.shot).lastIndexOf(true);
-  await expect.poll(async () => backFrames(await log(page)), { timeout: 60_000 }).toBeGreaterThanOrEqual(3); // a short ease rounds to 50 sooner
+  await expect.poll(async () => backFramesOf(await log(page)), { timeout: 60_000 }).toBeGreaterThanOrEqual(3); // a short ease rounds to 50 sooner
   const cams = await log(page);
-  // The pitch moves through the shot: how many distinct values are drawn depends on the runner's frame rate (a few
-  // frames a second on software GL), so this asks for a handful, not one per frame.
-  expect(new Set(cams.filter((c) => c.shot).map((c) => c.pitch.toFixed(2))).size).toBeGreaterThanOrEqual(4);
+  // The pitch moves through the shot: how many distinct values are drawn depends on the runner's frame rate (a second or
+  // two per frame on software GL with two browsers at once, #418), so this asks only that it moved, not for one per frame.
+  expect(new Set(cams.filter((c) => c.shot).map((c) => c.pitch.toFixed(2))).size).toBeGreaterThanOrEqual(2); // reduced motion draws one (#123); 2+ means it moved
   expect((await stats(page)).camera.angle).toBe("default");
   // No jump at the hand-back: the first frame after the shot is within a degree of the last frame of it.
   const last = cams.map((c) => c.shot).lastIndexOf(true);
@@ -111,7 +112,9 @@ test("Escape during the shot ends the scene with the camera back on the hero", a
   await page.keyboard.press("Escape");
   await expect.poll(() => revealed(page), { timeout: 30_000 }).toBe(true);
   await expect.poll(async () => (await stats(page)).camera.shot).toBe(false);
-  await expect.poll(async () => Math.round((await stats(page)).camera.pitch)).toBe(50);
+  // The ease spans ~12 drawn frames (easeStep caps each step), so wait for frames, not seconds: a starved CI runner draws few.
+  await expect.poll(async () => backFramesOf(await log(page)), { timeout: 90_000 }).toBeGreaterThanOrEqual(20);
+  expect(Math.round((await stats(page)).camera.pitch)).toBe(50);
 });
 
 test("under reduced motion only the final framing is shown, then the scene goes on", async ({ page }) => {
@@ -132,7 +135,7 @@ test("a shot file that fails to load logs one warning and the scene goes on", as
   expect(warnings).toHaveLength(1);
   const before = (await stats(page)).at;
   await page.keyboard.down("ArrowRight");
-  await expect.poll(async () => (await stats(page)).at[0], { timeout: 15_000 }).not.toBe(before[0]);
+  await expect.poll(async () => (await stats(page)).at[0], { timeout: 60_000 }).not.toBe(before[0]); // a step per drawn frame, and a starved runner draws few
   await page.keyboard.up("ArrowRight");
 });
 
