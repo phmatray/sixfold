@@ -4,7 +4,6 @@
   "region": "storm",
   "kind": "route",
   "music": "storm",
-  "level_design": 2,
   "life": {
     "critters": [
       {

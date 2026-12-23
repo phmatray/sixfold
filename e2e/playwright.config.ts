@@ -8,6 +8,8 @@ const PORT = Number(process.env.PW_PORT ?? 4173);
 
 export default defineConfig({
   testDir: ".",
+  // The trailer's storyboard test is a node:test file for the unit-test line, not a Playwright spec.
+  testIgnore: ["trailer/**"],
   timeout: 180_000,
   expect: { timeout: 15_000 },
   retries: process.env.CI ? 2 : 0,

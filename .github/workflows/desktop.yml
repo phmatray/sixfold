@@ -46,8 +46,13 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           curl -sSfL -o trunk.zip https://github.com/trunk-rs/trunk/releases/download/v0.22.0/trunk-x86_64-pc-windows-msvc.zip
-          mkdir -p "$RUNNER_TEMP/trunk" && unzip -q trunk.zip -d "$RUNNER_TEMP/trunk" && rm trunk.zip
-          echo "$RUNNER_TEMP/trunk" >> "$GITHUB_PATH"
+          # Git Bash on the runner no longer ships `unzip`; PowerShell's Expand-Archive is always there.
+          # Separate lines (not `&&`), so a failure stops the step instead of passing silently.
+          mkdir -p "$RUNNER_TEMP/trunk"
+          powershell -NoProfile -Command "Expand-Archive -Path trunk.zip -DestinationPath \"$(cygpath -w "$RUNNER_TEMP/trunk")\" -Force"
+          rm trunk.zip
+          test -f "$RUNNER_TEMP/trunk/trunk.exe"
+          echo "$(cygpath -w "$RUNNER_TEMP/trunk")" >> "$GITHUB_PATH"
       - name: WebKitGTK and friends (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf

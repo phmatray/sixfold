@@ -4,7 +4,6 @@
   "region": "dream",
   "kind": "town",
   "music": "dream",
-  "level_design": 2,
   "life": {
     "critters": [
       {

@@ -1,5 +1,5 @@
 // node --test tools/check-maps.test.mjs — check-maps' level-design rules (#110), through the real CLI on small
-// fixture worlds: a v2 village (vale) with a cottage, its room (vale_in) and the moor north of it (fell).
+// fixture worlds: a village (vale) with a cottage, its room (vale_in) and the moor north of it (fell).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -20,7 +20,7 @@ const outdoor = (o) => ({ region: "dale", kind: "village", music: "overworld", l
 
 function world(change = () => {}) {
   const vale = outdoor({
-    title: "Vale", title_fr: "Val", level_design: 2, width: 26, height: 18, spawn: { x: 12, z: 5, facing: "s" },
+    title: "Vale", title_fr: "Val", width: 26, height: 18, spawn: { x: 12, z: 5, facing: "s" },
     tiles: grid([
       ...[11, 12, 13].map((x) => [x, 0, x < 13 ? "p" : "."]),
       ...Array.from({ length: 15 }, (_, z) => [[11, z + 1, "p"], [12, z + 1, "p"]]).flat(),
@@ -34,7 +34,7 @@ function world(change = () => {}) {
   const fell = outdoor({
     title: "Fell Moor", title_fr: "Lande du Fell", width: 26, height: 18, spawn: { x: 12, z: 13, facing: "n" },
     tiles: grid([...[11, 12, 13].map((x) => [x, 17, x < 13 ? "p" : "."]), ...Array.from({ length: 5 }, (_, z) => [[11, z + 12, "p"], [12, z + 12, "p"]]).flat()]),
-    props: [],
+    props: [{ asset: "tree", x: 8, z: 14, rot: 0, landmark: true }], view: [11, 12],
     interactions: [{ kind: "sign", x: 14, z: 14, text: "South: Vale", text_fr: "Sud : Val" }],
     exits: [{ side: "s", span: [11, 13], to: "vale" }],
   });
@@ -151,7 +151,11 @@ test("AC6: ambient life fails a zone off the map, a perch on a missing prop and 
   lifeFails(world(lively({}, [[0, 0, 40, 4]])), "\\[0,0,40,4\\] is not");
 });
 
-test("a map without level_design only lists the rules (no error)", () => passes(world((m) => (delete m.vale.level_design, delete m.vale.props[1].landmark))));
+test("the level_design flag is gone", () => {
+  const r = run(world((m) => (m.vale.level_design = 2)), "--strict");
+  assert.notEqual(r.code, 0, r.out);
+  assert.match(r.out, /vale: level_design is gone/, r.out);
+});
 
 const outdoorMaps = readdirSync(join(WEB, "maps")).filter((f) => !JSON.parse(readFileSync(join(WEB, "maps", f), "utf8")).light.indoor);
 

@@ -4,7 +4,6 @@
   "region": "stone",
   "kind": "route",
   "music": "stone",
-  "level_design": 2,
   "life": {
     "critters": [
       {
