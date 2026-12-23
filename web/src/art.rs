@@ -340,4 +340,22 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn card_art_routes_each_special_to_its_own_mark() {
+        use sixfold_engine::Rarity;
+        for e in [
+            EnergyCard::AnyColour,
+            EnergyCard::Homing,
+            EnergyCard::Mending,
+            EnergyCard::Anchored,
+        ] {
+            let def = CardDef {
+                name: "x",
+                rarity: Rarity::Energy,
+                kind: CardKind::Energy(e),
+            };
+            assert_eq!(card_art(&def), energy_art(e));
+        }
+    }
 }
