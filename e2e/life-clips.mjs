@@ -8,12 +8,11 @@
 // Like readme-shots.mjs it drives the installed Google Chrome in a visible window (headless draws the world
 // blank), with motion on. It records a CDP screencast, not Playwright's recordVideo (fixed 25 fps, VP8): the
 // frames carry timestamps, so ffmpeg rebuilds a 60 fps clip from whatever the machine really drew. On a
-// loaded machine that is fewer real frames; the script prints the achieved fps per clip.
+// loaded machine that is fewer real frames; the script prints the achieved fps per clip. The recorder
+// itself lives in capture.mjs, which the trailer's takes will reuse (#209).
 import { chromium } from "@playwright/test";
-import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { mkdirSync } from "node:fs";
+import { record } from "./capture.mjs";
 
 const args = process.argv.slice(2);
 const URL_ = args.find((a) => a.startsWith("http")) ?? "https://phmatray.github.io/sixfold/";
@@ -70,32 +69,6 @@ const until = async (f, ms, what) => {
   throw new Error("timed out: " + what);
 };
 
-async function record(c) {
-  const cdp = await ctx.newCDPSession(page);
-  const frames = [];
-  cdp.on("Page.screencastFrame", (f) => {
-    frames.push({ t: f.metadata.timestamp, buf: Buffer.from(f.data, "base64") });
-    cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
-  });
-  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 1 });
-  await page.waitForTimeout(SECONDS * 1000);
-  await cdp.send("Page.stopScreencast");
-  await cdp.detach();
-  if (frames.length < 2) throw new Error("the screencast drew no frames");
-  const dir = mkdtempSync(join(tmpdir(), "life-clip-"));
-  const list = frames.map((f, i) => {
-    writeFileSync(join(dir, i + ".jpg"), f.buf);
-    return `file '${i}.jpg'\nduration ${((frames[i + 1]?.t ?? f.t + 1 / 60) - f.t).toFixed(5)}`;
-  });
-  list.push(`file '${frames.length - 1}.jpg'`); // concat ignores the last duration without a repeat
-  writeFileSync(join(dir, "list.txt"), list.join("\n"));
-  const out = OUT + c.name + ".mp4";
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", join(dir, "list.txt"), "-vf", "fps=60,format=yuv420p", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-r", "60", "-movflags", "+faststart", out]);
-  rmSync(dir, { recursive: true, force: true });
-  const span = frames.at(-1).t - frames[0].t;
-  return `${frames.length} real frames over ${span.toFixed(1)} s = ${(frames.length / span).toFixed(0)} fps drawn`;
-}
-
 for (const c of CLIPS) {
   try {
     await host("sixfoldWarp", c.map, c.at[0], c.at[1], "s");
@@ -104,7 +77,7 @@ for (const c of CLIPS) {
     await until(async () => { const l = await life(); return l && c.need(l); }, 60_000, "its life");
     if (c.boat) await until(async () => { const b = (await life()).boats[0]; return b.on && b.k > 0 && b.k < 0.3; }, 150_000, "the boat sailing in"); // ~8 s later it ties up
     else await page.waitForTimeout(2500); // shaders compiled, the first frames settled
-    console.log("ok  ", c.name, await record(c));
+    console.log("ok  ", c.name, await record(ctx, page, SECONDS, OUT + c.name + ".mp4"));
   } catch (e) {
     console.log("FAIL", c.name, e.message.split("\n")[0]);
     process.exitCode = 1;
