@@ -33,3 +33,6 @@ __pycache__/
 
 # Theatre.js Studio dev bundle (AGPL-3.0, never committed or shipped): tools/vendor-theatre.sh core only
 /tools/theatre/
+
+# Shot captures (e2e/*-shots.mjs default out-dir)
+e2e/shots/
