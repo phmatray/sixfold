@@ -2,8 +2,8 @@
 //! seed. The design and its odds are in `docs/BOOSTERS.md`.
 //!
 //! A pack is 6 Commons, 3 Uncommons and a Rare slot, in that (reveal)
-//! order, all distinct. The Rare slot holds a Holo Rare (an Awaken 2
-//! Hexon, [`is_holo`], whatever its stage) at the odds of [`HOLO_ODDS`]; otherwise a Rare Gear
+//! order, all distinct. The Rare slot holds a Holo Rare (a Rare Hexon,
+//! [`is_holo`], of any stage) at the odds of [`HOLO_ODDS`]; otherwise a Rare Gear
 //! or the special energy. A themed pack fills each Common and Uncommon slot from its own
 //! types, Gear cards and Colorless Hexons, or the other types, by
 //! [`SHARES`], and its Holo Rares are its own types; the Wild pack draws
@@ -385,6 +385,8 @@ mod tests {
     #[test]
     fn rare_basic_is_a_holo() {
         use sixfold_engine::fixtures::CINDERWISP;
+        assert!(is_holo(CINDERWISP));
+        assert!(EMBER_PACK.holds(CINDERWISP) && !TIDE_PACK.holds(CINDERWISP));
         let cards: Vec<CardId> = sixfold_engine::set::ids().chain([CINDERWISP]).collect();
         let mut hits = 0;
         for seed in 0..3000 {
