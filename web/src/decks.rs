@@ -71,7 +71,7 @@ fn add_reason(e: AddError, id: CardId, d: &DeckList, owned: &Collection) -> Stri
         ),
         AddError::TooManyCopies if card(id).limit_one => tr(
             format!("One per deck: the deck already has {name}."),
-            format!("Un seul par deck\u{a0}: le deck a déjà {}.", de(name)),
+            format!("Un seul par deck\u{a0}: le deck a déjà {name}."),
         ),
         AddError::TooManyCopies => tr(
             format!("4-copy limit: the deck already has 4 {name}."),
@@ -237,7 +237,10 @@ fn explain(e: DeckListError, d: &DeckList, owned: &Collection) -> (String, Optio
             (
                 tr(
                     format!("{label} is limited to one per deck: {n} in this one."),
-                    format!("{} est limité à un par deck\u{a0}: {n} exemplaires.", label),
+                    format!(
+                        "Un seul exemplaire {} par deck\u{a0}: {n} dans celui-ci.",
+                        de(label)
+                    ),
                 ),
                 Some((
                     tr("Keep 1".to_string(), "En garder 1".to_string()),

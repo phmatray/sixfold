@@ -7,7 +7,6 @@ use crate::collection::Collection;
 use sixfold_engine::set::{basic_energy, LUCKY_SATCHEL, TRAIL_COMPASS};
 use sixfold_engine::tr;
 use sixfold_engine::Effect;
-use sixfold_engine::MAX_COPIES;
 use sixfold_engine::{card, card_id, CardDef, CardId, CardKind, Color};
 
 /// Fewer Basics than this and some opening hands have none.
@@ -155,7 +154,7 @@ impl Chart<'_> {
     fn can_add(&self, id: CardId) -> bool {
         let d = card(id);
         let n = self.n(id);
-        self.owned.count(id) > n && (d.is_basic_energy() || n < MAX_COPIES)
+        self.owned.count(id) > n && (d.is_basic_energy() || n < d.max_copies())
     }
 
     fn cards(&self) -> impl Iterator<Item = &'static CardDef> + '_ {
