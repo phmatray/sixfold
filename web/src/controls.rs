@@ -336,13 +336,18 @@ fn dialog_model(g: &Game, legal: &[Action], trade_hand: Option<usize>) -> Option
             )
             .into(),
         ),
-        PromptKind::Choose { .. } if trade_step.is_some() => Some(
-            tr(
-                "Now pick the Hexon from your deck to take.",
-                "Choisissez maintenant le Hexon de votre deck à prendre.",
-            )
-            .into(),
-        ),
+        PromptKind::Choose { .. } if trade_step.is_some() => {
+            let give = trade_step
+                .flatten()
+                .and_then(|h| v.hand.get(h))
+                .map_or("?", |&id| sixfold_engine::card(id).label());
+            Some(tr(
+                format!("Swapping away {give}. Now pick the Hexon from your deck to take."),
+                format!(
+                    "Échange de {give}. Choisissez maintenant le Hexon de votre deck à prendre."
+                ),
+            ))
+        }
         PromptKind::Choose { effect, .. } => Some(effect.to_string()),
         PromptKind::ChooseRetreatEnergy { cost, chosen } => {
             let active = v.sides[HUMAN].active;
@@ -471,7 +476,7 @@ pub fn PromptModal() -> impl IntoView {
             .collect_view();
         Some(
             view! {
-                <div class="scrim" on:keydown=move |e| { if cancel && e.key() == "Escape" { ctl.act(Action::Cancel) } }>
+                <div class="scrim" on:keydown=move |e| { if cancel && e.key() == "Escape" { trade_hand.set(None); ctl.act(Action::Cancel) } }>
                     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" node_ref=panel>
                         <h2 id="dialog-title">{d.title}</h2>
                         {d.sub.map(|s| view! { <p class="dialog-sub">{s}</p> })}
@@ -482,7 +487,7 @@ pub fn PromptModal() -> impl IntoView {
                                 <button class="btn ghost" on:click=move |_| trade_hand.set(None)>{tr("Back", "Retour")}</button>
                             })}
                             {d.cancel.then(|| view! {
-                                <button class="btn ghost" on:click=move |_| ctl.act(Action::Cancel)>{tr("Cancel", "Annuler")}</button>
+                                <button class="btn ghost" on:click=move |_| { trade_hand.set(None); ctl.act(Action::Cancel) }>{tr("Cancel", "Annuler")}</button>
                             })}
                         </div>
                     </div>
