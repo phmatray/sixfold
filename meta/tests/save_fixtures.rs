@@ -879,3 +879,55 @@ fn a_save_in_the_dream_keeps_its_finds_and_lands_on_open_ground() {
         "secret willow_dusk is kept"
     );
 }
+
+/// #357: the advanced whole-world save the five-pass playtest starts from. The late-game player holds
+/// the seals of Bramble, Marlo, Cinza and Quill (the first four keepers in `RIVALS` order), the four
+/// field items, and every outdoor map's finds past half collected; it stands on the meadow spawn.
+#[test]
+fn an_advanced_world_save_holds_four_seals_the_field_items_and_half_the_finds() {
+    let s = Save::decode(&fixture("v1.14.0-world.txt")).unwrap();
+    let p = s.progress();
+    assert_eq!(s.summary().seals, 4);
+    for item in ["wading_boots", "grip_gloves", "kiln_lantern", "ferry_pass"] {
+        assert!(p.has_item(item), "the save holds {item}");
+    }
+    let web = Path::new(env!("CARGO_MANIFEST_DIR")).join("../web/world");
+    let atlas: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(web.join("atlas.json")).unwrap()).unwrap();
+    let outdoor = atlas["maps"].as_array().unwrap();
+    assert_eq!(outdoor.len(), 21);
+    for m in outdoor {
+        let name = m["id"].as_str().unwrap();
+        let (map, open) = open_ground(name);
+        let finds: Vec<&str> = map["interactions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|i| i["kind"] == "find")
+            .filter_map(|i| i["id"].as_str())
+            .collect();
+        let collected: Vec<&&str> = finds
+            .iter()
+            .filter(|id| p.has_flag(&format!("found_{id}")))
+            .collect();
+        assert!(
+            collected.len() * 2 >= finds.len(),
+            "{name}: {} of {} finds collected",
+            collected.len(),
+            finds.len()
+        );
+        let spawn = (
+            map["spawn"]["x"].as_i64().unwrap(),
+            map["spawn"]["z"].as_i64().unwrap(),
+        );
+        assert!(
+            open(spawn.0, spawn.1),
+            "the {name} spawn is not open ground"
+        );
+    }
+    let at: Vec<&str> = s.get(WORLD_AT).unwrap().split(',').collect();
+    assert_eq!(at[0], "overworld");
+    let (x, z) = (at[1].parse().unwrap(), at[2].parse().unwrap());
+    let (_, open) = open_ground("overworld");
+    assert!(open(x, z), "the saved tile {x},{z} is not open ground");
+}
