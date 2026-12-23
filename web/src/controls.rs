@@ -233,6 +233,7 @@ fn dialog_model(g: &Game, legal: &[Action]) -> Option<Dialog> {
                             .map_or(Visual::Text, |&id| Visual::Card(id)),
                         None,
                     ),
+                    Some(&Choice::Trade { deck, .. }) => (Visual::Card(deck), None),
                     Some(&Choice::Attack(_)) | None => (Visual::Text, None),
                 },
                 _ => (Visual::Text, None),

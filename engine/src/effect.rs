@@ -115,6 +115,16 @@ pub enum Effect {
     /// shuffle (R-ZONE-03, R-EFFECT-04). Refused with a full Bench or an empty
     /// deck. No on-play Power fires (R-POWER-06).
     BenchFromDeck(Find),
+    /// Swap a Hexon card from the hand with one from the deck, then shuffle
+    /// (R-ZONE-03/04, R-EFFECT-04). Refused without a Hexon in both zones.
+    Trade,
+    /// Return a Benched Hexon to the hand (its Basic) and discard the rest of
+    /// its cards (R-ZONE-05, R-EFFECT-04). Never the Active; refused on an
+    /// empty Bench.
+    PickUp,
+    /// Draw `base` cards plus one per prize the opponent has taken, clamped to
+    /// the deck (R-TURN-02, R-EFFECT-04).
+    DrawPerPrizeTaken { base: u8 },
     /// Gear: this card stays attached to the own Active as a +10 Gear
     /// (R-DMG-01, R-GEAR-05).
     AttachPlus10,
@@ -157,6 +167,8 @@ pub enum Choice {
     Card(CardId),
     /// Stage-skip: this hand card onto this slot.
     Evolve { hand: usize, slot: usize },
+    /// Trade: this hand card (by index) for this deck card.
+    Trade { hand: usize, deck: CardId },
 }
 
 /// When an effect runs inside the pipeline (R-EFFECT-01/02).

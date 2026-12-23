@@ -1482,6 +1482,12 @@ pub mod budget {
             HealAll(x) => i32::from(*x),
             Draw(n) => 10 * i32::from(*n),
             Search(_) | Recover(_) => 15,
+            // A Hexon swapped for the one needed: a narrower search.
+            Trade => 10,
+            // Saves a Benched Hexon from the board (a heal-like reset) at the cost of a tempo.
+            PickUp => 10,
+            // Like Draw, with a bonus that grows when behind: priced at its floor plus a margin.
+            DrawPerPrizeTaken { base } => 10 * i32::from(*base) + 10,
             // A free Basic on the Bench: a search that also develops the board.
             BenchFromDeck(_) => 20,
             CopyAttack => 30,

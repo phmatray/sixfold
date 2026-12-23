@@ -333,6 +333,21 @@ impl Game {
                 .into_iter()
                 .filter(|c| matches!(c, Choice::Card(id) if card(*id).is_basic()))
                 .collect(),
+            PickUp => bench(p),
+            Trade => {
+                let mut out = Vec::new();
+                for (hand, &h) in me.hand.iter().enumerate() {
+                    if !matches(Find::Creature, h) || me.hand[..hand].contains(&h) {
+                        continue;
+                    }
+                    for d in distinct(&me.deck, Find::Creature) {
+                        if let Choice::Card(deck) = d {
+                            out.push(Choice::Trade { hand, deck });
+                        }
+                    }
+                }
+                out
+            }
             AttachFromDeck(color) => distinct(&me.deck, Find::BasicEnergy)
                 .into_iter()
                 .filter(|c| matches!(c, Choice::Card(id) if is_energy_of(color, *id)))
@@ -854,6 +869,52 @@ impl Game {
                 // R-ZONE-03: searching shuffles afterwards.
                 self.players[p].shuffle(&mut self.rng);
                 ev.push(Event::Shuffled { player: p });
+            }
+            Trade => {
+                if let Some(Choice::Trade { hand, deck }) = choice {
+                    let pl = &mut self.players[p];
+                    if hand < pl.hand.len() && pl.deck.contains(&deck) {
+                        let given = pl.hand.remove(hand);
+                        pl.take_from_deck(deck);
+                        pl.deck.push(given);
+                        pl.hand.push(deck);
+                        ev.push(Event::CardToHand {
+                            player: p,
+                            card: deck,
+                            from_deck: true,
+                        });
+                    }
+                }
+                self.players[p].shuffle(&mut self.rng);
+                ev.push(Event::Shuffled { player: p });
+            }
+            PickUp => {
+                if let Some(Choice::Slot { slot: s, .. }) = choice {
+                    let pl = &mut self.players[p];
+                    if s > 0 && s <= pl.bench.len() {
+                        let mut c = pl.bench.remove(s - 1);
+                        let basic = c.stack.remove(0);
+                        pl.hand.push(basic);
+                        pl.discard_creature(c);
+                        ev.push(Event::CardToHand {
+                            player: p,
+                            card: basic,
+                            from_deck: false,
+                        });
+                    }
+                }
+            }
+            DrawPerPrizeTaken { base } => {
+                let taken = self.players[1 - p]
+                    .prizes
+                    .iter()
+                    .filter(|x| x.is_none())
+                    .count();
+                for _ in 0..usize::from(base) + taken {
+                    if self.draw(p, ev).is_none() {
+                        break;
+                    }
+                }
             }
             Recover(_) => {
                 let Some(Choice::Card(id)) = choice else {
@@ -1770,6 +1831,80 @@ mod tests {
             options,
             vec![Choice::Card(MOSSBACK), Choice::Card(MOSSGIANT)]
         );
+    }
+
+    /// R-ZONE-03/04, R-EFFECT-04: Trade swaps a hand Hexon with a deck Hexon
+    /// and shuffles; refused without a Hexon in both zones.
+    #[test]
+    fn trade_swaps_hand_and_deck_hexons_and_shuffles() {
+        let mut g = main_phase(0);
+        g.players[0].deck = vec![MOSSBACK, FIRE_E, EMBERKIT];
+        set_hand(&mut g, 0, &[GRASS_E, MOSSLING]);
+        attack_with(&mut g, 0, &[Trade]);
+        let (_, options, _) = choose_options(&g);
+        assert_eq!(
+            options,
+            vec![
+                Choice::Trade {
+                    hand: 1,
+                    deck: MOSSBACK
+                },
+                Choice::Trade {
+                    hand: 1,
+                    deck: EMBERKIT
+                }
+            ]
+        );
+        let ev = ok(&mut g, Action::Choose(1));
+        assert!(ev.contains(&Event::Shuffled { player: 0 }));
+        assert_eq!(g.players[0].hand, vec![GRASS_E, EMBERKIT]);
+        assert!(g.players[0].deck.contains(&MOSSLING));
+        assert!(!g.players[0].deck.contains(&EMBERKIT));
+        assert_eq!(g.players[0].deck.len(), 3);
+        set_hand(&mut g, 0, &[GRASS_E]);
+        assert_eq!(
+            g.effect_check(0, 0, &Trade, Source::Attack),
+            Err(RuleError::NoTarget)
+        );
+    }
+
+    /// R-ZONE-05, R-EFFECT-04: PickUp returns a Benched Hexon's Basic to the
+    /// hand and discards the rest; never the Active, refused on an empty Bench.
+    #[test]
+    fn pick_up_returns_a_benched_hexon_and_discards_its_cards() {
+        let mut g = main_phase(0);
+        assert_eq!(
+            g.effect_check(0, 0, &PickUp, Source::Attack),
+            Err(RuleError::NoTarget)
+        );
+        let mut c = creature(MOSSLING, &[GRASS_E]);
+        c.stack.push(MOSSBACK);
+        g.players[0].bench.push(c);
+        attack_with(&mut g, 0, &[PickUp]);
+        assert_eq!(
+            choose_options(&g).1,
+            vec![Choice::Slot { player: 0, slot: 1 }]
+        );
+        ok(&mut g, Action::Choose(0));
+        assert!(g.players[0].bench.is_empty());
+        assert_eq!(g.players[0].hand, vec![MOSSLING]);
+        assert_eq!(g.players[0].discard, vec![MOSSBACK, GRASS_E]);
+        assert!(g.players[0].active.is_some());
+    }
+
+    /// R-TURN-02, R-EFFECT-04: base + the opponent's taken prizes, clamped.
+    #[test]
+    fn draw_per_prize_taken_adds_the_opponents_prizes() {
+        let mut g = main_phase(0);
+        g.players[1].prizes[0] = None;
+        g.players[1].prizes[1] = None;
+        let before = g.players[0].hand.len();
+        attack_with(&mut g, 0, &[DrawPerPrizeTaken { base: 1 }]);
+        assert_eq!(g.players[0].hand.len(), before + 3);
+        g.players[0].deck = vec![GRASS_E];
+        let before = g.players[0].hand.len();
+        attack_with(&mut g, 0, &[DrawPerPrizeTaken { base: 1 }]);
+        assert_eq!(g.players[0].hand.len(), before + 1, "clamped to the deck");
     }
 
     // ----- Shields and placed effects -----

@@ -1054,6 +1054,8 @@ fn gear_step(x: &Ctx, effects: &[Effect]) -> Option<Step> {
         Draw(_) => yes(Step::Draw, deck >= 10),
         Search(find) => yes(Step::Draw, deck >= 5 && search_wanted(x, find)),
         Recover(_) => Some(Step::Draw),
+        DrawPerPrizeTaken { base } => yes(Step::Draw, deck >= 10 && base > 0),
+        Trade => yes(Step::Draw, deck >= 5),
         Heal(n) => yes(Step::Support, active.damage() >= n.min(heal_at(x))),
         HealAll(n) => yes(Step::Support, side_damage(x.mine(), n) >= heal_at(x)),
         AttachFromDeck(_) => {
@@ -1509,6 +1511,7 @@ fn choice_score(x: &Ctx, effect: Effect, choice: Choice) -> i32 {
         }
         Choice::Card(id) => card_score(x, id),
         Choice::Evolve { slot, .. } => i32::from(slot == 0),
+        Choice::Trade { deck, .. } => card_score(x, deck),
     }
 }
 
