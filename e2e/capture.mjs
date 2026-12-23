@@ -67,6 +67,7 @@ export async function record(ctx, page, seconds, out, { width = 1920, height = 1
     return `${stamps.length} real frames over ${span.toFixed(1)} s = ${(stamps.length / span).toFixed(0)} fps drawn`;
   } finally {
     process.off("SIGINT", onInt);
+    await cdp.detach().catch(() => {}); // when mkdtemp throws, the inner finally above never ran
     if (dir) rmSync(dir, { recursive: true, force: true });
   }
 }
