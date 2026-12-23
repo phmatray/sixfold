@@ -1393,18 +1393,19 @@ fn outcomes(x: &Ctx, p: usize, i: usize) -> Vec<(f32, u16)> {
     let negated = x.game.attack_negated(p);
     let flip = x.game.passive(1 - p, 0) == Some(PowerKind::CoinPrevention);
     let n = coins as u32;
-    (0..=n)
-        .flat_map(|h| {
-            let chance = binomial(n, h) as f32 / (1u32 << n) as f32;
-            let dmg = base + h as i32 * per as i32;
-            let amount = x.game.attack_damage(p, dmg, ignore, negated).amount;
-            if flip && amount > 0 {
-                vec![(chance / 2.0, amount), (chance / 2.0, 0)]
-            } else {
-                vec![(chance, amount)]
-            }
-        })
-        .collect()
+    let mut out = Vec::with_capacity(n as usize + 2);
+    for h in 0..=n {
+        let chance = binomial(n, h) as f32 / (1u32 << n) as f32;
+        let dmg = base + h as i32 * per as i32;
+        let amount = x.game.attack_damage(p, dmg, ignore, negated).amount;
+        if flip && amount > 0 {
+            out.push((chance / 2.0, amount));
+            out.push((chance / 2.0, 0));
+        } else {
+            out.push((chance, amount));
+        }
+    }
+    out
 }
 
 /// The most the opposing Active could do to mine next turn: its attacks that
