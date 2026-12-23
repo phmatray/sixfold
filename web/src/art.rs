@@ -374,6 +374,12 @@ mod tests {
                 kind: CardKind::Energy(e),
             };
             let badge = badge_svg(&def).expect("a special energy has a badge");
+            let mark = special_path(e).expect("a special energy has a mark");
+            assert_eq!(
+                badge,
+                path_svg(mark),
+                "{e:?} badge is not its picture-window mark"
+            );
             assert_ne!(
                 badge, neutral,
                 "{e:?} badge falls back to the Neutral glyph"
