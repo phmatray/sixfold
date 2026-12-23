@@ -163,6 +163,25 @@ pub enum EnergyCard {
     Basic(Color),
     /// The special energy: two colorless units (R-ENERGY-03).
     DoubleColorless,
+    /// One unit that pays any coloured symbol; its Hexon's attacks do 10 less
+    /// (R-ENERGY-05).
+    AnyColour,
+    /// One colorless unit; returns to its owner's hand when its Hexon is
+    /// knocked out (R-ENERGY-06).
+    Homing,
+    /// One colorless unit; heals its Hexon 10 at the end of its owner's turn
+    /// (R-ENERGY-07).
+    Mending,
+    /// One colorless unit that an opponent's discard effect can't pick
+    /// (R-ENERGY-08).
+    Anchored,
+}
+
+impl EnergyCard {
+    /// R-ENERGY-08: an opponent's energy-discard effect can't pick it.
+    pub fn is_anchored(self) -> bool {
+        self == EnergyCard::Anchored
+    }
 }
 
 #[derive(Debug)]
@@ -408,17 +427,23 @@ pub fn try_card(id: CardId) -> Option<&'static CardDef> {
     crate::set::CARDS.get(id.0 as usize)
 }
 
-/// Attached energy units per colour bucket, indexed by `Color as usize`.
-pub type Units = [u8; 7];
+/// Attached energy units per colour bucket, indexed by `Color as usize`; the
+/// last bucket ([`WILD`]) is the units that pay any coloured symbol.
+pub type Units = [u8; 8];
 
-/// R-ENERGY-03: a basic energy is 1 unit of its colour; the special energy is 2
-/// colorless units.
+/// The [`Units`] bucket of units that pay any colour (R-ENERGY-05).
+pub const WILD: usize = 7;
+
+/// R-ENERGY-03: a basic energy is 1 unit of its colour; the double special is 2
+/// colorless units; the other special energies are 1 unit each.
 pub fn energy_units(cards: &[CardId]) -> Units {
-    let mut units = [0; 7];
+    let mut units = [0; 8];
     for &id in cards {
         match card(id).kind {
             CardKind::Energy(EnergyCard::Basic(c)) => units[c as usize] += 1,
             CardKind::Energy(EnergyCard::DoubleColorless) => units[Color::Colorless as usize] += 2,
+            CardKind::Energy(EnergyCard::AnyColour) => units[WILD] += 1,
+            CardKind::Energy(_) => units[Color::Colorless as usize] += 1,
             _ => {}
         }
     }
@@ -437,7 +462,11 @@ pub fn can_pay(units: &Units, cost: &[Color]) -> bool {
     for &c in cost {
         need[c as usize] += 1;
     }
-    if (0..colorless).any(|i| units[i] < need[i]) {
+    // R-ENERGY-05: wild units cover whatever typed units are short.
+    let short: u32 = (0..colorless)
+        .map(|i| need[i].saturating_sub(units[i]) as u32)
+        .sum();
+    if short > units[WILD] as u32 {
         return false;
     }
     let typed: u32 = need[..colorless].iter().map(|&n| n as u32).sum();
@@ -520,5 +549,24 @@ mod tests {
         assert!(can_pay(&u, &[Colorless, Colorless]));
         let u = energy_units(&[TWIN_E, FIRE_E]);
         assert!(can_pay(&u, &[Fire, Colorless, Colorless]));
+    }
+
+    /// R-ENERGY-03, R-ENERGY-05: each special energy is one unit; the any-colour
+    /// one pays any coloured symbol, the others only Neutral.
+    #[test]
+    fn one_unit_special_energies_count_and_pay() {
+        for e in [ANY_E, HOMING_E, MENDING_E, ANCHOR_E] {
+            assert_eq!(total_units(&energy_units(&[e])), 1);
+        }
+        let u = energy_units(&[ANY_E]);
+        assert!(can_pay(&u, &[Fire]) && can_pay(&u, &[Water]) && can_pay(&u, &[Colorless]));
+        assert!(!can_pay(&u, &[Fire, Water]));
+        let u = energy_units(&[ANY_E, FIRE_E]);
+        assert!(can_pay(&u, &[Fire, Water]));
+        for e in [HOMING_E, MENDING_E, ANCHOR_E] {
+            let u = energy_units(&[e]);
+            assert!(!can_pay(&u, &[Fire]));
+            assert!(can_pay(&u, &[Colorless]));
+        }
     }
 }

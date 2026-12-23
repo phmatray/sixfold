@@ -95,6 +95,14 @@ pub const SHELLBACK: CardId = id(47);
 pub const VINEKIN: CardId = id(48);
 /// A Rare Basic Hexon: a Holo Rare with no Stage 1 or 2 (Crossroads' kind).
 pub const CINDERWISP: CardId = id(49);
+/// Special energy: one unit paying any colour; its Hexon's attacks do 10 less.
+pub const ANY_E: CardId = id(50);
+/// Special energy: one colorless unit that returns to hand on a Knock Out.
+pub const HOMING_E: CardId = id(51);
+/// Special energy: one colorless unit that heals 10 at the end of its owner's turn.
+pub const MENDING_E: CardId = id(52);
+/// Special energy: one colorless unit that discard effects can't pick.
+pub const ANCHOR_E: CardId = id(53);
 
 const VINE_POKE: Attack = Attack {
     name: "Vine Poke",
@@ -206,6 +214,7 @@ const fn energy(name: &'static str, kind: EnergyCard) -> CardDef {
         rarity: match kind {
             EnergyCard::Basic(_) => Rarity::Energy,
             EnergyCard::DoubleColorless => Rarity::Common,
+            _ => Rarity::Uncommon,
         },
         kind: CardKind::Energy(kind),
     }
@@ -765,6 +774,10 @@ pub static CARDS: &[CardDef] = &[
             None,
         )
     },
+    energy("Prism Energy", EnergyCard::AnyColour),
+    energy("Homing Energy", EnergyCard::Homing),
+    energy("Mending Energy", EnergyCard::Mending),
+    energy("Anchor Energy", EnergyCard::Anchored),
 ];
 
 /// A legal 60-card deck: 12 Basics, a Stage 1/2 line, 4 Gear cards, 39 energy.
