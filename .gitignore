@@ -7,6 +7,8 @@
 /target
 **/*.rs.bk
 dist/
+# The debug build the overlay pass serves (trunk build --dist dist-debug, #366)
+web/dist-debug/
 pkg/
 *.wasm
 # Tauri's generated schemas (cargo tauri dev/build)
