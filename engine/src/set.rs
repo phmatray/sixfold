@@ -312,7 +312,7 @@ pub static CARDS: &[CardDef] = &[
     // ----- Tide Mind: Water line (Basic -> Stage 1 -> Stage 2) -----
     creature("Puddock", Common, Creature {
         stage: Stage::Basic, evolves_from: None, hp: 50, color: Water,
-        weakness: Some(Lightning), resistance: None, retreat_cost: 1,
+        weakness: Some(Lightning), resistance: Some(Water), retreat_cost: 1,
         attacks: &[
             Attack { name: "Bubble Spit", text: "Flip a coin. If heads, the defending Hexon is now Paralyzed.",
                      cost: &[Water], damage: 10,
@@ -668,7 +668,7 @@ pub static CARDS: &[CardDef] = &[
     }),
     creature("Kelpup", Common, Creature {
         stage: Stage::Basic, evolves_from: None, hp: 60, color: Water,
-        weakness: Some(Lightning), resistance: None, retreat_cost: 1,
+        weakness: Some(Lightning), resistance: Some(Water), retreat_cost: 1,
         attacks: &[
             atk("Brine Bite", "", &[Water], 10, &[]),
             atk("Seaweed Wrap", "The defending Hexon can't retreat during your opponent's next turn.",
@@ -835,7 +835,7 @@ pub static CARDS: &[CardDef] = &[
     }),
     creature("Shalepup", Common, Creature {
         stage: Stage::Basic, evolves_from: None, hp: 50, color: Fighting,
-        weakness: Some(Grass), resistance: None, retreat_cost: 1,
+        weakness: Some(Grass), resistance: Some(Lightning), retreat_cost: 1,
         attacks: &[
             atk("Gravel Kick", "Flip a coin. If heads, this attack does 10 more damage.",
                 &[Fighting], 10, &[AddPerHeads { coins: 1, per: 10 }]),
@@ -887,7 +887,7 @@ pub static CARDS: &[CardDef] = &[
     }),
     creature("Dozel", Common, Creature {
         stage: Stage::Basic, evolves_from: None, hp: 60, color: Psychic,
-        weakness: Some(Psychic), resistance: None, retreat_cost: 2,
+        weakness: Some(Psychic), resistance: Some(Fighting), retreat_cost: 2,
         attacks: &[
             atk("Drowse Gaze", "Flip a coin. If heads, the defending Hexon is now Asleep.",
                 &[Psychic], 10, &[Inflict { status: Status::Asleep, coin: true }]),
@@ -953,7 +953,7 @@ pub static CARDS: &[CardDef] = &[
     // ----- Colorless: utility, draw, switching -----
     creature("Burrowbit", Common, Creature {
         stage: Stage::Basic, evolves_from: None, hp: 50, color: Colorless,
-        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        weakness: Some(Fighting), resistance: Some(Grass), retreat_cost: 1,
         attacks: &[
             atk("Rummage", "Draw a card.", &[Colorless], 10, &[Draw(1)]),
             atk("Bowl Over", "", &[Colorless, Colorless], 20, &[]),
@@ -1026,7 +1026,7 @@ pub static CARDS: &[CardDef] = &[
     }),
     creature("Pocketmouse", Common, Creature {
         stage: Stage::Basic, evolves_from: None, hp: 40, color: Colorless,
-        weakness: Some(Fighting), resistance: None, retreat_cost: 0,
+        weakness: Some(Fighting), resistance: Some(Psychic), retreat_cost: 0,
         attacks: &[atk("Crumb Nip", "", &[Colorless], 10, &[])],
         power: Some(Power {
             name: "Scurry",
@@ -1669,5 +1669,36 @@ pub mod budget {
         assert_eq!(effect_value(&halve), 20);
         assert_eq!(effect_value(&prevent_below), 20);
         assert_eq!(effect_value(&Effect::SetOwnColor(crate::card::Color::Fire)), 5);
+    }
+}
+
+#[cfg(test)]
+mod resistance_tests {
+    use super::*;
+
+    /// About a fifth of the Hexons resist something: a resistance is an expected answer, not a rarity.
+    #[test]
+    fn resistance_share_in_band() {
+        let creatures: Vec<_> = CARDS.iter().filter_map(|c| c.creature()).collect();
+        let with = creatures.iter().filter(|cr| cr.resistance.is_some()).count();
+        let share = with * 100 / creatures.len();
+        assert!(
+            (18..=22).contains(&share),
+            "resistance share {share}% ({with} of {})",
+            creatures.len()
+        );
+    }
+
+    /// A Hexon never resists its own weakness: that pairing would cancel its one vulnerability.
+    #[test]
+    fn no_resistance_to_own_weakness() {
+        for c in CARDS {
+            let Some(cr) = c.creature() else { continue };
+            assert!(
+                cr.resistance.is_none() || cr.resistance != cr.weakness,
+                "{} resists its own weakness",
+                c.name
+            );
+        }
     }
 }

@@ -685,3 +685,20 @@ the same damage-equivalent scale as the attack curve:
 `OwnResistance` (10) and `IgnoreWeaknessResistance` (5) already had prices and are unchanged.
 `dormant_hooks_are_priced` in `engine/src/set.rs` pins each value, so a later edit has to change the
 table and the test together.
+
+### Resistance errata (#130)
+
+Resistances sat at 9 of 78 Hexons (11%). The band is now 18 to 22%, and six more got one, each a
+resistance that fits the card's grain and never its own weakness (`no_resistance_to_own_weakness`):
+
+| Hexon | Weakness | Resistance | Reason |
+|---|---|---|---|
+| Shalepup | Grass | Lightning | a rock pup shrugs off a shock |
+| Burrowbit | Fighting | Grass | a burrowing creature sits in the roots |
+| Kelpup | Lightning | Water | a water creature is insulated by its wet hide |
+| Puddock | Lightning | Water | a frog-like Water type, grounded in the pond |
+| Pocketmouse | Fighting | Psychic | a small quick mouse dodges what it senses coming |
+| Dozel | Psychic | Fighting | a sleepy Psychic creature resists a blunt blow |
+
+Each stays inside the budget (`every_creature_is_within_its_budget`: the +10 for a resistance is
+within every card's ceiling). `deck_sweep` still wins 42 to 58% for every prebuilt.
