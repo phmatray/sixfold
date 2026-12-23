@@ -4,7 +4,6 @@
   "region": "hub",
   "kind": "town",
   "music": "overworld",
-  "level_design": 2,
   "life": {
     "critters": [
       {
