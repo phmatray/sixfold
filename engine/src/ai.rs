@@ -1376,7 +1376,8 @@ fn status_immune(x: &Ctx) -> bool {
 /// Player `p`'s attack `i` on the opposing Active, as (chance, damage) for each
 /// number of heads. Each count goes through the duel's own damage rule
 /// (`attack_damage`), so weakness, resistance, the any-colour energy's -10,
-/// +10 and -20, doubling and shields all count here as they do in play.
+/// +10 and -20, doubling and shields count here as they do in play. The
+/// defender's coin-flip prevention is not modelled.
 fn outcomes(x: &Ctx, p: usize, i: usize) -> Vec<(f32, u16)> {
     if x.game.preview_attack(p, i).is_none() {
         return Vec::new();
@@ -2075,19 +2076,44 @@ mod tests {
 
     /// R-ENERGY-05: the estimate takes the attacker's any-colour energy's -10
     /// off every heads outcome, as the duel does. Tidepup's Splash is all heads.
-    #[test]
-    fn estimate_applies_any_colour_dull() {
-        let mut g = main_phase(2);
-        g.players[0].active = Some(creature(TIDEPUP, &[ANY_E]));
+    fn estimate(g: &Game) -> Vec<u16> {
         let x = Ctx {
-            game: &g,
+            game: g,
             v: g.view(0),
             me: 0,
             legal: g.legal_actions(),
             style: Style::default(),
         };
-        let got: Vec<u16> = outcomes(&x, 0, 0).iter().map(|&(_, d)| d).collect();
-        assert_eq!(got, vec![0, 10, 30], "0, 1 or 2 heads of 20 each, less 10");
+        outcomes(&x, 0, 0).iter().map(|&(_, d)| d).collect()
+    }
+
+    #[test]
+    fn estimate_applies_any_colour_dull() {
+        let mut g = main_phase(2);
+        g.players[0].active = Some(creature(TIDEPUP, &[ANY_E]));
+        assert_eq!(
+            estimate(&g),
+            vec![0, 10, 30],
+            "0, 1 or 2 heads of 20 each, less 10"
+        );
+    }
+
+    /// The estimate follows the duel for a Doubled attacker: each heads counts double.
+    #[test]
+    fn estimate_doubles_heads_when_doubled() {
+        let mut g = main_phase(2);
+        g.players[0].active = Some(creature(TIDEPUP, &[WATER_E]));
+        g.players[0].effects.doubled = true;
+        assert_eq!(estimate(&g), vec![0, 40, 80]);
+    }
+
+    /// A PreventAll shield negates a 0-damage heads attack too, as the duel does.
+    #[test]
+    fn estimate_is_zero_under_prevent_all() {
+        let mut g = main_phase(2);
+        g.players[0].active = Some(creature(TIDEPUP, &[WATER_E]));
+        g.players[1].effects.shield = Some(Shield::PreventAll);
+        assert_eq!(estimate(&g), vec![0, 0, 0]);
     }
 
     /// R-AI-12: draw-2 needs at least 10 cards left in the deck.
