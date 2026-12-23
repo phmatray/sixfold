@@ -1,3 +1,6 @@
 test-results/
 playwright-report/
 blob-report/
+
+# Overlay-pass captures (e2e/world-ld-pass.mjs, #366)
+ld-pass/
