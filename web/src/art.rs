@@ -369,6 +369,7 @@ mod tests {
             EnergyCard::Anchored,
         ] {
             let def = CardDef {
+                limit_one: false,
                 name: "x",
                 rarity: Rarity::Energy,
                 kind: CardKind::Energy(e),
@@ -402,6 +403,7 @@ mod tests {
             EnergyCard::Anchored,
         ] {
             let def = CardDef {
+                limit_one: false,
                 name: "x",
                 rarity: Rarity::Energy,
                 kind: CardKind::Energy(e),

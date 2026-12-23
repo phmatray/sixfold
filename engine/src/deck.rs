@@ -17,6 +17,8 @@ pub enum DeckError {
     NoBasic,
     /// R-DECK-03: more than 4 cards with this name.
     TooManyCopies(&'static str),
+    /// R-DECK-04: more than 1 copy of a one-per-deck card.
+    OnePerDeck(&'static str),
 }
 
 /// The first rule the deck breaks (see [`deck_errors`]).
@@ -51,7 +53,11 @@ pub fn deck_errors(deck: &[CardId]) -> Vec<DeckError> {
         }
         let n = copies.entry(d.name).or_default();
         *n += 1;
-        if *n == MAX_COPIES + 1 {
+        if d.limit_one {
+            if *n == 2 {
+                errors.push(DeckError::OnePerDeck(d.name));
+            }
+        } else if *n == MAX_COPIES + 1 {
             errors.push(DeckError::TooManyCopies(d.name));
         }
     }
@@ -226,6 +232,20 @@ mod tests {
         assert_eq!(
             validate_deck(&d),
             Err(DeckError::TooManyCopies("Field Notes"))
+        );
+    }
+
+    /// R-DECK-04
+    #[test]
+    fn one_per_deck_card_limited_to_one() {
+        assert_eq!(validate_deck(&with(&[MOSSLING, HUSHMOTH])), Ok(()));
+        assert_eq!(
+            validate_deck(&with(&[MOSSLING, HUSHMOTH, HUSHMOTH])),
+            Err(DeckError::OnePerDeck("Hushmoth"))
+        );
+        assert_eq!(
+            validate_deck(&with(&[MOSSLING, STILLSTONE, STILLSTONE])),
+            Err(DeckError::OnePerDeck("Stillstone"))
         );
     }
 

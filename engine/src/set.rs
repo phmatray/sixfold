@@ -198,6 +198,7 @@ pub fn basic_energy(color: crate::Color) -> Option<CardId> {
 
 const fn creature(name: &'static str, rarity: Rarity, c: Creature) -> CardDef {
     CardDef {
+        limit_one: false,
         name,
         rarity,
         kind: CardKind::Creature(c),
@@ -211,6 +212,7 @@ const fn gear(
     effects: &'static [crate::Effect],
 ) -> CardDef {
     CardDef {
+        limit_one: false,
         name,
         rarity,
         kind: CardKind::Gear(Gear { text, effects }),
@@ -235,6 +237,7 @@ const fn atk(
 
 const fn energy(name: &'static str, rarity: Rarity, e: EnergyCard) -> CardDef {
     CardDef {
+        limit_one: false,
         name,
         rarity,
         kind: CardKind::Energy(e),
