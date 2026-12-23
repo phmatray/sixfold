@@ -137,7 +137,9 @@ export function attach({ world, scene, camera, el, hold }) {
       await Promise.all([ready, new Promise((r) => requestAnimationFrame(r))]);
     }
     draw();
-    return { on: [...on], clean, counts: Object.fromEntries([...on].map((l) => [l, groups[l]?.userData.count ?? 0])) };
+    // lit: the live point lights, the count the lights layer labels "lamps lit for real" (a night stop's limit is 6).
+    const lit = (ctx.w.day.lamps ?? []).filter((l) => l.intensity > 0).length;
+    return { on: [...on], clean, counts: Object.fromEntries([...on].map((l) => [l, groups[l]?.userData.count ?? 0])), lit };
   };
 
   // A shot's keyframe held as a still pose (the frame loop draws a held pose as a playing shot's), read straight
