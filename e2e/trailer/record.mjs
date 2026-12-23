@@ -1,0 +1,51 @@
+// Records the trailer's menu takes (#376) from a release build, reproducibly.
+//
+//   cd e2e && npm ci && node trailer/record.mjs [url] [take ...]
+//
+// `url` defaults to the live site; pass http://127.0.0.1:4409/ after `node serve.mjs 4409` for a local
+// release build. With take names it records only those (see takes.mjs). Writes e2e/clips/trailer/<take>.mp4
+// (git-ignored): 3840x2160 at SCALE=2 (the default), H.264, 60 fps; needs ffmpeg on PATH. Like
+// life-clips.mjs it drives the installed Google Chrome in a visible window (headless draws the world
+// blank). Each take gets a fresh context, so no take sees another's save. The cursor is hidden; the UI is not.
+import { chromium } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { record } from "../capture.mjs";
+import { TAKES } from "./takes.mjs";
+
+const args = process.argv.slice(2);
+const URL_ = args.find((a) => a.startsWith("http")) ?? "https://phmatray.github.io/sixfold/";
+const only = args.filter((a) => !a.startsWith("http"));
+const SCALE = Number(process.env.SCALE ?? 2);
+const OUT = fileURLToPath(new URL("../clips/trailer/", import.meta.url)); // not .pathname: it keeps %20
+mkdirSync(OUT, { recursive: true });
+
+const unknown = only.filter((n) => !(n in TAKES));
+if (unknown.length) {
+  console.error(`unknown take(s): ${unknown.join(", ")}; known: ${Object.keys(TAKES).join(", ")}`);
+  process.exit(2);
+}
+
+const browser = await chromium.launch({ channel: "chrome", headless: false, args: ["--hide-scrollbars"] });
+for (const [name, take] of Object.entries(TAKES)) {
+  if (only.length && !only.includes(name)) continue;
+  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: SCALE, locale: "en-US", reducedMotion: "no-preference", serviceWorkers: "block" });
+  try {
+    const page = await ctx.newPage();
+    await page.addInitScript(() => sessionStorage.setItem("sixfold.splashed", "1"));
+    await page.goto(URL_);
+    await page.addStyleTag({ content: "*{cursor:none!important}" });
+    await take.setup(page);
+    const [summary] = await Promise.all([
+      record(ctx, page, take.seconds, OUT + name + ".mp4", { width: 1920 * SCALE, height: 1080 * SCALE }),
+      take.play(page),
+    ]);
+    console.log(`ok   ${name} ${summary}`);
+  } catch (e) {
+    console.log(`FAIL ${name} ${String(e.message ?? e).split("\n")[0]}`);
+    process.exitCode = 1;
+  } finally {
+    await ctx.close();
+  }
+}
+await browser.close();
