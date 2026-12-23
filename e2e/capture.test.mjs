@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { readdirSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { concatList, record } from "./capture.mjs";
 
 // A stand-in for the browser: `frames` ({ data, t }) are emitted while the page waits, then `onWait` runs.
@@ -39,4 +40,36 @@ test("record removes its frame folder when the capture throws", async () => {
   const { ctx, page } = fakeCapture([], { onWait: () => { throw new Error("boom"); } });
   await assert.rejects(record(ctx, page, 1, "unused.mp4", { run: () => {} }), /boom/);
   assert.equal(screencastDirs().length, before);
+});
+
+test("record skips a frame whose write throws, and its stamp with it", async () => {
+  let list = null;
+  let framesOnDisk = 0;
+  const run = (args) => {
+    list = readFileSync(args[args.indexOf("-i") + 1], "utf8");
+    framesOnDisk = readdirSync(dirname(args[args.indexOf("-i") + 1])).filter((n) => n.endsWith(".jpg")).length;
+  };
+  const frames = [{ data: jpg, t: 0 }, { data: undefined, t: 0.5 }, { data: jpg, t: 1 }];
+  const { ctx, page } = fakeCapture(frames);
+  await record(ctx, page, 1, "unused.mp4", { run });
+  assert.match(list, /file '0\.jpg'/);
+  assert.match(list, /file '1\.jpg'/);
+  assert.doesNotMatch(list, /2\.jpg/);
+  assert.equal(framesOnDisk, 2);
+});
+
+test("record leaves no output file when ffmpeg fails", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "capture-out-"));
+  const out = join(dir, "clip.mp4");
+  try {
+    const run = () => {
+      writeFileSync(out, "truncated");
+      throw new Error("ffmpeg died");
+    };
+    const { ctx, page } = fakeCapture([{ data: jpg, t: 0 }, { data: jpg, t: 1 }]);
+    await assert.rejects(record(ctx, page, 1, out, { run }), /ffmpeg died/);
+    assert.equal(existsSync(out), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

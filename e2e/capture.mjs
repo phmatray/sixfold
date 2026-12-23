@@ -32,9 +32,11 @@ export async function record(ctx, page, seconds, out, { width = 1920, height = 1
     dir = mkdtempSync(join(tmpdir(), "screencast-"));
     cdp.on("Page.screencastFrame", (f) => {
       if (!stopped) {
-        const i = stamps.length;
-        stamps.push(f.metadata.timestamp);
-        writeFileSync(join(dir, i + ".jpg"), Buffer.from(f.data, "base64"));
+        // A frame that fails to write is skipped, stamp and all, so the concat list matches the disk.
+        try {
+          writeFileSync(join(dir, stamps.length + ".jpg"), Buffer.from(f.data, "base64"));
+          stamps.push(f.metadata.timestamp);
+        } catch {}
       }
       cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
     });
@@ -48,7 +50,12 @@ export async function record(ctx, page, seconds, out, { width = 1920, height = 1
     }
     const names = stamps.map((_, i) => i + ".jpg");
     writeFileSync(join(dir, "list.txt"), concatList(stamps, names));
-    run(["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", join(dir, "list.txt"), "-vf", "fps=60,format=yuv420p", "-c:v", "libx264", "-crf", String(crf), "-preset", "medium", "-r", "60", "-movflags", "+faststart", out]);
+    try {
+      run(["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", join(dir, "list.txt"), "-vf", "fps=60,format=yuv420p", "-c:v", "libx264", "-crf", String(crf), "-preset", "medium", "-r", "60", "-movflags", "+faststart", out]);
+    } catch (e) {
+      rmSync(out, { force: true }); // a truncated clip must not pass for a finished one
+      throw e;
+    }
     const span = stamps.at(-1) - stamps[0];
     return `${stamps.length} real frames over ${span.toFixed(1)} s = ${(stamps.length / span).toFixed(0)} fps drawn`;
   } finally {
