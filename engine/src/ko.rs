@@ -120,6 +120,16 @@ impl Game {
                 uid: c.uid,
                 card: c.top(),
             });
+            // R-ENERGY-06: Homing energy goes to the hand, not the discard pile.
+            let (home, rest): (Vec<_>, Vec<_>) = c.energy.iter().partition(|&&e| {
+                matches!(
+                    crate::card::card(e).kind,
+                    crate::CardKind::Energy(crate::EnergyCard::Homing)
+                )
+            });
+            pl.hand.extend(home);
+            let mut c = c;
+            c.energy = rest;
             pl.discard_creature(c);
         }
     }
@@ -682,5 +692,17 @@ mod tests {
             resolve(&mut g);
             assert_eq!(g.players[0].effects.placed.is_none(), cleared, "{placed:?}");
         }
+    }
+
+    /// R-ENERGY-06: Homing energy goes to the hand when its Hexon is knocked out.
+    #[test]
+    fn homing_energy_returns_to_hand_on_ko() {
+        let mut g = main_phase(0);
+        g.players[1].active.as_mut().unwrap().energy = vec![HOMING_E, GRASS_E];
+        ko(&mut g, 1, 0);
+        resolve(&mut g);
+        assert!(g.players[1].hand.contains(&HOMING_E));
+        assert!(g.players[1].discard.contains(&GRASS_E));
+        assert!(!g.players[1].discard.contains(&HOMING_E));
     }
 }

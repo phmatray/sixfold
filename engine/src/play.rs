@@ -216,9 +216,11 @@ impl Game {
             }
             SwitchSelf if !attack && !pl.has_live_bench() => Err(RuleError::NoLiveBench),
             SwitchDefender { .. } if !attack => need(opp.has_live_bench()),
-            DiscardDefenderEnergy if !attack => {
-                need(opp.active.as_ref().is_some_and(|a| !a.energy.is_empty()))
-            }
+            DiscardDefenderEnergy if !attack => need(
+                opp.active
+                    .as_ref()
+                    .is_some_and(|a| a.energy.iter().any(|&e| !crate::resolve::is_anchored(e))),
+            ),
             Devolve if !attack => need(opp.active.as_ref().is_some_and(|a| a.stack.len() > 1)),
             // R-EVO-10: the usual eligibility first, then the lock.
             StageSkip => {

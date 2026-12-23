@@ -1545,6 +1545,9 @@ fn card_score(x: &Ctx, id: CardId) -> i32 {
             }
         }
         CardKind::Energy(EnergyCard::DoubleColorless) => 25,
+        CardKind::Energy(EnergyCard::AnyColour) => 30,
+        CardKind::Energy(EnergyCard::Homing | EnergyCard::Mending) => 20,
+        CardKind::Energy(EnergyCard::Anchored) => 15,
         CardKind::Gear(_) => 15,
     }
 }
@@ -1562,8 +1565,14 @@ fn missing(units: &Units, cost: &[Color]) -> u32 {
     let short: u32 = (0..colorless)
         .map(|i| need[i].saturating_sub(units[i] as u32))
         .sum();
-    let used: u32 = (0..colorless).map(|i| need[i].min(units[i] as u32)).sum();
-    short + need[colorless].saturating_sub(total(units) - used)
+    // Wild units (R-ENERGY-05) cover typed shortfall first.
+    let wild = units[crate::card::WILD] as u32;
+    let missing_typed = short.saturating_sub(wild);
+    let used: u32 = (0..colorless)
+        .map(|i| need[i].min(units[i] as u32))
+        .sum::<u32>()
+        + short.min(wild);
+    missing_typed + need[colorless].saturating_sub(total(units) - used)
 }
 
 fn total(units: &Units) -> u32 {

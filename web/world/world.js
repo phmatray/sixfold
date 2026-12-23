@@ -63,6 +63,7 @@ import { playShot } from "./shot.js";
 import { createBook } from "./book.js";
 import { createHud } from "./hud.js";
 import * as pick from "./pick.js";
+import { shotSlot } from "./shot-slot.js";
 import { ANGLES, framing, nextAngle, clampToRoom, leanOf, easeStep } from "./camera.js";
 import { createLook } from "./look.js";
 import { TIERS, pickTier, readSaved, weak, unsure } from "./tier.js";
@@ -227,7 +228,6 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
   let minute = 480, lastHour = -1, lastPhase = "", bgAt = 0;
   const clock = new THREE.Timer();
   const look = new THREE.Vector3(), lookVel = new THREE.Vector3(), aim = new THREE.Vector3();
-  let liveShot = null, lastPose = null; // a scene's authored shot (script.js `shot`), and its camera as last drawn
   let first = true, zoom = 1, readySent = false, drawnPaused = false, cover = 0, quiet = false;
   const resize = () => {
     const w = el.clientWidth || 1, h = el.clientHeight || 1;
@@ -242,6 +242,12 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     camera.updateProjectionMatrix();
     book.resize(w, h);
   };
+  const shots = shotSlot((p) => {
+    look.set(p.tx, p.ty, p.tz), lookVel.set(0, 0, 0);
+    camera.fov = el.clientWidth < el.clientHeight ? cam.fovPortrait : cam.fov;
+    camera.updateProjectionMatrix();
+    camEase = true;
+  });
   const book = createBook({ reduced: () => reduced, sound });
   let shelf = null; // the book spot last used: where a book read from the world comes from
   const ro = new ResizeObserver(resize);
@@ -459,17 +465,8 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     // takes over from where it stopped (the spring starts at the shot's target, the pitch and distance ease).
     shot: (name) => {
       const s = playShot(name, { reduced, studio: edit && new URLSearchParams(location.search).has("studio") });
-      (liveShot = s), (lastPose = null);
-      const over = () => {
-        if (liveShot !== s) return;
-        liveShot = null;
-        const p = lastPose;
-        if (!p) return;
-        look.set(p.tx, p.ty, p.tz), lookVel.set(0, 0, 0);
-        camera.fov = el.clientWidth < el.clientHeight ? cam.fovPortrait : cam.fov;
-        camera.updateProjectionMatrix();
-        camEase = true;
-      };
+      shots.play(s);
+      const over = () => shots.over(s);
       s.done.then(over);
       return { done: s.done, finish: () => (s.finish(), over()) };
     },
@@ -722,7 +719,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
         });
       if (debug)
         import("./debug.js")
-          .then((m) => alive && (stopDebug = m.attach({ world: () => world, scene, camera, el }).stop))
+          .then((m) => alive && (stopDebug = m.attach({ world: () => world, scene, camera, el, hold: shots.hold }).stop))
           .catch((e) => console.error("world: could not load the debug overlays", e));
     })
     .catch(fail);
@@ -936,9 +933,9 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     camera.position.set(look.x, look.y + Math.sin(pitch) * dz, look.z + Math.cos(pitch) * dz);
     camera.lookAt(look);
     // A shot on screen takes the camera whole; pitch and distance follow it, so the hand-back eases from there.
-    const pose = liveShot?.pose();
+    const pose = shots.pose();
     if (pose) {
-      (lastPose = pose), camera.position.set(pose.x, pose.y, pose.z), camera.lookAt(pose.tx, pose.ty, pose.tz);
+      shots.drawn(pose), camera.position.set(pose.x, pose.y, pose.z), camera.lookAt(pose.tx, pose.ty, pose.tz);
       const dx = pose.x - pose.tx, dy = pose.y - pose.ty, dh = Math.hypot(dx, pose.z - pose.tz);
       (pitchNow = THREE.MathUtils.radToDeg(Math.atan2(dy, dh))), (distNow = Math.hypot(dh, dy) / zoom);
       if (camera.fov !== pose.fov) (camera.fov = pose.fov), camera.updateProjectionMatrix();
@@ -985,7 +982,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
   // For reviewing a whole map: `el.sixfoldCam({ distance: 40, pitch: 62 })` pulls the camera back
   // (no fog, a far plane to match) until the next map loads.
   el.sixfoldCam = (o) => (Object.assign((cam = { ...cam, ...o }), { distancePortrait: o.distance ?? cam.distancePortrait }), (camera.far = 200), (scene.fog = null), resize());
-  el.sixfoldStats = () => ({ ...stats, area: world?.name ?? "", minute: Math.floor(minute), phase: phaseOf(minute), at: hero && [hero.x, hero.z, hero.face], sitting: !!hero?.sit, seat: hero?.sit ? { face: hero.sit.face, k: hero.sit.k, yaw: hero.obj.rotation.y } : null, loops: world?.loops?.map((m) => m.time) ?? [], camera: { angle: camAngle, pitch: pitchNow, shot: !!liveShot }, graphics: post.tier, probing: !probeDone,
+  el.sixfoldStats = () => ({ ...stats, area: world?.name ?? "", minute: Math.floor(minute), phase: phaseOf(minute), at: hero && [hero.x, hero.z, hero.face], sitting: !!hero?.sit, seat: hero?.sit ? { face: hero.sit.face, k: hero.sit.k, yaw: hero.obj.rotation.y } : null, loops: world?.loops?.map((m) => m.time) ?? [], camera: { angle: camAngle, pitch: pitchNow, shot: shots.isLive() }, graphics: post.tier, probing: !probeDone,
     people: world?.npcs.filter((n) => !n.hidden).map((n) => ({ id: n.def.id, x: n.x, z: n.z, face: n.glance ?? n.face, do: n.activity?.do ?? null, away: !!n.away, walking: !!n.walk, sitting: !!n.sit })) ?? [] });
   // Where a point near the hero's feet (dx, dz tiles from them, on the floor) is drawn, in CSS pixels: the e2e
   // probe of the contact shadow under them (#340) reads the screenshot there.

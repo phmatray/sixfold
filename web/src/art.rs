@@ -57,7 +57,7 @@ pub fn card_color(def: &CardDef) -> Option<Color> {
     match &def.kind {
         CardKind::Creature(c) | CardKind::GearBasic(c) => Some(c.color),
         CardKind::Energy(EnergyCard::Basic(c)) => Some(*c),
-        CardKind::Energy(EnergyCard::DoubleColorless) => Some(Color::Colorless),
+        CardKind::Energy(_) => Some(Color::Colorless),
         CardKind::Gear(_) => None,
     }
 }
@@ -221,7 +221,7 @@ fn creature_art(name: &str, c: &Creature) -> String {
 fn energy_art(e: EnergyCard) -> String {
     let c = match e {
         EnergyCard::Basic(c) => c,
-        EnergyCard::DoubleColorless => Color::Colorless,
+        _ => Color::Colorless,
     };
     let mut s = String::from(
         r#"<svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true">"#,
