@@ -5,10 +5,10 @@
 // A reveal shot is the `shot:` cue of a map's `reveal_` script (web/world/maps/*.json), played in its file
 // web/world/shots/<name>.json. This needs a debug build (`?debug`): `el.sixfoldShotFrame(name, i)` holds keyframe
 // i, `el.sixfoldWarp` puts the hero on the map and `el.sixfoldClock` sets the hour, so each still is repeatable.
-// Each held pose is checked: the pitch the camera draws must be the one its keyframe implies, within 1 degree,
-// or the script prints `MISMATCH` and exits 1. `out-dir` defaults to e2e/shots/ (git-ignored). Like the other
-// *-shots.mjs scripts it drives the installed Chrome in a window: headless draws the world blank, unless
-// HEADLESS=1 (SwiftShader).
+// Each held pose is checked: the pitch the frame loop draws (`sixfoldStats().camera.pitch`) must be the one its
+// keyframe implies, within 1 degree, or the script prints `MISMATCH` and exits 1. `out-dir` defaults to e2e/shots/.
+// Like the other *-shots.mjs scripts it drives the installed Chrome in a window: headless draws the world blank,
+// unless HEADLESS=1 (SwiftShader).
 import { chromium } from "@playwright/test";
 import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 
@@ -90,10 +90,11 @@ for (const [device, opts] of Object.entries(DEVICES)) {
         await page.screenshot({ path: file });
         console.log("ok  ", "reveal_" + r.map, "k" + i, device);
       }
-      await host("sixfoldShotFrame", null);
     } catch (e) {
       failed++;
       console.log("FAIL", r.map, device, e.message.split("\n")[0]);
+    } finally {
+      await host("sixfoldShotFrame", null);
     }
   }
   await ctx.close();
