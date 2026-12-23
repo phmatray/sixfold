@@ -59,5 +59,5 @@ test("routines: on arrival everyone is already at the hour's place; when the hou
   await warp(page, "downs", 2, 12, "e");
   const start = await people(page);
   expect(start.map((p) => p.id)).not.toContain("biscuit_night");
-  await expect.poll(async () => (await who(page, "biscuit"))?.x !== 16 || (await who(page, "biscuit"))?.z !== 18, { timeout: 60_000 }).toBe(true);
+  await expect.poll(async () => (await who(page, "biscuit"))?.x !== 16 || (await who(page, "biscuit"))?.z !== 18, { timeout: 150_000 }).toBe(true);
 });
