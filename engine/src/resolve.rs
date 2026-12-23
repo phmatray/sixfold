@@ -342,7 +342,9 @@ impl Game {
                     }
                     for d in distinct(&me.deck, Find::Creature) {
                         if let Choice::Card(deck) = d {
-                            out.push(Choice::Trade { hand, deck });
+                            if deck != h {
+                                out.push(Choice::Trade { hand, deck });
+                            }
                         }
                     }
                 }
