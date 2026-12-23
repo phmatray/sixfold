@@ -29,7 +29,7 @@ const want = cues(storyboard);
 const TAP = () => {
   const connect = AudioNode.prototype.connect;
   AudioNode.prototype.connect = function (target, ...rest) {
-    if (target && target === this.context.destination) {
+    if (target && target === this.context.destination && (!globalThis.__tap || globalThis.__tap.context === this.context)) {
       globalThis.__tap ??= this.context.createMediaStreamDestination();
       connect.call(this, globalThis.__tap);
     }
@@ -59,7 +59,7 @@ const page = await context.newPage();
 await page.goto(URL_);
 await page.waitForFunction(() => globalThis.sixfoldAudio, null, { timeout: 120_000 });
 await page.mouse.click(5, 5); // the game's gesture unlock creates its AudioContext
-await page.waitForFunction(() => globalThis.__tap, null, { timeout: 10_000 }).catch(() => {});
+await page.waitForFunction(() => globalThis.__tap, null, { timeout: 10_000 });
 
 // Silence the game's own beds, then wait for the previous sound to fade (2.5 s).
 const hush = async () => {
