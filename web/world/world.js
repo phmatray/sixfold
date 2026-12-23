@@ -958,7 +958,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     renderer.render(scene, shadowEye);
     post.render(dt);
     book.render(renderer, dt);
-    stats = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, lights: (world?.day?.lamps ?? []).filter((l) => l.intensity > 0).length };
+    stats = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, lights: (world?.day?.lamps ?? []).reduce((n, l) => n + (l.intensity > 0), 0) };
     if (!readySent) (readySent = true), cb("ready", "", "");
   }
   // The clock, from the save or an inn's rest (`minute` at a phase's start: shown
