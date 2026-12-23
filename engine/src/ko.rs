@@ -535,9 +535,9 @@ mod tests {
         assert!(g.sudden_death);
         assert_eq!(g.turn(), 0);
         assert_eq!(g.prompt_kind(), Some((0, PromptKind::ChooseActive)));
-        for p in 0..2 {
-            assert_eq!(g.players[p].hand.len(), 7);
-            assert!(g.players[p].active.is_none());
+        for pl in &g.players {
+            assert_eq!(pl.hand.len(), 7);
+            assert!(pl.active.is_none());
         }
         g.force_coins(&[false]);
         for _ in 0..2 {
@@ -595,10 +595,10 @@ mod tests {
     #[test]
     fn between_turns_double_poison_ko_turn_ender_takes_prize_first() {
         let mut g = main_phase(0);
-        for p in 0..2 {
-            g.players[p].bench = vec![creature(EMBERKIT, &[])];
-            g.players[p].condition.apply(Status::DoublePoisoned);
-            g.players[p].active.as_mut().unwrap().hp = 20;
+        for pl in &mut g.players {
+            pl.bench = vec![creature(EMBERKIT, &[])];
+            pl.condition.apply(Status::DoublePoisoned);
+            pl.active.as_mut().unwrap().hp = 20;
         }
         ok(&mut g, Action::Done);
         let mut order = Vec::new();
@@ -626,8 +626,8 @@ mod tests {
     #[test]
     fn counter_ko_effect_knocks_out_attacker() {
         let mut g = main_phase(0);
-        for p in 0..2 {
-            g.players[p].bench = vec![creature(EMBERKIT, &[])];
+        for pl in &mut g.players {
+            pl.bench = vec![creature(EMBERKIT, &[])];
         }
         g.players[1].effects.shield = Some(Shield::CounterKo);
         g.players[1].active.as_mut().unwrap().hp = 10;
@@ -650,8 +650,8 @@ mod tests {
     fn counter_ko_also_after_gear_or_power_damage() {
         for power in [false, true] {
             let mut g = main_phase(0);
-            for p in 0..2 {
-                g.players[p].bench = vec![creature(EMBERKIT, &[])];
+            for pl in &mut g.players {
+                pl.bench = vec![creature(EMBERKIT, &[])];
             }
             g.players[1].effects.shield = Some(Shield::CounterKo);
             g.players[1].active.as_mut().unwrap().hp = 10;

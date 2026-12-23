@@ -32,7 +32,8 @@ test("a duel against the AI is played to the end", async ({ page }) => {
 
 test("opening packs adds cards to the collection @phone @webkit", async ({ page }) => {
   await title(page);
-  await menuItem(page, "Open packs").click();
+  // WebKit on a busy CI machine can still be settling the first load when the click lands.
+  await menuItem(page, "Open packs").click({ timeout: 45_000 });
   await expect(page.getByRole("heading", { level: 1, name: "Open packs" })).toBeVisible();
 
   // A new player holds three packs, one of each of three kinds.

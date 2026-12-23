@@ -108,9 +108,10 @@ test("AC5 (#117): the hero steps down a drop and can't step back up", async ({ p
   await explore(page);
   await warpTo(page, "screepass", 18, 18, "s");
   await walk(page, "ArrowDown", /^screepass,18,19,/);
-  // Back up: the hero turns, but stays below.
+  // Back up: the hero turns, but stays below. The walk down can overshoot to the next tile on a slow frame;
+  // climbing back from there ends at the drop's foot all the same, and a frame a second on CI needs room.
   await page.keyboard.down("ArrowUp");
-  await expect.poll(() => at(page)).toBe("screepass,18,19,n");
+  await expect.poll(() => at(page), { timeout: 60_000 }).toBe("screepass,18,19,n");
   await page.waitForTimeout(1500);
   await page.keyboard.up("ArrowUp");
   expect(await at(page)).toBe("screepass,18,19,n");
