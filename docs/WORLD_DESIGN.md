@@ -819,7 +819,7 @@ The engine stays the only parser (`meta/src/overworld.rs`). Arguments are split 
 | `walk:<actor>:<path>` | actor walks a path of `n/e/s/w` letters; waits until done | cue | 1.4 |
 | `face:<actor>:<dir>` | turn; `dir` may be `hero` (toward where the hero stands, 1.10) | cue | 1.4 |
 | `cam:<actor>` / `cam:<x>:<z>` / `cam:hero` | ease the camera's look-at target (pitch never changes) | cue | 1.4 |
-| `shot:<name>` | play the authored camera shot `web/world/shots/<name>.json` (a Theatre.js state, see "Authoring a shot" below); the camera takes the shot's pose whole, then hands back to the usual framing with no jump. Under reduced motion only its last framing is held. A `reveal_` script's shot lasts at most 4 s | cue | #253 |
+| `shot:<name>` | play the authored camera shot `web/world/shots/<name>.json` (a Theatre.js state, see "Authoring a shot" below); the camera takes the shot's pose whole, then hands back to the usual framing with no jump. Under reduced motion only its last framing is held. A `reveal_` script's shot lasts at most 4 s, aims within 3 tiles of a `landmark: true` prop at some keyframe, and says the script's `caption` (the map's title) as it starts | cue | #253 |
 | `wait:<ms>` | pause, 0–5000 | cue | 1.4 |
 | `emote:<actor>:<bang\|what\|dots\|heart\|note>` | bubble over a head (the duelist "!" uses this) | cue | 1.2 |
 | `sfx:<name>`, `music:<track>` | sound | cue | 1.4 |
@@ -848,7 +848,9 @@ keyframe time).
    existing file whose sheet key is renamed to `<name>`.
 5. Studio's menu, Export project, downloads the state: save it as `web/world/shots/<name>.json` (the same shape the
    player reads, nothing to convert) and reference it with a `shot:<name>` cue.
-6. `node tools/check-maps.mjs web/world --strict`, then play the scene in a normal build.
+6. `node tools/check-maps.mjs web/world --strict`, then play the scene in a normal build. A `reveal_` shot must aim within
+   3 tiles of a `landmark: true` prop at some keyframe (else check-maps says it never looks at a landmark), and its script
+   carries `caption` / `caption_fr` equal to the map's `title` / `title_fr`, said as the shot starts.
 7. Check a shot's framing without playing it: `el.sixfoldShotFrame(name, i)` at `?debug` holds keyframe `i` still
    (`el.sixfoldShotFrame(null)` lets go), or `cd e2e && node reveal-shots.mjs <url>` photographs every reveal's keyframes.
 
