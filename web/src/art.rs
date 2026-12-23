@@ -358,6 +358,35 @@ mod tests {
     }
 
     #[test]
+    fn special_energy_badges_are_not_the_neutral_glyph() {
+        use sixfold_engine::Rarity;
+        let neutral = glyph_svg(Color::Colorless);
+        let mut seen = Vec::new();
+        for e in [
+            EnergyCard::AnyColour,
+            EnergyCard::Homing,
+            EnergyCard::Mending,
+            EnergyCard::Anchored,
+        ] {
+            let def = CardDef {
+                name: "x",
+                rarity: Rarity::Energy,
+                kind: CardKind::Energy(e),
+            };
+            let badge = badge_svg(&def).expect("a special energy has a badge");
+            assert_ne!(
+                badge, neutral,
+                "{e:?} badge falls back to the Neutral glyph"
+            );
+            assert!(
+                !seen.contains(&badge),
+                "{e:?} badge repeats another special's"
+            );
+            seen.push(badge);
+        }
+    }
+
+    #[test]
     fn card_art_routes_each_special_to_its_own_mark() {
         use sixfold_engine::Rarity;
         for e in [
