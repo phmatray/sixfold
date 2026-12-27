@@ -19,10 +19,10 @@ How the rows were grouped:
 | overworld | (23,12)–(25,15) | observer, returning | The observer stopped dead behind the lamp post west of the shop and its glow hid the hero. The returning player read a Next line that says nothing about the field items and went to the chart for gate marks. | #475 (the walk), #478 (the marks) | new:60, adv:174 |
 | overworld | (25,25)–(28,29) | novice, observer, returning, rusher | The novice did not know which thing the waymark is, and read the Next line split into columns. The observer read Tobin's "waited all morning" at dusk. The rusher was stopped by Tobin (the intended challenge). The returning player could not read the boot and ship marks. | #475 (clue, Tobin's line), #478 (marks); the columns are #480 | new:26, new:31, new:62, adv:146, adv:175 |
 | hushlane | (2,9)–(2,11) | returning, rusher | The rusher could not find the way down from the shrine ledge. The returning player walked toward the boot mark into a dead end below it. | #476 | adv:149, adv:177 |
-| hushlane | (13,8)–(14,8) | observer, rusher | The observer saw no name banner, could not read the chart's icon and was challenged by Iver twice. The rusher could not see how the outer lands join, then gave up looking for the ford the sign puts to the west. | #476 (ford sign), #478 (icon) | new:70, new:71, new:84, adv:107, adv:148 |
+| hushlane | (13,8)–(14,9) | observer, rusher | The observer saw no name banner, could not read the chart's icon and was challenged by Iver twice. The rusher could not see how the outer lands join, then gave up looking for the ford the sign puts to the west. | #476 (ford sign), #478 (icon). Justified: the banner shows on arrival and fades; a duelist in sight challenges until duelled; unvisited lands stay uncharted by design | new:70, new:71, new:84, adv:107, adv:148 |
 | square | (29,19) | returning, rusher | Both walked into the bench and sat down without meaning to. | #477 | adv:147, adv:176 |
 
-The fix issues are #475, #476, #477 and #478, each a sub-issue of #124 and a blocker of the audit (#362).
+The fix issues are #475, #476, #477 and #478 (the last is the chart's legend, a screen shared by every map and no map's data), each a sub-issue of #124 and a blocker of the audit (#362).
 
 Filed from single hesitations, as ordinary issues: #479 (E on a talk's last line reopens it, reproduced on
 `61232f1`), #480 (the journal's Next line in columns), #481 ("Look at crawl out under the hedge") and #482 (Lou's left
@@ -37,7 +37,7 @@ Every row outside a shared spot, delights included, in log order.
 |---|---|---|---|---|
 | novice | overworld | (30,15) | justified: a delight, not a hesitation | new:27 |
 | novice | overworld | (38,26) | filed as #475 | new:28 |
-| novice | square | (26,0) | justified: the square's own exit label told the novice where it was; the duel-table clue is #475 | new:29 |
+| novice | square | (26,0) | justified: the novice saw that another area had begun and turned back on their own; the duel-table clue is #475 | new:29 |
 | novice | overworld | (25,27) | justified: a delight, not a hesitation | new:30 |
 | novice | woodland | (52,12) | justified: a delight, not a hesitation | new:32 |
 | novice | woodland | (46,9) | justified: a delight, not a hesitation | new:33 |
@@ -46,7 +46,7 @@ Every row outside a shared spot, delights included, in log order.
 | novice | elder_ring | (25,15) | justified: a delight, not a hesitation | new:36 |
 | novice | elder_ring | (23,16) | justified: a delight, not a hesitation | new:37 |
 | novice | elder_ring | (23,16) | justified: a delight, not a hesitation | new:38 |
-| novice | elder_ring | (22,17) | justified: the novice found the answer at the crossroads signpost 66 minutes later (row new:42) | new:39 |
+| novice | elder_ring | (22,17) | justified: the novice found the answer at the crossroads signpost 66 in-game minutes later (row new:42) | new:39 |
 | novice | elder_ring | (22,17) | justified: a delight, not a hesitation | new:40 |
 | novice | overworld | (30,15) | justified: a delight, not a hesitation | new:41 |
 | novice | overworld | (28,17) | justified: a delight, not a hesitation | new:42 |
@@ -172,7 +172,7 @@ Every row outside a shared spot, delights included, in log order.
 | observer | stormwatch | (24,27) | justified: a delight, not a hesitation | new:194 |
 | explorer | woodland | (55,9) | justified: a delight, not a hesitation | adv:49 |
 | explorer | woodland | (54,7) | justified: mushrooms and flowers are solid props by design and the way back stays open; one persona | adv:50 |
-| explorer | woodland | (26,8) | justified: the plank's prompt is on its stump at (28,10), two tiles from where the persona stood | adv:51 |
+| explorer | woodland | (26,8) | justified: the planks at (25,8) and (26,8) are dressing; the prompt that runs the plank out is at (28,10), on the stream edge two columns and two rows from where the persona stood; one persona | adv:51 |
 | rusher | stormwatch | (32,29) | justified: Stormwatch's boat is run by Bo on the beach, whom the same persona found (row adv:101) | adv:100 |
 | rusher | gullhaven | (31,25) | justified: a delight, not a hesitation | adv:101 |
 | rusher | gullhaven | (35,25) | filed as #482 | adv:102 |
