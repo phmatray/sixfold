@@ -2924,11 +2924,11 @@
         "sight": 2,
         "challenge": [
           "Hey! You've got a deck. I can tell by the way you walk.",
-          "I've read the rules twice, and my Warrenbucks have waited all morning. Duel me!"
+          "I've read the rules twice, and my Warrenbucks are rested and ready. Duel me!"
         ],
         "challenge_fr": [
           "Hé ! T'as un deck, ça se voit à ta façon de marcher.",
-          "J'ai lu les règles deux fois, et mes Garenbouquin attendent depuis ce matin. Un duel !"
+          "J'ai lu les règles deux fois, et mes Garenbouquin sont reposés et prêts. Un duel !"
         ],
         "win": [
           "Wait. I forgot to attach energy again, didn't I?",
