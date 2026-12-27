@@ -369,7 +369,10 @@ mod tests {
         let shod = Objective::Lesson.text(&with(&["give:running_shoes"]));
         assert!(!shod.contains("Wynne") && shod.contains("Tobin"), "{shod}");
         for t in [&new, &shod] {
-            assert!(t.contains("Tobin") && t.contains("red shirt") && t.contains("lantern"), "{t}");
+            assert!(
+                t.contains("Tobin") && t.contains("red shirt") && t.contains("lantern"),
+                "{t}"
+            );
         }
     }
 
