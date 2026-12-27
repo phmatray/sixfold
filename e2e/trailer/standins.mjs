@@ -16,7 +16,7 @@ const canWrite = execFileSync("ffmpeg", ["-hide_banner", "-filters"], { encoding
 if (!canWrite) console.warn("this ffmpeg has no drawtext: stand-ins are told apart by hue, not by name");
 
 sb.takes.forEach(({ name, by }, i) => {
-  const seconds = Math.max(...sb.shots.filter((s) => s.take === name).map((s) => s.from + s.seconds));
+  const seconds = Math.max(...sb.shots.filter((s) => s.take === name).map((s) => s.from + s.seconds)) + 0.2; // the 12 frames a shot stays on under the next section
   const mark = canWrite
     ? `drawtext=text='${name}':fontsize=96:fontcolor=white:box=1:boxcolor=black@0.6:x=(w-tw)/2:y=h/3`
     : `hue=h=${Math.round((i * 360) / sb.takes.length)}`;

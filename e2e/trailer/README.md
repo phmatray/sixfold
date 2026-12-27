@@ -93,6 +93,8 @@ npm run render     # out/trailer-2160p.mp4 and out/trailer-1080p.mp4, from the f
 
 - **Placeholders** (default props, `studio` and `still`): a slate per shot with the take's name, no sound.
 - **Footage** (`--props='{"footage":true}'`, what `render` passes): the takes and WAVs in `e2e/clips/`.
+  Four takes (`meadow-routines`, `inn-upstairs`, the two entrances) have no recipe in `takes.mjs` yet
+  ([#379](https://github.com/phmatray/sixfold/issues/379)), so until then render from stand-ins.
 - **Stand-ins**, to check the footage mode with no take recorded:
   `npm run standins && TRAILER_CLIPS=out/standins npm run render`. Each take is a test pattern, with its name if your
   ffmpeg has `drawtext` (Homebrew's often does not; then only the hue tells takes apart).
