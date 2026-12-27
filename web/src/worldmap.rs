@@ -15,7 +15,7 @@ use sixfold_meta::clock;
 use sixfold_meta::overworld::Progress;
 use wasm_bindgen::{JsCast, JsValue};
 
-use crate::world::field;
+use crate::world::{field, item_info};
 
 pub(crate) struct Region {
     id: String,
@@ -200,6 +200,17 @@ fn icon(name: &str) -> &'static str {
         "gloves" => "M3.5 10.5V5.5l-1-2M5 5V2M7 5V1.8M9 5.2V2.6M9 5.2v3.3l-1.5 2H3.5",
         // anything else: a plain diamond (never a plus, which reads as a cross)
         _ => "M6 2.5l3.5 3.5-3.5 3.5-3.5-3.5z",
+    }
+}
+
+/// The legend's word for a gate mark's drawing.
+fn gate_word(name: &str) -> &'static str {
+    match name {
+        "lantern" => tr("Lantern", "Lanterne"),
+        "ferry" => tr("Boat", "Bateau"),
+        "boots" => tr("Boot", "Botte"),
+        "gloves" => tr("Glove", "Gant"),
+        _ => tr("Diamond", "Losange"),
     }
 }
 
@@ -410,8 +421,36 @@ pub fn WorldMap(
             .iter()
             .any(|k| k.kind != "drop" && seen(&k.map) && p.check(&format!("flag:sc_{}", k.id))),
     );
-    let legend = (has_drop || has_cut).then(|| view! {
+    // One line per gate mark the roads below draw (#478): which item opens it, and whether it is in the bag.
+    let mut gates: Vec<&Link> = Vec::new();
+    for l in a
+        .links
+        .iter()
+        .filter(|l| !l.cond.is_empty() && (seen(&l.a) || seen(&l.b)))
+    {
+        if !gates.iter().any(|g| g.icon == l.icon && g.cond == l.cond) {
+            gates.push(l);
+        }
+    }
+    let gate_lines = gates
+        .iter()
+        .map(|l| {
+            let open = p.check(&l.cond);
+            let item = item_info(l.cond.strip_prefix("item:").unwrap_or(&l.cond)).0;
+            let word = gate_word(&l.icon);
+            // French agrees: "Botte ouverte", "Gant ouvert".
+            let e = if matches!(l.icon.as_str(), "boots" | "lantern") { "e" } else { "" };
+            let line = if open {
+                tr(format!("{word}: open, you have the {item}"), format!("{word}\u{a0}: ouvert{e} ({item} en poche)"))
+            } else {
+                tr(format!("{word}: closed, needs the {item}"), format!("{word}\u{a0}: fermé{e} (il faut\u{a0}: {item})"))
+            };
+            view! { <li data-gate=l.icon.clone() class:shut=!open>{mark_glyph(icon(&l.icon))}{line}</li> }
+        })
+        .collect_view();
+    let legend = (has_drop || has_cut || !gates.is_empty()).then(|| view! {
         <ul class="atlas-legend">
+            {gate_lines}
             {has_cut.then(|| view! { <li>{mark_glyph(CUT_GLYPH)}{tr("Lifted bar: a shortcut you opened", "Barre levée\u{a0}: un raccourci que vous avez ouvert")}</li> })}
             {has_drop.then(|| view! { <li>{mark_glyph(DROP_GLYPH)}{tr("Ledge: a one-way drop", "Rebord\u{a0}: une descente sans retour")}</li> })}
         </ul>

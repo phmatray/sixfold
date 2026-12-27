@@ -3,7 +3,7 @@
 use sixfold_engine::tr;
 
 /// Display name, model and blurb of an item.
-pub(super) fn item_info(id: &str) -> (String, &'static str, &'static str) {
+pub(crate) fn item_info(id: &str) -> (String, &'static str, &'static str) {
     match id {
         "running_shoes" => (
             tr("Running Shoes", "Chaussures de course").into(),
