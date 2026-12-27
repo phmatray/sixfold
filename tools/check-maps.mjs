@@ -1059,7 +1059,10 @@ function design(name) {
     for (const w of f.warps ?? []) {
       if (from !== name && (w.to !== name || !f.light.indoor)) continue; // a v2 map reports its own warps
       const to = maps[w.to], s = w.spawn ?? to?.spawn;
-      if (!to || !s || w.to === from) continue;
+      if (!to || !s) continue;
+      // #452: a landing on a wall or a prop's footprint throws the hero to the spawn (enter() falls back).
+      if (ctx[w.to]?.solid.has(`${s.x},${s.z}`)) blocking.push(`[landing] the warp at ${from} ${w.x},${w.z} lands on ${w.to} ${s.x},${s.z}, which is blocked`);
+      if (w.to === from) continue;
       const backs = (to.warps ?? []).filter((b) => b.to === from), on = backs.find((b) => b.x === s.x && b.z === s.z);
       const ahead = DIR[s.facing] ? [s.x + DIR[s.facing][0], s.z + DIR[s.facing][1]] : null;
       const at = `[connection] the warp at ${from} ${w.x},${w.z} lands on ${w.to} ${s.x},${s.z}`;
