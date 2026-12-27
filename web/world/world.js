@@ -60,7 +60,7 @@ import * as lifts from "./lift.js";
 import * as seats from "./seat.js";
 import { attach as attachTrials } from "./trials.js";
 import { daylight, phaseOf, DAY } from "./daylight.js";
-import { scenes } from "./script.js";
+import { scenes, CUT_HOLD } from "./script.js";
 import { playShot } from "./shot.js";
 import { createBook } from "./book.js";
 import { createHud } from "./hud.js";
@@ -467,10 +467,10 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     // takes over from where it stopped (the spring starts at the shot's target, the pitch and distance ease).
     shot: (name) => {
       const s = playShot(name, { reduced, studio: edit && new URLSearchParams(location.search).has("studio") });
-      shots.play(s);
+      const done = shots.play(s, reduced ? CUT_HOLD * 1000 : 0);
       const over = () => shots.over(s);
-      s.done.then(over);
-      return { done: s.done, finish: () => (s.finish(), over()) };
+      done.then(over);
+      return { done, finish: () => (s.finish(), over()) };
     },
     caption: (en, fr) => {
       const text = tr(en, fr);
