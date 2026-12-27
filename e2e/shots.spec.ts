@@ -117,7 +117,7 @@ for (const [map, x, z, name] of REVEALS)
     expect((await log(page)).some((c) => c.shot)).toBe(false);
   });
 
-// The meadow reveals itself only on a walk in from a road (#389), so it is no REVEALS row: a warp never plays it.
+// The meadow reveals itself only on arriving at a road's edge tile (#389), so it is no REVEALS row: REVEALS warp inland.
 const metMeadow = async (page: Page) => (await readSave(page)).progress?.[0]?.split(",").includes("f:reveal_overworld");
 const area = async (page: Page) => (await stats(page)).area;
 /** A save past the intro, standing at `at`, loaded from the title. */
@@ -148,8 +148,9 @@ test("the first walk into the meadow reveals it under its name, once", async ({ 
   expect((await log(page)).some((c) => c.shot)).toBe(false);
 });
 
-test("a load or a warp into the meadow plays no reveal", async ({ page }) => {
+test("a new game, and a load or a warp inland, play no meadow reveal", async ({ page }) => {
   await continueAt(page, "overworld,22,17,n");
+  expect(await metMeadow(page)).toBe(false); // the new game before it played `intro` alone
   await page.waitForTimeout(1500);
   expect((await log(page)).some((c) => c.shot)).toBe(false);
   await warpTo(page, "square", 26, 20);
