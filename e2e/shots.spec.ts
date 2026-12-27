@@ -149,7 +149,7 @@ test("Escape during the shot ends the scene with the camera back on the hero", a
   await expect.poll(async () => (await stats(page)).camera.shot).toBe(false);
   // The ease spans ~12 drawn frames (easeStep caps each step), so wait for frames, not seconds: a starved CI runner draws few.
   await expect.poll(async () => backFramesOf(await log(page)), { timeout: 90_000 }).toBeGreaterThanOrEqual(20);
-  expect(Math.round((await stats(page)).camera.pitch)).toBe(50);
+  await expect.poll(async () => Math.round((await stats(page)).camera.pitch), { timeout: 60_000 }).toBe(50); // 20 quick frames end short of it
 });
 
 test("under reduced motion only the final framing is shown, then the scene goes on", async ({ page }) => {
