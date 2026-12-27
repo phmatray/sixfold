@@ -4,7 +4,14 @@ import assert from "node:assert/strict";
 import { shotSlot } from "./shot-slot.js";
 
 const pose = { tx: 1, ty: 2, tz: 3 };
-const scene = () => ({ pose: () => pose });
+const scene = () => ({ pose: () => pose, done: new Promise(() => {}) });
+const tick = () => new Promise((r) => setImmediate(r));
+/** Whether `play`'s promise has resolved, after everything queued has run. */
+const goesOn = (p) => {
+  let on = false;
+  p.then(() => (on = true));
+  return async () => (await tick(), on);
+};
 
 test("releasing a drawn hold hands back from its last pose", () => {
   const seen = [], s = shotSlot((p) => seen.push(p));
@@ -34,8 +41,31 @@ test("a superseded shot's end is ignored", () => {
 test("a shot is live only once its pose exists", () => {
   const s = shotSlot(() => {});
   let loaded = null;
-  s.play({ pose: () => loaded });
+  s.play({ pose: () => loaded, done: new Promise(() => {}) });
   assert.equal(s.isLive(), false);
   loaded = pose;
   assert.equal(s.isLive(), true);
+});
+
+test("a shot that ends before any frame drew it stays up until one does", async () => {
+  const s = shotSlot(() => {});
+  const on = goesOn(s.play({ pose: () => pose, done: Promise.resolve() }));
+  assert.equal(await on(), false);
+  s.drawn(pose);
+  assert.equal(await on(), true);
+});
+
+test("a shot that failed to load is not waited for", async () => {
+  const s = shotSlot(() => {});
+  assert.equal(await goesOn(s.play({ pose: () => null, done: Promise.resolve() }))(), true);
+});
+
+test("an undrawn shot that is skipped or replaced by a hold is not waited for", async () => {
+  for (const leave of [(s, a) => s.over(a), (s) => s.hold(pose)]) {
+    const s = shotSlot(() => {});
+    const a = { pose: () => pose, done: Promise.resolve() };
+    const on = goesOn(s.play(a));
+    leave(s, a);
+    assert.equal(await on(), true);
+  }
 });
