@@ -44,13 +44,13 @@
     {
       "asset": "exit_mat",
       "x": 3,
-      "z": 3,
+      "z": 4,
       "rot": 0
     }
   ],
   "spawn": {
     "x": 3,
-    "z": 3,
+    "z": 4,
     "facing": "n"
   },
   "interactions": [
@@ -74,7 +74,7 @@
   "warps": [
     {
       "x": 3,
-      "z": 3,
+      "z": 4,
       "to": "moonwell",
       "label": "Climb back up",
       "label_fr": "Remonter",
@@ -124,7 +124,7 @@
     "hemisphere": {
       "sky": "#6a6aa8",
       "ground": "#141220",
-      "intensity": 0.9
+      "intensity": 1.8
     },
     "lamp": {
       "color": "#b8c4ff",
