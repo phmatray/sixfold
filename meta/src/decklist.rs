@@ -4,8 +4,8 @@
 use std::collections::BTreeMap;
 
 use sixfold_engine::{
-    card, deck_errors, try_card, validate_deck, CardId, CardKind, Color, DeckError, EnergyCard,
-    SortBy, DECK_SIZE, MAX_COPIES,
+    card, card_id, deck_errors, try_card, validate_deck, CardId, CardKind, Color, DeckError,
+    EnergyCard, SortBy, DECK_SIZE,
 };
 
 use crate::collection::{counts_body, parse_counts, sign, unsign, Collection, LoadError};
@@ -77,7 +77,7 @@ impl DeckList {
     /// Fixes one problem where there is an obvious fix: too few cards fills
     /// with basic energy ([`fill_energy`](Self::fill_energy)), too many takes
     /// basic energy out (the most-used colour first), the extras over the
-    /// 4-copy limit or over what is owned go, unknown cards go. No Basic has
+    /// copy limit or over what is owned go, unknown cards go. No Basic has
     /// no fix here (the player picks one). True when the deck changed.
     pub fn repair(&mut self, e: DeckListError, owned: &Collection) -> bool {
         let before = self.cards.clone();
@@ -105,13 +105,9 @@ impl DeckList {
             DeckListError::Illegal(DeckError::UnknownCard(id)) => self.cards.retain(|&c| c != id),
             DeckListError::Illegal(DeckError::NoBasic) => {}
             DeckListError::Illegal(
-                e @ (DeckError::TooManyCopies(name) | DeckError::OnePerDeck(name)),
+                DeckError::TooManyCopies(name) | DeckError::OnePerDeck(name),
             ) => {
-                let mut keep = if matches!(e, DeckError::OnePerDeck(_)) {
-                    1
-                } else {
-                    MAX_COPIES
-                };
+                let mut keep = card_id(name).map_or(0, |id| card(id).max_copies());
                 self.cards.retain(|&c| {
                     if try_card(c).is_none_or(|d| d.name != name) {
                         return true;
@@ -130,7 +126,7 @@ impl DeckList {
         self.cards != before
     }
 
-    /// Cards with this name in the deck (the 4-copy rule counts names).
+    /// Cards with this name in the deck (the copy limit counts names).
     pub fn copies(&self, name: &str) -> usize {
         self.cards
             .iter()

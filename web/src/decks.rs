@@ -2,7 +2,7 @@
 
 use leptos::prelude::*;
 use sixfold_engine::{
-    card, card_id, fr, hints, tr, CardId, CardKind, DeckError, SortBy, DECK_SIZE, MAX_COPIES,
+    card, card_id, fr, hints, tr, CardId, CardKind, DeckError, SortBy, DECK_SIZE,
 };
 use sixfold_meta::profile::Profile;
 use sixfold_meta::{AddError, Collection, DeckList, DeckListError};
@@ -35,10 +35,11 @@ pub fn deck_problem(d: &DeckList, owned: &Collection) -> Option<String> {
             tr("needs a Basic Hexon", "il faut un Hexon de Base").into()
         }
         DeckListError::Illegal(DeckError::TooManyCopies(name)) => {
+            let max = card_id(name).map_or(0, |id| card(id).max_copies());
             let name = card_id(name).map_or(name, |id| card(id).label());
             tr(
-                format!("more than 4 {name}"),
-                format!("plus de 4 exemplaires {}", de(name)),
+                format!("more than {max} {name}"),
+                format!("plus de {max} exemplaires {}", de(name)),
             )
         }
         DeckListError::Illegal(DeckError::OnePerDeck(name)) => {
@@ -73,13 +74,16 @@ fn add_reason(e: AddError, id: CardId, d: &DeckList, owned: &Collection) -> Stri
             format!("One per deck: the deck already has {name}."),
             format!("Un seul par deck\u{a0}: le deck a déjà {name}."),
         ),
-        AddError::TooManyCopies => tr(
-            format!("4-copy limit: the deck already has 4 {name}."),
-            format!(
-                "Limite atteinte : le deck a déjà 4 exemplaires {}.",
-                de(name)
-            ),
-        ),
+        AddError::TooManyCopies => {
+            let max = card(id).max_copies();
+            tr(
+                format!("{max}-copy limit: the deck already has {max} {name}."),
+                format!(
+                    "Limite atteinte : le deck a déjà {max} exemplaires {}.",
+                    de(name)
+                ),
+            )
+        }
         AddError::NotOwned if owned.count(id) == 0 => tr(
             format!("You don't own {name} yet."),
             format!("Vous ne possédez pas encore {name}."),
@@ -219,14 +223,15 @@ fn explain(e: DeckListError, d: &DeckList, owned: &Collection) -> (String, Optio
         ),
         DeckListError::Illegal(DeckError::TooManyCopies(name)) => {
             let label = card_id(name).map_or(name, |id| card(id).label());
+            let max = card_id(name).map_or(0, |id| card(id).max_copies());
             let n = d.copies(name);
             (
                 tr(
-                    format!("At most {MAX_COPIES} cards of one name (basic energy aside): {n} {label}."),
-                    format!("{MAX_COPIES} cartes d'un même nom au plus (hors énergies de base) : {n} exemplaires {}.", de(label)),
+                    format!("At most {max} cards of one name (basic energy aside): {n} {label}."),
+                    format!("{max} cartes d'un même nom au plus (hors énergies de base) : {n} exemplaires {}.", de(label)),
                 ),
                 Some((
-                    tr(format!("Keep {MAX_COPIES}"), format!("En garder {MAX_COPIES}")),
+                    tr(format!("Keep {max}"), format!("En garder {max}")),
                     Fix::Repair(e),
                 )),
             )

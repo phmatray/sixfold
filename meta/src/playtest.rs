@@ -16,7 +16,7 @@ use sixfold_engine::ai::{Ai, Difficulty, Style};
 use sixfold_engine::decks::{Prebuilt, PREBUILT, STARTER};
 use sixfold_engine::set::{self, basic_energy};
 use sixfold_engine::{card, CardId, CardKind, Color, Stage};
-use sixfold_engine::{card_id, validate_deck, Config, Game, DECK_SIZE, MAX_COPIES};
+use sixfold_engine::{card_id, validate_deck, Config, Game, DECK_SIZE};
 
 /// Play one game to the end; returns the winner's seat.
 fn play(decks: [Vec<CardId>; 2], seed: u64, prizes: u8, levels: [Difficulty; 2]) -> usize {
@@ -390,14 +390,18 @@ fn deck_for(owned: &[(CardId, usize)], colors: [Color; 2]) -> Vec<CardId> {
     deck
 }
 
+/// The copies of each card in `ids` a deck can use, basic energy aside.
+fn usable(c: &Collection, ids: impl Iterator<Item = CardId>) -> Vec<(CardId, usize)> {
+    ids.filter(|&id| !card(id).is_basic_energy())
+        .map(|id| (id, c.count(id).min(card(id).max_copies())))
+        .filter(|&(_, n)| n > 0)
+        .collect()
+}
+
 /// The best [`deck_for`] the collection allows: the legal one with the most
 /// creature HP in it.
 fn build_deck(c: &Collection) -> Vec<CardId> {
-    let owned: Vec<(CardId, usize)> = set::ids()
-        .filter(|&id| !card(id).is_basic_energy())
-        .map(|id| (id, c.count(id).min(MAX_COPIES)))
-        .filter(|&(_, n)| n > 0)
-        .collect();
+    let owned = usable(c, set::ids());
     let hp = |d: &[CardId]| -> u32 {
         d.iter()
             .filter_map(|&id| card(id).creature())
@@ -1090,4 +1094,19 @@ fn auto_built_decks_play_at_least_as_well_as_the_starter() {
         (mine, theirs) = (mine + a, theirs + s);
     }
     assert!(mine >= theirs, "auto-built {mine}, starter {theirs}");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_sampler_uses_one_lock_card() {
+        use sixfold_engine::fixtures::{HUSHMOTH, MOSSLING};
+        let mut c = Collection::new();
+        c.add(HUSHMOTH, 3);
+        c.add(MOSSLING, 9);
+        let got = usable(&c, [HUSHMOTH, MOSSLING].into_iter());
+        assert_eq!(got, [(HUSHMOTH, 1), (MOSSLING, 4)]);
+    }
 }

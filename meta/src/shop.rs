@@ -23,7 +23,6 @@ use crate::profile::{Profile, STARTING_PACKS};
 use sixfold_engine::set::{self, is_promo};
 use sixfold_engine::tr;
 use sixfold_engine::Rng;
-use sixfold_engine::MAX_COPIES;
 use sixfold_engine::{card, CardId, Rarity};
 
 pub const THEMED_PACK_PRICE: u32 = 150;
@@ -260,14 +259,14 @@ pub fn sell(p: &mut Progress, profile: &mut Profile, id: CardId) -> Result<u32, 
     Ok(price)
 }
 
-/// "Sell extras": every copy beyond four of each card (a deck never needs
-/// more); returns the Facets earned.
+/// "Sell extras": every copy of each card beyond what a deck can hold
+/// ([`CardDef::max_copies`](sixfold_engine::CardDef::max_copies)); returns the Facets earned.
 pub fn sell_extras(p: &mut Progress, profile: &mut Profile) -> u32 {
     let extra: Vec<(CardId, usize)> = profile
         .collection
         .iter()
-        .filter(|&(id, n)| n > MAX_COPIES && sell_price(id).is_some())
-        .map(|(id, n)| (id, n - MAX_COPIES))
+        .filter(|&(id, n)| sell_price(id).is_some() && n > card(id).max_copies())
+        .map(|(id, n)| (id, n - card(id).max_copies()))
         .collect();
     let mut earned = 0;
     for (id, n) in extra {
@@ -441,6 +440,17 @@ mod tests {
         assert_eq!(earned, 3 * 3);
         assert_eq!(p.coins(), coins + earned);
         assert_eq!(sell_extras(&mut p, &mut pr), 0);
+    }
+
+    #[test]
+    fn sell_extras_keeps_one_of_a_lock_card() {
+        use sixfold_engine::fixtures::{HUSHMOTH, MOSSLING};
+        let (mut p, mut pr) = rich();
+        pr.collection.add(HUSHMOTH, 3);
+        pr.collection.add(MOSSLING, 6);
+        sell_extras(&mut p, &mut pr);
+        assert_eq!(pr.collection.count(HUSHMOTH), 1);
+        assert_eq!(pr.collection.count(MOSSLING), 4);
     }
 
     #[test]

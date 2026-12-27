@@ -331,8 +331,8 @@ pub fn PackOdds(b: usize) -> impl IntoView {
                     format!("Emplacement Rare\u{a0}: une Rare Holo dans {holo_n} boosters sur {holo_of} ({} %), {holo_line}, {} % chacune\u{202f}; sinon l'une des {rares} Rares, {} % chacune.", pct(holo_odds), each_holo, each_rare),
                 )}</li>
                 <li>{tr(
-                    "The Rare slot skips cards you already have 4 of.",
-                    "L'emplacement Rare saute les cartes que vous avez déjà en 4 exemplaires.",
+                    "The Rare slot skips cards you already have as many of as a deck can use.",
+                    "L'emplacement Rare saute les cartes dont vous avez déjà tous les exemplaires qu'un deck peut utiliser.",
                 )}</li>
             </ul>
         </details>
