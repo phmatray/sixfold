@@ -7,7 +7,11 @@ import { TAKES } from "./takes.mjs";
 const storyboard = JSON.parse(readFileSync(new URL("./storyboard.json", import.meta.url), "utf8"));
 const trailerTakes = new Set(storyboard.takes.filter((t) => t.by === "trailer").map((t) => t.name));
 
-for (const name of ["title-menu", "duel", "booster-reveal", "binder"]) {
+test("every by: \"trailer\" take of the storyboard has a recipe, and no other", () => {
+  assert.deepEqual(Object.keys(TAKES).sort(), [...trailerTakes].sort());
+});
+
+for (const name of ["title-menu", "duel", "booster-reveal", "binder", "meadow-routines", "inn-upstairs", "keeper-entrance", "warden-entrance"]) {
   test(`${name} is a recipe`, () => assert.ok(name in TAKES, `TAKES lacks "${name}"`));
 }
 

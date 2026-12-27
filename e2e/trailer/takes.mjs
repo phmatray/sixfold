@@ -1,4 +1,4 @@
-// The trailer's menu takes (#376): how to reach each screen, what to do while it is recorded, and for how
+// The trailer's takes: the menus (#376) and the journey through the world (#379): how to reach each screen, what to do while it is recorded, and for how
 // long. Plain ESM with no imports so `node --test` loads it on CI; record.mjs is the only file that
 // launches a browser. Every key must be a take the storyboard declares with `by: "trailer"`.
 //
@@ -8,7 +8,128 @@ const T = 60_000;
 const menu = (page, label) => page.getByRole("navigation", { name: "Main menu" }).getByRole("button", { name: new RegExp(`^${label}`) });
 const mainMenu = (page) => page.getByRole("navigation", { name: "Main menu" }).waitFor({ timeout: T });
 
+// The HUD hidden as e2e/life-clips.mjs hides it (talk boxes are UI and stay). The cursor rule is repeated here
+// because the reload in intoWorld drops the one record.mjs added.
+export const HIDE = ".world-top,.world-prompt,.world-controls,.world-legend,.world-pad,.world-run,.scene-caption,.coach-hint,.debug-panel{visibility:hidden!important}";
+
+// Copied from e2e/helpers.ts's `editSave` (types dropped): rewrites slot 1 as the game stores it,
+// `sixfold-save;1;<fnv1a>` over the section lines (engine `save.rs`). `edit` changes the sections in place.
+export async function editSave(page, edit) {
+  await page.evaluate((edit) => {
+    const fnv = (s) => {
+      let h = 0x811c9dc5;
+      for (const b of new TextEncoder().encode(s)) h = Math.imul(h ^ b, 0x01000193) >>> 0;
+      return h >>> 0;
+    };
+    const secs = {};
+    let cur = [];
+    for (const l of (localStorage.getItem("sixfold.save.1") ?? "").split("\n").slice(1)) {
+      const m = /^\[([a-z0-9_]+)\]$/.exec(l);
+      if (m) secs[m[1]] = cur = [];
+      else cur.push(l);
+    }
+    new Function("secs", edit)(secs);
+    const body = Object.entries(secs).flatMap(([k, v]) => [`[${k}]`, ...v]).join("\n");
+    localStorage.setItem("sixfold.save.1", `sixfold-save;1;${fnv(body).toString(16).padStart(8, "0")}\n${body}`);
+    localStorage.removeItem("sixfold.save.1.prev");
+  }, edit);
+}
+
+export const host = (page, call, ...args) =>
+  page.evaluate(([call, args]) => document.querySelector(".world-host")[call](...args), [call, args]);
+
+// Into the world at `at` ("map,x,z,facing"), on a new save with its lesson skipped and `flags` added.
+export async function intoWorld(page, flags, at) {
+  page.on("dialog", (d) => d.accept());
+  await mainMenu(page);
+  await menu(page, "Learn to play").click();
+  await page.getByRole("button", { name: "Skip the lesson" }).click();
+  await menu(page, "Continue").waitFor({ timeout: T });
+  await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "") + ",${flags.join(",")}"]; secs.world_at = ["${at}"];`);
+  await page.reload();
+  await menu(page, "Continue").click();
+  await page.getByRole("button", { name: "Menu", exact: true }).waitFor({ timeout: T });
+  await page.getByRole("status").filter({ hasText: "Loading the world" }).waitFor({ state: "hidden", timeout: T });
+  await page.waitForTimeout(1000);
+  for (let i = 0; i < 5; i++) {
+    const skip = page.getByRole("button", { name: /^Skip/ });
+    if (!(await skip.isVisible())) break;
+    await page.waitForTimeout(450); // a scene ignores a skip in its first 400 ms
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(1500);
+  }
+  await page.addStyleTag({ content: HIDE + "*{cursor:none!important}" });
+}
+
+async function walk(page, x, z) {
+  const path = await host(page, "sixfoldWalk", x, z);
+  if (!path.length) throw new Error(`no way to walk to ${x},${z}`);
+}
+const says = (page, who, line) => page.getByRole("dialog", { name: who }).filter({ hasText: line }).waitFor({ timeout: T });
+
+const SEALS = ["bramble", "marlo", "cinza", "quill", "orla", "lumen"].map((keeper) => `f:beat_${keeper}`);
+const MARLO = ["f:keepers", "f:intro", "f:reveal_bellflats", "f:beat_bramble", "f:beat_t_tobin", "f:beat_t_pell", "f:beat_t_nell", "f:beat_t_skye"];
+
 export const TAKES = {
+  // Sixfold Meadow at midday. Two townsfolk walk loops side by side below the main path: Pip from 14,23 (two
+  // tiles east and back) and Wren from 17,24 (a square down to z 26). 16,22, one row under the path and off
+  // both loops, puts the pair just south of the hero, in the middle of the frame.
+  "meadow-routines": {
+    seconds: 8,
+    async setup(page) {
+      await intoWorld(page, ["f:intro"], "overworld,16,22,s");
+      await host(page, "sixfoldClock", 720);
+      await page.waitForTimeout(2500); // shaders compiled, the first frames settled
+    },
+    async play() {},
+  },
+  // Rootholm's inn, upstairs: from beside the bed, two tiles west toward the window at 0,3.
+  "inn-upstairs": {
+    seconds: 6,
+    async setup(page) {
+      await intoWorld(page, ["f:intro"], "inn_grove_up,7,3,e");
+      await host(page, "sixfoldClock", 720);
+      await page.waitForTimeout(2500);
+    },
+    async play(page) {
+      await page.waitForTimeout(1500);
+      await walk(page, 5, 3);
+    },
+  },
+  // Marlo's entrance on the Bellflats: one step toward him, no skip.
+  "keeper-entrance": {
+    seconds: 10,
+    async setup(page) {
+      await intoWorld(page, MARLO, "bellflats,22,18,n");
+      await host(page, "sixfoldClock", 720);
+      await page.waitForTimeout(2500);
+    },
+    async play(page) {
+      await walk(page, 22, 17);
+      await says(page, "Marlo", "There you are.");
+    },
+  },
+  // The sealed door rings for six seals and Sable speaks through it; then through the door to her entrance.
+  "warden-entrance": {
+    seconds: 12,
+    async setup(page) {
+      await intoWorld(page, ["f:intro", "f:vouched", ...SEALS], "shop,2,6,w");
+      await page.waitForTimeout(2500);
+    },
+    async play(page) {
+      await walk(page, 1, 6);
+      await says(page, "Sable", "Come through");
+      await page.waitForTimeout(2000); // the line is read
+      const sable = page.getByRole("dialog", { name: "Sable" });
+      for (let i = 0; i < 5 && (await sable.isVisible()); i++) {
+        await page.keyboard.press("Enter"); // finishes the line, then closes it
+        await page.waitForTimeout(400);
+      }
+      await page.getByRole("button", { name: /^Skip/ }).waitFor({ state: "hidden", timeout: T });
+      await walk(page, 0, 6);
+      await says(page, "Sable", "So you're the one who rang them.");
+    },
+  },
   "title-menu": {
     seconds: 8,
     async setup(page) {
