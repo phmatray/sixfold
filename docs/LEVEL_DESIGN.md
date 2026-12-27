@@ -427,7 +427,7 @@ and the hub only.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `anvilstead` | partial (A5) | met | met | met | met | met | met | met | met | met | awaiting manual QA | A5: no loop (report) |
 | `bastion` | met | met | partial (C10) | met | met | met | n/a | met | met | met | awaiting manual QA | C10: flat density, cv 0.23; the east arrival is behind pines, cut through (#337) |
-| `bellflats` | met | met | met | met | met | met | n/a | met | met | met | awaiting manual QA |  |
+| `bellflats` | met | met | met | met | met | met | n/a | met | met | met | awaiting manual QA | every section met; the tide closing the causeway is by design (log row adv:104) |
 | `cinderwick` | met | met | partial (C2, C3) | met | met | met | met | met | met | met | awaiting manual QA | scatter 1.19; rock_basalt and ash_pine chunks up to 84% |
 | `downs` | met | partial (B4) | partial (C3) | met | met | met | n/a | met | met | met | awaiting manual QA | B4: 4 ways at 26,11; heather 67% in one chunk |
 | `elder_ring` | met | partial (B4) | met | met | met | met | n/a | met | met | met | awaiting manual QA | B4: 4 ways at 22,24 |
@@ -440,8 +440,8 @@ and the hub only.
 | `quarry` | met | met | partial (C2) | met | met | met | n/a | met | met | met | awaiting manual QA | scatter 1.18 |
 | `rodspire` | met | met | partial (C3) | met | met | met | n/a | met | met | met | awaiting manual QA | rock_basalt 69% in one chunk; both saves played in its region pass (#121), neither whole-world log |
 | `rootholm` | met | met | partial (C2) | met | met | met | met | met | met | met | awaiting manual QA | scatter 1.12; C5 was not met (a standing tree hid Dorcas, #444), fixed here |
-| `screepass` | met | met | met | met | met | met | n/a | met | met | met | awaiting manual QA |  |
-| `seaside` | met | met | met | met | met | met | n/a | met | met | met | awaiting manual QA |  |
+| `screepass` | met | met | met | met | met | met | n/a | met | met | met | awaiting manual QA | every section met; rests on its region pass (#120), the whole-world logs barely cross it |
+| `seaside` | met | met | met | met | met | met | n/a | met | met | met | awaiting manual QA | every section met; the walk-in bench sit at 36,14 is intended (#345, log row new:88) |
 | `square` | partial (A5) | partial (B4) | partial (C2, C3) | met | met | met | met | met | met | met | awaiting manual QA | A5: no loop; B4: 4 ways at 26,9; scatter 1.27, bush 82% in one chunk |
 | `stormwatch` | partial (A5) | partial (B4) | partial (C3) | met | met | met | met | met | met | met | awaiting manual QA | A5: no loop; B4: 4 ways at 24,28; heather 85% in one chunk |
 | `undermine` | met | met | met | met | met | met | n/a | met | partial (I8) | met | awaiting manual QA | I8: the cave is very dim at phone size, for the owner to judge |
