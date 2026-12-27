@@ -5,7 +5,7 @@ import { shotSlot } from "./shot-slot.js";
 
 const pose = { tx: 1, ty: 2, tz: 3 };
 const scene = () => ({ pose: () => pose, done: new Promise(() => {}) });
-const tick = () => new Promise((r) => setImmediate(r));
+const tick = () => new Promise((r) => setTimeout(r, 5));
 /** Whether `play`'s promise has resolved, after everything queued has run. */
 const goesOn = (p) => {
   let on = false;
@@ -47,14 +47,29 @@ test("a shot is live only once its pose exists", () => {
   assert.equal(s.isLive(), true);
 });
 
-test("a shot that ends before any frame drew it stays up until one does", async () => {
+test("a shot that ends before any frame drew it stays up until one does, through that frame's callbacks", async () => {
   const s = shotSlot(() => {});
   const on = goesOn(s.play({ pose: () => pose, done: Promise.resolve() }));
   assert.equal(await on(), false);
   s.drawn(pose);
-  assert.equal(await on(), true);
+  let seen = false;
+  const p = s.play({ pose: () => pose, done: Promise.resolve() });
+  p.then(() => (seen = true));
+  s.drawn(pose);
+  for (let i = 0; i < 10; i++) await null; // the microtasks before the frame's next callback
+  assert.equal(seen, false);
+  assert.equal(await on(), true); // the first one was replaced
+  assert.equal(seen, true);
 });
 
+test("the hold counts from the first frame drawn, not from the shot's end", async () => {
+  const s = shotSlot(() => {});
+  const on = goesOn(s.play({ pose: () => pose, done: Promise.resolve() }, 40));
+  s.drawn(pose);
+  assert.equal(await on(), false);
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(await on(), true);
+});
 test("a shot that failed to load is not waited for", async () => {
   const s = shotSlot(() => {});
   assert.equal(await goesOn(s.play({ pose: () => null, done: Promise.resolve() }))(), true);

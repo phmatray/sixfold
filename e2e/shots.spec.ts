@@ -113,6 +113,31 @@ for (const [map, x, z, name] of REVEALS)
     expect((await log(page)).some((c) => c.shot)).toBe(false);
   });
 
+// Frames stop for 5 s just as the shot file arrives, past its 1.2 s hold; then they resume, each callback in its own
+// turn of one real frame, so the recorder runs after the world's loop has drawn (#466).
+test("a page that stalls through the shot's hold still shows the reveal", async ({ page }) => {
+  await page.addInitScript(() => {
+    const raf = window.requestAnimationFrame.bind(window);
+    const get = window.fetch.bind(window);
+    let until = 0;
+    window.requestAnimationFrame = (cb) => {
+      const wait = until - Date.now();
+      return wait > 0 ? (setTimeout(() => raf(cb), wait), 0) : raf(cb);
+    };
+    window.fetch = async (input, init) => {
+      if (!String(input).includes("world/shots/")) return get(input, init);
+      until = Date.now() + 5000;
+      const res = await get(input, init);
+      await new Promise((r) => setTimeout(r, 500)); // the frame already asked for runs first: the shot is not loaded yet
+      return res;
+    };
+  });
+  await intoWorld(page);
+  await intoCinderwick(page);
+  await expect.poll(() => revealed(page), { timeout: 90_000 }).toBe(true);
+  expect((await log(page)).some((c) => c.shot)).toBe(true);
+});
+
 test("Escape during the shot ends the scene with the camera back on the hero", async ({ page }) => {
   await intoWorld(page);
   await withMotion(page);
