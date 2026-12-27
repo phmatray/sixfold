@@ -32,6 +32,12 @@ test.describe("with motion", () => {
     await expect.poll(async () => (await life(page))?.leaves ?? 0).toBeGreaterThan(0);
 
     await at(page, "gullhaven", 19, 16);
+    // The first entry to Gullhaven plays its reveal (#386), a scene that locks input: skip it, as `enter` does.
+    const skip = page.getByRole("button", { name: /^Skip/ });
+    await expect(skip).toBeVisible();
+    await page.waitForTimeout(450); // a scene ignores a skip in its first 400 ms (#155)
+    await page.keyboard.press("Escape");
+    await expect(skip).toBeHidden();
     // Two docking boats since the Tide pass (#266): the pier at 19,17 and the one at 36,24.
     await expect.poll(async () => (await life(page))?.boats.length).toBe(2);
     await frames(page); // the new map compiled its shaders: the page takes clicks again
