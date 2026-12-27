@@ -91,6 +91,7 @@ const REVEALS: [map: string, x: number, z: number, name: string][] = [
   ["anvilstead", 25, 33, "Anvilstead"],
   ["gullhaven", 2, 9, "Gullhaven"],
   ["lanternmere", 15, 2, "Lanternmere"],
+  ["square", 26, 2, "Brightwell Square"],
 ];
 for (const [map, x, z, name] of REVEALS)
   test(`the first entry to ${map} reveals it under its name, once`, async ({ page }) => {
