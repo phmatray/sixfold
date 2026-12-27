@@ -1814,6 +1814,18 @@
       "name_fr": "L'arbre aux vœux",
       "dialogue": [
         {
+          "if": "coins:10 & !flag:wish_1 & !flag:wish_sign",
+          "lines": [
+            "A little sign hangs from the trunk: \"Ten Facets a wish. The tree answers.\" Look again to hang a ribbon."
+          ],
+          "lines_fr": [
+            "Un petit écriteau pend au tronc : « Dix Facettes le vœu. L'arbre répond. » Regardez à nouveau pour accrocher un ruban."
+          ],
+          "do": [
+            "flag:wish_sign"
+          ]
+        },
+        {
           "if": "coins:10 & !flag:wish_1",
           "lines": [
             "You tie ten Facets into a ribbon and hang it on a low branch. A paper tag flutters down into your hand:",
