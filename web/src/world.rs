@@ -468,6 +468,9 @@ fn rested_line(p: Phase) -> &'static str {
     }
 }
 
+/// How long the walk hint stays up for a player who hasn't taken a step.
+const HINT_MS: u64 = 8_000;
+
 /// The prompt's label for what the hero faces.
 fn prompt_label(kind: &str, text: &str) -> String {
     match kind {
@@ -1373,8 +1376,8 @@ pub fn WorldScreen() -> impl IntoView {
         }
     });
     on_cleanup(move || pad_menu.remove());
-    // The controls hint shows until the first steps, then fades for good
-    // (it stays in the menu's Options).
+    // The controls hint shows until the first steps, or a while on screen, then
+    // fades for good (it stays in the menu's Options).
     let hint = RwSignal::new(!store::hint_seen());
     let fading = StoredValue::new(false);
     let fade_hint = move || {
@@ -1389,6 +1392,19 @@ pub fn WorldScreen() -> impl IntoView {
             );
         }
     };
+    // Unused, it is still shown only once: counted while the world is up, outside a scene.
+    Effect::new(move |_| {
+        if !loading.get() && !playing.get() && hint.get_untracked() {
+            set_timeout(
+                move || {
+                    if hint.try_get_untracked() == Some(true) && !playing.get_untracked() {
+                        fade_hint();
+                    }
+                },
+                std::time::Duration::from_millis(HINT_MS),
+            );
+        }
+    });
     // The walk keys (fixed: arrows, WASD and AZERTY's ZQSD; a pad's stick
     // sends arrows too) or a tap on the ground (the stage's pointerdown).
     let hint_keys = window_event_listener(leptos::ev::keydown, move |e| {
