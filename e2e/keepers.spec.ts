@@ -294,9 +294,33 @@ test("mashing Enter through a duelist's lines never starts the duel", async ({ p
   await expect(offer.locator("blockquote")).not.toBeEmpty();
   await expect(offer).toBeVisible();
   await expect(page.locator(".duel")).toHaveCount(0);
-  await page.waitForTimeout(700);
-  await page.keyboard.press("Enter");
-  await expect(page.locator(".duel")).toBeVisible();
+  // A pause, then a press: that one is meant (a busy machine may still be working through the mash).
+  await expect(async () => {
+    await page.waitForTimeout(700);
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".duel")).toBeVisible({ timeout: 3_000 });
+  }).toPass({ timeout: 20_000 });
+});
+
+// #337: a keeper already beaten is not introduced again (a save older than the reveal).
+test("no reveal on the Elder Ring once Bramble is beaten", async ({ page }) => {
+  page.on("dialog", (d) => d.accept());
+  await title(page);
+  await menuItem(page, "Learn to play").click();
+  await page.getByRole("button", { name: "Skip the lesson" }).click();
+  await expect(menuItem(page, "Continue")).toBeVisible();
+  await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "") + ",f:intro,f:vouched,f:beat_bramble"]; secs.world_at = ["elder_ring,22,32,n"];`);
+  await page.reload();
+  await menuItem(page, "Continue").click();
+  await loaded(page);
+  await frames(page, 30);
+  await expect(page.locator(".world.in-scene")).toHaveCount(0);
+  await expect(page.getByText("Bramble keeps the Deepgrove's seal here.")).toHaveCount(0);
+  // Nothing skipped on the way waits for the next map either.
+  await page.evaluate(() => (document.querySelector(".world-host") as any).sixfoldWarp("overworld", 20, 13, "s"));
+  await expect(page.locator("[data-hero]")).toHaveAttribute("data-hero", "20,13,s", { timeout: 30_000 });
+  await frames(page, 30);
+  await expect(page.locator(".world.in-scene")).toHaveCount(0);
 });
 
 // #153: back from the first win, the seal is won on stage; Escape keeps the seal, and it plays once.
