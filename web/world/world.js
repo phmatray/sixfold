@@ -625,7 +625,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     fade.classList.add("on");
     await new Promise((r) => setTimeout(r, reduced ? 0 : FADE));
     try {
-      await enter(wp.to, wp.spawn);
+      await enter(wp.to, wp.spawn, false, wp.edge);
     } catch (e) {
       fail(e);
     }
@@ -637,7 +637,8 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
   // `spawn(map)` for an edge exit). Only this map is built; its neighbours are
   // fetched lazily once it is up, so the next walk off the edge is quick.
   // `resume`: `spawn` is the saved tile, which a changed map may have sealed in. A warp's own tile is taken as asked.
-  async function enter(name, spawn, resume = false) {
+  // `walked`: the hero walked in off a neighbour's edge (a `walk_in` script's cue).
+  async function enter(name, spawn, resume = false, walked = false) {
     const map = await loadMap(name);
     if (typeof spawn === "function") spawn = spawn(map);
     const names = assetNames(map);
@@ -662,6 +663,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     // A trial solved runs its `solved` lines, whose `do` sets its flag (a gate on it then opens).
     next.trials = attachTrials(next, holds, { reduced: () => reduced, sound, solved: reveal });
     next.name = name;
+    next.walked = walked;
     duelists.enterMap(name);
     // Gates first see the hero where it arrives (a gate it stands on lets it stay).
     if (spawn && Number.isInteger(spawn.x)) next.spawnAt = spawn;

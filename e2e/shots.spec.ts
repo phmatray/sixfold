@@ -1,4 +1,4 @@
-import { expect, test, frames, loaded, menuItem, readSave, title, type Page } from "./helpers";
+import { editSave, expect, test, frames, loaded, menuItem, readSave, title, type Page } from "./helpers";
 
 // Authored camera shots (#253) are played by @theatre/core, vendored as one ESM file behind the importmap.
 test("@theatre/core imports from the game's own vendored file", async ({ page }) => {
@@ -19,6 +19,17 @@ const warpTo = (page: Page, map: string, x: number, z: number) =>
 const intoCinderwick = (page: Page) => warpTo(page, "cinderwick", 25, 30);
 const revealed = async (page: Page) => (await readSave(page)).progress?.[0]?.split(",").includes("f:reveal_cinderwick");
 
+/** Every drawn frame's camera from here on, in `window.__cam`. */
+const record = (page: Page) =>
+  page.evaluate(() => {
+    const log: Cam[] = ((window as any).__cam = []);
+    const tick = () => {
+      log.push((document.querySelector(".world-host") as any).sixfoldStats().camera);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+
 /** A new player in the world, then every drawn frame's camera is recorded into `window.__cam`. */
 async function intoWorld(page: Page, query = "") {
   page.on("dialog", (d) => d.accept());
@@ -36,14 +47,7 @@ async function intoWorld(page: Page, query = "") {
   await page.waitForTimeout(450); // a scene ignores a skip in its first 400 ms
   await page.keyboard.press("Escape");
   await expect(skip).toBeHidden();
-  await page.evaluate(() => {
-    const log: Cam[] = ((window as any).__cam = []);
-    const tick = () => {
-      log.push((document.querySelector(".world-host") as any).sixfoldStats().camera);
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  });
+  await record(page);
 }
 const log = (page: Page): Promise<Cam[]> => page.evaluate(() => (window as any).__cam);
 /** Motion on (the suite's default is reduced); the world hears the change on a frame. */
@@ -112,6 +116,56 @@ for (const [map, x, z, name] of REVEALS)
     await page.waitForTimeout(1500);
     expect((await log(page)).some((c) => c.shot)).toBe(false);
   });
+
+// The meadow reveals itself only on a walk in from a road (#389), so it is no REVEALS row: those warp in.
+const metMeadow = async (page: Page) => (await readSave(page)).progress?.[0]?.split(",").includes("f:reveal_overworld");
+const area = async (page: Page) => (await stats(page)).area;
+/** A save past the intro, standing at `at`, loaded from the title. */
+async function continueAt(page: Page, at: string) {
+  await intoWorld(page);
+  await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "") + ",f:intro,f:reveal_square"]; secs.world_at = ["${at}"];`);
+  await page.reload();
+  await menuItem(page, "Continue").click();
+  await loaded(page);
+  await record(page); // the reload dropped intoWorld's recorder
+}
+async function walkTo(page: Page, key: string, map: string) {
+  await page.keyboard.down(key);
+  await expect.poll(() => area(page), { timeout: 60_000 }).toBe(map);
+  await page.keyboard.up(key);
+}
+
+test("the first walk into the meadow reveals it under its name, once", async ({ page }) => {
+  await continueAt(page, "square,26,1,n");
+  await walkTo(page, "ArrowUp", "overworld");
+  await expect(page.locator(".scene-caption")).toHaveText("Sixfold Meadow", { timeout: 90_000 });
+  await expect.poll(() => metMeadow(page), { timeout: 90_000 }).toBe(true);
+  await expect.poll(async () => (await log(page)).filter((c) => c.shot).length, { timeout: 90_000 }).toBeGreaterThanOrEqual(1);
+  await walkTo(page, "ArrowDown", "square");
+  await page.evaluate(() => ((window as any).__cam.length = 0));
+  await walkTo(page, "ArrowUp", "overworld");
+  await page.waitForTimeout(1500);
+  expect((await log(page)).some((c) => c.shot)).toBe(false);
+});
+
+// 26,35 is where the walk up from the square lands: the very tile a save made on arriving holds.
+async function noMeadowReveal(page: Page) {
+  await expect.poll(() => area(page)).toBe("overworld");
+  await page.waitForTimeout(1500);
+  expect((await log(page)).some((c) => c.shot)).toBe(false);
+  expect(await metMeadow(page)).toBe(false);
+}
+
+test("a new game, and a load onto a road of the meadow, play no reveal", async ({ page }) => {
+  await continueAt(page, "overworld,26,35,n"); // the new game before it played `intro` alone
+  await noMeadowReveal(page);
+});
+
+test("a warp onto a road of the meadow plays no reveal", async ({ page }) => {
+  await continueAt(page, "square,26,20,n");
+  await warpTo(page, "overworld", 26, 35);
+  await noMeadowReveal(page);
+});
 
 // Frames stop for 5 s just as the shot file arrives, past its 1.2 s hold; then they resume, each callback in its own
 // turn of one real frame, so the recorder runs after the world's loop has drawn (#466).
