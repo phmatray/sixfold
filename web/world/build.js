@@ -41,7 +41,8 @@ const CLIMB = 0.6; // the most the floor may rise or drop in one step (a cliff e
 const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // N E S W, the mask bit order
 // A model at least this tall can hide the hero: its opaque parts fade where they stand
 // between the camera and the hero (props.js `fadeable`). Measured once per model.
-const TALL_FADE = 1.3;
+// The fountain (1.88 m) and lower hide little more than the legs: they stay solid.
+const TALL_FADE = 1.9;
 const tall = (o) => (o.userData.tall ??= new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).y >= TALL_FADE);
 const fadeAll = (o) => o.traverse((m) => m.isMesh && !m.material.transparent && fadeable(m.material));
 // A window pane (`glass`, or a house's `window_glow`), not glassware or a lamp: a prop's `lit` (#114) lights its own.
