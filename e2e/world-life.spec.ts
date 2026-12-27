@@ -1,4 +1,4 @@
-import { expect, test, frames, loaded, menuItem, title, type Page } from "./helpers";
+import { editSave, expect, test, frames, loaded, menuItem, title, type Page } from "./helpers";
 
 // A map's ambient life (#115), read through `el.sixfoldLife()`: what life.js drew last frame.
 type Life = { critters: Record<string, number>; leaves: number; embers: number; boats: { k: number; on: boolean; x: number; z: number }[]; event: string | null; calm: boolean } | null;
@@ -26,18 +26,21 @@ test.describe("with motion", () => {
   test.use({ reducedMotion: "no-preference" });
 
   test("Fernhollow's rabbits and leaves; Gullhaven's boat docks, and waits while a menu is open", async ({ page }) => {
-    await enter(page);
+    // A save of this build with the intro and Gullhaven's reveal already shown (#386): its `enter` scene would lock the menu.
+    page.on("dialog", (d) => d.accept());
+    await title(page);
+    await menuItem(page, "Learn to play").click();
+    await page.getByRole("button", { name: "Skip the lesson" }).click();
+    await expect(menuItem(page, "Continue")).toBeVisible();
+    await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "") + ",f:intro,f:reveal_gullhaven"];`);
+    await page.reload();
+    await menuItem(page, "Continue").click();
+    await loaded(page);
     await at(page, "woodland", 45, 13);
     await expect.poll(async () => (await life(page))?.critters.rabbit ?? 0).toBeGreaterThan(0);
     await expect.poll(async () => (await life(page))?.leaves ?? 0).toBeGreaterThan(0);
 
     await at(page, "gullhaven", 19, 16);
-    // The first entry to Gullhaven plays its reveal (#386), a scene that locks input: skip it, as `enter` does.
-    const skip = page.getByRole("button", { name: /^Skip/ });
-    await expect(skip).toBeVisible();
-    await page.waitForTimeout(450); // a scene ignores a skip in its first 400 ms (#155)
-    await page.keyboard.press("Escape");
-    await expect(skip).toBeHidden();
     // Two docking boats since the Tide pass (#266): the pier at 19,17 and the one at 36,24.
     await expect.poll(async () => (await life(page))?.boats.length).toBe(2);
     await frames(page); // the new map compiled its shaders: the page takes clicks again
