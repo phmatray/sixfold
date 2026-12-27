@@ -2590,6 +2590,22 @@
           ]
         }
       ]
+    },
+    {
+      "id": "reveal_lanternmere",
+      "if": "!flag:reveal_lanternmere",
+      "on": "enter",
+      "caption": "Lanternmere",
+      "caption_fr": "Lac-aux-Lanternes",
+      "steps": [
+        {
+          "do": [
+            "shot:reveal_lanternmere",
+            "cam:hero",
+            "flag:reveal_lanternmere"
+          ]
+        }
+      ]
     }
   ],
   "transitions": [
