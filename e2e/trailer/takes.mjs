@@ -8,9 +8,14 @@ const T = 60_000;
 const menu = (page, label) => page.getByRole("navigation", { name: "Main menu" }).getByRole("button", { name: new RegExp(`^${label}`) });
 const mainMenu = (page) => page.getByRole("navigation", { name: "Main menu" }).waitFor({ timeout: T });
 
+// The chrome a take must not show: the Skip buttons, the "Saved" note and every toast. record.mjs injects CHROME
+// once, just before a take records, so the setups still see (and click through) the Skip buttons.
+export const CHROME_SELECTORS = [".world-skip", ".talk-skip", ".reveal-skip", ".autosave", ".ach-toast-region", ".update-toast"];
+export const CHROME = `${CHROME_SELECTORS.join(",")}{display:none!important}`;
+
 // The HUD hidden as e2e/life-clips.mjs hides it (talk boxes are UI and stay). The cursor rule is repeated here
 // because the reload in intoWorld drops the one record.mjs added.
-export const HIDE = ".world-top,.world-prompt,.world-controls,.world-legend,.world-pad,.world-run,.scene-caption,.coach-hint,.debug-panel{visibility:hidden!important}";
+export const HIDE =".world-top,.world-prompt,.world-controls,.world-legend,.world-pad,.world-run,.scene-caption,.coach-hint,.debug-panel{visibility:hidden!important}";
 
 // Copied from e2e/helpers.ts's `editSave` (types dropped): rewrites slot 1 as the game stores it,
 // `sixfold-save;1;<fnv1a>` over the section lines (engine `save.rs`). `edit` changes the sections in place.
@@ -126,7 +131,8 @@ export const TAKES = {
         await page.keyboard.press("Enter"); // finishes the line, then closes it
         await page.waitForTimeout(400);
       }
-      await page.getByRole("button", { name: /^Skip/ }).waitFor({ state: "hidden", timeout: T });
+      // The scene is over when the world leaves its in-scene state (CHROME hides the Skip button, so waiting on it would not wait).
+      await page.waitForFunction(() => !document.querySelector(".world.in-scene"), null, { timeout: T });
       await walk(page, 0, 6);
       await says(page, "Sable", "So you're the one who rang them.");
     },

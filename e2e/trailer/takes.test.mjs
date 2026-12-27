@@ -2,7 +2,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { TAKES } from "./takes.mjs";
+import { CHROME, CHROME_SELECTORS, TAKES } from "./takes.mjs";
+
+test("the recording hides every Skip button, the Saved note and every toast", () => {
+  for (const sel of [".world-skip", ".talk-skip", ".reveal-skip", ".autosave", ".ach-toast-region", ".update-toast"]) {
+    assert.ok(CHROME_SELECTORS.includes(sel), `CHROME_SELECTORS lacks ${sel}`);
+  }
+  assert.ok(CHROME.endsWith("{display:none!important}"));
+});
 
 const storyboard = JSON.parse(readFileSync(new URL("./storyboard.json", import.meta.url), "utf8"));
 const trailerTakes = new Set(storyboard.takes.filter((t) => t.by === "trailer").map((t) => t.name));
