@@ -1067,7 +1067,8 @@
       "asset": "moonflower",
       "x": 40,
       "z": 32,
-      "rot": 0
+      "rot": 0,
+      "open": "!time:day & !time:dawn"
     },
     {
       "asset": "bush",
