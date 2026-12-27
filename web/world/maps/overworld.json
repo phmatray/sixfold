@@ -3492,6 +3492,72 @@
           ]
         }
       ]
+    },
+    {
+      "id": "reveal_overworld",
+      "if": "flag:intro & !flag:reveal_overworld",
+      "on": "enter",
+      "at": [
+        [
+          36,
+          0
+        ],
+        [
+          37,
+          0
+        ],
+        [
+          38,
+          0
+        ],
+        [
+          51,
+          20
+        ],
+        [
+          51,
+          21
+        ],
+        [
+          51,
+          22
+        ],
+        [
+          25,
+          35
+        ],
+        [
+          26,
+          35
+        ],
+        [
+          27,
+          35
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          21
+        ],
+        [
+          0,
+          22
+        ]
+      ],
+      "caption": "Sixfold Meadow",
+      "caption_fr": "Pré de Sixfold",
+      "steps": [
+        {
+          "do": [
+            "shot:reveal_overworld",
+            "cam:hero",
+            "flag:reveal_overworld"
+          ]
+        }
+      ]
     }
   ],
   "camera": {
