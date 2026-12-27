@@ -1,5 +1,6 @@
 // The storyboard in frames. Pure JS, no imports, so `node --test` runs it and Remotion reads it.
 // Start frames are rounded from cumulative seconds, so rounding never drifts.
+/** @param {typeof import("../storyboard.json")} sb */
 export function timeline(sb) {
   const { fps } = sb;
   const f = (s) => Math.round(s * fps);

@@ -1,0 +1,13 @@
+/* The game's own OFL fonts, read from web/fonts (not copied). */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../../../web/fonts/bricolage-var-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: block;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("../../../web/fonts/atkinson-700-latin.woff2") format("woff2");
+  font-weight: 700;
+  font-display: block;
+}
