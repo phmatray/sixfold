@@ -50,6 +50,7 @@ import { U } from "./life.js";
 import { PLACEHOLDER, group, prep, CUTAWAY } from "./props.js";
 import { tr, loadMap, loadAsset, assetNames, preload, PERSON, OPTIONAL } from "./map.js";
 import { build, dispose, refresh, animateProps } from "./build.js";
+import { startTile } from "./start.js";
 import { mote } from "./fireflies.js";
 import { DIR, BACK, angle, key, FIDGET_AFTER, actor, place, animateActor, route, say } from "./actors.js";
 import { updateNpc, barkOf, BARK_HOLD, facing as facingOf } from "./npc.js";
@@ -222,7 +223,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
   // (only after a new angle: a rotated phone or sixfoldCam still cut).
   let camAngle = "default", pitchNow = 50, distNow = 12, camEase = false;
   let dist = 12, alive = true, raf = 0, paused = false, warping = false, world = null, hero = null;
-  let canRun = false, shift = false, lastHero = "";
+  let canRun = false, shift = false, lastHero = "", captioned = false;
   const sealsHeld = new Set(); // the seals held (setSeals): their stone faces stay lit
   // The clock (the engine owns the saved minute; Rust hands it over with setClock).
   let minute = 480, lastHour = -1, lastPhase = "", bgAt = 0;
@@ -474,10 +475,16 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
       const text = tr(en, fr);
       showCaption(text, 3400);
       cb("area", text, "");
+      captioned = true;
     },
     // The door's bells (#154), seen and read too (#155): an inlay lights per bell, and the count builds up on screen;
     // the live region gets the whole count once.
-    ended: () => (dimLamps(1), clearCaption()),
+    // A caption takes the area's place in the live region: the name follows it once the scene is over (#338).
+    ended: () => {
+      dimLamps(1), clearCaption();
+      if (captioned) announceArea();
+      captioned = false;
+    },
     bell: (n) => {
       // The sixth bell (#155): the sealed door swings open and its light spills into the hall, for as long as
       // the hall stays loaded (a cut under reduced motion, like any door).
@@ -601,6 +608,12 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     };
   }
 
+  // The live region's "where you are": the name of an outdoor area that has one.
+  function announceArea() {
+    const m = world?.map;
+    if (m?.title && !m.light.indoor) cb("area", m.title, "");
+  }
+
   async function warp(wp) {
     if (warping) return;
     warping = true;
@@ -621,7 +634,8 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
   // Load a map (and its models), build it, and put the hero on `spawn` (or on
   // `spawn(map)` for an edge exit). Only this map is built; its neighbours are
   // fetched lazily once it is up, so the next walk off the edge is quick.
-  async function enter(name, spawn) {
+  // `resume`: `spawn` is the saved tile, which a changed map may have sealed in. A warp's own tile is taken as asked.
+  async function enter(name, spawn, resume = false) {
     const map = await loadMap(name);
     if (typeof spawn === "function") spawn = spawn(map);
     const names = assetNames(map);
@@ -663,7 +677,9 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     world.scriptsDue = true; // an `enter` cutscene starts once the map is on screen
     cb("clock", String(Math.floor(minute)), "");
     cb("seen", name, L.indoor ? "in" : "out");
-    const s = spawn && !next.blocked(spawn.x, spawn.z) && !next.npcAt(spawn.x, spawn.z) ? spawn : map.spawn; // a stale saved tile falls back
+    // A taken or blocked tile falls back to the map's spawn; so does a saved one with no way out (#338).
+    const free = spawn && !next.blocked(spawn.x, spawn.z) && !next.npcAt(spawn.x, spawn.z);
+    const s = resume ? startTile(next, spawn, map) : free ? spawn : map.spawn;
     Object.assign(hero, { x: s.x, z: s.z, face: s.facing, step: null, idle: 0, turnedAt: -Infinity, sit: null, pose: null }); // a fresh map clock; standing
     hero.obj.rotation.y = angle(s.facing);
     // A scene about to play on arrival that opens on its own music keeps what is playing until it
@@ -678,7 +694,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     // The area's name, except back from a duel or when a scene is about to play on arrival (#155): the
     // moment is the scene's, not the map's. The live region still says where you are.
     if (map.title && !L.indoor && !quiet && !cut.due(world)) showBanner(map.title);
-    if (map.title && !L.indoor) cb("area", map.title, "");
+    announceArea();
     quiet = false;
     preload(map, () => alive);
     bakeBusts(s);
@@ -704,7 +720,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
   // The first build counts as a warp: travel or an edge warp while its materials compile would dispose them
   // mid-compile (three's compileAsync then never settles and the world stays on "Loading").
   warping = true;
-  (at ? enter(sm, at).catch(() => enter("overworld")) : enter("overworld"))
+  (at ? enter(sm, at, true).catch(() => enter("overworld")) : enter("overworld"))
     .finally(() => (warping = false))
     .then(() => {
       if (!alive) return;

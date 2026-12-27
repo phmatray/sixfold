@@ -265,14 +265,21 @@ function posed(scene, clip) {
   return out;
 }
 
+// The mesh on its own copy of its material, about to take another colour: the base colour daylight.js noted on
+// the source (`userData.base`) stays behind, or the copy would light up in the source's (#338).
+function ownMaterial(o) {
+  o.material = o.material.clone();
+  delete o.material.userData.base;
+  return o.material;
+}
+
 // A copy of a model whose `glow` parts take `color` (their own material copies; the emissive follows, as prep sets it).
 function glowing(template, color) {
   const out = template.clone(true);
   delete out.userData.flat;
   out.traverse((o) => {
     if (!o.isMesh || !/glow/i.test(o.material.name)) return;
-    o.material = o.material.clone();
-    o.material.color.set(color);
+    ownMaterial(o).color.set(color);
     o.material.emissive?.set(color).multiplyScalar(0.55);
   });
   return out;
@@ -489,9 +496,9 @@ export async function build(map, got, reduced) {
         if (!o.isMesh || !(o.material.name in p.recolor)) return;
         const c = p.recolor[o.material.name];
         if (c === null) o.visible = false;
-        else (o.material = o.material.clone()), o.material.color.set(c);
+        else ownMaterial(o).color.set(c);
       });
-      if (p.glow) obj.traverse((o) => o.isMesh && /glow/i.test(o.material.name) && ((o.material = o.material.clone()), o.material.color.set(p.glow), o.material.emissive.set(p.glow).multiplyScalar(0.55))); // a waymark's region colour
+      if (p.glow) obj.traverse((o) => o.isMesh && /glow/i.test(o.material.name) && (ownMaterial(o).color.set(p.glow), o.material.emissive.set(p.glow).multiplyScalar(0.55))); // a waymark's region colour
       // A house with its own hours (`lit`, #114): its panes on materials of their own, before the merge and the fade.
       const panes = [];
       if (p.lit) obj.traverse((o) => o.isMesh && WINDOW.test(o.material.name) && panes.push((o.material = o.material.clone())));

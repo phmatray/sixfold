@@ -85,6 +85,11 @@ function lerp(out, a, b, t) {
   for (const k of ["sunI", "hemiI", "near", "far", "lamps", "glow", "glass", "night", "exposure", "saturation", "contrast", "bloom"]) out[k] = a[k] + (b[k] - a[k]) * t;
 }
 
+// A material's own colour, noted before the light first changes it. A cloned material copies `userData` through
+// JSON, which leaves the noted Color a bare hex number: read it back as one, or the emissive goes NaN and the
+// bloom spreads it over the whole frame (#338).
+const baseOf = (m) => new THREE.Color(m.userData.base ?? m.color);
+
 // The light of a built map `w` (build.js), added to its root. `update(minute, hero)`
 // each frame; it returns the current look for world.js (background, fog, sun direction).
 const BOLT = new THREE.Color("#c9d6ff");
@@ -161,9 +166,9 @@ export function daylight(w, reduced) {
     else if (/glass_(teal|green|rose|amber|blue)/i.test(m.name)) ware.add(m);
     else if (/glass_crust/i.test(m.name)) return;
     else if (/glass/i.test(m.name)) glass.add(m);
-    m.userData.base ??= m.color.clone();
+    m.userData.base = baseOf(m);
   });
-  for (const m of crystals) m.userData.base ??= m.color.clone();
+  for (const m of crystals) m.userData.base = baseOf(m);
 
   let lastKey = "", pick = 0, near = [], litDirty = true, boost = 1;
   const tmp = new THREE.Color();
