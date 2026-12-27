@@ -193,12 +193,15 @@ test("with the ferry pass, the hero walks the Gullhaven jetty to the gangway and
   await host("sixfoldClock", 12 * 60);
   // The foot of the town's pier, past both sailors from the gangway. From further off the walk alone outlasts the poll on CI.
   await warpTo(page, "gullhaven", 42, 22, "s");
-  // Asked again until it is there: a warp's fade swallows a walk.
+  // Asked again only once the hero has stopped (a warp's fade swallows a walk): a walk planned mid-step
+  // starts from the tile being left, and ends one tile past the gangway.
+  let last = "";
   await expect
     .poll(
       async () => {
-        const there = (await at(page)).startsWith("gullhaven,31,25,");
-        if (!there) await host("sixfoldWalk", 31, 25);
+        const now = await at(page), there = now.startsWith("gullhaven,31,25,");
+        if (!there && now === last) await host("sixfoldWalk", 31, 25);
+        last = now;
         return there;
       },
       { timeout: 180_000, intervals: [5000] },
@@ -215,6 +218,42 @@ test("with the ferry pass, the hero walks the Gullhaven jetty to the gangway and
     await page.keyboard.press("e");
     expect(await at(page)).toMatch(/^stormwatch,/);
   }).toPass({ timeout: 60_000 });
+});
+
+test.describe("talking", () => {
+  // #479: the E that closes a talk's last line reached the world too, which started the talk again.
+  test("E closes a talk on its last line, and only a second press starts it again @phone @webkit", async ({ page }) => {
+    await title(page);
+    await menuItem(page, "Explore the world").click();
+    await loaded(page);
+    const skip = page.getByRole("button", { name: /^Skip/ });
+    await expect(skip).toBeVisible();
+    await page.waitForTimeout(450); // a scene ignores a skip in its first 400 ms (#155)
+    await page.keyboard.press("Escape");
+    await expect(skip).toBeHidden();
+    await page.locator(".world-host").evaluate((el) => (el as unknown as { sixfoldClock: (m: number) => void }).sixfoldClock(23 * 60));
+    await warpTo(page, "rootholm", 10, 31, "w"); // beside Agnes, at night
+    const prompt = page.getByRole("button", { name: /^Talk to Agnes/ });
+    await expect(prompt).toBeVisible();
+
+    const talk = page.locator(".talk-box");
+    await page.keyboard.press("e");
+    await expect(talk).toBeVisible();
+    // One press per line (or per line's typing), looking between them: on the last one the box goes.
+    await expect
+      .poll(async () => {
+        if (await talk.isVisible()) await page.keyboard.press("e");
+        await frames(page);
+        return talk.isVisible();
+      }, { intervals: [500], timeout: 30_000 })
+      .toBe(false);
+    await page.waitForTimeout(500); // a reopened talk would be up by now
+    await expect(talk).toBeHidden();
+
+    await expect(prompt).toBeVisible();
+    await page.keyboard.press("e");
+    await expect(talk).toBeVisible();
+  });
 });
 
 // #478: every gate mark the chart draws has a line in the legend, saying which item opens it and whether it is held.
