@@ -1702,8 +1702,8 @@
       "z": 18,
       "kind": "sign",
       "id": "fox_run",
-      "name": "Crawl out under the hedge",
-      "name_fr": "Ressortir sous la haie",
+      "name": "The gap under the hedge",
+      "name_fr": "La trouée sous la haie",
       "dialogue": [
         {
           "lines": [
