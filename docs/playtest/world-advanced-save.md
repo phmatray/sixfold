@@ -105,14 +105,14 @@ once with a higher action budget and no other instruction.
 | rusher | inn_tide | 5,5 | 17.1 | delight | The inn offered Until morning 08:00, which is exactly when the sign says the causeway opens. (clock 20:03) ld: pois 2 · links 2 · visibility 2 · circulation 0; the inn's door warp (major) and the keeper's Talk prompt. |
 | rusher | hushlane | 9,3 | 22.1 | confusion | Sign at the Hushwillow Lane junction says west over the ford to the Deepgrove, but west of the junction is only hedge and willows; I cannot see any ford. (clock 14:57) ld: pois 9 · links 3 · visibility 3 · circulation 31; no POI label; the willow canopy dithers over the hero, atlas roads north-east. |
 | rusher | hushlane | 14,8 | 26 | backtrack | Gave up finding the ford in Hushwillow Lane after searching the hedges, garden and stream bank; going round by Brightwell Square and Sixfold Meadow instead. (clock 18:24) ld: pois 9 · links 3 · visibility 3 · circulation 31; the capture caught Iver's challenge at this tile: sign 16,4 (major), 3.8 s without a discovery, "3 ways" and "4 ways" forks. |
-| rusher | elder_ring | 22,32 | 28.2 | confusion | Leg 4: the world map showed my pin on Fernhollow Trail, drawn on the Deepgrove island, but the leg was not counted as done. I expected that to be the Deepgrove. (clock 12:08) ld: pois 9 · links 2 · visibility 4 · circulation 9; south exit to Rootholm, sign 24,31 (major), waymark north-west, dead end 9. |
+| rusher | woodland | 38,11 | 28.2 | confusion | Leg 4: the world map showed my pin on Fernhollow Trail, drawn on the Deepgrove island, but the leg was not counted as done. I expected that to be the Deepgrove. [Marked after the next border warp; the tile is where the run stopped, from the driver log.] (clock 12:08) ld: pois 10 · links 3 · visibility 3 · circulation 37; "3 ways" forks and a road north-west; no POI beside the hero, no land boundary marked. |
 | rusher | bastion | 21,31 | 32 | delight | Climbing the stacked holds up the cliff north of the maze worked step by step with the gloves and opened a scene at a new place. (clock 15:22) ld: pois 10 · links 2 · visibility 4 · circulation 18; south exit to the Elder Ring, atlas roads label, dead end 7 north. |
 | rusher | undermine | 2,7 | 37.3 | pause | Stopping here, just inside the Undermine on leg 6: I have reached about 300 act calls. (clock 16:43) ld: pois 8 · links 2 · visibility 2 · circulation 0; warp to Scree Pass (major) beside the hero; circulation draws nothing here. |
 | rusher | hushlane | 0,30 | 44 | delight | Coming from the Deepgrove side, the signpost named the Hush ford and the stepping stones are plainly there in the water. (clock 12:24) ld: pois 9 · links 3 · visibility 3 · circulation 31; stepping stones, sign 2,27 (major), west exit to Rootholm, dead ends 2, 3 and 5. |
-| rusher | gullhaven | 30,12 | 45.8 | confusion | Leg 10: walked the causeway from Lanternmere until the screen said The Bellflats, which the map draws in the Saltreach, but the next /leg said the leg was not completed. (clock 12:10) ld: pois 10 · links 4 · visibility 5 · circulation 30; tide_board sign (secondary) and the gullhaven waymark north. |
+| rusher | bellflats | 30,29 | 45.8 | confusion | Leg 10: walked the causeway from Lanternmere until the screen said The Bellflats, which the map draws in the Saltreach, but the next /leg said the leg was not completed. [Marked after the next border warp; the tile is where the run stopped, from the driver log.] (clock 12:10) ld: pois 10 · links 3 · visibility 5 · circulation 21; south exit to Lanternmere, dead end 5, the causeway running on; no sign of where one land ends. |
 | rusher | gullhaven | 35,25 | 46.9 | backtrack | Leg 11: tried the Gullhaven ferry again; Lou only talks and nothing sails. Walking round by the boardwalk and Sixfold Meadow instead. (clock 13:09) ld: pois 10 · links 4 · visibility 5 · circulation 30; Lou and Dorrit beside the hero on the two-tile jetty, Talk to Lou prompt, dead end 60 beyond them. |
 | rusher | gullhaven | 35,25 | 49.9 | confusion | Gullhaven jetty: Lou says big ferry on the right for Stormwatch, but Lou stands across the jetty so I cannot reach the left-hand boat, neither boat shows a prompt, and talking to Lou never sails. Walking round by land instead. (clock 15:10) ld: pois 10 · links 4 · visibility 5 · circulation 30; Lou and Dorrit beside the hero on the two-tile jetty, Talk to Lou prompt, dead end 60 beyond them. |
-| rusher | downs | 12,12 | 54 | confusion | Leg 11: walked by land to where the world map put my pin on Thrumming Downs in the Galewold, but the next /leg said leg 11 was not completed. (clock 12:11) ld: pois 8 · links 2 · visibility 2 · circulation 24; a "3 ways" fork west; no POI beside the hero, no link mark. |
+| rusher | downs | 31,12 | 54 | confusion | Leg 11: walked by land to where the world map put my pin on Thrumming Downs in the Galewold, but the next /leg said leg 11 was not completed. [Marked after the next border warp; the tile is where the run stopped, from the driver log.] (clock 12:11) ld: pois 8 · links 2 · visibility 2 · circulation 24; the capture caught Maren's challenge at this tile: "3 ways" and "4 ways" forks, no POI beside the hero. |
 
 The retry of the Hushlands → Deepgrove border (fresh load; its minute starts at 0):
 
@@ -120,7 +120,8 @@ The retry of the Hushlands → Deepgrove border (fresh load; its minute starts a
 |---|---|---|---|---|---|
 | rusher | hushlane | 7,30 | 0.3 | delight | Knowing the crossroads now, the ford stepping stones were one hold west of it. (clock 12:24) ld: pois 9 · links 3 · visibility 3 · circulation 31; stepping stones in view with sign 2,27 (major) and dead ends 2, 3 and 5. |
 
-Also reported without a row: no boat shows a prompt until the hero faces it, and whoever sails it is not marked;
+Also reported without a row: no boat showed it a prompt, and whoever sails one is not marked (worker's
+check: the Stormwatch ferry at Gullhaven does show a prompt, but only when faced from 31,25);
 Lou's "left" and "right" did not match the screen; a second Escape after a dialogue opens the menu.
 
 ### First run
@@ -250,15 +251,14 @@ visible behind things, and the white pillar is a waymark. The persona read both 
 - **Settings → Import** of `v1.14.0-world.txt` on the release build, once per persona, then Continue.
 - **`el.sixfoldStats()`** (`area`, `at`, `minute`) for every row's map, tile and hour; the persona only said what
   kind of moment it was.
-- **`el.sixfoldWarp` / `el.sixfoldClock`**: the observer's starts, the second rusher's twelve border starts, and every
-  revisit in the debug build.
+- **`el.sixfoldWarp` / `el.sixfoldClock`**: the observer's starts, and every revisit in the debug build.
 - **`el.sixfoldDebug(["visibility", "pois", "circulation", "links"])`** at every logged tile. The captures are not
   in the tree. One (overworld 25,27) has Tobin's challenge over it, as the persona met it.
 
 Spots that more than one persona hit, for #361, with the lens (Schell) each one falls under:
 
-- **The Gullhaven boats** (rusher twice, returning at Lanternmere): no way to sail is plain, and one is sealed off
-  (#472). Lens of the Puzzle.
+- **Boats** (the rusher at Stormwatch and Gullhaven; the returning player at Lanternmere, without a row): no way to
+  sail is plain, and Gullhaven's Stormwatch ferry is sealed off (#472). Lens of the Puzzle.
 - **Benches seat the hero on a walk-in** (square 29,19: rusher, returning; Gullhaven 20,9: observer). Lens of Control.
 - **The map's boot and ship marks have no key** (returning, observer). Lens of the Puzzle: the goal is not plain.
 - **Nothing shows where the field items open a way** (rusher, returning), and the ford from Hushwillow Lane is hidden
