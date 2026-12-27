@@ -1905,7 +1905,7 @@
       "id": "t_dorrit",
       "name": "Dorrit",
       "model": "npc_sailor",
-      "x": 35,
+      "x": 36,
       "z": 24,
       "facing": "e",
       "idle": "Idle",

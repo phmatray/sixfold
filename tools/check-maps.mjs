@@ -20,6 +20,7 @@
 // every outdoor map under its own title, its roads join listed maps, and each waymark stands on a
 // reachable tile facing its post (a `kind: "waymark"` spot of the same id); posts sit at least 1.7 grid
 // squares apart on the chart, so their 44 px targets never overlap on a phone.
+// People are solid (#472): nobody standing about cuts an arrival (spawn, landing, waymark) off from a warp, gangway or exit.
 // World rules (docs/WORLD_RULES.md, errors with --strict): clearance (no shared footprints, a free tile in front of every
 // post, nothing tall just in front of what you use, a tile between posts and other things you use, waymarks clear all
 // round), lamps by paths and with a `why` out of town, routes on open tiles, doors out landing in front of the door back
@@ -32,7 +33,7 @@
 import { readFileSync, readdirSync, existsSync, writeFileSync } from "node:fs";
 import * as ld from "../web/world/ld.js";
 import { CRITTERS, boatLane, openTile } from "../web/world/life_schedule.js";
-import { minuteOf, plan, DOES } from "../web/world/routine.js";
+import { minuteOf, plan, activityAt, PHASE_START, DOES } from "../web/world/routine.js";
 import { ANGLES, framing, lowestPitch } from "../web/world/camera.js";
 // The player picks the outdoor camera angle (#148): occlusion grows as the pitch drops, so the depth rule runs at
 // the lowest one, and the camera-ray test at every one.
@@ -76,6 +77,7 @@ const fail = [], warn = [];
 const BUDGET = JSON.parse(readFileSync(process.argv.find((a) => a.startsWith("--budgets="))?.slice(10) || new URL("./level-design.json", import.meta.url), "utf8"));
 const ctx = {}, designed = {}; // per map: what the level-design pass needs (solid, reachable, floor heights), and its findings
 const open = {}; // per map: is a tile open ground (for warp: cues from other maps)
+let cued; // every `warp:` cue of every map
 const floods = {}; // per map: reach()'s flood (gate) => tiles, for which gates hold a road (#117) and the secret rules (#116)
 // The placement rules (docs/WORLD_RULES.md) fail the build with --strict (as CI runs it); without it they are listed
 // as warnings, for a map in progress.
@@ -412,6 +414,64 @@ function routines(name, m, solid, seatAt, height) {
   }
 }
 
+// Every arrival on map `name`: its spawn, where a warp or a `warp:` cue lands, its waymarks.
+function arrivals(name, m) {
+  cued ??= Object.values(maps).flatMap((o) => [...JSON.stringify(o).matchAll(/"warp:(\w+):(\d+):(\d+)/g)]);
+  return [...new Set([
+    `${m.spawn.x},${m.spawn.z}`, ...(landing[name] ?? []),
+    ...cued.filter((c) => c[1] === name).map((c) => `${c[2]},${c[3]}`),
+    ...(atlas?.waymarks ?? []).filter((w) => w.map === name).map((w) => `${w.x},${w.z}`),
+  ])].map((t) => t.split(",").map(Number));
+}
+
+// People are solid (#472): from every arrival, at every hour, no one standing on the map cuts the hero off from a
+// warp, a gangway (a spot whose dialogue warps) or an exit that the walk reaches without them. A walker (`route`)
+// steps aside in time, and someone whose `if` asks for more than the hour may not be there; neither counts.
+function sealed(name, m, flood, exitTiles, near) {
+  const people = (m.npcs ?? []).filter((n) => !n.route);
+  if (!people.length) return;
+  const ways = [
+    ...(m.warps ?? []).map((w) => [`the warp at ${w.x},${w.z}`, (seen) => near(seen, w.x, w.z)]),
+    ...(m.interactions ?? []).filter((i) => JSON.stringify(i.dialogue ?? []).includes('"warp:')).map((i) => [`the gangway ${i.id ?? `at ${i.x},${i.z}`}`, (seen) => near(seen, i.x, i.z)]),
+    ...(m.exits ?? []).map((e) => {
+      const tiles = exitTiles.filter(([x, z]) => ({ n: z === 0, s: z === m.height - 1, w: x === 0, e: x === m.width - 1 })[e.side]);
+      return [`the ${e.side} exit`, (seen) => tiles.some(([x, z]) => seen.has(`${x},${z}`))];
+    }),
+  ];
+  const hours = people.flatMap((n) => [...`${n.if ?? ""}`.matchAll(/hour:(\d+)-(\d+)/g)].flatMap((h) => [h[1] * 60, h[2] * 60]));
+  const minutes = [...Object.values(PHASE_START), ...hours, ...people.flatMap((n) => (n.routine ?? []).map((a) => minuteOf(a.from)))];
+  const holds = (cond, minute) => (cond ?? "").split("&").filter((t) => t.trim()).every((t) => {
+    const neg = t.trim().startsWith("!"), term = t.trim().replace(/^!/, "");
+    const [, from, to] = /^hour:(\d+)-(\d+)$/.exec(term) ?? [];
+    const phase = Object.keys(PHASE_START).findLast((p) => PHASE_START[p] <= minute) ?? "night";
+    const hour = Math.floor(minute / 60) % 24;
+    if (term.startsWith("time:")) return (term.slice(5) === phase) !== neg;
+    if (from) return (+from <= +to ? hour >= +from && hour < +to : hour >= +from || hour < +to) !== neg;
+    return false;
+  });
+  const tried = new Set(), told = new Set(), open = {};
+  for (const minute of minutes) {
+    const here = people.flatMap((n) => {
+      if (!holds(n.if, minute)) return [];
+      const at = n.routine ? activityAt(n.routine, minute).at : [n.x, n.z]; // no `at`: gone home
+      return at ? [{ id: n.id, k: `${at[0]},${at[1]}` }] : [];
+    });
+    const walls = here.map((p) => p.k).sort();
+    if (tried.has(walls.join(" "))) continue;
+    tried.add(walls.join(" "));
+    for (const from of arrivals(name, m)) {
+      const clear = (open[from] ??= flood(true, [from])), held = flood(true, [from], true, walls);
+      for (const [what, reached] of ways) {
+        if (told.has(what) || !reached(clear) || reached(held)) continue;
+        told.add(what);
+        const freeing = here.filter((p) => reached(flood(true, [from], true, walls.filter((k) => k !== p.k))));
+        const who = (freeing.length ? freeing : here).map((p) => `${p.id} (${p.k})`);
+        fail.push(`${name}: [sealed] from ${from}, ${what} is cut off by people standing there: ${who.join(", ")}`);
+      }
+    }
+  }
+}
+
 function liftLandings(l, y, solid, height) {
   return Object.values(DIR).map(([dx, dz]) => `${l.x + dx},${l.z + dz}`).filter((k) => !solid.has(k) && Math.abs((height[k] ?? 0) - (y + 0.1)) <= 0.6);
 }
@@ -533,6 +593,7 @@ function reach(name, m, solid0, height0) {
       if (stuck) fail.push(`${name}: at ${ph}, once the timed gates shut, ${stuck} has no way out (give it one: a rope with a warp:, a door)`);
     }
   }
+  sealed(name, m, flood, exitTiles, near);
   for (const wm of atlas?.waymarks ?? [])
     if (wm.map === name && !all.has(`${wm.x},${wm.z}`)) fail.push(`${name}: waymark ${wm.id}'s tile ${wm.x},${wm.z} can't be reached`);
   floods[name] = flood;

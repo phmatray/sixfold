@@ -76,6 +76,24 @@ test("AC1: the real world passes --strict unchanged", () => passes(WEB));
 
 test("the fixture world passes --strict", () => passes(world()));
 
+test("#472: people are solid, so two set diagonally across a two-tile way to an exit seal it", () => {
+  // Vale's north way is two paved tiles between walls here; the third column is shut.
+  const way = (npcs) => world((m) => {
+    m.vale.tiles = m.vale.tiles.map((r, z) => (z >= 1 && z <= 3 ? `${r.slice(0, 1)}${"#".repeat(10)}..${"#".repeat(12)}#` : r));
+    m.vale.interactions[0] = { kind: "sign", x: 14, z: 5, text: "North", text_fr: "Nord" };
+    m.vale.npcs = npcs;
+  });
+  const npc = (id, x, z, o) => ({ id, model: "npc_sailor", x, z, facing: "s", ...o });
+  const sealing = (o) => [npc("lou", 11, 2, o), npc("dorrit", 12, 3, o)];
+  const r = run(way(sealing()), "--strict");
+  assert.match(r.out, /vale: \[sealed\] from 12,5, the n exit is cut off by people standing there: lou \(11,2\), dorrit \(12,3\)/, r.out);
+  const sealed = (o) => /\[sealed\]/.test(run(way(sealing(o)), "--strict").out);
+  assert.ok(sealed({ if: "time:night" }), "a condition on the hour alone does come true");
+  assert.ok(!sealed({ if: "flag:met" }), "someone who may not be there seals nothing");
+  assert.ok(!sealed({ route: ["e", "w"] }), "a walker steps aside");
+  assert.ok(!/\[sealed\]/.test(run(way([npc("lou", 11, 1), npc("dorrit", 12, 3)]), "--strict").out), "two tiles apart, the way is open");
+});
+
 test("a prop with no rot fails --strict (the game would not draw it); the same prop turned passes", () => {
   const r = run(world((m) => m.vale.props.push({ asset: "pine", x: 4, z: 12 })), "--strict");
   assert.notEqual(r.code, 0, r.out);
