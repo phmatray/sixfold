@@ -2081,5 +2081,23 @@
         "rock_sea"
       ]
     }
+  ],
+  "scripts": [
+    {
+      "id": "reveal_gullhaven",
+      "if": "!flag:reveal_gullhaven",
+      "on": "enter",
+      "caption": "Gullhaven",
+      "caption_fr": "Havre-aux-Mouettes",
+      "steps": [
+        {
+          "do": [
+            "shot:reveal_gullhaven",
+            "cam:hero",
+            "flag:reveal_gullhaven"
+          ]
+        }
+      ]
+    }
   ]
 }
