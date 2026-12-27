@@ -50,6 +50,7 @@ import { U } from "./life.js";
 import { PLACEHOLDER, group, prep, CUTAWAY } from "./props.js";
 import { tr, loadMap, loadAsset, assetNames, preload, PERSON, OPTIONAL } from "./map.js";
 import { build, dispose, refresh, animateProps } from "./build.js";
+import { startTile } from "./start.js";
 import { mote } from "./fireflies.js";
 import { DIR, BACK, angle, key, FIDGET_AFTER, actor, place, animateActor, route, say } from "./actors.js";
 import { updateNpc, barkOf, BARK_HOLD, facing as facingOf } from "./npc.js";
@@ -675,7 +676,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     world.scriptsDue = true; // an `enter` cutscene starts once the map is on screen
     cb("clock", String(Math.floor(minute)), "");
     cb("seen", name, L.indoor ? "in" : "out");
-    const s = spawn && !next.blocked(spawn.x, spawn.z) && !next.npcAt(spawn.x, spawn.z) ? spawn : map.spawn; // a stale saved tile falls back
+    const s = startTile(next, spawn, map); // a stale saved tile (blocked, or sealed in) falls back
     Object.assign(hero, { x: s.x, z: s.z, face: s.facing, step: null, idle: 0, turnedAt: -Infinity, sit: null, pose: null }); // a fresh map clock; standing
     hero.obj.rotation.y = angle(s.facing);
     // A scene about to play on arrival that opens on its own music keeps what is playing until it
