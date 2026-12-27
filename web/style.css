@@ -3221,6 +3221,19 @@ button.tally-row:hover { background: rgba(255, 255, 255, 0.05); }
   .atlas-label.place[data-map="quarry"] { translate: 0 22px; }
   .atlas-label.place[data-map="undermine"] { translate: 12px 28px; }
 }
+/* An upright phone gives the chart less height, so the legend's lines show whole under it (#478). */
+@media (max-width: 720px) and (min-height: 501px) {
+  .atlas-pan { max-height: 38svh; }
+}
+/* A wide screen has the legend beside the chart, which keeps its size. */
+@media (min-width: 1100px) and (min-height: 501px) {
+  .world-sheet:has(.atlas-legend) { width: 1060px; }
+  .atlas:has(.atlas-legend) { grid-template-columns: minmax(0, 1fr) 230px; }
+  .atlas-legend { grid-column: 2; grid-row: 1; flex-direction: column; flex-wrap: nowrap; gap: 10px; }
+  .atlas-legend li { align-items: flex-start; }
+  .atlas-foot, .atlas-keys { grid-column: 1 / -1; }
+  .atlas-pan { grid-column: 1; grid-row: 1; }
+}
 .atlas .paper { fill: var(--paper); }
 .atlas.night .paper { fill: #e6d7b4; } /* read by lamplight */
 .atlas .swells path { fill: none; stroke: #7f9cae; stroke-width: 0.45; stroke-linecap: round; opacity: 0.7; }
@@ -3242,6 +3255,7 @@ button.tally-row:hover { background: rgba(255, 255, 255, 0.05); }
 .atlas-mark svg, .atlas-legend svg { display: block; flex: none; width: clamp(14px, 1.3vw, 18px); height: clamp(14px, 1.3vw, 18px); }
 .atlas-mark circle, .atlas-legend circle { fill: var(--paper); stroke: var(--ink-map); stroke-width: 0.8; }
 .atlas-mark path, .atlas-legend path { fill: none; stroke: var(--ink-map); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.atlas-legend li.shut path { stroke: #8a7a5e; } /* greyed as on the chart */
 .atlas-words, .atlas-posts { position: absolute; inset: 0; pointer-events: none; }
 .atlas-posts > * { pointer-events: auto; }
 /* Inked lettering, haloed in paper so it reads over lands and roads. */

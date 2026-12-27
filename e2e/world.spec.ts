@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test, frames, menuItem, readSave, skipSplash, title, warpTo, type Page } from "./helpers";
+import { expect, test, editSave, frames, menuItem, readSave, skipSplash, title, warpTo, type Page } from "./helpers";
 
 /** Where the save says the hero stands: `map,x,z,facing`. */
 const at = async (page: Page) => (await readSave(page)).world_at?.[0] ?? "";
@@ -215,4 +215,38 @@ test("with the ferry pass, the hero walks the Gullhaven jetty to the gangway and
     await page.keyboard.press("e");
     expect(await at(page)).toMatch(/^stormwatch,/);
   }).toPass({ timeout: 60_000 });
+});
+
+// #478: every gate mark the chart draws has a line in the legend, saying which item opens it and whether it is held.
+test("#478: the world map's legend keys each gate mark, open or closed, in both languages @phone @webkit", async ({ page }) => {
+  test.slow();
+  const atlas = JSON.parse(readFileSync(join(__dirname, "../web/world/atlas.json"), "utf8"));
+  const seen = atlas.maps.map((m: { id: string }) => `f:seen_${m.id}`).join(",");
+  const save = readFileSync(join(__dirname, "../meta/tests/fixtures/saves/v1.14.0-world.txt"), "utf8").trimEnd();
+  await title(page);
+  for (const [held, lang, resume, sheet, boot] of [
+    [true, "en", "Continue", "World map", "Boot: open, you have the Wading Boots"],
+    [true, "fr", "Continuer", "Carte du monde", "Botte\u00a0: ouvert (Bottes de gué en poche)"],
+    [false, "en", "Continue", "World map", "Boot: closed, needs the Wading Boots"],
+    [false, "fr", "Continuer", "Carte du monde", "Botte\u00a0: fermé (il faut\u00a0: Bottes de gué)"],
+  ] as const) {
+    await page.evaluate(([save, lang]) => (localStorage.setItem("sixfold.save.1", save), localStorage.setItem("sixfold.lang", lang)), [save, lang]);
+    await page.reload(); // back to the title, so no running world saves over the edit
+    await expect(page.getByRole("button", { name: new RegExp(`^${resume}`) })).toBeVisible({ timeout: 30_000 });
+    await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "")${held ? "" : '.replace(/i:(?!running)[a-z_]+,/g, "")'} + ",${seen}"];`);
+    for (const [width, height] of [[390, 844], [1440, 900]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      await page.getByRole("button", { name: new RegExp(`^${resume}`) }).click();
+      await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
+      await expect(page.getByRole("status").filter({ hasText: /Loading the world|Chargement du monde/ })).toBeHidden({ timeout: 60_000 });
+      await page.keyboard.press("m");
+      const legend = page.getByRole("dialog").filter({ hasText: sheet }).locator(".atlas-legend");
+      // one line for each kind of gate on the chart
+      await expect(legend.locator("li[data-gate]")).toHaveCount(new Set(atlas.links.flatMap((l: { icon?: string }) => l.icon ?? [])).size);
+      await expect(legend.locator('li[data-gate="boots"]')).toHaveText(boot);
+      // AC3: every line whole on the screen as the map opens
+      for (const line of await legend.locator("li").all()) await expect(line, `${lang} ${width}`).toBeInViewport({ ratio: 1 });
+    }
+  }
 });

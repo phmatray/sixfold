@@ -33,7 +33,7 @@ use crate::{store, Screen, Ui};
 mod effects;
 mod items;
 mod sheets;
-use items::item_info;
+pub(crate) use items::item_info;
 
 // The scene module is loaded at runtime from the copied `world/` folder, so
 // three.js comes from the import map in index.html and never touches the wasm.
