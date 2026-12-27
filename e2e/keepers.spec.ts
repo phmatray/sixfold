@@ -313,13 +313,13 @@ test("no reveal on the Elder Ring once Bramble is beaten", async ({ page }) => {
   await page.reload();
   await menuItem(page, "Continue").click();
   await loaded(page);
-  await frames(page, 30);
+  await page.waitForTimeout(2000);
   await expect(page.locator(".world.in-scene")).toHaveCount(0);
   await expect(page.getByText("Bramble keeps the Deepgrove's seal here.")).toHaveCount(0);
   // Nothing skipped on the way waits for the next map either.
   await page.evaluate(() => (document.querySelector(".world-host") as any).sixfoldWarp("overworld", 20, 13, "s"));
   await expect(page.locator("[data-hero]")).toHaveAttribute("data-hero", "20,13,s", { timeout: 30_000 });
-  await frames(page, 30);
+  await page.waitForTimeout(2000);
   await expect(page.locator(".world.in-scene")).toHaveCount(0);
 });
 

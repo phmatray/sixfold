@@ -1,4 +1,4 @@
-import { expect, test, editSave, frames, loaded, menuItem, readSave, title } from "./helpers";
+import { expect, test, editSave, loaded, menuItem, readSave, title } from "./helpers";
 
 test("a new player opens the game, plays the guided duel and comes back to Continue @webkit", async ({ page }) => {
   // A fresh browser: the studio opening first.
@@ -63,7 +63,7 @@ test("the walk hint and an achievement toast show once; a sign opens only on a p
   await menuItem(page, "Continue").click();
   await loaded(page);
   await expect(hint).toHaveClass(/gone/);
-  await frames(page, 30);
+  await page.waitForTimeout(2000);
   await expect(toast).toHaveCount(0);
 
   // Past the sign at (21,12) along the row under it, then facing it and pushing: no note.
@@ -76,7 +76,7 @@ test("the walk hint and an achievement toast show once; a sign opens only on a p
   await expect(hero).toHaveAttribute("data-hero", "21,13,s", { timeout: 30_000 });
   await page.keyboard.down("ArrowUp");
   await expect(hero).toHaveAttribute("data-hero", "21,13,n");
-  await frames(page, 30);
+  await page.waitForTimeout(2000);
   await page.keyboard.up("ArrowUp");
   await expect(note).toHaveCount(0);
   await page.keyboard.press("e");
