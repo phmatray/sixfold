@@ -98,6 +98,48 @@
   ],
   "props": [
     {
+      "asset": "bush",
+      "x": 2,
+      "z": 12,
+      "rot": 0
+    },
+    {
+      "asset": "bush",
+      "x": 3,
+      "z": 12,
+      "rot": 0
+    },
+    {
+      "asset": "bush",
+      "x": 4,
+      "z": 12,
+      "rot": 0
+    },
+    {
+      "asset": "bush",
+      "x": 5,
+      "z": 12,
+      "rot": 0
+    },
+    {
+      "asset": "bush",
+      "x": 6,
+      "z": 12,
+      "rot": 0
+    },
+    {
+      "asset": "bush",
+      "x": 7,
+      "z": 12,
+      "rot": 0
+    },
+    {
+      "asset": "bush",
+      "x": 8,
+      "z": 12,
+      "rot": 0
+    },
+    {
       "asset": "signpost",
       "x": 16,
       "z": 4,
@@ -109,20 +151,6 @@
       "z": 20,
       "rot": 0,
       "why": "the lane's fork just past the brook bridge: confirms the Hush ford is south down this lane, before the stepping stones"
-    },
-    {
-      "asset": "wall_dry_end",
-      "x": 3,
-      "z": 10,
-      "rot": 0,
-      "y": 1
-    },
-    {
-      "asset": "wall_dry_end",
-      "x": 5,
-      "z": 10,
-      "rot": 180,
-      "y": 1
     },
     {
       "asset": "signpost",
@@ -180,22 +208,8 @@
     },
     {
       "asset": "flowers",
-      "x": 2,
-      "z": 10,
-      "rot": 0,
-      "y": 1
-    },
-    {
-      "asset": "flowers",
       "x": 6,
       "z": 7,
-      "rot": 0,
-      "y": 1
-    },
-    {
-      "asset": "flowers",
-      "x": 6,
-      "z": 10,
       "rot": 0,
       "y": 1
     },
@@ -911,13 +925,13 @@
       "rot": 0
     },
     {
-      "asset": "willow",
+      "asset": "bush",
       "x": 2,
       "z": 13,
       "rot": 0
     },
     {
-      "asset": "willow",
+      "asset": "bush",
       "x": 5,
       "z": 13,
       "rot": 0
@@ -1765,6 +1779,7 @@
       "band": "rootholm"
     }
   ],
+  "vista": [[0, 13, 7, 16]],
   "drops": [
     {
       "from": [7, 8],
@@ -1772,15 +1787,29 @@
       "why": "the shrine ledge's east edge, right above the stairs: a second way down"
     },
     {
-      "from": [
-        4,
-        10
-      ],
-      "to": [
-        4,
-        11
-      ],
-      "why": "a gap in the low wall round the wishing tree's lawn"
+      "from": [2, 10],
+      "to": [2, 11],
+      "why": "the front edge of the shrine lawn is open all along, over the hedge: walk south off it anywhere"
+    },
+    {
+      "from": [3, 10],
+      "to": [3, 11],
+      "why": "the front edge of the shrine lawn is open all along, over the hedge: walk south off it anywhere"
+    },
+    {
+      "from": [4, 10],
+      "to": [4, 11],
+      "why": "the front edge of the shrine lawn is open all along, over the hedge: walk south off it anywhere"
+    },
+    {
+      "from": [5, 10],
+      "to": [5, 11],
+      "why": "the front edge of the shrine lawn is open all along, over the hedge: walk south off it anywhere"
+    },
+    {
+      "from": [6, 10],
+      "to": [6, 11],
+      "why": "the front edge of the shrine lawn is open all along, over the hedge: walk south off it anywhere"
     }
   ],
   "spawn": {
