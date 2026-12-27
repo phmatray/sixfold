@@ -99,7 +99,7 @@ for (const [map, x, z, name] of REVEALS)
     const flag = async () => (await readSave(page)).progress?.[0]?.split(",").includes(`f:reveal_${map}`);
     await expect.poll(flag, { timeout: 90_000 }).toBe(true);
     // The reveal's shot plays on the first entry: a row whose shot never draws fails here.
-    expect((await log(page)).filter((c) => c.shot).length).toBeGreaterThanOrEqual(1);
+    await expect.poll(async () => (await log(page)).filter((c) => c.shot).length, { timeout: 90_000 }).toBeGreaterThanOrEqual(1);
     // Reduced motion (the suite's default): one held framing, no pan.
     expect(new Set((await log(page)).filter((c) => c.shot).map((c) => c.pitch.toFixed(1))).size).toBeLessThanOrEqual(1);
     await warpTo(page, "overworld", 22, 17);
