@@ -77,7 +77,30 @@ passes -60 dB is reported `FAIL` (`flip` is a 60 ms tick, so its 3 s mean is low
 
 Both music files' RMS changes second to second (not one tone). Checked by numbers, not by ear.
 
-### Remotion cut (to fill in)
+### Remotion cut
+
+`src/` is a [Remotion](https://www.remotion.dev) project with its own `package.json` and lockfile (nothing is added to
+the web build or the e2e install). `src/timeline.mjs` turns `storyboard.json` into frames (tested on CI);
+the React components only lay them out. Two compositions, `Trailer` (3840×2160) and `Trailer1080` (1920×1080),
+both 60 fps and 3600 frames.
+
+```sh
+cd e2e/trailer && npm ci
+npm run studio     # preview in the browser
+npm run still      # out/still.png, frame 1530
+npm run render     # out/trailer-2160p.mp4 and out/trailer-1080p.mp4, from the footage
+```
+
+- **Placeholders** (default props, `studio` and `still`): a slate per shot with the take's name, no sound.
+- **Footage** (`--props='{"footage":true}'`, what `render` passes): the takes and WAVs in `e2e/clips/`.
+  Four takes (`meadow-routines`, `inn-upstairs`, the two entrances) have no recipe in `takes.mjs` yet
+  ([#379](https://github.com/phmatray/sixfold/issues/379)), so until then render from stand-ins.
+- **Stand-ins**, to check the footage mode with no take recorded:
+  `npm run standins && TRAILER_CLIPS=out/standins npm run render`. Each take is a test pattern, with its name if your
+  ffmpeg has `drawtext` (Homebrew's often does not; then only the hue tells takes apart).
+
+Remotion is free for individuals and companies of up to three people; a bigger company needs a
+[licence](https://www.remotion.pro/license).
 
 ### QA (to fill in)
 

@@ -19,6 +19,7 @@ node_modules/
 
 # Ambient-life clips (e2e/life-clips.mjs): raw video, never committed
 e2e/clips/
+e2e/trailer/out/
 
 # OS / editor
 .DS_Store
