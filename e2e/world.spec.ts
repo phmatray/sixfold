@@ -180,8 +180,8 @@ test("a release build ignores ?debug: the overlays (web/world/debug.js) are neve
 });
 
 // #472: two sailors stood diagonally across the jetty, so the town's side of it never reached the Stormwatch gangway.
-test("with the ferry pass, the hero walks from Gullhaven town to the gangway and sails @phone", async ({ page }) => {
-  test.slow(); // some forty tiles at ~1 frame a second on CI's software GL
+test("with the ferry pass, the hero walks the Gullhaven jetty to the gangway and sails @phone", async ({ page }) => {
+  test.slow(); // a save to load and two maps to draw, at ~1 frame a second on CI's software GL
   const host = <T>(f: string, ...args: unknown[]) =>
     page.evaluate(([f, args]) => (document.querySelector(".world-host") as any)[f as string](...(args as unknown[])), [f, args] as const) as Promise<T>;
   await title(page);
@@ -191,8 +191,9 @@ test("with the ferry pass, the hero walks from Gullhaven town to the gangway and
   await menuItem(page, "Continue").click();
   await loaded(page);
   await host("sixfoldClock", 12 * 60);
-  await warpTo(page, "gullhaven", 2, 9, "e");
-  // Asked again until it is there: a warp's fade swallows a walk, and a passer-by can stop one.
+  // The foot of the town's pier, past both sailors from the gangway. From further off the walk alone outlasts the poll on CI.
+  await warpTo(page, "gullhaven", 42, 22, "s");
+  // Asked again until it is there: a warp's fade swallows a walk.
   await expect
     .poll(
       async () => {
