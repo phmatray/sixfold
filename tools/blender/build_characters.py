@@ -555,7 +555,9 @@ def rig(c, objs, coll, clips, pose=None, hold=None, arm_swing=1.0, stride=1.0):
 
 # ---------------------------------------------------------------- shared parts (canonical space)
 
-def boots(c, key, tall=False, big=1.0, sole="sole"):
+def boots(c, key, tall=False, big=1.0):
+    """Two boots, each on a dark sole (the `sole` swatch, never a garment's: a pale one read as a white rectangle
+    under every person's feet, #340)."""
     for s, shin in ((1, "Shin.L"), (-1, "Shin.R")):
         x = s * HX
         top = 0.36 if tall else 0.17
@@ -563,7 +565,7 @@ def boots(c, key, tall=False, big=1.0, sole="sole"):
         if tall:
             parts.append((torus(0.07, 0.02, 14, 6), T((x, 0, top))))
         c.fuse(key, shin, parts, 230 if tall else 190)
-        c.add(box(0.13 * big, 0.25 * big, 0.03, 0.012), sole, shin, T((x, -0.035, 0.015)), smooth=False)
+        c.add(box(0.13 * big, 0.25 * big, 0.03, 0.012), "sole", shin, T((x, -0.035, 0.015)), smooth=False)
 
 
 def legs(c, key, style="long", skin="skin"):
@@ -769,7 +771,7 @@ def wearables(c, names):
 
 def palette(**kv):
     base = {"skin": "#f6cfae", "eye": "#2a1f30", "white": "#ffffff", "blush": "#f39a8e", "lip_blush": "#8a3440",
-            "sole": "#f1e4c8", "gold": "#e9b949", "acc_accent": "#d6402f", "acc_trim": "#2b2433", "trim_frame": "#3a2c25"}
+            "sole": "#3a2c25", "gold": "#e9b949", "acc_accent": "#d6402f", "acc_trim": "#2b2433", "trim_frame": "#3a2c25"}
     base.update(kv)
     return base
 
@@ -789,13 +791,13 @@ AKIMBO = {"Arm.L": ((0, 0, 0), (0, 10, 38)), "Arm.R": ((0, 0, 0), (0, -10, -38))
           "Fore.L": ((0, 0, 0), (0, 0, -78)), "Fore.R": ((0, 0, 0), (0, 0, 78)), "Torso": ((0, 0, 0), (-4, 0, 0))}
 
 
-@person("hero", palette(hair="#5a3c8e", coat="#ef7426", scarf="#14b3a0", trousers="#26407a", boot="#7a4a2c", case="#8a5a3a"))
+@person("hero", palette(cream="#f1e4c8", hair="#5a3c8e", coat="#ef7426", scarf="#14b3a0", trousers="#26407a", boot="#7a4a2c", case="#8a5a3a"))
 def hero(c):
     boots(c, "boot")
     legs(c, "trousers", "rolled")
     torso(c, "coat")
     skirt(c, "coat", 0.4, 0.62, 0.21, 0.17, target=200)
-    c.add(box(0.05, 0.02, 0.36, 0.008), "sole", "Torso", T((0, -0.138, 0.66)), smooth=False)  # shirt in the coat's opening
+    c.add(box(0.05, 0.02, 0.36, 0.008), "cream", "Torso", T((0, -0.138, 0.66)), smooth=False)  # shirt in the coat's opening
     for s in (1, -1):
         c.add(box(0.075, 0.02, 0.06, 0.008), "case", "Hips", T((s * 0.11, -0.163, 0.47), (0, 0, s * -6)), smooth=False)
     # chunky scarf wound twice, a tail down the front and one flying behind
@@ -1062,7 +1064,7 @@ def wanderer(c):
                              shoe_trim="#f4f1ea", glove_trim="#26262e"), bz=1.04, bw=1.06, hs=0.98, pose=AKIMBO, swing=1.0,
         wear=("glasses", "headband", "scarf", "bag"))
 def rival(c):
-    boots(c, "shoe_trim", big=1.02, sole="stripe_trim")
+    boots(c, "shoe_trim", big=1.02)
     legs(c, "trousers")
     torso(c, "jacket")
     skirt(c, "jacket", 0.5, 0.6, 0.18, 0.17, target=100)
@@ -1302,12 +1304,12 @@ SLOUCH = {"Torso": ((0, 0, 0), (6, 0, 0)), "Head": ((0, 0, 0), (-4, 0, 6)),
 
 
 @person("rival_colorless", palette(hair="#3a3a40", hair_tip="#e9e7e2", hoodie="#6f6d69", hood_dk="#53514d", patch="#f4f2ec",
-                                   tally="#f4f2ec", trousers="#4a4a50", shoe="#e9e7e2", sole="#bdbab3"),
+                                   tally="#f4f2ec", trousers="#4a4a50", shoe="#e9e7e2"),
         bz=1.12, bw=0.98, hs=0.94, leg=1.04, pose=SLOUCH, swing=0.8)
 def rook(c):
     """Rook, The Blank: a grey hoodie with the hood down, a blank white hexagon patch where a colour would go, a tally
     of wins chalked on the left sleeve, untidy dark hair with one pale streak, scuffed white sneakers."""
-    boots(c, "shoe", sole="sole")
+    boots(c, "shoe")
     legs(c, "trousers")
     torso(c, "hoodie")
     skirt(c, "hoodie", 0.5, 0.62, 0.19, 0.17, target=110)
