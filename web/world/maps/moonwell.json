@@ -1501,7 +1501,7 @@
       "label_fr": "Descendre l'escalier du puits",
       "spawn": {
         "x": 3,
-        "z": 3,
+        "z": 4,
         "facing": "n"
       },
       "if": "item:kiln_lantern",
@@ -1710,46 +1710,46 @@
         {
           "if": "!beat:lumen & !open:lumen",
           "lines": [
-            "Lumen's asleep, like everything here. And she won't duel anyone carrying fewer than five seals."
+            "Lumen's half asleep, like everything here. And she won't duel anyone carrying fewer than five seals."
           ],
           "lines_fr": [
-            "Lumen dort, comme tout ici. Et elle n'affronte personne qui porte moins de cinq sceaux."
+            "Lumen somnole, comme tout ici. Et elle n'affronte personne qui porte moins de cinq sceaux."
           ]
         },
         {
           "if": "!beat:lumen & open:lumen & earned:lumen",
           "lines": [
-            "Lumen's asleep, but she knows about you: the Hushlands talk. Come back at dusk."
+            "Lumen's half asleep, but she knows about you: the Hushlands talk. Come back at dusk."
           ],
           "lines_fr": [
-            "Lumen dort, mais elle sait qui tu es : les Terres du Murmure parlent. Reviens au crépuscule."
+            "Lumen somnole, mais elle sait qui tu es : les Terres du Murmure parlent. Reviens au crépuscule."
           ]
         },
         {
           "if": "!beat:lumen & open:lumen & !earned:lumen & bested:lumen:2",
           "lines": [
-            "Lumen's asleep, like everything here. When she wakes she'll want one more duelist of the Hushlands beaten first."
+            "Lumen's half asleep, like everything here. When she wakes she'll want one more duelist of the Hushlands beaten first."
           ],
           "lines_fr": [
-            "Lumen dort, comme tout ici. À son réveil, elle voudra que tu aies battu encore un duelliste des Terres du Murmure."
+            "Lumen somnole, comme tout ici. À son réveil, elle voudra que tu aies battu encore un duelliste des Terres du Murmure."
           ]
         },
         {
           "if": "!beat:lumen & open:lumen & !earned:lumen & bested:lumen:1",
           "lines": [
-            "Lumen's asleep, like everything here. When she wakes she'll want two more duelists of the Hushlands beaten first."
+            "Lumen's half asleep, like everything here. When she wakes she'll want two more duelists of the Hushlands beaten first."
           ],
           "lines_fr": [
-            "Lumen dort, comme tout ici. À son réveil, elle voudra que tu aies battu encore deux duellistes des Terres du Murmure."
+            "Lumen somnole, comme tout ici. À son réveil, elle voudra que tu aies battu encore deux duellistes des Terres du Murmure."
           ]
         },
         {
           "if": "!beat:lumen & open:lumen & !earned:lumen & bested:lumen:0",
           "lines": [
-            "Lumen's asleep, like everything here. When she wakes she'll want three more duelists of the Hushlands beaten first."
+            "Lumen's half asleep, like everything here. When she wakes she'll want three more duelists of the Hushlands beaten first."
           ],
           "lines_fr": [
-            "Lumen dort, comme tout ici. À son réveil, elle voudra que tu aies battu encore trois duellistes des Terres du Murmure."
+            "Lumen somnole, comme tout ici. À son réveil, elle voudra que tu aies battu encore trois duellistes des Terres du Murmure."
           ]
         },
         {
@@ -1874,11 +1874,11 @@
           "if": "!open:lumen",
           "lines": [
             "You look tired. Five seals first, then we'll talk.",
-            "Rest up: the others are still waiting."
+            "Rest up: the other seal keepers are still waiting."
           ],
           "lines_fr": [
             "Tu as une petite mine. Cinq sceaux d'abord, on en reparlera.",
-            "Repose-toi : les autres t'attendent encore."
+            "Repose-toi : les autres gardiens de sceau t'attendent encore."
           ]
         },
         {
@@ -1898,10 +1898,10 @@
         {
           "if": "beat:lumen",
           "lines": [
-            "The moon's up again. Shall we?"
+            "Back again? Shall we?"
           ],
           "lines_fr": [
-            "La lune s'est encore levée. On y va ?"
+            "Encore toi ? On y va ?"
           ],
           "do": [
             "duel:lumen"

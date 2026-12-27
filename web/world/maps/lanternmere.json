@@ -1040,34 +1040,35 @@
       "rot": 0
     },
     {
-      "asset": "willow",
+      "asset": "reeds",
       "x": 30,
       "z": 32,
       "rot": 0
     },
     {
-      "asset": "willow",
+      "asset": "reeds",
       "x": 33,
       "z": 32,
       "rot": 0
     },
     {
-      "asset": "willow",
+      "asset": "glow_mushroom",
       "x": 35,
       "z": 32,
       "rot": 0
     },
     {
-      "asset": "willow",
+      "asset": "reeds",
       "x": 37,
       "z": 32,
       "rot": 0
     },
     {
-      "asset": "willow",
+      "asset": "moonflower",
       "x": 40,
       "z": 32,
-      "rot": 0
+      "rot": 0,
+      "open": "!time:day & !time:dawn"
     },
     {
       "asset": "bush",
@@ -2032,6 +2033,15 @@
           "do": [
             "flag:heard_willow_dusk"
           ]
+        },
+        {
+          "if": "flag:heard_willow_dusk & !beat:t_faye",
+          "lines": [
+            "And don't forget the willows past the old boat. Only at dusk."
+          ],
+          "lines_fr": [
+            "Et n'oublie pas les saules après la vieille barque. Au crépuscule seulement."
+          ]
         }
       ]
     },
@@ -2130,6 +2140,19 @@
       "outfit": "#3a3f6a",
       "hair": "#c8c0b0",
       "dialogue": [
+        {
+          "if": "flag:found_d_islet",
+          "lines": [
+            "Three hundred and twelve. Three hundred and thirteen. Moths. Round every lamp in Lanternmere.",
+            "I count them, I don't catch them. Well, I catch them, count them, let them go. The moth doesn't mind. Much.",
+            "Hints, for a moth-counter's friend: the lanterns on the mere carry more than wishes. The moonflower beds in the Moonwell hide something only by night."
+          ],
+          "lines_fr": [
+            "Trois cent douze. Trois cent treize. Des phalènes. Autour de chaque lampe de Lac-aux-Lanternes.",
+            "Je les compte, je ne les attrape pas. Enfin, je les attrape, je les compte, je les relâche. La phalène ne s'en formalise pas. Trop.",
+            "Des indices, pour un ami des compteurs de phalènes : les lanternes du lac portent plus que des vœux. Les massifs de belles-de-lune du Puits-de-Lune cachent quelque chose, la nuit seulement."
+          ]
+        },
         {
           "lines": [
             "Three hundred and twelve. Three hundred and thirteen. Moths. Round every lamp in Lanternmere.",
