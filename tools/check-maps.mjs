@@ -590,6 +590,7 @@ oneWay();
 levelDesign();
 secretRules();
 transitions();
+landings();
 if (STRICT) fail.push(...rule);
 else warn.unshift(...rule);
 if (warn.length) console.warn(`${warn.length} placement warnings (docs/WORLD_RULES.md; judge each one):\n  ${warn.join("\n  ")}`);
@@ -982,6 +983,19 @@ function views(m) {
   return m.view === undefined ? [] : Array.isArray(m.view?.[0]) ? m.view : [m.view];
 }
 // One outdoor map's level-design analysis: the blocking findings, and what the report shows.
+// #452: every warp's landing is open in its destination, for indoor and outdoor origins alike: no wall or prop on it
+// (enter() throws the hero to the spawn otherwise). Hard, not a placement warning. (A person on it is not checked yet.)
+function landings() {
+  for (const [from, f] of Object.entries(maps))
+    for (const w of f.warps ?? []) {
+      const to = maps[w.to], s = w.spawn ?? to?.spawn;
+      if (!to || !s || !ctx[w.to]) continue;
+      const k = `${s.x},${s.z}`;
+      if (ctx[w.to].solid.has(k))
+        fail.push(`${from}: [landing] the warp at ${w.x},${w.z} lands on ${w.to} ${k}, which is blocked`);
+    }
+}
+
 function design(name) {
   if (designed[name]) return designed[name];
   const { m, all, height } = ctx[name], W = m.width, H = m.height;
@@ -1059,10 +1073,7 @@ function design(name) {
     for (const w of f.warps ?? []) {
       if (from !== name && (w.to !== name || !f.light.indoor)) continue; // a v2 map reports its own warps
       const to = maps[w.to], s = w.spawn ?? to?.spawn;
-      if (!to || !s) continue;
-      // #452: a landing on a wall or a prop's footprint throws the hero to the spawn (enter() falls back).
-      if (ctx[w.to]?.solid.has(`${s.x},${s.z}`)) blocking.push(`[landing] the warp at ${from} ${w.x},${w.z} lands on ${w.to} ${s.x},${s.z}, which is blocked`);
-      if (w.to === from) continue;
+      if (!to || !s || w.to === from) continue;
       const backs = (to.warps ?? []).filter((b) => b.to === from), on = backs.find((b) => b.x === s.x && b.z === s.z);
       const ahead = DIR[s.facing] ? [s.x + DIR[s.facing][0], s.z + DIR[s.facing][1]] : null;
       const at = `[connection] the warp at ${from} ${w.x},${w.z} lands on ${w.to} ${s.x},${s.z}`;

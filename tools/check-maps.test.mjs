@@ -136,6 +136,10 @@ test("#452: a warp whose landing tile is blocked by a prop fails; the same landi
   const land = (m) => (m.vale.warps[0].spawn = { x: 5, z: 6, facing: "s" });
   fails(world((m) => (land(m), (m.vale_in.props = [{ asset: "tree", x: 5, z: 6, rot: 0 }]))), "landing");
   passes(world(land));
+  // From indoors too: the mat in vale_in lands on vale at 16,14; a tree there holds the hero out.
+  const indoors = run(world((m) => (m.vale.props = [...m.vale.props, { asset: "tree", x: 16, z: 14, rot: 0 }])), "--strict");
+  assert.notEqual(indoors.code, 0, indoors.out);
+  assert.match(indoors.out, /vale_in: \[landing\]/, indoors.out);
 });
 
 // Ambient life (#115): a map's `life` and `calm`.
