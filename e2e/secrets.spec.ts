@@ -37,7 +37,7 @@ async function talk(page: Page, who: string) {
 test("AC5: Faye waits in Lanternmere's willows only at dusk, and only once Lisette has told of her", async ({ page }) => {
   test.slow(); // warps and fades at ~1 frame a second on CI's software GL
   await page.goto("/");
-  await into(page, "lanternmere,3,26,n");
+  await into(page, "lanternmere,3,26,n", ["reveal_lanternmere"]);
   // Dusk, untold: Lisette has gone down to the jetty (the hour holds), and nobody is in the willows.
   await host(page, "sixfoldClock", 19 * 60);
   await expect.poll(() => people(page)).toContain("lisette_dusk");
