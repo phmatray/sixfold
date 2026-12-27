@@ -198,12 +198,13 @@ test("two held direction keys step diagonally", async ({ page }) => {
   await expect(hero).toHaveAttribute("data-hero", "20,14,e", { timeout: 30_000 });
   await page.keyboard.down("ArrowRight");
   await page.keyboard.down("ArrowDown");
-  // Off both the starting column and the starting row.
+  // Off both the starting column and the starting row. A generous wait: a frame advances the
+  // world by 50 ms at most, so on a CI runner drawing under 1 frame/s a step takes 8 s.
   await expect
     .poll(async () => {
       const [x, z] = (await hero.getAttribute("data-hero"))!.split(",").map(Number);
       return x >= 22 && z >= 16;
-    }, { timeout: 30_000 })
+    }, { timeout: 90_000 })
     .toBe(true);
   await page.keyboard.up("ArrowDown");
   await page.keyboard.up("ArrowRight");
@@ -213,7 +214,7 @@ test("two held direction keys step diagonally", async ({ page }) => {
   await expect(hero).toHaveAttribute("data-hero", "21,13,e", { timeout: 30_000 });
   await page.keyboard.down("ArrowRight");
   await page.keyboard.down("ArrowUp");
-  await expect.poll(async () => Number((await hero.getAttribute("data-hero"))!.split(",")[0]), { timeout: 30_000 }).toBeGreaterThan(21);
+  await expect.poll(async () => Number((await hero.getAttribute("data-hero"))!.split(",")[0]), { timeout: 60_000 }).toBeGreaterThan(21);
   await page.keyboard.up("ArrowUp");
   await page.keyboard.up("ArrowRight");
 });
