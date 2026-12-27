@@ -28,7 +28,7 @@ Rootholm and the Elder Ring were not reached.
 of the 90 minutes the card allows.
 
 **Secrets:** no secret was collected: no screen showed one, and the save already holds more than half of each
-map's finds. Every side place it found, with the clue it read:
+map's finds (every one on the meadow and Fernhollow, so the reed bed's was already taken). Every side place it found, with the clue it read:
 
 | place or find | clue read | result |
 |---|---|---|
@@ -40,7 +40,7 @@ map's finds. Every side place it found, with the clue it read:
 | the book "Round the Ring" | none, pressed E at a shelf | names Rootholm and the Elder Ring |
 | heron lookout | its sign board | text only, no herons seen |
 | old road sign | a board by a glowing mushroom | a lead to a new bridge and a plank |
-| reed bed | cattails and the sign's "past the reed bed" | "Nothing else here." (likely taken in the save) |
+| reed bed | cattails and the sign's "past the reed bed" | "Nothing else here." (already taken in the save) |
 | old-road planks | the old road sign | found, no prompt, E did nothing |
 | campfire camp | firelight seen from the bridge | a camper, not spoken to |
 
@@ -69,9 +69,10 @@ north and north-west) → meadow → Rootholm, then the two crossings below.
 
 The Stonebacks, Emberlands and Galewold read "Uncharted" on the world map and it found no way into them. It did
 not try the meadow's north road. (Worker's check, not the persona's: `web/world/atlas.json` puts no condition on
-the meadow → quarry → Cinderwick → downs road, so "Uncharted" there means unvisited, not closed.)
+the meadow → quarry → Cinderwick → downs road, so "Uncharted" there means unvisited, not closed. The Stonebacks are reached from the quarry through the Undermine,
+which needs the kiln lantern the save holds.)
 
-**Time played:** 25.2 minutes, about 160 actions, in two runs: it stopped at its first budget with neither
+**Time played:** 25.3 minutes, about 160 actions, in two runs: it stopped at its first budget with neither
 crossing done, and was resumed with a higher one and no other instruction.
 
 | persona | map | tile (x,z) | minute | kind | note |
@@ -124,7 +125,7 @@ what you notice, what you can't read, and what you'd stop for."
 Anvilstead. The worker warped it to each town's spawn and set 22:00 (`el.sixfoldWarp`, `el.sixfoldClock`); the
 persona walked from there. It sampled the part of each town near its arrival, not the whole of it.
 
-**Time played:** 7.2 minutes, about 62 actions.
+**Time played:** 7.2 minutes, about 62 actions; it finished its six towns inside its 70-action budget.
 
 | persona | map | tile (x,z) | minute | kind | note |
 |---|---|---|---|---|---|
@@ -176,7 +177,9 @@ persona walked from there. It sampled the part of each town near its arrival, no
 | observer | anvilstead | 18,27 | 7 | delight | Dov, in a teal cap: "No fancy cards. No Rares. Just you, me and the basics, bare-knuckle." A line I would stop for. (clock 22:38) ld: pois 11 · links 4 · visibility 5 · circulation 17; no POI label; Dov adjacent with the Talk prompt, roof dithered. |
 | observer | anvilstead | 18,27 | 7.2 | confusion | The map panel names this spot Anvilstead plaza, but on the map I see no pin for me here, and no town name ever appeared on screen as I arrived. (clock 22:39) ld: pois 11 · links 4 · visibility 5 · circulation 17; no POI label; Dov adjacent with the Talk prompt, roof dithered. |
 
-Worker's notes on two of these: the "speckled" lamp head and roof are the see-through dither that keeps the hero
+Worker's notes. The Gullhaven row at 2,9 about Greer's duel panel is Greer's Stormwatch challenge (stormwatch 32,20),
+still open after the warp; the tile and overlay line are where the persona noticed it, not where it happened. On two
+others: the "speckled" lamp head and roof are the see-through dither that keeps the hero
 visible behind things, and the white pillar is a waymark. The persona read both as unexplained, which is the finding.
 
 ## Seams crossed
@@ -186,13 +189,13 @@ visible behind things, and the white pillar is a waymark. The persona read both 
   kind of moment it was.
 - **`el.sixfoldWarp` / `el.sixfoldClock`**: the observer's starts, and every revisit in the debug build.
 - **`el.sixfoldDebug(["visibility", "pois", "circulation", "links"])`** at every logged tile. The captures are not
-  in the tree. One (overworld 25,27) has Tobin's challenge over it, as the persona met it.
+  in the tree or attached to the PR. One (overworld 25,27) has Tobin's challenge over it, as the persona met it.
 
 Spots that more than one persona hit, for #361, with the lens (Schell) each one falls under:
 
 - **Benches seat the hero on a walk-in** (square 29,19: rusher, returning; Gullhaven 20,9: observer). Lens of Control.
 - **The map's boot and ship marks have no key** (returning, observer). Lens of the Puzzle: the goal is not plain.
-- **Nothing shows where the field items open a way** (rusher, returning), and the ford from Hushwillow Lane is hidden
-  (hushlane 7,30). Lens of Visible Progress.
+- **Nothing shows where the field items open a way** (rusher, returning), and the rusher found the ford from Hushwillow Lane
+  hidden by willows (the stepping stones, hushlane 7,30). Lens of Visible Progress.
 - **Scenery that looks passable blocks** (woodland mushrooms, Stormwatch bush, Anvilstead flower beds, the Rootholm
   lamp post and arch). Lens of Transparency.
