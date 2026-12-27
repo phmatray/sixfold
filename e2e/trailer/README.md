@@ -31,7 +31,7 @@ Shots run in that section order. The end card is `close` in the storyboard, not 
 ```
 cd web && trunk build --release          # a release build: no autoplay or debug mode
 cd e2e && node serve.mjs 4409 &
-node trailer/record.mjs http://127.0.0.1:4409/ [take ...]   # all four, or the named ones
+node trailer/record.mjs http://127.0.0.1:4409/ [take ...]   # all eight, or the named ones
 ```
 
 Needs Google Chrome (headed: headless draws the world blank) and ffmpeg. `takes.mjs` holds one recipe per
@@ -46,8 +46,15 @@ scale factor, so a 4K clip is the 1080p frames upscaled; it is not extra detail.
 | `duel` | 60 (the seed-59 duel ends near 36 s, the last frame is held) | 33 |
 | `booster-reveal` | 10 | 55 |
 | `binder` | 6 | 44 (the page is still after the scroll, the last frame is held) |
+| `meadow-routines` | 8 (Pip's and Wren's loops under the main path, midday) | 60 |
+| `inn-upstairs` | 6 (Rootholm's inn: from the bed toward the west window) | 60 |
+| `keeper-entrance` | 10 (Marlo's entrance on the Bellflats; his first line waits on screen) | 55 |
+| `warden-entrance` | 12 (the sealed door's six bells, Sable through it, then her room) | 55 |
 
-The `duel` seed holds: two runs' frames at 4 s match (SSIM 0.997). The world takes are a sibling slice.
+The `duel` seed holds: two runs' frames at 4 s match (SSIM 0.997). The four world takes start from a new save
+edited to the right flags and tile, with the HUD hidden by CSS (`HIDE`). Talk boxes, their `Skip scene` button and
+the `Saved` note are not in that list and can show. `qa.mjs` checks a finished render, not a take: check a take
+with `ffprobe`.
 
 ### Audio
 
@@ -93,8 +100,6 @@ npm run render     # out/trailer-2160p.mp4 and out/trailer-1080p.mp4, from the f
 
 - **Placeholders** (default props, `studio` and `still`): a slate per shot with the take's name, no sound.
 - **Footage** (`--props='{"footage":true}'`, what `render` passes): the takes and WAVs in `e2e/clips/`.
-  Four takes (`meadow-routines`, `inn-upstairs`, the two entrances) have no recipe in `takes.mjs` yet
-  ([#379](https://github.com/phmatray/sixfold/issues/379)), so until then render from stand-ins.
 - **Stand-ins**, to check the footage mode with no take recorded:
   `npm run standins && TRAILER_CLIPS=out/standins npm run render`. Each take is a test pattern, with its name if your
   ffmpeg has `drawtext` (Homebrew's often does not; then only the hue tells takes apart).

@@ -1,4 +1,4 @@
-// Records the trailer's menu takes (#376) from a release build, reproducibly.
+// Records the trailer's takes (menus #376, world #379) from a release build, reproducibly.
 //
 //   cd e2e && npm ci && node trailer/record.mjs [url] [take ...]
 //

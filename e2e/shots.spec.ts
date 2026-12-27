@@ -88,6 +88,7 @@ const REVEALS: [map: string, x: number, z: number, name: string][] = [
   ["cinderwick", 25, 30, "Cinderwick"],
   ["stormwatch", 25, 8, "Stormwatch"],
   ["rootholm", 49, 11, "Rootholm"],
+  ["anvilstead", 25, 33, "Anvilstead"],
 ];
 for (const [map, x, z, name] of REVEALS)
   test(`the first entry to ${map} reveals it under its name, once`, async ({ page }) => {
