@@ -8,14 +8,14 @@
 //! types, Gear cards and Colorless Hexons, or the other types, by
 //! [`SHARES`], and its Holo Rares are its own types; the Wild pack draws
 //! evenly from the whole set. The Rare slot skips cards the player already
-//! has [`MAX_COPIES`] of while any other is left. Basic energy is unlimited,
+//! has a deck's worth of ([`CardDef::max_copies`](sixfold_engine::CardDef::max_copies))
+//! while any other is left. Basic energy is unlimited,
 //! so no slot holds it, and promos ([`sixfold_engine::set::PROMOS`]) are campaign
 //! rewards that no pack holds.
 
 use crate::collection::Collection;
 use sixfold_engine::set::{is_holo, is_promo};
 use sixfold_engine::Rng;
-use sixfold_engine::MAX_COPIES;
 use sixfold_engine::T;
 use sixfold_engine::{card, CardId, CardKind, Color, Rarity};
 
@@ -186,13 +186,18 @@ impl Booster {
         }
         let holo = rng.below(HOLO_ODDS.1) < HOLO_ODDS.0;
         let mut pool = self.pool_of(cards, Rarity::Rare, holo);
-        let spare = |id: &CardId| owned.count(*id) < MAX_COPIES;
+        let spare = |id: &CardId| spare(owned, *id);
         if pool.iter().flatten().any(spare) {
             pool.iter_mut().for_each(|g| g.retain(spare));
         }
         pack.push(draw(&mut rng, &pool, [1, 1, 1], &pack));
         pack
     }
+}
+
+/// Whether another copy of `id` could still go in a deck.
+fn spare(owned: &Collection, id: CardId) -> bool {
+    owned.count(id) < card(id).max_copies()
 }
 
 /// One card not in `taken`: a group by `weights` (among groups with a card
@@ -221,6 +226,7 @@ fn draw(rng: &mut Rng, pool: &Groups, weights: [u32; 3], taken: &[CardId]) -> Ca
 mod tests {
     use super::*;
     use sixfold_engine::set::*;
+    use sixfold_engine::MAX_COPIES;
     use std::collections::HashMap;
 
     fn fresh() -> Collection {
@@ -306,7 +312,7 @@ mod tests {
         assert!(distinct.len() > 45);
     }
 
-    /// The Rare slot passes over cards held [`MAX_COPIES`] times.
+    /// The Rare slot passes over cards held as often as a deck can use.
     #[test]
     fn rare_slot_skips_full_playsets() {
         let mut owned = fresh();
@@ -326,6 +332,18 @@ mod tests {
         // Every Holo maxed: they turn up again rather than nothing.
         owned.add(own[0], MAX_COPIES);
         assert!((0..300).any(|s| is_holo(*EMBER_PACK.open(s, &owned).last().unwrap())));
+    }
+
+    #[test]
+    fn a_held_lock_card_is_no_longer_spare() {
+        use sixfold_engine::fixtures::{HUSHMOTH, MOSSLING};
+        let mut owned = fresh();
+        assert!(spare(&owned, HUSHMOTH));
+        owned.add(HUSHMOTH, 1);
+        owned.add(MOSSLING, 3);
+        assert!(!spare(&owned, HUSHMOTH) && spare(&owned, MOSSLING));
+        owned.add(MOSSLING, 1);
+        assert!(!spare(&owned, MOSSLING));
     }
 
     /// Over many seeded packs the slot rates and type shares match

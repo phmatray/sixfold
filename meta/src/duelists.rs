@@ -14,9 +14,9 @@
 use crate::overworld::Progress;
 use sixfold_engine::ai::Difficulty;
 use sixfold_engine::set::*;
+use sixfold_engine::DECK_SIZE;
 use sixfold_engine::T;
 use sixfold_engine::{card, CardId, CardKind, Color, EnergyCard, Rarity, Stage};
-use sixfold_engine::{DECK_SIZE, MAX_COPIES};
 
 /// A short deck list: the cards of a lower tier (`base`) plus its own.
 #[derive(Debug)]
@@ -63,7 +63,7 @@ impl Kit {
             deck.extend(std::iter::repeat_n(id, n.into()));
             let copies = deck.iter().filter(|&&c| c == id).count();
             assert!(
-                copies <= MAX_COPIES,
+                copies <= card(id).max_copies(),
                 "{} copies of {}",
                 copies,
                 card(id).name

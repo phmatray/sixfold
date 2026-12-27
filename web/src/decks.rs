@@ -2,7 +2,7 @@
 
 use leptos::prelude::*;
 use sixfold_engine::{
-    card, card_id, fr, hints, tr, CardId, CardKind, DeckError, SortBy, DECK_SIZE, MAX_COPIES,
+    card, card_id, fr, hints, tr, CardId, CardKind, DeckError, SortBy, DECK_SIZE,
 };
 use sixfold_meta::profile::Profile;
 use sixfold_meta::{AddError, Collection, DeckList, DeckListError};
@@ -219,14 +219,15 @@ fn explain(e: DeckListError, d: &DeckList, owned: &Collection) -> (String, Optio
         ),
         DeckListError::Illegal(DeckError::TooManyCopies(name)) => {
             let label = card_id(name).map_or(name, |id| card(id).label());
+            let max = card_id(name).map_or(0, |id| card(id).max_copies());
             let n = d.copies(name);
             (
                 tr(
-                    format!("At most {MAX_COPIES} cards of one name (basic energy aside): {n} {label}."),
-                    format!("{MAX_COPIES} cartes d'un même nom au plus (hors énergies de base) : {n} exemplaires {}.", de(label)),
+                    format!("At most {max} cards of one name (basic energy aside): {n} {label}."),
+                    format!("{max} cartes d'un même nom au plus (hors énergies de base) : {n} exemplaires {}.", de(label)),
                 ),
                 Some((
-                    tr(format!("Keep {MAX_COPIES}"), format!("En garder {MAX_COPIES}")),
+                    tr(format!("Keep {max}"), format!("En garder {max}")),
                     Fix::Repair(e),
                 )),
             )
