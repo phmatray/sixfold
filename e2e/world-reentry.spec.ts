@@ -62,6 +62,13 @@ test("every arrival draws the world, the 20th re-entry and a rebuilt world inclu
   await arrive(1);
 });
 
+test("a tile sealed behind rubble starts the hero on the map's spawn", async ({ page }) => {
+  await start(page);
+  // North of the first slate fall, whose flag a new save lacks.
+  await page.evaluate(() => (document.querySelector(".world-host") as any).sixfoldWarp("undermine", 12, 2, "s"));
+  await expect.poll(async () => (await readSave(page)).world_at?.[0], { timeout: 60_000 }).toBe("undermine,2,7,e");
+});
+
 test("the live region names the area once its arrival scene is over", async ({ page }) => {
   await start(page);
   const region = page.locator("p.sr-only[aria-live=polite]:not(#talk-live)");

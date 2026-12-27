@@ -31,3 +31,14 @@ test("a blocked tile, a person's tile and no saved tile give the spawn", () => {
 test("a way out of its own keeps a pocket: a lift", () => {
   assert.equal(startTile(world(false), saved, { ...map, lifts: [{ x: 6, z: 0 }] }), saved);
 });
+
+test("an edge exit, a rope, a person's warp and a drop are ways out too", () => {
+  const pocket = world(false);
+  assert.equal(startTile({ ...pocket, exitAt: (x) => (x === 6 ? {} : null) }, saved, map), saved);
+  const talks = { x: 6, z: 0, dialogue: [{ do: ["warp:quarry:1:1:s"] }] };
+  assert.equal(startTile(pocket, saved, { ...map, interactions: [talks] }), saved);
+  assert.equal(startTile(pocket, saved, { ...map, npcs: [talks] }), saved);
+  const ledge = { ...pocket, climb: (ax, az, bx) => ax !== 4 || bx !== 3, drop: () => false, blocked: (x, z) => z !== 0 || x < 1 || x > 5 };
+  assert.equal(startTile(ledge, saved, map), map.spawn, "a ledge holds");
+  assert.equal(startTile({ ...ledge, drop: (ax, az, bx) => ax === 4 && bx === 3 }, saved, map), saved, "a hop down gets out");
+});

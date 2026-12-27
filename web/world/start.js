@@ -7,7 +7,7 @@ const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 export function startTile(world, saved, map) {
   if (!saved || world.blocked(saved.x, saved.z) || world.npcAt(saved.x, saved.z)) return map.spawn;
   // A way out beside (x, z): an edge exit, a door, a lift, a spot whose dialogue warps (a rope down).
-  const ropes = (map.interactions ?? []).filter((i) => JSON.stringify(i.dialogue ?? []).includes('"warp:'));
+  const ropes = [...(map.interactions ?? []), ...(map.npcs ?? [])].filter((i) => JSON.stringify(i.dialogue ?? []).includes('"warp:'));
   const spots = new Set([...(map.lifts ?? []), ...ropes].map((t) => `${t.x},${t.z}`));
   const out = (x, z) =>
     (x === map.spawn.x && z === map.spawn.z) ||
