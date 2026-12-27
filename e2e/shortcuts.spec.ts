@@ -130,8 +130,9 @@ const crowded = (chart: Locator) =>
         const drawn = e.matches(".gate-mark circle, .crystal, .pin, .atlas-mark");
         return { at: e.textContent || e.getAttribute("class") || "", rects: drawn ? [e.getBoundingClientRect()] : [...r.getClientRects()] };
       });
-    const names = boxes(".atlas-label.region, .atlas-label.place > span[aria-hidden]");
-    const things = boxes(".atlas-post .crystal, .gate-mark circle, .atlas-you .pin, .atlas-mark");
+    // names and the marks under them (#240), against each other and every drawn thing
+    const names = boxes(".atlas-label.region, .atlas-label.place > span[aria-hidden], .atlas-mark");
+    const things = boxes(".atlas-post .crystal, .gate-mark circle, .atlas-you .pin");
     const hit = (a: DOMRect, b: DOMRect) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
     return names.flatMap((n, i) =>
       [...names.slice(i + 1), ...things].filter((o) => n.rects.some((a) => o.rects.some((b) => hit(a, b)))).map((o) => `${n.at} / ${o.at}`),
@@ -153,7 +154,7 @@ test("#341: no name on the charted world map runs into another @phone @webkit", 
   await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "") + ",${flags.join(",")}"]; secs.world_at = ["overworld,25,13,s"];`);
   for (const [lang, resume, sheet] of [["en", "Continue", "World map"], ["fr", "Continuer", "Carte du monde"]]) {
     await page.evaluate((l) => localStorage.setItem("sixfold.lang", l), lang);
-    for (const [width, height] of [[390, 844], [1440, 900]]) {
+    for (const [width, height] of [[390, 844], [844, 390], [1440, 900]]) {
       await page.setViewportSize({ width, height });
       await page.goto("/");
       await page.getByRole("button", { name: new RegExp(`^${resume}`) }).click();
@@ -165,7 +166,7 @@ test("#341: no name on the charted world map runs into another @phone @webkit", 
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({ path: test.info().outputPath(`chart-${lang}-${width}.png`) });
       const hits = await crowded(chart);
-      if (width < 720) {
+      if (width < 1440) {
         expect(hits, `${lang} ${width}`).toEqual([]);
         // "You are here" is in view as the map opens.
         await expect(chart.locator(".atlas-you")).toBeInViewport({ ratio: 1 });
