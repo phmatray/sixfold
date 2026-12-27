@@ -25,6 +25,13 @@ test("a small storyboard has start frames 0, 90, 105 and the close at 120", () =
   assert.deepEqual(t.sfx, [{ name: "s", startFrame: 30 }]);
 });
 
+test("rounding never drifts, and a shot keeps its take, offset, section and caption", () => {
+  const odd = { ...sh(0.025), from: 2, caption: "c" };
+  const t = timeline({ ...mini, shots: [odd, odd, odd], close: { seconds: 2.925 } });
+  assert.deepEqual(t.shots.map((s) => s.startFrame), [0, 2, 3]); // per-shot rounding would give 0, 2, 4
+  assert.partialDeepStrictEqual(t.shots[0], { take: "a", from: 2, section: "hook", caption: "c" });
+});
+
 test("frames that do not add up throw", () => {
   const short = { ...real, shots: real.shots.slice(0, -1).map((s, i) => (i === 0 ? { ...s, seconds: s.seconds - 1 } : s)) };
   assert.throws(() => timeline(short), /3600/);
