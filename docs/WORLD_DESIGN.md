@@ -773,6 +773,7 @@ Scripts:
   "id": "rook_1",
   "if": "seals:1 & !flag:rook_1",
   "on": "enter",                                   // or "at": [[13,11],[14,11]] (both: entering on those tiles)
+  // with "walk_in": true, only after walking off a neighbour's edge, never on a load or a warp
   "steps": [
     { "do": ["cam:rook", "walk:rook:sssss", "face:hero:n", "emote:rook:bang", "wait:400"] },
     { "say": "rook", "lines": ["One seal.", "They gave me none, the year I tried."],

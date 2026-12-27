@@ -60,7 +60,7 @@ export function scenes(env) {
   }
   const on = (s, x, z) => s.at?.some(([ax, az]) => ax === x && az === z);
   // The `enter` script the map owes on arrival (enter.js).
-  const due = (w) => (playing ? null : pickEnterScript(w.map, env.hero(), env.holds));
+  const due = (w) => (playing ? null : pickEnterScript(w.map, env.hero(), env.holds, w.walked));
   // A map is up (the hero placed, no fade): that script starts.
   const entered = (w) => {
     const s = due(w);

@@ -3497,6 +3497,7 @@
       "id": "reveal_overworld",
       "if": "flag:intro & !flag:reveal_overworld",
       "on": "enter",
+      "walk_in": true,
       "at": [
         [
           36,

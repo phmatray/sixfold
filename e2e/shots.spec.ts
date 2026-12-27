@@ -117,7 +117,7 @@ for (const [map, x, z, name] of REVEALS)
     expect((await log(page)).some((c) => c.shot)).toBe(false);
   });
 
-// The meadow reveals itself only on arriving at a road's edge tile (#389), so it is no REVEALS row: REVEALS warp inland.
+// The meadow reveals itself only on a walk in from a road (#389), so it is no REVEALS row: those warp in.
 const metMeadow = async (page: Page) => (await readSave(page)).progress?.[0]?.split(",").includes("f:reveal_overworld");
 const area = async (page: Page) => (await stats(page)).area;
 /** A save past the intro, standing at `at`, loaded from the title. */
@@ -148,18 +148,23 @@ test("the first walk into the meadow reveals it under its name, once", async ({ 
   expect((await log(page)).some((c) => c.shot)).toBe(false);
 });
 
-test("a new game, and a load or a warp inland, play no meadow reveal", async ({ page }) => {
-  await continueAt(page, "overworld,22,17,n");
-  expect(await metMeadow(page)).toBe(false); // the new game before it played `intro` alone
-  await page.waitForTimeout(1500);
-  expect((await log(page)).some((c) => c.shot)).toBe(false);
-  await warpTo(page, "square", 26, 20);
-  await expect.poll(() => area(page)).toBe("square");
-  await warpTo(page, "overworld", 22, 17);
+// 26,35 is where the walk up from the square lands: the very tile a save made on arriving holds.
+async function noMeadowReveal(page: Page) {
   await expect.poll(() => area(page)).toBe("overworld");
   await page.waitForTimeout(1500);
   expect((await log(page)).some((c) => c.shot)).toBe(false);
   expect(await metMeadow(page)).toBe(false);
+}
+
+test("a new game, and a load onto a road of the meadow, play no reveal", async ({ page }) => {
+  await continueAt(page, "overworld,26,35,n"); // the new game before it played `intro` alone
+  await noMeadowReveal(page);
+});
+
+test("a warp onto a road of the meadow plays no reveal", async ({ page }) => {
+  await continueAt(page, "square,26,20,n");
+  await warpTo(page, "overworld", 26, 35);
+  await noMeadowReveal(page);
 });
 
 // Frames stop for 5 s just as the shot file arrives, past its 1.2 s hold; then they resume, each callback in its own
