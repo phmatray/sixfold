@@ -221,33 +221,55 @@ test("with the ferry pass, the hero walks the Gullhaven jetty to the gangway and
 test("#478: the world map's legend keys each gate mark, open or closed, in both languages @phone @webkit", async ({ page }) => {
   test.slow();
   const atlas = JSON.parse(readFileSync(join(__dirname, "../web/world/atlas.json"), "utf8"));
-  const seen = atlas.maps.map((m: { id: string }) => `f:seen_${m.id}`).join(",");
+  // the tallest legend: every land charted and every shortcut opened
+  const all = [
+    ...atlas.maps.map((m: { id: string }) => `f:seen_${m.id}`),
+    ...atlas.marks.filter((k: { id?: string }) => k.id).map((k: { id: string }) => `f:sc_${k.id}`),
+  ].join(",");
   const save = readFileSync(join(__dirname, "../meta/tests/fixtures/saves/v1.14.0-world.txt"), "utf8").trimEnd();
+  const open = {
+    en: ["Boat: open, you have the Ferry Pass", "Boot: open, you have the Wading Boots", "Lantern: open, you have the Kiln Lantern", "Glove: open, you have the Grip Gloves"],
+    fr: ["Bateau\u00a0: ouvert (Laissez-passer du bac en poche)", "Botte\u00a0: ouverte (Bottes de gué en poche)", "Lanterne\u00a0: ouverte (Lanterne de four en poche)", "Gant\u00a0: ouvert (Gants d'escalade en poche)"],
+  };
+  const shut = {
+    en: ["Boat: closed, needs the Ferry Pass", "Boot: closed, needs the Wading Boots", "Lantern: closed, needs the Kiln Lantern", "Glove: closed, needs the Grip Gloves"],
+    fr: ["Bateau\u00a0: fermé (il faut\u00a0: Laissez-passer du bac)", "Botte\u00a0: fermée (il faut\u00a0: Bottes de gué)", "Lanterne\u00a0: fermée (il faut\u00a0: Lanterne de four)", "Gant\u00a0: fermé (il faut\u00a0: Gants d'escalade)"],
+  };
   await title(page);
-  for (const [held, lang, resume, sheet, boot] of [
-    [true, "en", "Continue", "World map", "Boot: open, you have the Wading Boots"],
-    [true, "fr", "Continuer", "Carte du monde", "Botte\u00a0: ouvert (Bottes de gué en poche)"],
-    [false, "en", "Continue", "World map", "Boot: closed, needs the Wading Boots"],
-    [false, "fr", "Continuer", "Carte du monde", "Botte\u00a0: fermé (il faut\u00a0: Bottes de gué)"],
+  for (const [held, lang, resume, sheet, flags, lines, sizes] of [
+    [true, "en", "Continue", "World map", all, open.en, [[390, 844], [960, 600], [1280, 800], [1440, 900]]],
+    [true, "fr", "Continuer", "Carte du monde", all, open.fr, [[390, 844], [960, 600], [1280, 800], [1440, 900]]],
+    [false, "en", "Continue", "World map", all, shut.en, [[390, 844]]],
+    [false, "fr", "Continuer", "Carte du monde", all, shut.fr, [[1440, 900]]],
+    // only the roads drawn are keyed: from Rootholm alone, the boot gate
+    [false, "en", "Continue", "World map", "f:seen_rootholm", [shut.en[1]], [[1440, 900]]],
   ] as const) {
     await page.evaluate(([save, lang]) => (localStorage.setItem("sixfold.save.1", save), localStorage.setItem("sixfold.lang", lang)), [save, lang]);
     await page.reload(); // back to the title, so no running world saves over the edit
     await expect(page.getByRole("button", { name: new RegExp(`^${resume}`) })).toBeVisible({ timeout: 30_000 });
-    await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "")${held ? "" : '.replace(/i:(?!running)[a-z_]+,/g, "")'} + ",${seen}"];`);
-    for (const [width, height] of [[390, 844], [960, 600], [1280, 800], [1440, 900]]) {
+    // (the running shoes stay: without them the intro scene plays over the map)
+    const items = held ? "" : '.replace(/i:(?!running)[a-z_]+,/g, "")';
+    const charted = flags === all ? "" : '.replace(/,f:seen_[a-z_]+/g, "")';
+    await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "")${items}${charted} + ",${flags}"];`);
+    for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
       await page.goto("/");
       await page.getByRole("button", { name: new RegExp(`^${resume}`) }).click();
       await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
       await expect(page.getByRole("status").filter({ hasText: /Loading the world|Chargement du monde/ })).toBeHidden({ timeout: 60_000 });
       await page.keyboard.press("m");
-      const legend = page.getByRole("dialog").filter({ hasText: sheet }).locator(".atlas-legend");
-      // one line for each kind of gate on the chart
-      await expect(legend.locator("li[data-gate]")).toHaveCount(new Set(atlas.links.flatMap((l: { icon?: string }) => l.icon ?? [])).size);
-      await expect(legend.locator('li[data-gate="boots"]')).toHaveText(boot);
+      const map = page.getByRole("dialog").filter({ hasText: sheet });
+      const legend = map.locator(".atlas-legend");
+      const at = `${lang} ${width} ${held}`;
+      await expect(legend.locator("li[data-gate]"), at).toHaveText([...lines]);
+      await expect(legend.locator("li[data-gate] svg"), at).toHaveCount(lines.length);
+      await expect(legend.locator("li.shut"), at).toHaveCount(held ? 0 : lines.length);
       // AC3: every line whole on the screen as the map opens, with Travel under it on a tall enough window
-      if (height >= 700) await expect(page.getByRole("button", { name: /^(Travel|Voyager)$/ }), `${lang} ${width}`).toBeInViewport({ ratio: 1 });
-      for (const line of await legend.locator("li").all()) await expect(line, `${lang} ${width}`).toBeInViewport({ ratio: 1 });
+      for (const line of await legend.locator("li").all()) await expect(line, at).toBeInViewport({ ratio: 1 });
+      if (height >= 700 && flags === all) await expect(map.getByRole("button", { name: /^(Travel|Voyager)$/ }), at).toBeInViewport({ ratio: 1 });
+      const [key, chart] = [(await legend.boundingBox())!, (await map.locator(".atlas-pan").boundingBox())!];
+      if (width >= 1100) expect(key.x, at).toBeGreaterThanOrEqual(chart.x + chart.width - 1);
+      else if (width > 720) expect(key.y + key.height, at).toBeLessThanOrEqual(chart.y + 1);
     }
   }
 });

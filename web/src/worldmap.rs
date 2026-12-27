@@ -428,7 +428,7 @@ pub fn WorldMap(
         .iter()
         .filter(|l| !l.cond.is_empty() && (seen(&l.a) || seen(&l.b)))
     {
-        if !gates.iter().any(|g| g.icon == l.icon) {
+        if !gates.iter().any(|g| g.icon == l.icon && g.cond == l.cond) {
             gates.push(l);
         }
     }
@@ -438,10 +438,12 @@ pub fn WorldMap(
             let open = p.check(&l.cond);
             let item = item_info(l.cond.strip_prefix("item:").unwrap_or(&l.cond)).0;
             let word = gate_word(&l.icon);
+            // French agrees: "Botte ouverte", "Gant ouvert".
+            let e = if matches!(l.icon.as_str(), "boots" | "lantern") { "e" } else { "" };
             let line = if open {
-                tr(format!("{word}: open, you have the {item}"), format!("{word}\u{a0}: ouvert ({item} en poche)"))
+                tr(format!("{word}: open, you have the {item}"), format!("{word}\u{a0}: ouvert{e} ({item} en poche)"))
             } else {
-                tr(format!("{word}: closed, needs the {item}"), format!("{word}\u{a0}: fermé (il faut\u{a0}: {item})"))
+                tr(format!("{word}: closed, needs the {item}"), format!("{word}\u{a0}: fermé{e} (il faut\u{a0}: {item})"))
             };
             view! { <li data-gate=l.icon.clone() class:shut=!open>{mark_glyph(icon(&l.icon))}{line}</li> }
         })
