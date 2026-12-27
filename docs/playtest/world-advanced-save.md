@@ -28,7 +28,7 @@ Rootholm and the Elder Ring were not reached.
 of the 90 minutes the card allows.
 
 **Secrets:** no secret was collected: no screen showed one, and the save already holds more than half of each
-map's finds (every one on the meadow and Fernhollow, so the reed bed's was already taken). Every side place it found, with the clue it read:
+map's finds. Every side place it found, with the clue it read:
 
 | place or find | clue read | result |
 |---|---|---|
@@ -40,7 +40,7 @@ map's finds (every one on the meadow and Fernhollow, so the reed bed's was alrea
 | the book "Round the Ring" | none, pressed E at a shelf | names Rootholm and the Elder Ring |
 | heron lookout | its sign board | text only, no herons seen |
 | old road sign | a board by a glowing mushroom | a lead to a new bridge and a plank |
-| reed bed | cattails and the sign's "past the reed bed" | "Nothing else here." (already taken in the save) |
+| reed bed | cattails and the sign's "past the reed bed" | "Nothing else here." (likely taken in the save) |
 | old-road planks | the old road sign | found, no prompt, E did nothing |
 | campfire camp | firelight seen from the bridge | a camper, not spoken to |
 
@@ -57,22 +57,87 @@ small things are hard to read at night, orange leaf clumps look like pickups, an
 
 **Brief:** "Cross the ring of regions both ways as fast as you can."
 
-**Route:** meadow → square → Hushwillow Lane (looked west for the way on) → meadow → Fernhollow → Rootholm (looked
-north and north-west) → meadow → Rootholm, then the two crossings below.
+Two runs. The first walked from the save's own spot and crossed only the lands it could find. The second was a
+fresh persona that was put into each land in turn and had to get over the next border.
 
-**Ring times:** the full ring was not crossed. It crossed the three lands it could reach, both ways, on foot:
+### Ring crossings (second run)
+
+For each of the twelve borders the worker warped the persona into the land it was leaving, at 12:00
+(`el.sixfoldWarp`, `el.sixfoldClock`), so a time is the time to cross that border, not the walk over the whole land.
+Minutes are agent play.
+
+| way | border | from | minutes | how |
+|---|---|---|---|---|
+| clockwise | Emberlands → Galewold | cinderwick 40,20 | 0.4 | the path east to Thrumming Downs |
+| clockwise | Galewold → Saltreach | stormwatch 22,22 | 4.3 | Bo, on a bench on the beach, sails to Gullhaven |
+| clockwise | Saltreach → Hushlands | gullhaven 30,12 | 12.4 | the Bellflats causeway, after sleeping at the inn past the tide |
+| clockwise | Hushlands → Deepgrove | hushlane 13,24 | 0.6 (first try: 9.4, not crossed) | the Hush ford; the retry used what it learnt on the way back |
+| clockwise | Deepgrove → Stonebacks | elder_ring 22,32 | 3.8 | the grip-glove holds up to the Bastion |
+| clockwise | Stonebacks → Emberlands | screepass 21,28 | 6.2 | the Undermine, by lantern |
+| **clockwise total** | six borders | | **27.7** (37.1 with the failed first try) | **completed** |
+| back | Emberlands → Stonebacks | quarry 10,23 | 1.5 | the Undermine |
+| back | Stonebacks → Deepgrove | bastion 22,14 | 1.9 | down the holds to the Elder Ring |
+| back | Deepgrove → Hushlands | rootholm 40,29 | 0.3 | the Hush ford |
+| back | Hushlands → Saltreach | lanternmere 42,24 | 0.9 | the causeway to the Bellflats |
+| back | Saltreach → Galewold | gullhaven 30,12 | 8.2, **not crossed** | blocked, see below (#472) |
+| back | Galewold → Emberlands | downs 12,12 | 0.1 | the path west to Cinderwick |
+| **back total** | five of six borders | | **4.7** (12.9 with the blocked one) | **blocked at one border** |
+
+**Where the way back stops:** on the Gullhaven jetty at 35,25. The jetty is two tiles wide; Lou stands at 34,25
+and Dorrit at 35,24, both solid, so nobody walking from town can reach the Stormwatch ferry at 31,26. A fill from
+the gangway with those two tiles solid reaches 11 tiles and not the town. It is filed as
+[#472](https://github.com/phmatray/sixfold/issues/472). The only other road between the two lands goes round through
+the hub or the Emberlands, which is what the persona did.
+
+The driver only counted a border when a named map loaded, so it marked the Hushlands → Saltreach leg as not done;
+the trace shows the Bellflats (Saltreach) loading at minute 45.5, and it is counted here.
+
+**Time played:** 54.3 minutes, about 600 actions by its own estimate, plus 0.6 minutes for the retry. It was resumed
+once with a higher action budget and no other instruction.
+
+| persona | map | tile (x,z) | minute | kind | note |
+|---|---|---|---|---|---|
+| rusher | stormwatch | 32,29 | 1.8 | pause | On the jetty beside the moored boat in Stormwatch: no prompt and E does nothing. Looking for who runs the boat. (clock 12:41) ld: pois 12 · links 4 · visibility 6 · circulation 47; no POI label at the tile; a "3 ways" fork north-west, the moored boat west carries no mark. |
+| rusher | gullhaven | 31,25 | 5.5 | delight | Found the ferry hand Bo on the Stormwatch beach; one line of talk and the boat set off straight to Gullhaven. (clock 15:29) ld: pois 10 · links 4 · visibility 5 · circulation 30; dead end 60 at the gangway end; the gangway itself carries no POI or link mark. |
+| rusher | gullhaven | 35,25 | 8.2 | confusion | Lou says the big ferry on the right goes to Stormwatch and the lilac launch on the left to Lanternmere, but on screen the lilac-trimmed boat is on the right. (clock 13:51) ld: pois 10 · links 4 · visibility 5 · circulation 30; Lou and Dorrit beside the hero on the two-tile jetty, Talk to Lou prompt, dead end 60 beyond them. |
+| rusher | gullhaven | 35,25 | 10.1 | confusion | Both boats at the Gullhaven jetty give no prompt, and Lou only says which boat is which. Cannot tell how to sail to Lanternmere; trying the causeway instead. (clock 14:56) ld: pois 10 · links 4 · visibility 5 · circulation 30; Lou and Dorrit beside the hero on the two-tile jetty, Talk to Lou prompt, dead end 60 beyond them. |
+| rusher | bellflats | 29,26 | 14.2 | confusion | Reached the causeway as the clock turned to evening: the sea came over it and the flats, so it is shut until 8. Looking for another way or a way to pass time. (clock 18:08) ld: pois 10 · links 3 · visibility 5 · circulation 21; south exit to Lanternmere in view, a "3 ways" fork, dead end 5. |
+| rusher | inn_tide | 5,5 | 17.1 | delight | The inn offered Until morning 08:00, which is exactly when the sign says the causeway opens. (clock 20:03) ld: pois 2 · links 2 · visibility 2 · circulation 0; the inn's door warp (major) and the keeper's Talk prompt. |
+| rusher | hushlane | 9,3 | 22.1 | confusion | Sign at the Hushwillow Lane junction says west over the ford to the Deepgrove, but west of the junction is only hedge and willows; I cannot see any ford. (clock 14:57) ld: pois 9 · links 3 · visibility 3 · circulation 31; no POI label; the willow canopy dithers over the hero, atlas roads north-east. |
+| rusher | hushlane | 14,8 | 26 | backtrack | Gave up finding the ford in Hushwillow Lane after searching the hedges, garden and stream bank; going round by Brightwell Square and Sixfold Meadow instead. (clock 18:24) ld: pois 9 · links 3 · visibility 3 · circulation 31; the capture caught Iver's challenge at this tile: sign 16,4 (major), 3.8 s without a discovery, "3 ways" and "4 ways" forks. |
+| rusher | elder_ring | 22,32 | 28.2 | confusion | Leg 4: the world map showed my pin on Fernhollow Trail, drawn on the Deepgrove island, but the leg was not counted as done. I expected that to be the Deepgrove. (clock 12:08) ld: pois 9 · links 2 · visibility 4 · circulation 9; south exit to Rootholm, sign 24,31 (major), waymark north-west, dead end 9. |
+| rusher | bastion | 21,31 | 32 | delight | Climbing the stacked holds up the cliff north of the maze worked step by step with the gloves and opened a scene at a new place. (clock 15:22) ld: pois 10 · links 2 · visibility 4 · circulation 18; south exit to the Elder Ring, atlas roads label, dead end 7 north. |
+| rusher | undermine | 2,7 | 37.3 | pause | Stopping here, just inside the Undermine on leg 6: I have reached about 300 act calls. (clock 16:43) ld: pois 8 · links 2 · visibility 2 · circulation 0; warp to Scree Pass (major) beside the hero; circulation draws nothing here. |
+| rusher | hushlane | 0,30 | 44 | delight | Coming from the Deepgrove side, the signpost named the Hush ford and the stepping stones are plainly there in the water. (clock 12:24) ld: pois 9 · links 3 · visibility 3 · circulation 31; stepping stones, sign 2,27 (major), west exit to Rootholm, dead ends 2, 3 and 5. |
+| rusher | gullhaven | 30,12 | 45.8 | confusion | Leg 10: walked the causeway from Lanternmere until the screen said The Bellflats, which the map draws in the Saltreach, but the next /leg said the leg was not completed. (clock 12:10) ld: pois 10 · links 4 · visibility 5 · circulation 30; tide_board sign (secondary) and the gullhaven waymark north. |
+| rusher | gullhaven | 35,25 | 46.9 | backtrack | Leg 11: tried the Gullhaven ferry again; Lou only talks and nothing sails. Walking round by the boardwalk and Sixfold Meadow instead. (clock 13:09) ld: pois 10 · links 4 · visibility 5 · circulation 30; Lou and Dorrit beside the hero on the two-tile jetty, Talk to Lou prompt, dead end 60 beyond them. |
+| rusher | gullhaven | 35,25 | 49.9 | confusion | Gullhaven jetty: Lou says big ferry on the right for Stormwatch, but Lou stands across the jetty so I cannot reach the left-hand boat, neither boat shows a prompt, and talking to Lou never sails. Walking round by land instead. (clock 15:10) ld: pois 10 · links 4 · visibility 5 · circulation 30; Lou and Dorrit beside the hero on the two-tile jetty, Talk to Lou prompt, dead end 60 beyond them. |
+| rusher | downs | 12,12 | 54 | confusion | Leg 11: walked by land to where the world map put my pin on Thrumming Downs in the Galewold, but the next /leg said leg 11 was not completed. (clock 12:11) ld: pois 8 · links 2 · visibility 2 · circulation 24; a "3 ways" fork west; no POI beside the hero, no link mark. |
+
+The retry of the Hushlands → Deepgrove border (fresh load; its minute starts at 0):
+
+| persona | map | tile (x,z) | minute | kind | note |
+|---|---|---|---|---|---|
+| rusher | hushlane | 7,30 | 0.3 | delight | Knowing the crossroads now, the ford stepping stones were one hold west of it. (clock 12:24) ld: pois 9 · links 3 · visibility 3 · circulation 31; stepping stones in view with sign 2,27 (major) and dead ends 2, 3 and 5. |
+
+Also reported without a row: no boat shows a prompt until the hero faces it, and whoever sails it is not marked;
+Lou's "left" and "right" did not match the screen; a second Escape after a dialogue opens the menu.
+
+### First run
+
+**Route:** meadow → square → Hushwillow Lane (looked west for the way on) → meadow → Fernhollow → Rootholm (looked
+north and north-west) → meadow → Rootholm, then across to Gullhaven and back on foot:
 
 | crossing | places | minutes played | time |
 |---|---|---|---|
-| anticlockwise | Rootholm → stepping stones → Hushwillow Lane → Lanternmere → Bellflats → Gullhaven | 12.0 to 19.4 | 7.4 min (about 2 of them leaving Rootholm) |
-| clockwise (back) | Gullhaven → Bellflats → Lanternmere → Hushwillow Lane → stepping stones → Rootholm | 21.2 to 25.1 | 3.9 min |
+| anticlockwise | Rootholm → stepping stones → Hushwillow Lane → Lanternmere → Bellflats → Gullhaven | 12.0 to 19.4 | 7.4 min |
+| back | Gullhaven → Bellflats → Lanternmere → Hushwillow Lane → stepping stones → Rootholm | 21.2 to 25.1 | 3.9 min |
 
 The Stonebacks, Emberlands and Galewold read "Uncharted" on the world map and it found no way into them. It did
 not try the meadow's north road. (Worker's check, not the persona's: `web/world/atlas.json` puts no condition on
-the meadow → quarry → Cinderwick → downs road, so "Uncharted" there means unvisited, not closed. The Stonebacks are reached from the quarry through the Undermine,
-which needs the kiln lantern the save holds.)
+the meadow → quarry → Cinderwick → downs road, so "Uncharted" there means unvisited, not closed.)
 
-**Time played:** 25.3 minutes, about 160 actions, in two runs: it stopped at its first budget with neither
+**Time played:** 25.2 minutes, about 160 actions, in two runs: it stopped at its first budget with neither
 crossing done, and was resumed with a higher one and no other instruction.
 
 | persona | map | tile (x,z) | minute | kind | note |
@@ -125,7 +190,7 @@ what you notice, what you can't read, and what you'd stop for."
 Anvilstead. The worker warped it to each town's spawn and set 22:00 (`el.sixfoldWarp`, `el.sixfoldClock`); the
 persona walked from there. It sampled the part of each town near its arrival, not the whole of it.
 
-**Time played:** 7.2 minutes, about 62 actions; it finished its six towns inside its 70-action budget.
+**Time played:** 7.2 minutes, about 62 actions.
 
 | persona | map | tile (x,z) | minute | kind | note |
 |---|---|---|---|---|---|
@@ -177,9 +242,7 @@ persona walked from there. It sampled the part of each town near its arrival, no
 | observer | anvilstead | 18,27 | 7 | delight | Dov, in a teal cap: "No fancy cards. No Rares. Just you, me and the basics, bare-knuckle." A line I would stop for. (clock 22:38) ld: pois 11 · links 4 · visibility 5 · circulation 17; no POI label; Dov adjacent with the Talk prompt, roof dithered. |
 | observer | anvilstead | 18,27 | 7.2 | confusion | The map panel names this spot Anvilstead plaza, but on the map I see no pin for me here, and no town name ever appeared on screen as I arrived. (clock 22:39) ld: pois 11 · links 4 · visibility 5 · circulation 17; no POI label; Dov adjacent with the Talk prompt, roof dithered. |
 
-Worker's notes. The Gullhaven row at 2,9 about Greer's duel panel is Greer's Stormwatch challenge (stormwatch 32,20),
-still open after the warp; the tile and overlay line are where the persona noticed it, not where it happened. On two
-others: the "speckled" lamp head and roof are the see-through dither that keeps the hero
+Worker's notes on two of these: the "speckled" lamp head and roof are the see-through dither that keeps the hero
 visible behind things, and the white pillar is a waymark. The persona read both as unexplained, which is the finding.
 
 ## Seams crossed
@@ -187,15 +250,18 @@ visible behind things, and the white pillar is a waymark. The persona read both 
 - **Settings → Import** of `v1.14.0-world.txt` on the release build, once per persona, then Continue.
 - **`el.sixfoldStats()`** (`area`, `at`, `minute`) for every row's map, tile and hour; the persona only said what
   kind of moment it was.
-- **`el.sixfoldWarp` / `el.sixfoldClock`**: the observer's starts, and every revisit in the debug build.
+- **`el.sixfoldWarp` / `el.sixfoldClock`**: the observer's starts, the second rusher's twelve border starts, and every
+  revisit in the debug build.
 - **`el.sixfoldDebug(["visibility", "pois", "circulation", "links"])`** at every logged tile. The captures are not
-  in the tree or attached to the PR. One (overworld 25,27) has Tobin's challenge over it, as the persona met it.
+  in the tree. One (overworld 25,27) has Tobin's challenge over it, as the persona met it.
 
 Spots that more than one persona hit, for #361, with the lens (Schell) each one falls under:
 
+- **The Gullhaven boats** (rusher twice, returning at Lanternmere): no way to sail is plain, and one is sealed off
+  (#472). Lens of the Puzzle.
 - **Benches seat the hero on a walk-in** (square 29,19: rusher, returning; Gullhaven 20,9: observer). Lens of Control.
 - **The map's boot and ship marks have no key** (returning, observer). Lens of the Puzzle: the goal is not plain.
-- **Nothing shows where the field items open a way** (rusher, returning), and the rusher found the ford from Hushwillow Lane
-  hidden by willows (the stepping stones, hushlane 7,30). Lens of Visible Progress.
+- **Nothing shows where the field items open a way** (rusher, returning), and the ford from Hushwillow Lane is hidden
+  (hushlane 7,30). Lens of Visible Progress.
 - **Scenery that looks passable blocks** (woodland mushrooms, Stormwatch bush, Anvilstead flower beds, the Rootholm
   lamp post and arch). Lens of Transparency.
