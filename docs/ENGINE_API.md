@@ -727,7 +727,7 @@ t.purse() -> u32                          // purse, else 15 + 15 × prizes; × 1
 t.beaten(&progress) -> bool               // flag beat_<id>; never a seal
 duelists::record(t, won, &mut progress) -> u32   // the first win pays the purse, once
 pub enum Kit { One(&'static Recipe), Mix(&'static Recipe, &'static Recipe) }   // Mix: the first half of each
-kit.deck(signature) -> Vec<CardId>        // pads with basic energy by the Hexons' colours; panics past 4 copies
+kit.deck(signature) -> Vec<CardId>        // pads with basic energy by the Hexons' colours; panics past `max_copies()`
 pub static KITS: [&Recipe; 20];           // 7 colours × Sprout / Bud / Bloom (Colorless has no Bloom)
 pub static SPROUTS: [&Recipe; 7];
 ```
@@ -748,7 +748,7 @@ shop::buy_single(&mut p, &mut profile, day, slot) -> Result<CardId, _>   // ⬡ 
 shop::sell_price(id) -> Option<u32>             // ⬡ 3 / 10 / 40
 shop::spare(&profile, id) -> usize              // sellable: never the last copy, nor those a saved deck uses
 shop::sell(&mut p, &mut profile, id) -> Result<u32, _>
-shop::sell_extras(&mut p, &mut profile) -> u32  // every copy beyond 4
+shop::sell_extras(&mut p, &mut profile) -> u32  // every copy beyond its max_copies()
 shop::craft_price(id, &profile) -> Option<u32>  // owned ⬡ 40 / 120 / 400; never owned ⬡ 80 / 240, a Rare not at all
 shop::craft(&mut p, &mut profile, id)
 shop::craft_with_voucher(&mut p, &mut profile, id)  // spends the item `press_voucher`; any non-promo card

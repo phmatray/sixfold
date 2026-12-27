@@ -180,7 +180,7 @@ All in `meta/src/shop.rs` as constants, with a test that the table below matches
 | Fast travel | waymarks | free | QoL, never a sink |
 
 Selling (Perrin): **⬡ 3 / 10 / 40** per Common / Uncommon / Rare. You can never sell your last copy, so a
-card once owned stays craftable. "Sell extras" sells every copy beyond 4 in one press. Promos and energy
+card once owned stays craftable. "Sell extras" sells every copy a deck can't use (beyond `CardDef::max_copies`) in one press. Promos and energy
 can't be sold.
 
 ### 3.3 Earnings (sources)

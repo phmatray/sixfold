@@ -35,10 +35,11 @@ pub fn deck_problem(d: &DeckList, owned: &Collection) -> Option<String> {
             tr("needs a Basic Hexon", "il faut un Hexon de Base").into()
         }
         DeckListError::Illegal(DeckError::TooManyCopies(name)) => {
+            let max = card_id(name).map_or(0, |id| card(id).max_copies());
             let name = card_id(name).map_or(name, |id| card(id).label());
             tr(
-                format!("more than 4 {name}"),
-                format!("plus de 4 exemplaires {}", de(name)),
+                format!("more than {max} {name}"),
+                format!("plus de {max} exemplaires {}", de(name)),
             )
         }
         DeckListError::Illegal(DeckError::OnePerDeck(name)) => {
@@ -73,13 +74,16 @@ fn add_reason(e: AddError, id: CardId, d: &DeckList, owned: &Collection) -> Stri
             format!("One per deck: the deck already has {name}."),
             format!("Un seul par deck\u{a0}: le deck a déjà {name}."),
         ),
-        AddError::TooManyCopies => tr(
-            format!("4-copy limit: the deck already has 4 {name}."),
-            format!(
-                "Limite atteinte : le deck a déjà 4 exemplaires {}.",
-                de(name)
-            ),
-        ),
+        AddError::TooManyCopies => {
+            let max = card(id).max_copies();
+            tr(
+                format!("{max}-copy limit: the deck already has {max} {name}."),
+                format!(
+                    "Limite atteinte : le deck a déjà {max} exemplaires {}.",
+                    de(name)
+                ),
+            )
+        }
         AddError::NotOwned if owned.count(id) == 0 => tr(
             format!("You don't own {name} yet."),
             format!("Vous ne possédez pas encore {name}."),

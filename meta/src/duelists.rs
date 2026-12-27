@@ -46,8 +46,8 @@ pub enum Kit {
 impl Kit {
     /// The 60 cards: the kit's list (and the signature), padded with basic
     /// energy of the creatures' colours by their share of the creatures (Fire
-    /// and Water half each for a colorless deck). Panics past 4 copies of a
-    /// card or 60 cards: the table is wrong.
+    /// and Water half each for a colorless deck). Panics past a card's `max_copies()`
+    /// or 60 cards: the table is wrong.
     pub fn deck(&self, signature: Option<(CardId, u8)>) -> Vec<CardId> {
         let half = |r: &Recipe| {
             let l = r.list();

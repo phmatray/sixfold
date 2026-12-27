@@ -197,8 +197,8 @@ pub fn Trader() -> impl IntoView {
                     </button>
                 </div>
                 <p class="rival-meta">{tr(
-                    "Sell extras sells every copy beyond four of a card: a deck never uses more.",
-                    "« Vendre le surplus » vend chaque exemplaire au-delà de quatre\u{a0}: un deck n'en utilise jamais plus.",
+                    "Sell extras sells every copy of a card beyond what a deck can use.",
+                    "« Vendre le surplus » vend chaque exemplaire au-delà de ce qu'un deck peut utiliser.",
                 )}</p>
                 {move || sellable.with(Vec::is_empty).then(|| view! {
                     <p class="empty-note">{tr("Nothing to spare yet: open packs or win duels, then come back.", "Rien à céder pour l'instant\u{a0}: ouvrez des boosters ou gagnez des duels, puis revenez.")}</p>
