@@ -51,6 +51,7 @@ import { PLACEHOLDER, group, prep, CUTAWAY } from "./props.js";
 import { tr, loadMap, loadAsset, assetNames, preload, PERSON, OPTIONAL } from "./map.js";
 import { build, dispose, refresh, animateProps } from "./build.js";
 import { startTile } from "./start.js";
+import { nextDirs } from "./held.js";
 import { mote } from "./fireflies.js";
 import { DIR, BACK, angle, key, FIDGET_AFTER, actor, place, animateActor, route, say } from "./actors.js";
 import { updateNpc, barkOf, BARK_HOLD, facing as facingOf } from "./npc.js";
@@ -557,6 +558,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     const slide = !!world.trials?.iceAt(hero.x, hero.z);
     const run = canRun && (shift || hud.running) && !cut.playing && slow === 1 && !slide; // a scene walks
     const dur = (run ? RUN_STEP : STEP) * (stoop ? 0.5 + stoop.in : 1) * slow * (slide ? SLIDE : 1);
+    hero.stepped = hero.face; // two held keys take turns (held.js)
     hero.step = { x, z, t: carry / dur, dur, run, warp: door, stoop, slide, hop: world.drop(hero.x, hero.z, x, z) }; // a drop: a hop down (actors.js)
     return true;
   }
@@ -817,15 +819,18 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     if (h.sit && (held.some((k) => dirOf(k) !== seats.toward(h)) || w.path.length || cut.playing)) (w.path = []), seats.stand(h);
     seats.update(h, dt, reduced);
     if (!h.step && !warping && !paused && !w.engage && !h.sit) {
-      const k = cut.playing ? null : held[held.length - 1]; // a cutscene walks the hero itself
+      // Two crossing directions step in turn (held.js); a cutscene walks the hero itself.
+      const [f, other] = cut.playing ? [] : nextDirs(held.map(dirOf), h.stepped);
       if (slide) (w.path = []), tryStep(slide, carry, true); // on ice, on the way it was going, whatever is pressed
-      else if (k) {
-        const f = dirOf(k);
+      else if (f) {
         if (f !== h.face) {
           h.face = f;
           h.turnedAt = w.now;
-          if (chained) tryStep(f, carry); // already walking: turn and keep going
-        } else if ((chained || w.now - h.turnedAt >= TURN_HOLD) && !tryStep(f, carry) && facing()?.kind === "seat") act(); // walked into a seat the prompt offers: sit (the held moves are let go, as E does)
+          if (chained && !tryStep(f, carry) && other) tryStep(other, carry); // already walking: turn and keep going
+        } else if ((chained || w.now - h.turnedAt >= TURN_HOLD) && !tryStep(f, carry)) {
+          // One way shut: on along the other.
+          if (!(other && tryStep(other, carry)) && facing()?.kind === "seat") act(); // walked into a seat the prompt offers: sit (the held moves are let go, as E does)
+        }
       } else if (w.path.length) {
         const npc = w.path.npc, near = npc && Object.keys(DIR).find((d) => h.x + DIR[d][0] === npc.x && h.z + DIR[d][1] === npc.z);
         if (near) {

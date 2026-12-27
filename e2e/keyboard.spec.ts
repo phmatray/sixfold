@@ -180,6 +180,32 @@ test("Enter closes a waymark's talk without opening the world map, which has its
   await expect(atlas).toBeVisible();
 });
 
+// #337: two crossing keys walk diagonally, a step each way in turn.
+test("two held direction keys step diagonally", async ({ page }) => {
+  page.on("dialog", (d) => d.accept());
+  await title(page);
+  await menuItem(page, "Learn to play").click();
+  await page.getByRole("button", { name: "Skip the lesson" }).click();
+  await expect(menuItem(page, "Continue")).toBeVisible();
+  await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "") + ",f:intro"]; secs.world_at = ["overworld,20,14,e"];`);
+  await page.reload();
+  await menuItem(page, "Continue").click();
+  await loaded(page);
+  const hero = page.locator("[data-hero]");
+  await expect(hero).toHaveAttribute("data-hero", "20,14,e", { timeout: 30_000 });
+  await page.keyboard.down("ArrowRight");
+  await page.keyboard.down("ArrowDown");
+  // Off both the starting column and the starting row.
+  await expect
+    .poll(async () => {
+      const [x, z] = (await hero.getAttribute("data-hero"))!.split(",").map(Number);
+      return x >= 22 && z >= 16;
+    }, { timeout: 30_000 })
+    .toBe(true);
+  await page.keyboard.up("ArrowDown");
+  await page.keyboard.up("ArrowRight");
+});
+
 test.describe("with motion", () => {
   test.use({ reducedMotion: "no-preference" });
 
