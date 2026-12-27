@@ -15,7 +15,7 @@ export const CHROME = `${CHROME_SELECTORS.join(",")}{display:none!important}`;
 
 // The HUD hidden as e2e/life-clips.mjs hides it (talk boxes are UI and stay). The cursor rule is repeated here
 // because the reload in intoWorld drops the one record.mjs added.
-export const HIDE =".world-top,.world-prompt,.world-controls,.world-legend,.world-pad,.world-run,.scene-caption,.coach-hint,.debug-panel{visibility:hidden!important}";
+export const HIDE = ".world-top,.world-prompt,.world-controls,.world-legend,.world-pad,.world-run,.scene-caption,.coach-hint,.debug-panel{visibility:hidden!important}";
 
 // Copied from e2e/helpers.ts's `editSave` (types dropped): rewrites slot 1 as the game stores it,
 // `sixfold-save;1;<fnv1a>` over the section lines (engine `save.rs`). `edit` changes the sections in place.

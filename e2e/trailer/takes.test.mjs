@@ -4,9 +4,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CHROME, CHROME_SELECTORS, TAKES } from "./takes.mjs";
 
-test("the recording hides every Skip button, the Saved note and every toast", () => {
-  for (const sel of [".world-skip", ".talk-skip", ".reveal-skip", ".autosave", ".ach-toast-region", ".update-toast"]) {
-    assert.ok(CHROME_SELECTORS.includes(sel), `CHROME_SELECTORS lacks ${sel}`);
+// Each hidden class must exist in the game's source, so a renamed class fails here rather than hiding nothing.
+test("the recording hides every Skip button, the Saved note and every toast, by a class the game draws", () => {
+  const src = ["../../web/src/world.rs", "../../web/src/world/sheets.rs", "../../web/src/packs.rs", "../../web/src/saves.rs", "../../web/src/achievements.rs", "../../web/index.html"]
+    .map((p) => readFileSync(new URL(p, import.meta.url), "utf8")).join("\n");
+  for (const sel of CHROME_SELECTORS) {
+    assert.ok(src.includes(sel.slice(1)), `no game source draws ${sel}`);
   }
   assert.ok(CHROME.endsWith("{display:none!important}"));
 });
