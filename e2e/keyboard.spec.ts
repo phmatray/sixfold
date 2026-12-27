@@ -1,4 +1,4 @@
-import { expect, test, menuItem, title, moveTo } from "./helpers";
+import { expect, test, editSave, loaded, menuItem, title, moveTo } from "./helpers";
 
 test("keyboard only: title, duel setup, a duel started, then left @webkit", async ({ page }) => {
   await page.goto("/");
@@ -150,6 +150,73 @@ test("keyboard only: the world, a cutscene and the in-game menu @webkit", async 
   }).toPass({ timeout: 20_000 });
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
+});
+
+// #337: the waymark's "Close" (and Enter on it) only closes; the map has its own button.
+test("Enter closes a waymark's talk without opening the world map, which has its own button", async ({ page }) => {
+  page.on("dialog", (d) => d.accept());
+  await title(page);
+  await menuItem(page, "Learn to play").click();
+  await page.getByRole("button", { name: "Skip the lesson" }).click();
+  await expect(menuItem(page, "Continue")).toBeVisible();
+  await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "") + ",f:intro,f:way_meadow"]; secs.world_at = ["overworld,30,15,n"];`);
+  await page.reload();
+  await menuItem(page, "Continue").click();
+  await loaded(page);
+  const talk = page.locator(".talk-box");
+  const atlas = page.getByRole("dialog", { name: "World map" });
+  const use = async () => {
+    await page.keyboard.press("e");
+    await expect(talk).toBeVisible({ timeout: 60_000 });
+  };
+  await use();
+  while (await talk.isVisible()) {
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(300);
+  }
+  await expect(atlas).toBeHidden();
+  await use();
+  // Its own button, reached and pressed from the keyboard.
+  while (!(await page.getByRole("button", { name: "World map", exact: true }).isVisible())) await page.keyboard.press("Enter");
+  await moveTo(page, page.getByRole("button", { name: "World map", exact: true }));
+  await page.keyboard.press("Enter");
+  await expect(atlas).toBeVisible();
+});
+
+// #337: two crossing keys walk diagonally, a step each way in turn.
+test("two held direction keys step diagonally", async ({ page }) => {
+  page.on("dialog", (d) => d.accept());
+  await title(page);
+  await menuItem(page, "Learn to play").click();
+  await page.getByRole("button", { name: "Skip the lesson" }).click();
+  await expect(menuItem(page, "Continue")).toBeVisible();
+  await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "") + ",f:intro"]; secs.world_at = ["overworld,20,14,e"];`);
+  await page.reload();
+  await menuItem(page, "Continue").click();
+  await loaded(page);
+  const hero = page.locator("[data-hero]");
+  await expect(hero).toHaveAttribute("data-hero", "20,14,e", { timeout: 30_000 });
+  await page.keyboard.down("ArrowRight");
+  await page.keyboard.down("ArrowDown");
+  // Off both the starting column and the starting row. A generous wait: a frame advances the
+  // world by 50 ms at most, so on a CI runner drawing under 1 frame/s a step takes 8 s.
+  await expect
+    .poll(async () => {
+      const [x, z] = (await hero.getAttribute("data-hero"))!.split(",").map(Number);
+      return x >= 22 && z >= 16;
+    }, { timeout: 90_000 })
+    .toBe(true);
+  await page.keyboard.up("ArrowDown");
+  await page.keyboard.up("ArrowRight");
+
+  // One way shut (the sign north of 21,13): the other key still walks.
+  await page.evaluate(() => (document.querySelector(".world-host") as any).sixfoldWarp("overworld", 21, 13, "e"));
+  await expect(hero).toHaveAttribute("data-hero", "21,13,e", { timeout: 30_000 });
+  await page.keyboard.down("ArrowRight");
+  await page.keyboard.down("ArrowUp");
+  await expect.poll(async () => Number((await hero.getAttribute("data-hero"))!.split(",")[0]), { timeout: 60_000 }).toBeGreaterThan(21);
+  await page.keyboard.up("ArrowUp");
+  await page.keyboard.up("ArrowRight");
 });
 
 test.describe("with motion", () => {

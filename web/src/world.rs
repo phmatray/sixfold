@@ -468,6 +468,9 @@ fn rested_line(p: Phase) -> &'static str {
     }
 }
 
+/// How long the walk hint stays up for a player who hasn't taken a step.
+const HINT_MS: u64 = 8_000;
+
 /// The prompt's label for what the hero faces.
 fn prompt_label(kind: &str, text: &str) -> String {
     match kind {
@@ -1186,6 +1189,8 @@ pub fn WorldScreen() -> impl IntoView {
         apply_effects(
             t.effects
                 .into_iter()
+                // Closing only closes: the map opens from the talk box's own button.
+                .filter(|e| e != "show:map")
                 .chain([format!("flag:talked_{}", t.id)])
                 .collect(),
         );
@@ -1205,6 +1210,13 @@ pub fn WorldScreen() -> impl IntoView {
         } else {
             finish(t);
         }
+    };
+    let travel_from = move || {
+        let Some(Sheet::Talk(t)) = sheet.get_untracked() else {
+            return;
+        };
+        finish(t);
+        sheet.set(Some(Sheet::Atlas));
     };
     // Escape: skip the typing, then end the talk; other sheets just close.
     let on_cancel = move |e: web_sys::Event| {
@@ -1364,8 +1376,8 @@ pub fn WorldScreen() -> impl IntoView {
         }
     });
     on_cleanup(move || pad_menu.remove());
-    // The controls hint shows until the first steps, then fades for good
-    // (it stays in the menu's Options).
+    // The controls hint shows until the first steps, or a while on screen, then
+    // fades for good (it stays in the menu's Options).
     let hint = RwSignal::new(!store::hint_seen());
     let fading = StoredValue::new(false);
     let fade_hint = move || {
@@ -1380,6 +1392,25 @@ pub fn WorldScreen() -> impl IntoView {
             );
         }
     };
+    // Unused, it is still shown only once: counted while the world is up, outside a scene.
+    Effect::new(move |prev: Option<Option<TimeoutHandle>>| {
+        // A scene (or a reload of the world) starts the count again.
+        if let Some(t) = prev.flatten() {
+            t.clear();
+        }
+        if !loading.get() && !playing.get() && hint.get_untracked() {
+            return set_timeout_with_handle(
+                move || {
+                    if hint.try_get_untracked() == Some(true) && !playing.get_untracked() {
+                        fade_hint();
+                    }
+                },
+                std::time::Duration::from_millis(HINT_MS),
+            )
+            .ok();
+        }
+        None
+    });
     // The walk keys (fixed: arrows, WASD and AZERTY's ZQSD; a pad's stick
     // sends arrows too) or a tap on the ground (the stage's pointerdown).
     let hint_keys = window_event_listener(leptos::ev::keydown, move |e| {
@@ -1517,7 +1548,8 @@ pub fn WorldScreen() -> impl IntoView {
                 {move || sheet.get().map(|s| match s {
                     Sheet::Talk(t) => view! {
                         <sheets::TalkBox t=t typed=typed advance=Callback::new(move |()| advance())
-                            skip=Callback::new(move |()| player_skip()) />
+                            skip=Callback::new(move |()| player_skip())
+                            travel=Callback::new(move |()| travel_from()) />
                     }.into_any(),
                     Sheet::Item(id) => view! {
                         <sheets::ItemGot id=id preview=preview close=close_sheet />

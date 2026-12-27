@@ -12,6 +12,7 @@
 // under reduced motion), wait, sfx, music, emote, warp and stone (the map's seal stone wakes until the scene
 // ends; `seal` lights a keeper's face of it for good). A walk that can't go on (someone stands in the way) arrives anyway after a while.
 import { DIR, angle, emote } from "./actors.js";
+import { pickEnterScript } from "./enter.js";
 
 const EMOTE_HOLD = 600; // ms an emote holds the scene, so it reads
 const CAM_MAX = 2.5; // s: a pan longer than this is cut short
@@ -58,11 +59,8 @@ export function scenes(env) {
     return true;
   }
   const on = (s, x, z) => s.at?.some(([ax, az]) => ax === x && az === z);
-  // The map's first `enter` script that holds (with `at`: only arriving there).
-  const due = (w) => {
-    const h = env.hero();
-    return playing ? null : (w.map.scripts ?? []).find((s) => s.on === "enter" && (!s.at || on(s, h.x, h.z)) && env.holds(s.if));
-  };
+  // The `enter` script the map owes on arrival (enter.js).
+  const due = (w) => (playing ? null : pickEnterScript(w.map, env.hero(), env.holds));
   // A map is up (the hero placed, no fade): that script starts.
   const entered = (w) => {
     const s = due(w);

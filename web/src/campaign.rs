@@ -613,7 +613,7 @@ fn win_view(w: Win) -> impl IntoView {
     }
 }
 
-/// Whether a Confirm press may accept the duel: 500 ms after the card opened,
+/// Whether a Confirm press may accept the duel: 500 ms after the card opened or the last press it swallowed,
 /// and not an auto-repeat (the key that ended the lines, still held).
 fn confirm_ready(now: f64, shown_at: f64, repeat: bool) -> bool {
     !repeat && now - shown_at >= 500.0
@@ -655,9 +655,18 @@ pub fn Challenge(
     let (name, title, prize_n, level) = (o.name, o.title, o.prizes, o.difficulty);
     let theirs = StoredValue::new(o.deck.clone());
     // The presses that ended the duelist's lines must not also accept the duel.
-    let shown_at = js_sys::Date::now();
+    // Each swallowed press starts the wait again, so mashing never gets through.
+    let since = StoredValue::new(js_sys::Date::now());
+    let ready = move |repeat| {
+        let now = js_sys::Date::now();
+        let ok = confirm_ready(now, since.get_value(), repeat);
+        if !ok {
+            since.set_value(now);
+        }
+        ok
+    };
     let start = move || {
-        if !confirm_ready(js_sys::Date::now(), shown_at, false) {
+        if !ready(false) {
             return;
         }
         let Some(mine) = opts.with_value(|o| o.get(choice.get_untracked()).cloned()) else {
@@ -713,7 +722,7 @@ pub fn Challenge(
                 let on_go = event_target::<leptos::web_sys::Element>(&e)
                     .class_list()
                     .contains("ch-go");
-                if on_go && !confirm_ready(js_sys::Date::now(), shown_at, e.repeat()) {
+                if on_go && !ready(e.repeat()) {
                     e.prevent_default();
                     space_held.set_value(e.key() == " ");
                 }
