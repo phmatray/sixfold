@@ -3198,5 +3198,23 @@
         "n": 2
       }
     ]
-  }
+  },
+  "scripts": [
+    {
+      "id": "reveal_anvilstead",
+      "if": "!flag:reveal_anvilstead",
+      "on": "enter",
+      "caption": "Anvilstead",
+      "caption_fr": "Bourg-l'Enclume",
+      "steps": [
+        {
+          "do": [
+            "shot:reveal_anvilstead",
+            "cam:hero",
+            "flag:reveal_anvilstead"
+          ]
+        }
+      ]
+    }
+  ]
 }
