@@ -1860,11 +1860,11 @@
           "if": "item:ferry_pass",
           "lines": [
             "Pass! Pass. Pass. Stamped twice, Ines style. Lovely, lovely, lovely.",
-            "Big ferry on the right for Stormwatch, lilac launch on the left for Lanternmere. Right for the cliffs, left for the lake."
+            "Big ferry to the west for Stormwatch, lilac launch to the east for Lanternmere. West for the cliffs, east for the lake."
           ],
           "lines_fr": [
             "Laissez-passer ! Laissez-passer. Laissez-passer. Tamponné deux fois, façon Ines. Parfait, parfait, parfait.",
-            "Le gros bac à droite pour Guette-Orage, la vedette lilas à gauche pour Lac-aux-Lanternes. À droite les falaises, à gauche le lac."
+            "Le gros bac à l'ouest pour Guette-Orage, la vedette lilas à l'est pour Lac-aux-Lanternes. À l'ouest les falaises, à l'est le lac."
           ]
         },
         {
