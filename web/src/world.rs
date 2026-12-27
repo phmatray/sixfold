@@ -1393,17 +1393,23 @@ pub fn WorldScreen() -> impl IntoView {
         }
     };
     // Unused, it is still shown only once: counted while the world is up, outside a scene.
-    Effect::new(move |_| {
+    Effect::new(move |prev: Option<Option<TimeoutHandle>>| {
+        // A scene (or a reload of the world) starts the count again.
+        if let Some(t) = prev.flatten() {
+            t.clear();
+        }
         if !loading.get() && !playing.get() && hint.get_untracked() {
-            set_timeout(
+            return set_timeout_with_handle(
                 move || {
                     if hint.try_get_untracked() == Some(true) && !playing.get_untracked() {
                         fade_hint();
                     }
                 },
                 std::time::Duration::from_millis(HINT_MS),
-            );
+            )
+            .ok();
         }
+        None
     });
     // The walk keys (fixed: arrows, WASD and AZERTY's ZQSD; a pad's stick
     // sends arrows too) or a tap on the ground (the stage's pointerdown).

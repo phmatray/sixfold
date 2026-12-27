@@ -828,8 +828,11 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
           h.turnedAt = w.now;
           if (chained && !tryStep(f, carry) && other) tryStep(other, carry); // already walking: turn and keep going
         } else if ((chained || w.now - h.turnedAt >= TURN_HOLD) && !tryStep(f, carry)) {
-          // One way shut: on along the other.
-          if (!(other && tryStep(other, carry)) && facing()?.kind === "seat") act(); // walked into a seat the prompt offers: sit (the held moves are let go, as E does)
+          // One way shut: on along the other. Both shut: keep facing the first.
+          if (!(other && tryStep(other, carry))) {
+            h.face = f;
+            if (facing()?.kind === "seat") act(); // walked into a seat the prompt offers: sit (the held moves are let go, as E does)
+          }
         }
       } else if (w.path.length) {
         const npc = w.path.npc, near = npc && Object.keys(DIR).find((d) => h.x + DIR[d][0] === npc.x && h.z + DIR[d][1] === npc.z);

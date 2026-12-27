@@ -176,7 +176,10 @@ test("Enter closes a waymark's talk without opening the world map, which has its
   }
   await expect(atlas).toBeHidden();
   await use();
-  await page.getByRole("button", { name: "World map", exact: true }).click();
+  // Its own button, reached and pressed from the keyboard.
+  while (!(await page.getByRole("button", { name: "World map", exact: true }).isVisible())) await page.keyboard.press("Enter");
+  await moveTo(page, page.getByRole("button", { name: "World map", exact: true }));
+  await page.keyboard.press("Enter");
   await expect(atlas).toBeVisible();
 });
 
@@ -203,6 +206,15 @@ test("two held direction keys step diagonally", async ({ page }) => {
     }, { timeout: 30_000 })
     .toBe(true);
   await page.keyboard.up("ArrowDown");
+  await page.keyboard.up("ArrowRight");
+
+  // One way shut (the sign north of 21,13): the other key still walks.
+  await page.evaluate(() => (document.querySelector(".world-host") as any).sixfoldWarp("overworld", 21, 13, "e"));
+  await expect(hero).toHaveAttribute("data-hero", "21,13,e", { timeout: 30_000 });
+  await page.keyboard.down("ArrowRight");
+  await page.keyboard.down("ArrowUp");
+  await expect.poll(async () => Number((await hero.getAttribute("data-hero"))!.split(",")[0]), { timeout: 30_000 }).toBeGreaterThan(21);
+  await page.keyboard.up("ArrowUp");
   await page.keyboard.up("ArrowRight");
 });
 
