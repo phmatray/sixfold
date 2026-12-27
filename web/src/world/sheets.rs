@@ -20,6 +20,8 @@ pub(super) fn TalkBox(
     advance: Callback<()>,
     /// A cutscene's skip.
     skip: Callback<()>,
+    /// Ends the talk and opens the world map (a waymark's).
+    travel: Callback<()>,
 ) -> impl IntoView {
     let line = t.line().to_string();
     let len = line.chars().count();
@@ -29,6 +31,7 @@ pub(super) fn TalkBox(
     // The placeholder's monogram while the bust bakes.
     let initial: String = t.name.chars().take(1).collect();
     let script = t.script;
+    let atlas = !more && t.effects.iter().any(|e| e == "show:map");
     view! {
         // Described by the live line, so the first line is read on focus (later ones as they come).
         <button class="talk-box" class:has-face=t.face.is_some() aria-describedby="talk-live" on:click=move |_| advance.run(())>
@@ -61,6 +64,12 @@ pub(super) fn TalkBox(
                 }}
             </svg>
         </button>
+        // A waymark's map is its own button: the talk's press (and Escape) only closes it.
+        {atlas.then(|| view! {
+            <button type="button" class="btn talk-skip" on:click=move |_| travel.run(())>
+                {tr("World map", "Carte du monde")}
+            </button>
+        })}
         // A cutscene's line: the scene can be skipped from here too (a tap on a phone).
         {script.then(|| view! {
             <button type="button" class="btn ghost talk-skip" aria-keyshortcuts="Escape" on:click=move |_| skip.run(())>

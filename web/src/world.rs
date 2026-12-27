@@ -1186,6 +1186,8 @@ pub fn WorldScreen() -> impl IntoView {
         apply_effects(
             t.effects
                 .into_iter()
+                // Closing only closes: the map opens from the talk box's own button.
+                .filter(|e| e != "show:map")
                 .chain([format!("flag:talked_{}", t.id)])
                 .collect(),
         );
@@ -1205,6 +1207,13 @@ pub fn WorldScreen() -> impl IntoView {
         } else {
             finish(t);
         }
+    };
+    let travel_from = move || {
+        let Some(Sheet::Talk(t)) = sheet.get_untracked() else {
+            return;
+        };
+        finish(t);
+        sheet.set(Some(Sheet::Atlas));
     };
     // Escape: skip the typing, then end the talk; other sheets just close.
     let on_cancel = move |e: web_sys::Event| {
@@ -1517,7 +1526,8 @@ pub fn WorldScreen() -> impl IntoView {
                 {move || sheet.get().map(|s| match s {
                     Sheet::Talk(t) => view! {
                         <sheets::TalkBox t=t typed=typed advance=Callback::new(move |()| advance())
-                            skip=Callback::new(move |()| player_skip()) />
+                            skip=Callback::new(move |()| player_skip())
+                            travel=Callback::new(move |()| travel_from()) />
                     }.into_any(),
                     Sheet::Item(id) => view! {
                         <sheets::ItemGot id=id preview=preview close=close_sheet />
