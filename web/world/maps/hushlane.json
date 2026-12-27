@@ -107,7 +107,7 @@
     },
     {
       "asset": "wall_dry_end",
-      "x": 4,
+      "x": 3,
       "z": 6,
       "rot": 180,
       "y": 1,
@@ -1795,8 +1795,13 @@
       "band": "rootholm"
     }
   ],
-  "vista": [[0, 13, 7, 16]],
+  "vista": [[1, 13, 4, 16]],
   "drops": [
+    {
+      "from": [7, 9],
+      "to": [7, 10],
+      "why": "a front corner of the shrine lawn, open like the edge beside it"
+    },
     {
       "from": [7, 8],
       "to": [8, 8],
