@@ -3206,6 +3206,21 @@ button.tally-row:hover { background: rgba(255, 255, 255, 0.05); }
   transform: rotate(-0.4deg);
 }
 .atlas-chart svg { display: block; width: 100%; height: 100%; }
+/* Full size, wider fonts (Linux) run Quarry, Undermine and Scree Pass together: nudge the outer two apart. */
+@media (min-width: 721px) and (min-height: 501px) {
+  .atlas-label.place[data-map="quarry"] { translate: 14px 0; }
+  .atlas-label.place[data-map="screepass"] { translate: 0 12px; }
+}
+/* A phone, upright or on its side, can't hold the chart's names (#341): it keeps a size they fit, and is panned. */
+@media (max-width: 720px), (max-height: 500px) {
+  .atlas-pan { overflow: auto; max-height: 52svh; overscroll-behavior-x: contain; border-radius: var(--radius-sm); box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.85), 0 2px 0 rgba(0, 0, 0, 0.25); }
+  .atlas-chart { width: 900px; transform: none; }
+  .gate-face { scale: 0.5; transform-origin: 4px 4px; }
+  .atlas-label.region[data-region="stone"] { translate: -80px 0; }
+  .atlas-label.region[data-region="tide"] { translate: -70px 0; }
+  .atlas-label.place[data-map="quarry"] { translate: 0 22px; }
+  .atlas-label.place[data-map="undermine"] { translate: 12px 28px; }
+}
 .atlas .paper { fill: var(--paper); }
 .atlas.night .paper { fill: #e6d7b4; } /* read by lamplight */
 .atlas .swells path { fill: none; stroke: #7f9cae; stroke-width: 0.45; stroke-linecap: round; opacity: 0.7; }

@@ -32,14 +32,19 @@ export function sightLine(w, n, face = n.face) {
   return line;
 }
 
+// A tile walled on two opposite sides: a one-tile corridor (the hedge maze). A
+// duelist never walks into one, so whoever is in it is not challenged on sight.
+export const corridorTile = (w, x, z) => (w.blocked(x - 1, z) && w.blocked(x + 1, z)) || (w.blocked(x, z - 1) && w.blocked(x, z + 1));
+
 // The duelist that sees the hero (the nearest, when two do), or null.
 export function watch(w, hero, holds) {
   if (hero.sit) return null; // nobody challenges someone resting on a seat (seat.js): they look again once it stands
   let best = null, near = Infinity;
   for (const n of w.npcs) {
     if (!n.def.duelist || n.hidden || n.busy || n.step || n.go?.length || quiet.ids.has(n.def.id)) continue;
-    const i = sightLine(w, n).findIndex(([x, z]) => x === hero.x && z === hero.z);
-    if (i >= 0 && i < near && holds(`!beat:${n.def.id}`)) (best = n), (near = i);
+    const line = sightLine(w, n), i = line.findIndex(([x, z]) => x === hero.x && z === hero.z);
+    // Up to the hero's own tile: the ones it would walk, and where the hero stands.
+    if (i >= 0 && i < near && !line.slice(0, i + 1).some(([x, z]) => corridorTile(w, x, z)) && holds(`!beat:${n.def.id}`)) (best = n), (near = i);
   }
   return best;
 }

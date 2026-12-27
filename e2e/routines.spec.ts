@@ -1,4 +1,4 @@
-import { expect, test, menuItem, readSave, title, warpTo as warp, type Page } from "./helpers";
+import { expect, test, editSave, loaded, menuItem, readSave, title, warpTo as warp, type Page } from "./helpers";
 
 /** People's routines (#113), through `sixfoldStats().people`: where each person is and what it does. */
 type Person = { id: string; x: number; z: number; do: string | null; away: boolean; walking: boolean; sitting: boolean };
@@ -60,4 +60,21 @@ test("routines: on arrival everyone is already at the hour's place; when the hou
   const start = await people(page);
   expect(start.map((p) => p.id)).not.toContain("biscuit_night");
   await expect.poll(async () => (await who(page, "biscuit"))?.x !== 16 || (await who(page, "biscuit"))?.z !== 18, { timeout: 150_000 }).toBe(true);
+});
+
+// #337: the hedge maze is one tile wide; a duelist that walked into it shut the way.
+test("a duelist never walks into a one-tile corridor, so the hero in it is not challenged", async ({ page }) => {
+  page.on("dialog", (d) => d.accept());
+  await title(page);
+  await menuItem(page, "Learn to play").click();
+  await page.getByRole("button", { name: "Skip the lesson" }).click();
+  await expect(menuItem(page, "Continue")).toBeVisible();
+  await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "") + ",f:intro,f:vouched,f:reveal_elder_ring"]; secs.world_at = ["elder_ring,17,13,n"];`);
+  await page.reload();
+  await menuItem(page, "Continue").click();
+  await loaded(page);
+  await expect(page.locator("[data-hero]")).toHaveAttribute("data-hero", "17,13,n", { timeout: 30_000 });
+  await page.waitForTimeout(20_000); // the "!", then two steps: game seconds, slow on a software GL
+  expect(await who(page, "t_fenna")).toMatchObject({ x: 17, z: 11, walking: false });
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });

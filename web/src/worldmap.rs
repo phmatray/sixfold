@@ -252,6 +252,23 @@ pub fn WorldMap(
         .collect();
     let pos = StoredValue::new(pos);
     let buttons = NodeRef::<leptos::html::Div>::new();
+    // A narrow screen pans the chart (style.css); it opens on "You are here", else the picked crystal.
+    let pan = NodeRef::<leptos::html::Div>::new();
+    Effect::new(move || {
+        let Some(pan) = pan.get() else { return };
+        request_animation_frame(move || {
+            let at = pan
+                .query_selector(".atlas-you")
+                .ok()
+                .flatten()
+                .or_else(|| pan.query_selector("[autofocus]").ok().flatten())
+                .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok());
+            if let Some(el) = at {
+                pan.set_scroll_left(el.offset_left() - pan.client_width() / 2);
+                pan.set_scroll_top(el.offset_top() - pan.client_height() / 2);
+            }
+        });
+    });
 
     // Why the picked waymark can't be travelled to, if it can't.
     let at = StoredValue::new(map_now.clone());
@@ -356,7 +373,7 @@ pub fn WorldMap(
             let hy = a.regions.iter().find(|h| h.id == "hub").map_or(4.5, |h| h.y);
             let (lx, ly) = (r.x, r.label_y.unwrap_or(r.y + (r.y - hy).signum() * r.r * 0.72));
             view! {
-                <span class="atlas-label region" class:known=known style=format!("{}; --rc: {}", at(lx, ly), r.color)>
+                <span class="atlas-label region" class:known=known data-region=r.id.clone() style=format!("{}; --rc: {}", at(lx, ly), r.color)>
                     {if known { r.name.clone() } else { tr("Uncharted", "Inexploré").to_string() }}
                 </span>
             }
@@ -407,7 +424,7 @@ pub fn WorldMap(
         .map(|m| {
             let post = a.waymarks.iter().any(|w| w.map == m.id);
             let mk = marks.iter().position(|(id, _)| *id == m.id).map(|i| marks.swap_remove(i).1);
-            view! { <span class="atlas-label place" class:post=post style=at(m.x, m.y)><span aria-hidden="true">{m.name.clone()}</span>{mk}</span> }
+            view! { <span class="atlas-label place" class:post=post data-map=m.id.clone() style=at(m.x, m.y)><span aria-hidden="true">{m.name.clone()}</span>{mk}</span> }
         })
         .collect_view();
     let regions = a
@@ -451,8 +468,10 @@ pub fn WorldMap(
                     <line x1=format!("{x1:.1}") y1=format!("{y1:.1}") x2=format!("{x2:.1}") y2=format!("{y2:.1}") />
                     {gated.then(|| view! {
                         <g class="gate-mark" class:open=open transform=format!("translate({:.1} {:.1})", mx - 4.0, my - 4.0)>
-                            <circle cx="4" cy="4" r="4.6" />
-                            <path d=icon(&l.icon) transform="scale(0.667)" />
+                            <g class="gate-face">
+                                <circle cx="4" cy="4" r="4.6" />
+                                <path d=icon(&l.icon) transform="scale(0.667)" />
+                            </g>
                         </g>
                     })}
                 </g>
@@ -521,49 +540,51 @@ pub fn WorldMap(
 
     view! {
         <div class="atlas" class:night=night>
-            <div class="atlas-chart" on:keydown=on_key node_ref=buttons>
-                <svg viewBox="0 0 120 90" aria-hidden="true" focusable="false">
-                    <defs>
-                        <filter id="atlas-rough" x="-10%" y="-10%" width="120%" height="120%">
-                            <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="7" />
-                            <feDisplacementMap in="SourceGraphic" scale="3.2" />
-                        </filter>
-                        <filter id="atlas-grain">
-                            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
-                            <feColorMatrix values="0 0 0 0 0.32  0 0 0 0 0.24  0 0 0 0 0.12  0 0 0 0.16 0" />
-                        </filter>
-                        <pattern id="atlas-hatch" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-                            <line x1="0" y1="0" x2="0" y2="2.4" />
-                        </pattern>
-                        <radialGradient id="atlas-vignette" cx="50%" cy="48%" r="70%">
-                            <stop offset="62%" stop-color="#5a3d1c" stop-opacity="0" />
-                            <stop offset="100%" stop-color="#5a3d1c" stop-opacity="0.34" />
-                        </radialGradient>
-                    </defs>
-                    <rect class="paper" width="120" height="90" />
-                    <rect width="120" height="90" filter="url(#atlas-grain)" />
-                    // The sea between the lands: a few hand-drawn swells.
-                    <g class="swells">
-                        <path d="M8 44 q3 -2 6 0 t6 0" /><path d="M102 46 q3 -2 6 0 t6 0" />
-                        <path d="M44 84 q3 -2 6 0 t6 0" /><path d="M70 9 q3 -2 6 0 t6 0" />
-                        <path d="M16 80 q3 -2 6 0 t6 0" /><path d="M96 82 q3 -2 6 0 t6 0" />
-                    </g>
-                    {regions}
-                    {roads}
-                    {nodes}
-                    // A compass rose in the north-east corner.
-                    <g class="compass" transform="translate(111 11)">
-                        <circle r="5.2" />
-                        <path d="M0 -6.6 L1.3 0 L0 6.6 L-1.3 0Z M-6.6 0 L0 1.1 L6.6 0 L0 -1.1Z" />
-                        <path class="north" d="M0 -6.6 L1.3 0 L-1.3 0Z" />
-                        <text y="-8.2" text-anchor="middle">{tr("N", "N")}</text>
-                    </g>
-                    <rect width="120" height="90" fill="url(#atlas-vignette)" />
-                </svg>
-                // The names are drawing (the waymarks and the foot name places); only the marks under them are read.
-                <div class="atlas-words"><span aria-hidden="true">{region_names}</span>{map_names}</div>
-                <div class="atlas-posts" role="group" aria-label=tr("Waymarks", "Bornes de voyage")>{posts}</div>
-                {you}
+            <div class="atlas-pan" node_ref=pan>
+                <div class="atlas-chart" on:keydown=on_key node_ref=buttons>
+                    <svg viewBox="0 0 120 90" aria-hidden="true" focusable="false">
+                        <defs>
+                            <filter id="atlas-rough" x="-10%" y="-10%" width="120%" height="120%">
+                                <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="7" />
+                                <feDisplacementMap in="SourceGraphic" scale="3.2" />
+                            </filter>
+                            <filter id="atlas-grain">
+                                <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
+                                <feColorMatrix values="0 0 0 0 0.32  0 0 0 0 0.24  0 0 0 0 0.12  0 0 0 0.16 0" />
+                            </filter>
+                            <pattern id="atlas-hatch" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                                <line x1="0" y1="0" x2="0" y2="2.4" />
+                            </pattern>
+                            <radialGradient id="atlas-vignette" cx="50%" cy="48%" r="70%">
+                                <stop offset="62%" stop-color="#5a3d1c" stop-opacity="0" />
+                                <stop offset="100%" stop-color="#5a3d1c" stop-opacity="0.34" />
+                            </radialGradient>
+                        </defs>
+                        <rect class="paper" width="120" height="90" />
+                        <rect width="120" height="90" filter="url(#atlas-grain)" />
+                        // The sea between the lands: a few hand-drawn swells.
+                        <g class="swells">
+                            <path d="M8 44 q3 -2 6 0 t6 0" /><path d="M102 46 q3 -2 6 0 t6 0" />
+                            <path d="M44 84 q3 -2 6 0 t6 0" /><path d="M70 9 q3 -2 6 0 t6 0" />
+                            <path d="M16 80 q3 -2 6 0 t6 0" /><path d="M96 82 q3 -2 6 0 t6 0" />
+                        </g>
+                        {regions}
+                        {roads}
+                        {nodes}
+                        // A compass rose in the north-east corner.
+                        <g class="compass" transform="translate(111 11)">
+                            <circle r="5.2" />
+                            <path d="M0 -6.6 L1.3 0 L0 6.6 L-1.3 0Z M-6.6 0 L0 1.1 L6.6 0 L0 -1.1Z" />
+                            <path class="north" d="M0 -6.6 L1.3 0 L-1.3 0Z" />
+                            <text y="-8.2" text-anchor="middle">{tr("N", "N")}</text>
+                        </g>
+                        <rect width="120" height="90" fill="url(#atlas-vignette)" />
+                    </svg>
+                    // The names are drawing (the waymarks and the foot name places); only the marks under them are read.
+                    <div class="atlas-words"><span aria-hidden="true">{region_names}</span>{map_names}</div>
+                    <div class="atlas-posts" role="group" aria-label=tr("Waymarks", "Bornes de voyage")>{posts}</div>
+                    {you}
+                </div>
             </div>
             {legend}
             <div class="atlas-foot" aria-live="polite">
