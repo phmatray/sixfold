@@ -173,7 +173,7 @@
     {
       "asset": "flowers",
       "x": 22,
-      "z": 12,
+      "z": 14,
       "rot": 0
     },
     {
@@ -202,8 +202,8 @@
     },
     {
       "asset": "lantern",
-      "x": 23,
-      "z": 13,
+      "x": 20,
+      "z": 15,
       "rot": 0
     },
     {
@@ -2924,11 +2924,11 @@
         "sight": 2,
         "challenge": [
           "Hey! You've got a deck. I can tell by the way you walk.",
-          "I've read the rules twice, and my Warrenbucks have waited all morning. Duel me!"
+          "I've read the rules twice, and my Warrenbucks are rested and ready. Duel me!"
         ],
         "challenge_fr": [
           "Hé ! T'as un deck, ça se voit à ta façon de marcher.",
-          "J'ai lu les règles deux fois, et mes Garenbouquin attendent depuis ce matin. Un duel !"
+          "J'ai lu les règles deux fois, et mes Garenbouquin sont reposés et prêts. Un duel !"
         ],
         "win": [
           "Wait. I forgot to attach energy again, didn't I?",
@@ -3051,10 +3051,10 @@
         },
         {
           "lines": [
-            "One day I'll beat whoever sits at that duel table. One day."
+            "One day I'll beat that Tobin. One day."
           ],
           "lines_fr": [
-            "Un jour, je battrai celui qui s'assoit à cette table de duel. Un jour."
+            "Un jour, je battrai ce Tobin. Un jour."
           ]
         }
       ],
