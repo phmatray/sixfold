@@ -79,9 +79,19 @@ for (const [device, opts] of Object.entries(DEVICES)) {
       await host("sixfoldClock", MINUTE_NOON);
       for (let i = 0; i < keyframesOf(r.shot); i++) {
         const pose = await host("sixfoldShotFrame", r.shot, i);
-        await page.waitForTimeout(400); // two frames at least, on software GL
-        const drawn = await host("sixfoldStats").then((s) => s.camera.pitch);
         const want = pitchOf(pose);
+        // Wait on the state, not on time: the drawn pitch is polled until it is within tolerance of the keyframe and
+        // two reads in a row agree (software GL eases into a held keyframe, and a stale frame can read the same value
+        // twice). Bounded: a keyframe that really is off never converges, so it still prints MISMATCH after the timeout.
+        const pitchNow = () => host("sixfoldStats").then((s) => s.camera.pitch);
+        let drawn = await pitchNow();
+        let prev = NaN;
+        for (let t = 0; t < 60; t++) {
+          if (Math.abs(drawn - want) < TOLERANCE && Math.abs(drawn - prev) < 0.01) break;
+          await page.waitForTimeout(100);
+          prev = drawn;
+          drawn = await pitchNow();
+        }
         if (Math.abs(drawn - want) >= TOLERANCE) {
           failed++;
           console.log("MISMATCH", "reveal_" + r.map, "k" + i, device, `drawn ${drawn.toFixed(1)} want ${want.toFixed(1)}`);
