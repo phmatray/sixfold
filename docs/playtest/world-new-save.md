@@ -35,7 +35,7 @@ Part of #124; the advanced-save personas are #360's, and #361 collects the spots
 | novice | elder_ring | (21,19) | 1071 | confusion | The button under the maze entrance reads Look at crawl out under the hedge, which does not make sense as a sentence. ld: visibility 4 · pois 9 · circulation 9 · links 2. Bramble is marked major; the hedge crawl spot itself carries no label. |
 | novice | elder_ring | (25,15) | 1202 | delight | Inside the maze I can see the seal stone and Bramble over the hedges, which pulls me on. ld: visibility 4 · pois 9 · circulation 9 · links 2. Bramble is marked major across hedges; the seal stone carries no label. |
 | novice | elder_ring | (23,16) | 1225 | delight | I reached the heart of the maze on my second try and Bramble and the seal stone are right in front of me. ld: visibility 4 · pois 9 · circulation 9 · links 2. Bramble is marked major with a sight line; the seal stone has no label. |
-| novice | elder_ring | (23,16) | 1225 | delight | I won the first seal and the game told me clearly what I got, one of six seals. (marked on the seal screen after the duel; map, tile and minute are the last row's) ld: none (no world tile to revisit) |
+| novice | elder_ring | (23,16) | 1225 | delight | I won the first seal and the game told me clearly what I got, one of six seals. (marked on the seal screen after the duel; map, tile, minute and overlay are the last row's) ld: visibility 4 · pois 9 · circulation 9 · links 2. Bramble is marked major with a sight line; the seal stone has no label. |
 | novice | elder_ring | (22,17) | 1245 | confusion | The journal now sends me to Saltreach and lists many names but does not say which way Saltreach is, and the map only shows Uncharted blobs. ld: visibility 4 · pois 9 · circulation 9 · links 2. No exit or Saltreach direction in view; only Bramble is marked major. |
 | novice | elder_ring | (22,17) | 1252 | delight | A latch from inside opens a straight way out of the maze, so I do not have to walk the whole maze back. ld: visibility 4 · pois 9 · circulation 9 · links 2. The latch spot has no label; no exit in view, only Bramble marked. |
 | novice | overworld | (30,15) | 1304 | delight | The waymark took me from the maze straight to Sixfold Meadow from a map click, a big time saver. ld: visibility 8 · pois 14 · circulation 27 · links 6. The pillar is labelled waymark meadow and major; player stands on its use tile. |
@@ -45,7 +45,7 @@ Part of #124; the advanced-save personas are #360's, and #361 collects the spots
 
 **Brief:** walk slowly through every town you can reach, once at dusk and once at night; watch the scenery and the people; note what you notice, what you can't read, and what you'd stop for.
 
-The hour was set with `el.sixfoldClock` (by a command the persona was given for that alone). A new save can reach six towns: `square`, `rootholm`, `lanternmere`, `gullhaven`, `cinderwick`, `stormwatch`. `anvilstead` is behind the grip gloves (from `elder_ring`) and the kiln lantern (through `undermine`), so it is left to the advanced-save observer.
+The hour was set with `el.sixfoldClock` (by a command the persona was given for that alone). A new save can reach six towns: `square`, `rootholm`, `lanternmere`, `gullhaven`, `cinderwick`, `stormwatch`. `anvilstead` needs either the grip gloves (through `elder_ring` and `bastion`) or the kiln lantern (through `undermine` and `screepass`), so it is left to the advanced-save observer.
 
 ### First round
 
@@ -223,4 +223,4 @@ Every walked map-to-map crossing of the three runs (waymark travel noted). "Clea
 | lanternmere > moonwell (lantern path) | observer | no | arches and hedges, no name anywhere |
 | downs > stormwatch | observer (2nd) | yes | name card, then a lamp-lit gap in a stone wall that works as a gate |
 
-Not walked by any new-save persona: `bellflats` (its causeway is shut at dusk and night), `hushlane > rootholm` (the ford needs the wading boots), and every crossing on the Anvilstead side.
+Among the crossings no new-save persona walked: `gullhaven > bellflats` (open on a new save, the second observer did not take that road; the Bellflats' tide gates and the causeway to Lanternmere are day only), `rootholm > downs` (the worker's placement, not a walk), `hushlane > rootholm` (the ford needs the wading boots), and the Anvilstead side.
