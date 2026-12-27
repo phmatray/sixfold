@@ -590,6 +590,7 @@ oneWay();
 levelDesign();
 secretRules();
 transitions();
+landings();
 if (STRICT) fail.push(...rule);
 else warn.unshift(...rule);
 if (warn.length) console.warn(`${warn.length} placement warnings (docs/WORLD_RULES.md; judge each one):\n  ${warn.join("\n  ")}`);
@@ -981,6 +982,19 @@ function exitSign(m, e) {
 function views(m) {
   return m.view === undefined ? [] : Array.isArray(m.view?.[0]) ? m.view : [m.view];
 }
+// #452: every warp's landing is open in its destination, for indoor and outdoor origins alike: no wall or prop on it
+// (enter() throws the hero to the spawn otherwise). Hard, not a placement warning. (A person on it is not checked yet.)
+function landings() {
+  for (const [from, f] of Object.entries(maps))
+    for (const w of f.warps ?? []) {
+      const to = maps[w.to], s = w.spawn ?? to?.spawn;
+      if (!to || !s || !ctx[w.to]) continue;
+      const k = `${s.x},${s.z}`;
+      if (ctx[w.to].solid.has(k))
+        fail.push(`${from}: [landing] the warp at ${w.x},${w.z} lands on ${w.to} ${k}, which is blocked`);
+    }
+}
+
 // One outdoor map's level-design analysis: the blocking findings, and what the report shows.
 function design(name) {
   if (designed[name]) return designed[name];
