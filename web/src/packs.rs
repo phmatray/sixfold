@@ -641,7 +641,7 @@ fn Reveal(
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l7 6-7 6zM13 6l7 6-7 6z" /></svg>
                         {tr("Faster ×3", "Plus vite ×3")}
                     </button>
-                    <button type="button" class="btn ghost" on:click=move |_| skip()>{tr("Skip: show all", "Passer\u{a0}: tout montrer")}</button>
+                    <button type="button" class="btn ghost reveal-skip" on:click=move |_| skip()>{tr("Skip: show all", "Passer\u{a0}: tout montrer")}</button>
                 }.into_any()
             } else {
                 view! {

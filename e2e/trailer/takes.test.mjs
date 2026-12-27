@@ -2,7 +2,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { TAKES } from "./takes.mjs";
+import { CHROME, CHROME_SELECTORS, TAKES } from "./takes.mjs";
+
+// Each hidden class must exist in the game's source, so a renamed class fails here rather than hiding nothing.
+test("the recording hides every Skip button, the Saved note and every toast, by a class the game draws", () => {
+  const src = ["../../web/src/world.rs", "../../web/src/world/sheets.rs", "../../web/src/packs.rs", "../../web/src/saves.rs", "../../web/src/achievements.rs", "../../web/index.html"]
+    .map((p) => readFileSync(new URL(p, import.meta.url), "utf8")).join("\n");
+  for (const sel of CHROME_SELECTORS) {
+    assert.ok(src.includes(sel.slice(1)), `no game source draws ${sel}`);
+  }
+  assert.ok(CHROME.endsWith("{display:none!important}"));
+});
 
 const storyboard = JSON.parse(readFileSync(new URL("./storyboard.json", import.meta.url), "utf8"));
 const trailerTakes = new Set(storyboard.takes.filter((t) => t.by === "trailer").map((t) => t.name));

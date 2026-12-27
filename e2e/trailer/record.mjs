@@ -11,7 +11,7 @@ import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { record } from "../capture.mjs";
-import { TAKES } from "./takes.mjs";
+import { CHROME, CHROME_SELECTORS, TAKES } from "./takes.mjs";
 
 const args = process.argv.slice(2);
 const URL_ = args.find((a) => a.startsWith("http")) ?? "https://phmatray.github.io/sixfold/";
@@ -36,6 +36,12 @@ for (const [name, take] of Object.entries(TAKES)) {
     await page.goto(URL_);
     await page.addStyleTag({ content: "*{cursor:none!important}" });
     await take.setup(page);
+    // The one place every take hides its chrome: from here on the take records, and the chrome must not be drawn.
+    await page.addStyleTag({ content: CHROME });
+    for (const sel of CHROME_SELECTORS) {
+      const shown = await page.locator(sel).evaluateAll((els) => els.filter((e) => e.getClientRects().length).length);
+      if (shown) throw new Error(`${name}: ${sel} is still drawn while recording`);
+    }
     const rec = record(ctx, page, take.seconds, OUT + name + ".mp4", { width: 1920 * SCALE, height: 1080 * SCALE });
     // A play that throws must not leave the recording rejecting unobserved.
     await take.play(page).catch((e) => { rec.catch(() => {}); throw e; });
