@@ -95,7 +95,7 @@ jobs:
     name: Browser tests (Playwright ${{ matrix.shard }}/6)
     needs: web
     runs-on: ubuntu-latest
-    timeout-minutes: 40 # the test step's own 25 below, up to 9 for the WebKit install, setup and the report upload
+    timeout-minutes: 40 # the test step's own 25 below, up to 12 for the WebKit install, 3 for setup, cache and report
     strategy:
       fail-fast: false # one red shard still lets the others report theirs
       matrix:
@@ -120,18 +120,33 @@ jobs:
         run: "! grep -n @playwright/test *.spec.ts"
       # The runner image already has the browser's system libraries (--with-deps spends minutes on apt).
       - run: npx playwright install --only-shell chromium
-      # WebKit needs its own system libraries, which the runner image lacks. The apt step takes
-      # ~30 s but sometimes hangs on the mirror for 25+ min, which ran a shard out of its job time
-      # and cancelled it: bound each attempt and retry instead.
+      # WebKit needs its own system libraries, which the runner image lacks: ~140 MB of .debs from a
+      # mirror that some days serves ~100 kB/s. Keep them across runs, so apt has nothing to download.
+      - name: Read the image's OS version
+        id: os
+        run: . /etc/os-release && echo "version=$VERSION_ID" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/apt-archives/*.deb # not apt's lock and root-only partial/
+          key: webkit-apt-${{ runner.os }}-${{ runner.arch }}-${{ steps.os.outputs.version }}-${{ hashFiles('e2e/package-lock.json') }}
+          restore-keys: webkit-apt-${{ runner.os }}-${{ runner.arch }}-${{ steps.os.outputs.version }}-
+      - name: Point apt at the cached packages
+        run: |
+          mkdir -p ~/apt-archives/partial
+          sudo rm -f /etc/apt/apt.conf.d/docker-clean # would drop the downloads before they're saved
+          printf 'Dir::Cache::Archives "%s";\nAPT::Keep-Downloaded-Packages "true";\n' "$HOME/apt-archives" |
+            sudo tee /etc/apt/apt.conf.d/zz-ci-archives
+      # One attempt: killing a slow but progressing download throws it away. The bound is for a stuck one.
       - name: Install WebKit and its system libraries
         run: |
-          for attempt in 1 2 3; do
-            timeout -k 10 180 npx playwright install --with-deps webkit && exit 0
-            echo "::warning::WebKit install attempt $attempt failed or hung; retrying"
+          if ! timeout -k 10 720 npx playwright install --with-deps webkit; then
+            echo "::warning::WebKit install failed or took over 12 min"
             sudo pkill -9 -f 'apt-get|dpkg' || true
-            sudo dpkg --configure -a || true
-          done
-          exit 1
+            exit 1
+          fi
+          sudo apt-get autoclean # drop superseded versions carried over by restore-keys
+          sudo chown -R "$(id -u):$(id -g)" ~/apt-archives
+          echo "$(find ~/apt-archives -maxdepth 1 -name '*.deb' | wc -l) packages kept for the cache"
       # A green shard takes 5-8 min; a red one's retries need room. Timing out here fails the step
       # (a job timeout would cancel it), so the report below still uploads.
       - run: npx playwright test --shard=${{ matrix.shard }}/6
