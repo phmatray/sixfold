@@ -1,4 +1,4 @@
-import { expect, test, loaded, menuItem, title, warpTo, type Page } from "./helpers";
+import { expect, test, loaded, menuItem, readSave, title, warpTo, type Page } from "./helpers";
 
 // Re-entering a map (#338). High graphics, forced: the blank frame was a NaN emissive that only High's bloom
 // spreads over the whole picture. A small window keeps High quick on CI's software GL.
@@ -60,4 +60,15 @@ test("every arrival draws the world, the 20th re-entry and a rebuilt world inclu
   expect(await colours(page), "back in the undermine").toBeGreaterThan(8);
   await arrive(0);
   await arrive(1);
+});
+
+test("the live region names the area once its arrival scene is over", async ({ page }) => {
+  await start(page);
+  const region = page.locator("p.sr-only[aria-live=polite]:not(#talk-live)");
+  await warpTo(page, "anvilstead", 25, 33, "n");
+  await expect(region).toContainText("Anvilstead");
+  await warpTo(page, "bastion", 22, 30, "n");
+  await expect.poll(async () => (await readSave(page)).progress?.[0] ?? "", { timeout: 60_000 }).toContain("f:reveal_bastion");
+  await expect(region).toContainText("The Bastion");
+  await expect(region).not.toContainText("Anvilstead");
 });

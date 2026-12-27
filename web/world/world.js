@@ -222,7 +222,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
   // (only after a new angle: a rotated phone or sixfoldCam still cut).
   let camAngle = "default", pitchNow = 50, distNow = 12, camEase = false;
   let dist = 12, alive = true, raf = 0, paused = false, warping = false, world = null, hero = null;
-  let canRun = false, shift = false, lastHero = "";
+  let canRun = false, shift = false, lastHero = "", captioned = false;
   const sealsHeld = new Set(); // the seals held (setSeals): their stone faces stay lit
   // The clock (the engine owns the saved minute; Rust hands it over with setClock).
   let minute = 480, lastHour = -1, lastPhase = "", bgAt = 0;
@@ -474,10 +474,16 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
       const text = tr(en, fr);
       showCaption(text, 3400);
       cb("area", text, "");
+      captioned = true;
     },
     // The door's bells (#154), seen and read too (#155): an inlay lights per bell, and the count builds up on screen;
     // the live region gets the whole count once.
-    ended: () => (dimLamps(1), clearCaption()),
+    // A caption takes the area's place in the live region: the name follows it once the scene is over (#338).
+    ended: () => {
+      dimLamps(1), clearCaption();
+      if (captioned) announceArea();
+      captioned = false;
+    },
     bell: (n) => {
       // The sixth bell (#155): the sealed door swings open and its light spills into the hall, for as long as
       // the hall stays loaded (a cut under reduced motion, like any door).
@@ -601,6 +607,12 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     };
   }
 
+  // The live region's "where you are": the name of an outdoor area that has one.
+  function announceArea() {
+    const m = world?.map;
+    if (m?.title && !m.light.indoor) cb("area", m.title, "");
+  }
+
   async function warp(wp) {
     if (warping) return;
     warping = true;
@@ -678,7 +690,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     // The area's name, except back from a duel or when a scene is about to play on arrival (#155): the
     // moment is the scene's, not the map's. The live region still says where you are.
     if (map.title && !L.indoor && !quiet && !cut.due(world)) showBanner(map.title);
-    if (map.title && !L.indoor) cb("area", map.title, "");
+    announceArea();
     quiet = false;
     preload(map, () => alive);
     bakeBusts(s);
