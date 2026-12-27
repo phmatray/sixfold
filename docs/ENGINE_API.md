@@ -23,6 +23,8 @@ The engine is deterministic: the same decks, the same `seed` and the same action
 
 Constants: `DECK_SIZE = 60`, `MAX_COPIES = 4`, `OPENING_HAND = 7`, `MAX_BENCH = 5`.
 
+One-per-deck (R-DECK-04): `CardDef::limit_one: bool` marks a card a deck may hold one copy of (every card whose Power locks the duel carries it, checked by `validate_cards`). `CardDef::max_copies() -> usize` is the per-name cap, 1 for such a card and `MAX_COPIES` for any other; use it rather than the constant. Basic energy is unlimited: callers exempt it with `is_basic_energy()`. `validate_deck` reports a second copy as `DeckError::OnePerDeck(name)`.
+
 ---
 
 ## 2. Driving a game
@@ -244,7 +246,7 @@ pub struct Hit { pub amount: u16, pub weakness: bool, pub resistance: bool }
   - `energy_units(&[CardId]) -> Units` gives `[u8; 7]` indexed by `Color as usize`. `Colorless` (Neutral) is index 6, and a `DoubleColorless` energy counts 2 there.
   - `total_units(&Units)`.
   - `can_pay(&Units, cost: &[Color]) -> bool` (R-ENERGY-04).
-- **Decks:** `validate_deck(&[CardId]) -> Result<(), DeckError>`. `DeckError` is `WrongSize(n)`, `UnknownCard(id)`, `NoBasic` or `TooManyCopies(name)`.
+- **Decks:** `validate_deck(&[CardId]) -> Result<(), DeckError>`. `DeckError` is `WrongSize(n)`, `UnknownCard(id)`, `NoBasic`, `TooManyCopies(name)` or `OnePerDeck(name)`.
 
 ---
 
@@ -342,7 +344,7 @@ Hand cards have no instance id. Key them by `(CardId, nth copy)`: copies look th
 The set is plain `static` data with no code. `CardId(i)` is the i-th entry of `set::CARDS`, so keep one `pub const NAME: CardId = CardId(i);` per card, in the same order, and check them with `card_id`.
 
 ```rust
-pub struct CardDef { pub name: &'static str, pub rarity: Rarity, pub kind: CardKind }
+pub struct CardDef { pub name: &'static str, pub rarity: Rarity, pub kind: CardKind, pub limit_one: bool }
 pub enum Rarity { Energy, Common, Uncommon, Rare } // Energy = basic energy only (checked by validate_cards)
 pub enum CardKind {
     Creature(Creature),
@@ -596,7 +598,7 @@ The design and its odds are in `docs/BOOSTERS.md`.
 | 7–9 | `UNCOMMONS` = 3 `Uncommon` | the same |
 | 10 | 1 `Rare` | a Holo Rare (`set::is_holo`: the Awaken 2 Hexons) in `HOLO_ODDS` = (3, 5), that is 3 packs in 5, else a Rare Gear or the special energy |
 
-`booster.open(seed, &collection) -> Vec<CardId>` always gives the same pack for the same seed and collection (the engine's PCG32); no card twice in a pack. `booster.group(id)` is the card's `SHARES` group in that pack (0 its own `colors`, 1 Gear cards, the special energy and Neutral Hexons, 2 the other types; always 0 in the Wild pack), and a themed pack's Common and Uncommon slots pick a group 60 / 35 / 5, then a card of it evenly. Ember is Ember / Stone, Tide is Tide / Dream, Grove is Grove / Storm, Storm is Storm / Tide, Stone is Stone / Neutral, Dream is Dream / Grove, Wild (`is_wild()`) is everything. A themed pack's Holo Rares are its own types only. The Rare slot leaves out cards the collection holds `MAX_COPIES` of while another is left. No pack holds basic energy (unlimited) or promos. `booster.holds(id)` and `booster.pool(rarity, holo) -> [Vec<CardId>; 3]` (by group) list what it can contain, for the odds the UI shows.
+`booster.open(seed, &collection) -> Vec<CardId>` always gives the same pack for the same seed and collection (the engine's PCG32); no card twice in a pack. `booster.group(id)` is the card's `SHARES` group in that pack (0 its own `colors`, 1 Gear cards, the special energy and Neutral Hexons, 2 the other types; always 0 in the Wild pack), and a themed pack's Common and Uncommon slots pick a group 60 / 35 / 5, then a card of it evenly. Ember is Ember / Stone, Tide is Tide / Dream, Grove is Grove / Storm, Storm is Storm / Tide, Stone is Stone / Neutral, Dream is Dream / Grove, Wild (`is_wild()`) is everything. A themed pack's Holo Rares are its own types only. The Rare slot leaves out cards the collection holds `max_copies()` of while another is left. No pack holds basic energy (unlimited) or promos. `booster.holds(id)` and `booster.pool(rarity, holo) -> [Vec<CardId>; 3]` (by group) list what it can contain, for the odds the UI shows.
 
 **Deck lists.** `DeckList { pub name: String, pub cards: Vec<CardId> }`, for decks a player builds.
 
