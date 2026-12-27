@@ -44,7 +44,7 @@ cargo test --release -p sixfold-meta booster_report -- --ignored --nocapture
 - **Holo Rare**: a Rare Hexon of any stage: the 12 Awaken 2 Hexons today, and Rare Basics from
   Crossroads on. A themed pack only holds its own types' Holos; Wild holds all of them.
 - **Rare**: the 8 Rare Gear cards and the special energy (9 cards, the same in every pack).
-- **Duplicate protection**: the Rare slot skips any card you already hold 4 of (a full playset) while
+- **Duplicate protection**: the Rare slot skips any card you already hold as many of as a deck can use (`CardDef::max_copies`) while
   another card of that slot is left. Rares can't be crafted until you've pulled one, so this slot must
   keep paying. Commons and Uncommons sell back and can be crafted, so they have no protection.
 - **No pity timer.** With a Holo in 3 packs of 5, the chance of none in 3 packs in a row is 6.4 %, and in

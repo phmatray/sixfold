@@ -14,9 +14,9 @@
 use crate::overworld::Progress;
 use sixfold_engine::ai::Difficulty;
 use sixfold_engine::set::*;
+use sixfold_engine::DECK_SIZE;
 use sixfold_engine::T;
 use sixfold_engine::{card, CardId, CardKind, Color, EnergyCard, Rarity, Stage};
-use sixfold_engine::{DECK_SIZE, MAX_COPIES};
 
 /// A short deck list: the cards of a lower tier (`base`) plus its own.
 #[derive(Debug)]
@@ -46,8 +46,8 @@ pub enum Kit {
 impl Kit {
     /// The 60 cards: the kit's list (and the signature), padded with basic
     /// energy of the creatures' colours by their share of the creatures (Fire
-    /// and Water half each for a colorless deck). Panics past 4 copies of a
-    /// card or 60 cards: the table is wrong.
+    /// and Water half each for a colorless deck). Panics past a card's `max_copies()`
+    /// or 60 cards: the table is wrong.
     pub fn deck(&self, signature: Option<(CardId, u8)>) -> Vec<CardId> {
         let half = |r: &Recipe| {
             let l = r.list();
@@ -63,7 +63,7 @@ impl Kit {
             deck.extend(std::iter::repeat_n(id, n.into()));
             let copies = deck.iter().filter(|&&c| c == id).count();
             assert!(
-                copies <= MAX_COPIES,
+                copies <= card(id).max_copies(),
                 "{} copies of {}",
                 copies,
                 card(id).name

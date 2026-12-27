@@ -277,8 +277,8 @@ impl Reason {
                 )
             }
             Why::Dropped => tr(
-                format!("{l}: taken out; you don't own that many, they break the 4-copy limit, or you own nothing they awaken from."),
-                format!("{l} : retirées\u{202f}; vous n'en possédez pas autant, elles dépassent la limite de 4, ou vous ne possédez rien d'où elles s'éveillent."),
+                format!("{l}: taken out; you don't own that many, they break the copy limit, or you own nothing they awaken from."),
+                format!("{l} : retirées\u{202f}; vous n'en possédez pas autant, elles dépassent la limite d'exemplaires, ou vous ne possédez rien d'où elles s'éveillent."),
             ),
         }
     }
@@ -452,7 +452,7 @@ impl Draft<'_> {
         let cap = if card(id).is_basic_energy() {
             usize::MAX
         } else {
-            MAX_COPIES
+            card(id).max_copies()
         };
         self.owned.count(id).min(cap).saturating_sub(self.count(id))
     }
@@ -499,10 +499,7 @@ impl Draft<'_> {
                 else {
                     continue;
                 };
-                let k = n
-                    .min(MAX_COPIES)
-                    .saturating_sub(self.count(under))
-                    .min(self.room(under));
+                let k = n.saturating_sub(self.count(under)).min(self.room(under));
                 if k > 0 {
                     *self.n.entry(under).or_default() += k;
                     want.push((under, k));
@@ -524,14 +521,17 @@ impl Draft<'_> {
             .filter(|&id| card(id).is_basic() && self.fits(id) && self.owned.count(id) > 0)
             .map(|b| {
                 let line = line_from(b, self.owned, self.style);
-                let mut cap = MAX_COPIES;
+                let mut cap = usize::MAX;
                 let copies: Vec<(CardId, usize)> = line
                     .iter()
                     .zip([4, 3, 2])
                     .map(|(&id, k)| {
-                        cap = cap
-                            .min(k)
-                            .min(self.owned.count(id).min(MAX_COPIES).max(self.count(id)));
+                        cap = cap.min(k).min(
+                            self.owned
+                                .count(id)
+                                .min(card(id).max_copies())
+                                .max(self.count(id)),
+                        );
                         (id, cap.max(self.count(id)))
                     })
                     .filter(|&(_, k)| k > 0)
@@ -988,7 +988,7 @@ pub fn complete(deck: &[CardId], owned: &Collection, style: Style) -> Built {
         };
         let named = names.entry(d.name).or_default();
         let have = base.get(&id).copied().unwrap_or(0);
-        if have < owned.count(id) && (d.is_basic_energy() || *named < MAX_COPIES) {
+        if have < owned.count(id) && (d.is_basic_energy() || *named < d.max_copies()) {
             *named += 1;
             *base.entry(id).or_default() += 1;
         } else {
@@ -1654,6 +1654,31 @@ mod tests {
             );
             check(&all, &b, "surprise");
         }
+    }
+
+    #[test]
+    fn lock_cards_are_built_once() {
+        use sixfold_engine::fixtures::{HUSHMOTH, MOSSLING};
+        let mut owned = starter_collection();
+        owned.add(HUSHMOTH, 4);
+        owned.add(MOSSLING, 9);
+        let built = complete(
+            &[
+                HUSHMOTH, HUSHMOTH, MOSSLING, MOSSLING, MOSSLING, MOSSLING, MOSSLING,
+            ],
+            &owned,
+            Style::Balanced,
+        );
+        let n = |id| built.cards.iter().filter(|&&c| c == id).count();
+        assert_eq!((n(HUSHMOTH), n(MOSSLING)), (1, 4));
+        let draft = Draft {
+            owned: &owned,
+            style: Style::Balanced,
+            colors: vec![],
+            n: BTreeMap::new(),
+            reasons: vec![],
+        };
+        assert_eq!((draft.room(HUSHMOTH), draft.room(MOSSLING)), (1, 4));
     }
 
     #[test]
