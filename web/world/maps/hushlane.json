@@ -98,6 +98,22 @@
   ],
   "props": [
     {
+      "asset": "wall_dry_end",
+      "x": 2,
+      "z": 6,
+      "rot": 0,
+      "y": 1,
+      "why": "what is left of the low wall round the wishing tree, along the back: the front stays open"
+    },
+    {
+      "asset": "wall_dry_end",
+      "x": 4,
+      "z": 6,
+      "rot": 180,
+      "y": 1,
+      "why": "what is left of the low wall round the wishing tree, along the back: the front stays open"
+    },
+    {
       "asset": "bush",
       "x": 2,
       "z": 12,
