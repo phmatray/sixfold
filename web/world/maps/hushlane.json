@@ -98,24 +98,75 @@
   ],
   "props": [
     {
+      "asset": "wall_dry_end",
+      "x": 2,
+      "z": 6,
+      "rot": 0,
+      "y": 1,
+      "why": "what is left of the low wall round the wishing tree, along the back: the front stays open"
+    },
+    {
+      "asset": "wall_dry_end",
+      "x": 3,
+      "z": 6,
+      "rot": 180,
+      "y": 1,
+      "why": "what is left of the low wall round the wishing tree, along the back: the front stays open"
+    },
+    {
+      "asset": "bush",
+      "x": 2,
+      "z": 12,
+      "rot": 0
+    },
+    {
+      "asset": "bush",
+      "x": 3,
+      "z": 12,
+      "rot": 0
+    },
+    {
+      "asset": "bush",
+      "x": 4,
+      "z": 12,
+      "rot": 0
+    },
+    {
+      "asset": "bush",
+      "x": 5,
+      "z": 12,
+      "rot": 0
+    },
+    {
+      "asset": "bush",
+      "x": 6,
+      "z": 12,
+      "rot": 0
+    },
+    {
+      "asset": "bush",
+      "x": 7,
+      "z": 12,
+      "rot": 0
+    },
+    {
+      "asset": "bush",
+      "x": 8,
+      "z": 12,
+      "rot": 0
+    },
+    {
       "asset": "signpost",
       "x": 16,
       "z": 4,
       "rot": 0
     },
     {
-      "asset": "wall_dry_end",
-      "x": 3,
-      "z": 10,
+      "asset": "signpost",
+      "x": 11,
+      "z": 20,
       "rot": 0,
-      "y": 1
-    },
-    {
-      "asset": "wall_dry_end",
-      "x": 5,
-      "z": 10,
-      "rot": 180,
-      "y": 1
+      "why": "the lane's fork just past the brook bridge: confirms the Hush ford is south down this lane, before the stepping stones"
     },
     {
       "asset": "signpost",
@@ -173,22 +224,8 @@
     },
     {
       "asset": "flowers",
-      "x": 2,
-      "z": 10,
-      "rot": 0,
-      "y": 1
-    },
-    {
-      "asset": "flowers",
       "x": 6,
       "z": 7,
-      "rot": 0,
-      "y": 1
-    },
-    {
-      "asset": "flowers",
-      "x": 6,
-      "z": 10,
       "rot": 0,
       "y": 1
     },
@@ -904,13 +941,13 @@
       "rot": 0
     },
     {
-      "asset": "willow",
+      "asset": "bush",
       "x": 2,
       "z": 13,
       "rot": 0
     },
     {
-      "asset": "willow",
+      "asset": "bush",
       "x": 5,
       "z": 13,
       "rot": 0
@@ -1758,17 +1795,42 @@
       "band": "rootholm"
     }
   ],
+  "vista": [[1, 13, 4, 16]],
   "drops": [
     {
-      "from": [
-        4,
-        10
-      ],
-      "to": [
-        4,
-        11
-      ],
-      "why": "a gap in the low wall round the wishing tree's lawn"
+      "from": [7, 9],
+      "to": [7, 10],
+      "why": "a front corner of the shrine lawn, open like the edge beside it"
+    },
+    {
+      "from": [7, 8],
+      "to": [8, 8],
+      "why": "the shrine ledge's east edge, right above the stairs: a second way down"
+    },
+    {
+      "from": [2, 10],
+      "to": [2, 11],
+      "why": "the front edge of the shrine lawn is open all along, over the hedge: walk south off it anywhere"
+    },
+    {
+      "from": [3, 10],
+      "to": [3, 11],
+      "why": "the front edge of the shrine lawn is open all along, over the hedge: walk south off it anywhere"
+    },
+    {
+      "from": [4, 10],
+      "to": [4, 11],
+      "why": "the front edge of the shrine lawn is open all along, over the hedge: walk south off it anywhere"
+    },
+    {
+      "from": [5, 10],
+      "to": [5, 11],
+      "why": "the front edge of the shrine lawn is open all along, over the hedge: walk south off it anywhere"
+    },
+    {
+      "from": [6, 10],
+      "to": [6, 11],
+      "why": "the front edge of the shrine lawn is open all along, over the hedge: walk south off it anywhere"
     }
   ],
   "spawn": {
@@ -1781,8 +1843,15 @@
       "x": 16,
       "z": 4,
       "kind": "sign",
-      "text": "North: Brightwell Square. South: Lanternmere, on its lake. West, over the ford: the Deepgrove.",
-      "text_fr": "Nord : la Place de Clairpuits. Sud : Lac-aux-Lanternes, sur son lac. Ouest, après le gué : le Bois-Profond."
+      "text": "North: Brightwell Square. South: Lanternmere, on its lake. Southwest, down the lane and over the Hush ford: the Deepgrove.",
+      "text_fr": "Nord : la Place de Clairpuits. Sud : Lac-aux-Lanternes, sur son lac. Sud-ouest, par l'allée puis le gué du Murmure : le Bois-Profond."
+    },
+    {
+      "x": 11,
+      "z": 20,
+      "kind": "sign",
+      "text": "The Hush ford: keep south down this lane, then turn west along the path to the stepping stones.",
+      "text_fr": "Le gué du Murmure : continuez au sud sur cette allée, puis tournez à l'ouest sur le chemin jusqu'aux pierres."
     },
     {
       "x": 15,
