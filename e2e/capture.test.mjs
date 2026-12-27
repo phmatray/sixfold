@@ -146,3 +146,11 @@ test("record removes its frame folder after a normal stop", async () => {
   await record(ctx, page, 1, "unused.mp4", { run });
   assert.equal(screencastDirs().length, before);
 });
+
+test("record scales to the asked size and holds the last frame to the take's length", async () => {
+  const now = Date.now() / 1000;
+  const { ctx, page } = fakeCapture([{ data: jpg, t: now + 0.1 }, { data: jpg, t: now + 0.2 }]);
+  let vf;
+  await record(ctx, page, 5, "unused.mp4", { width: 640, height: 360, run: (a) => (vf = a[a.indexOf("-vf") + 1]) });
+  assert.match(vf, /^scale=640:360:flags=lanczos,fps=60,tpad=stop_mode=clone:stop_duration=4\.8\d\d,/);
+});

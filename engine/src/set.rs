@@ -168,9 +168,14 @@ pub fn ids() -> impl Iterator<Item = CardId> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SetId {
     Base,
+    Crossroads,
 }
 
-const SET_STARTS: &[(SetId, u16)] = &[(SetId::Base, 0)];
+/// The id of the first Crossroads card: the registry's length when the set
+/// was marked. Append-only, like every card id.
+const CROSSROADS_START: u16 = 110;
+
+const SET_STARTS: &[(SetId, u16)] = &[(SetId::Base, 0), (SetId::Crossroads, CROSSROADS_START)];
 
 /// The set a card belongs to. An id past the last start belongs to the last set.
 pub fn set_of(id: CardId) -> SetId {
@@ -193,6 +198,7 @@ pub fn basic_energy(color: crate::Color) -> Option<CardId> {
 
 const fn creature(name: &'static str, rarity: Rarity, c: Creature) -> CardDef {
     CardDef {
+        limit_one: false,
         name,
         rarity,
         kind: CardKind::Creature(c),
@@ -206,6 +212,7 @@ const fn gear(
     effects: &'static [crate::Effect],
 ) -> CardDef {
     CardDef {
+        limit_one: false,
         name,
         rarity,
         kind: CardKind::Gear(Gear { text, effects }),
@@ -230,6 +237,7 @@ const fn atk(
 
 const fn energy(name: &'static str, rarity: Rarity, e: EnergyCard) -> CardDef {
     CardDef {
+        limit_one: false,
         name,
         rarity,
         kind: CardKind::Energy(e),
@@ -1430,7 +1438,7 @@ pub mod budget {
         let coin = |v: i32, c: bool| if c { v / 2 } else { v };
         match e {
             AddPerHeads { coins, per } => i32::from(*coins) * i32::from(*per) / 2,
-            AddPerDamage { .. } | DoubleNextAttack | OwnResistance(_) => 10,
+            AddPerDamage { .. } | AddPerBench { .. } | DoubleNextAttack | OwnResistance(_) => 10,
             IgnoreWeaknessResistance => 5,
             Recoil(x) => -i32::from(*x) / 2,
             BenchDamage {
@@ -1483,6 +1491,14 @@ pub mod budget {
             HealAll(x) => i32::from(*x),
             Draw(n) => 10 * i32::from(*n),
             Search(_) | Recover(_) => 15,
+            // A Hexon swapped for the one needed: a narrower search.
+            Trade => 10,
+            // Saves a Benched Hexon from the board (a heal-like reset) at the cost of a tempo.
+            PickUp => 10,
+            // Like Draw, with a bonus that grows when behind: priced at its floor plus a margin.
+            DrawPerPrizeTaken { base } => 10 * i32::from(*base) + 10,
+            // A free Basic on the Bench: a search that also develops the board.
+            BenchFromDeck(_) => 20,
             CopyAttack => 30,
             // Recolours the holder: a utility, close to free.
             SetOwnColor(_) => 5,
@@ -1798,7 +1814,17 @@ mod set_mark_tests {
 
     #[test]
     fn every_card_is_in_the_base_set() {
-        assert!(ids().all(|id| set_of(id) == SetId::Base));
+        assert!(ids()
+            .take(CROSSROADS_START as usize)
+            .all(|id| set_of(id) == SetId::Base));
+        assert!(CARDS.len() >= CROSSROADS_START as usize, "{}", CARDS.len());
+    }
+
+    #[test]
+    fn the_first_crossroads_card_is_in_crossroads() {
+        assert_eq!(set_of(CardId(CROSSROADS_START - 1)), SetId::Base);
+        assert_eq!(set_of(CardId(CROSSROADS_START)), SetId::Crossroads);
+        assert_eq!(set_of(CardId(CROSSROADS_START + 63)), SetId::Crossroads);
     }
 
     #[test]
@@ -1808,6 +1834,9 @@ mod set_mark_tests {
 
     #[test]
     fn base_set_holds_every_card() {
-        assert_eq!(ids_in(SetId::Base).count(), CARDS.len());
+        assert_eq!(
+            ids_in(SetId::Base).count() + ids_in(SetId::Crossroads).count(),
+            CARDS.len()
+        );
     }
 }

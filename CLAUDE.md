@@ -47,7 +47,7 @@ Reach for these before reading `world.js` to diagnose a world or duel bug, and e
 (debug builds only, never in the release bundle). All but the last need a debug build: `cd web && trunk serve`.
 
 - `?debug` — eight level-design overlays (`web/world/debug.js`, drawn from `ld.js`, the analysis `tools/check-maps.mjs`
-  shares): keys 1–8, 0 for a clean capture; from the console or a test, `await el.sixfoldDebug(["visibility", "pois"])`.
+  shares): keys 1–8, 0 for a clean capture; from the console or a test, `await el.sixfoldDebug(["visibility", "pois"])` (it returns `{ on, clean, counts, lit }`; `lit` is the live point lights).
 - `?edit` — the in-game map editor (`web/world/editor.js`); `?edit&studio` authors camera shots with Theatre Studio
   (run `tools/theatre-dev.sh` first; see `docs/WORLD_DESIGN.md`, *Authoring a shot*).
 - `?trials` — the field-puzzle hall (`docs/PUZZLES.md`).

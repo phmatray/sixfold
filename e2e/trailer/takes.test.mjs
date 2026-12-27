@@ -1,0 +1,23 @@
+// Holds the trailer's take recipes (takes.mjs) to the storyboard: no recipe the storyboard does not declare.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { TAKES } from "./takes.mjs";
+
+const storyboard = JSON.parse(readFileSync(new URL("./storyboard.json", import.meta.url), "utf8"));
+const trailerTakes = new Set(storyboard.takes.filter((t) => t.by === "trailer").map((t) => t.name));
+
+for (const name of ["title-menu", "duel", "booster-reveal", "binder"]) {
+  test(`${name} is a recipe`, () => assert.ok(name in TAKES, `TAKES lacks "${name}"`));
+}
+
+for (const [name, take] of Object.entries(TAKES)) {
+  test(`${name} is a take the storyboard declares with by: "trailer"`, () => {
+    assert.ok(trailerTakes.has(name), `"${name}" is not a by: "trailer" take of storyboard.json`);
+  });
+  test(`${name} has a length and both steps`, () => {
+    assert.ok(take.seconds > 0, `${name}: seconds must be positive`);
+    assert.equal(typeof take.setup, "function", `${name}: setup`);
+    assert.equal(typeof take.play, "function", `${name}: play`);
+  });
+}

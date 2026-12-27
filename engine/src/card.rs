@@ -72,6 +72,9 @@ pub struct CardDef {
     pub name: &'static str,
     pub rarity: Rarity,
     pub kind: CardKind,
+    /// R-DECK-04: at most one copy of this name in a deck. Every card whose
+    /// Power locks the duel (`Blocker`, `EvolutionLock`) carries it.
+    pub limit_one: bool,
 }
 
 #[derive(Debug)]
@@ -191,6 +194,15 @@ pub struct Gear {
 }
 
 impl CardDef {
+    /// Most copies of this name a deck may hold (R-DECK-03, R-DECK-04).
+    pub fn max_copies(&self) -> usize {
+        if self.limit_one {
+            1
+        } else {
+            crate::deck::MAX_COPIES
+        }
+    }
+
     /// The creature data of a creature or a Gear-as-Basic.
     pub fn creature(&self) -> Option<&Creature> {
         match &self.kind {
@@ -363,6 +375,13 @@ pub fn validate_cards(cards: &[CardDef]) -> Result<(), String> {
             }
             CardKind::GearBasic(cr) | CardKind::Creature(cr) => {
                 check_creature(cr, cards).map_err(|e| format!("{what}: {e}"))?;
+                if matches!(
+                    cr.power.as_ref().map(|p| p.kind),
+                    Some(PowerKind::Blocker | PowerKind::EvolutionLock)
+                ) && !c.limit_one
+                {
+                    return Err(format!("{what}: a locking Power needs limit_one"));
+                }
                 if matches!(c.kind, CardKind::GearBasic(_)) && cr.stage != Stage::Basic {
                     return Err(format!("{what}: a Gear-as-Basic must be Basic"));
                 }
@@ -484,7 +503,30 @@ mod tests {
     fn validate_cards_checks_evolution_chain() {
         assert_eq!(validate_cards(crate::fixtures::CARDS), Ok(()));
         assert_eq!(card_id("Mossling"), Some(MOSSLING));
+        static LOCK: [CardDef; 1] = [CardDef {
+            limit_one: false,
+            name: "Gatekeeper",
+            rarity: Rarity::Common,
+            kind: CardKind::Creature(Creature {
+                stage: Stage::Basic,
+                evolves_from: None,
+                hp: 50,
+                color: Grass,
+                weakness: None,
+                resistance: None,
+                retreat_cost: 1,
+                attacks: &[],
+                power: Some(Power {
+                    name: "Lock",
+                    text: "",
+                    kind: PowerKind::Blocker,
+                }),
+            }),
+        }];
+        // R-DECK-04: a locking Power only on a one-per-deck card.
+        assert!(validate_cards(&LOCK).unwrap_err().contains("limit_one"));
         static BROKEN: [CardDef; 1] = [CardDef {
+            limit_one: false,
             name: "Lonely",
             rarity: Rarity::Common,
             kind: CardKind::Creature(Creature {
@@ -507,11 +549,13 @@ mod tests {
     #[test]
     fn validate_cards_checks_energy_rarity() {
         static COMMON_FIRE: [CardDef; 1] = [CardDef {
+            limit_one: false,
             name: "Fire",
             rarity: Rarity::Common,
             kind: CardKind::Energy(EnergyCard::Basic(Fire)),
         }];
         static ENERGY_GEAR: [CardDef; 1] = [CardDef {
+            limit_one: false,
             name: "Tool",
             rarity: Rarity::Energy,
             kind: CardKind::Gear(Gear {

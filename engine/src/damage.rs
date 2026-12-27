@@ -60,6 +60,13 @@ impl Game {
                 Effect::AddPerDamage { per, own } => {
                     damage(if own { p } else { 1 - p }) / 10 * per as i32
                 }
+                Effect::AddPerBench { per, neutral_only } => {
+                    let pl = &self.players[p];
+                    let n = (1..=pl.bench.len())
+                        .filter(|&s| !neutral_only || self.color_of(p, s) == Color::Colorless)
+                        .count();
+                    n as i32 * per as i32
+                }
                 _ => 0,
             })
             .sum()

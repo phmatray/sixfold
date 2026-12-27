@@ -55,6 +55,10 @@ impl fmt::Display for Find {
             Find::Creature => tr("a Hexon card", "une carte Hexon"),
             Find::BasicEnergy => tr("a basic energy", "une énergie de base"),
             Find::Gear => tr("a Gear card", "une carte Objet"),
+            Find::Awakened => tr(
+                "an Awaken 1 or Awaken 2 card",
+                "une carte Éveil 1 ou Éveil 2",
+            ),
         })
     }
 }
@@ -212,6 +216,11 @@ impl fmt::Display for Effect {
                 let on = if own { "this Hexon" } else { "the defending Hexon" };
                 write!(f, "This attack does {per} more damage for each 10 damage on {on}.")
             }
+            AddPerBench { per, neutral_only } => write!(
+                f,
+                "This attack does {per} more damage for each of your Benched {}Hexons.",
+                if neutral_only { "Neutral " } else { "" }
+            ),
             IgnoreWeaknessResistance => {
                 write!(f, "This attack's damage isn't affected by weakness or resistance.")
             }
@@ -316,6 +325,23 @@ impl fmt::Display for Effect {
                 "Search your deck for {find}, put it into your hand, then shuffle your deck."
             ),
             Recover(find) => write!(f, "Put {find} from your discard pile into your hand."),
+            Trade => write!(
+                f,
+                "Switch a Hexon card in your hand with a Hexon card from your deck, then shuffle your deck."
+            ),
+            PickUp => write!(
+                f,
+                "Return a Benched Hexon to your hand and discard all cards attached to it."
+            ),
+            DrawPerPrizeTaken { base } => write!(
+                f,
+                "Draw {} plus 1 for each Prize card your opponent has taken.",
+                plural(base, "card")
+            ),
+            BenchFromDeck(find) => write!(
+                f,
+                "Search your deck for {find} and put it onto your Bench, then shuffle your deck."
+            ),
             AttachPlus10 => write!(
                 f,
                 "Attach to your Active Hexon: its attacks do 10 more damage this turn."
@@ -357,6 +383,11 @@ fn effect_fr(e: &Effect, f: &mut fmt::Formatter) -> fmt::Result {
                 "Cette attaque inflige {per} dégâts de plus pour chaque tranche de 10 dégâts sur {on}."
             )
         }
+        AddPerBench { per, neutral_only } => write!(
+            f,
+            "Cette attaque inflige {per} dégâts de plus pour chacun de vos Hexons {}du Banc.",
+            if neutral_only { "Neutres " } else { "" }
+        ),
         IgnoreWeaknessResistance => write!(
             f,
             "Les dégâts de cette attaque ne tiennent compte ni de la Faiblesse ni de la Résistance."
@@ -484,6 +515,23 @@ fn effect_fr(e: &Effect, f: &mut fmt::Formatter) -> fmt::Result {
             f,
             "Prenez {find} dans votre défausse et ajoutez-la à votre main."
         ),
+        Trade => write!(
+            f,
+            "Échangez une carte Hexon de votre main contre une carte Hexon de votre deck, puis mélangez votre deck."
+        ),
+        PickUp => write!(
+            f,
+            "Reprenez un Hexon de votre Banc en main et défaussez toutes les cartes qui lui sont attachées."
+        ),
+        DrawPerPrizeTaken { base } => write!(
+            f,
+            "Piochez {} plus 1 pour chaque carte Récompense que votre adversaire a prise.",
+            pluriel(base, "carte")
+        ),
+        BenchFromDeck(find) => write!(
+            f,
+            "Cherchez {find} dans votre deck et posez-la sur votre Banc, puis mélangez votre deck."
+        ),
         AttachPlus10 => write!(
             f,
             "À attacher à votre Hexon Actif : ses attaques infligent 10 dégâts de plus pendant ce tour."
@@ -540,6 +588,14 @@ fn prompt_fr(k: &PromptKind, f: &mut fmt::Formatter) -> fmt::Result {
             SwitchSelf => write!(f, "Choisissez le Hexon de Banc à faire entrer"),
             Search(find) => write!(f, "Choisissez {find} à prendre dans votre deck"),
             Recover(find) => write!(f, "Choisissez {find} à prendre dans votre défausse"),
+            BenchFromDeck(find) => {
+                write!(f, "Choisissez {find} de votre deck à mettre sur le Banc")
+            }
+            Trade => write!(
+                f,
+                "Choisissez la carte de votre main à échanger et celle du deck"
+            ),
+            PickUp => write!(f, "Choisissez le Hexon du Banc à reprendre en main"),
             AttachMinus20 => write!(f, "Choisissez le Hexon qui recevra cette carte"),
             AttachFromDeck(_) => write!(f, "Choisissez l'énergie de votre deck à attacher"),
             StageSkip => write!(
@@ -588,6 +644,11 @@ impl fmt::Display for PromptKind {
                 SwitchSelf => write!(f, "Choose the Benched Hexon to switch in"),
                 Search(find) => write!(f, "Choose {find} to take from your deck"),
                 Recover(find) => write!(f, "Choose {find} to take from your discard pile"),
+                BenchFromDeck(find) => {
+                    write!(f, "Choose {find} from your deck to put on your Bench")
+                }
+                Trade => write!(f, "Choose the hand card to swap and the deck card to take"),
+                PickUp => write!(f, "Choose the Benched Hexon to return to your hand"),
                 AttachMinus20 => write!(f, "Choose the Hexon to attach this card to"),
                 AttachFromDeck(_) => write!(f, "Choose the energy to attach from your deck"),
                 StageSkip => write!(f, "Choose the Awaken 2 card and the Basic it goes on"),
@@ -740,6 +801,9 @@ impl View<'_> {
                 .and_then(|a| a.creature().attacks.get(i))
                 .map_or("?".to_string(), |a| a.label().to_string()),
             Choice::Card(id) => name(id).to_string(),
+            Choice::Trade { hand, deck } => {
+                format!("{} → {}", self.hand_name(hand), name(deck))
+            }
             Choice::Evolve { hand, slot } => format!(
                 "{} {} {}",
                 self.hand_name(hand),

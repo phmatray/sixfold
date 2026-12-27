@@ -6,7 +6,7 @@ use sixfold_engine::{
     Stage,
 };
 
-use crate::art::{card_art, card_color, color_key, glyph_svg};
+use crate::art::{badge_svg, card_art, card_color, color_key, glyph_svg};
 
 /// The player asked for less motion: animations become cuts.
 pub fn reduced_motion() -> bool {
@@ -137,8 +137,7 @@ pub fn CardFace(
     let hp = def.creature().map(|c| {
         view! { <span class="card-hp">{c.hp}<small aria-hidden="true">{tr(" HP", " PV")}</small></span> }
     });
-    let mark =
-        card_color(def).map(|c| view! { <span class="card-type" inner_html=glyph_svg(c)></span> });
+    let mark = badge_svg(def).map(|svg| view! { <span class="card-type" inner_html=svg></span> });
     view! {
         <div class=class aria-hidden=hidden.then_some("true")>
             <div class="face">

@@ -78,10 +78,24 @@ pub(crate) fn glyph_path(c: Color) -> &'static str {
 
 /// A standalone icon for a colour.
 pub fn glyph_svg(c: Color) -> String {
+    path_svg(glyph_path(c))
+}
+
+fn path_svg(d: &str) -> String {
     format!(
-        r#"<svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path fill-rule="evenodd" d="{}"/></svg>"#,
-        glyph_path(c)
+        r#"<svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path fill-rule="evenodd" d="{d}"/></svg>"#
     )
+}
+
+/// The frame badge's icon: a special energy shows its own mark, not the
+/// Colorless glyph its frame colour falls back to (#428).
+pub fn badge_svg(def: &CardDef) -> Option<String> {
+    if let CardKind::Energy(e) = &def.kind {
+        if let Some(d) = special_path(*e) {
+            return Some(path_svg(d));
+        }
+    }
+    card_color(def).map(glyph_svg)
 }
 
 /// Tiny deterministic sequence (splitmix64) seeded from the card name.
@@ -218,11 +232,24 @@ fn creature_art(name: &str, c: &Creature) -> String {
     s
 }
 
+/// The one-unit specials' own marks (original placeholder shapes, not the
+/// colour glyphs): a diamond, a triangle, a plus, a hexagon.
+fn special_path(e: EnergyCard) -> Option<&'static str> {
+    match e {
+        EnergyCard::AnyColour => Some("M12 2L22 12L12 22L2 12Z"),
+        EnergyCard::Homing => Some("M12 3L21.5 20H2.5Z"),
+        EnergyCard::Mending => Some("M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5Z"),
+        EnergyCard::Anchored => Some("M12 2l8.7 5v10L12 22l-8.7-5V7Z"),
+        _ => None,
+    }
+}
+
 fn energy_art(e: EnergyCard) -> String {
     let c = match e {
         EnergyCard::Basic(c) => c,
         _ => Color::Colorless,
     };
+    let mark = special_path(e).unwrap_or(glyph_path(c));
     let mut s = String::from(
         r#"<svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true">"#,
     );
@@ -236,7 +263,7 @@ fn energy_art(e: EnergyCard) -> String {
         let _ = write!(
             s,
             r#"<path class="crest" fill-rule="evenodd" transform="translate({x} 35) scale(1.25) translate(-12 -12)" d="{}"/>"#,
-            glyph_path(c)
+            mark
         );
     }
     s.push_str("</svg>");
@@ -249,7 +276,9 @@ fn gear_icon(t: &Gear) -> &'static str {
         // Search: a magnifier.
         Some(Effect::Search(_)) => "M10 4a6 6 0 1 0 0 12a6 6 0 1 0 0-12ZM14.5 14.5L20 20",
         // Draw: two cards.
-        Some(Effect::Draw(_) | Effect::DiscardHand) => "M5 7h9v13H5ZM10 4h9v13",
+        Some(Effect::Draw(_) | Effect::DiscardHand | Effect::DrawPerPrizeTaken { .. }) => {
+            "M5 7h9v13H5ZM10 4h9v13"
+        }
         // Heal: a heart (not a cross: no shape that reads as a faith's symbol).
         Some(Effect::Heal(_) | Effect::HealAll(_)) => {
             "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"
@@ -302,4 +331,84 @@ fn gear_art(name: &str, t: &Gear) -> String {
     );
     s.push_str("</svg>");
     s
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn special_energies_each_get_their_own_mark() {
+        // The four one-unit specials, each against the other three and the
+        // shared Neutral art they used to reuse (#283, #408).
+        let neutral = energy_art(EnergyCard::Basic(Color::Colorless));
+        let specials = [
+            EnergyCard::AnyColour,
+            EnergyCard::Homing,
+            EnergyCard::Mending,
+            EnergyCard::Anchored,
+        ]
+        .map(energy_art);
+        for (i, a) in specials.iter().enumerate() {
+            assert_ne!(*a, neutral, "special {i} still shows the Neutral art");
+            for b in &specials[i + 1..] {
+                assert_ne!(a, b, "two special energies share a mark");
+            }
+        }
+    }
+
+    #[test]
+    fn special_energy_badges_are_not_the_neutral_glyph() {
+        use sixfold_engine::Rarity;
+        let neutral = glyph_svg(Color::Colorless);
+        let mut seen = Vec::new();
+        for e in [
+            EnergyCard::AnyColour,
+            EnergyCard::Homing,
+            EnergyCard::Mending,
+            EnergyCard::Anchored,
+        ] {
+            let def = CardDef {
+                limit_one: false,
+                name: "x",
+                rarity: Rarity::Energy,
+                kind: CardKind::Energy(e),
+            };
+            let badge = badge_svg(&def).expect("a special energy has a badge");
+            let mark = special_path(e).expect("a special energy has a mark");
+            assert_eq!(
+                badge,
+                path_svg(mark),
+                "{e:?} badge is not its picture-window mark"
+            );
+            assert_ne!(
+                badge, neutral,
+                "{e:?} badge falls back to the Neutral glyph"
+            );
+            assert!(
+                !seen.contains(&badge),
+                "{e:?} badge repeats another special's"
+            );
+            seen.push(badge);
+        }
+    }
+
+    #[test]
+    fn card_art_routes_each_special_to_its_own_mark() {
+        use sixfold_engine::Rarity;
+        for e in [
+            EnergyCard::AnyColour,
+            EnergyCard::Homing,
+            EnergyCard::Mending,
+            EnergyCard::Anchored,
+        ] {
+            let def = CardDef {
+                limit_one: false,
+                name: "x",
+                rarity: Rarity::Energy,
+                kind: CardKind::Energy(e),
+            };
+            assert_eq!(card_art(&def), energy_art(e));
+        }
+    }
 }

@@ -103,6 +103,20 @@ pub const HOMING_E: CardId = id(51);
 pub const MENDING_E: CardId = id(52);
 /// Special energy: one colorless unit that discard effects can't pick.
 pub const ANCHOR_E: CardId = id(53);
+/// Gear: trade a Hexon card of the hand for one of the deck.
+pub const TRADE_TIP: CardId = id(54);
+/// Gear: pick a Benched Hexon up into the hand.
+pub const PICK_UP: CardId = id(55);
+/// Gear: draw one plus one per prize the opponent took.
+pub const COMEBACK: CardId = id(56);
+/// Gear: a Basic from the deck straight onto the Bench.
+pub const BENCH_CALL: CardId = id(57);
+/// A Neutral Basic whose attack grows with the Bench: the branching line's root.
+pub const CROSSLING: CardId = id(58);
+/// A Fire Awaken 1 of [`CROSSLING`].
+pub const CROSS_FIRE: CardId = id(59);
+/// A Water Awaken 1 of [`CROSSLING`].
+pub const CROSS_WATER: CardId = id(60);
 
 const VINE_POKE: Attack = Attack {
     name: "Vine Poke",
@@ -164,6 +178,7 @@ const fn basic(
     power: Option<Power>,
 ) -> CardDef {
     CardDef {
+        limit_one: false,
         name,
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -180,8 +195,29 @@ const fn basic(
     }
 }
 
+/// An Awaken 1 of [`CROSSLING`].
+const fn branch(name: &'static str, color: Color, attacks: &'static [Attack]) -> CardDef {
+    CardDef {
+        limit_one: false,
+        name,
+        rarity: Rarity::Common,
+        kind: CardKind::Creature(Creature {
+            stage: Stage::Stage1,
+            evolves_from: Some("Crossling"),
+            hp: 80,
+            color,
+            weakness: None,
+            resistance: None,
+            retreat_cost: 1,
+            attacks,
+            power: None,
+        }),
+    }
+}
+
 const fn gear(name: &'static str, effects: &'static [Effect]) -> CardDef {
     CardDef {
+        limit_one: false,
         name,
         rarity: Rarity::Common,
         kind: CardKind::Gear(Gear { text: "", effects }),
@@ -210,6 +246,7 @@ const fn power(kind: PowerKind) -> Option<Power> {
 
 const fn energy(name: &'static str, kind: EnergyCard) -> CardDef {
     CardDef {
+        limit_one: false,
         name,
         rarity: match kind {
             EnergyCard::Basic(_) => Rarity::Energy,
@@ -222,6 +259,7 @@ const fn energy(name: &'static str, kind: EnergyCard) -> CardDef {
 
 pub static CARDS: &[CardDef] = &[
     CardDef {
+        limit_one: false,
         name: "Mossling",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -237,6 +275,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: false,
         name: "Mossback",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -252,6 +291,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: false,
         name: "Mossgiant",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -267,6 +307,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: false,
         name: "Emberkit",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -282,6 +323,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: false,
         name: "Pebblet",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -297,6 +339,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: false,
         name: "Driftling",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -312,6 +355,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: false,
         name: "Sproutwing",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -327,6 +371,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: true,
         name: "Hushmoth",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -342,6 +387,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: true,
         name: "Stillstone",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -357,6 +403,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: false,
         name: "Straw Decoy",
         rarity: Rarity::Common,
         kind: CardKind::GearBasic(Creature {
@@ -372,6 +419,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: false,
         name: "Field Notes",
         rarity: Rarity::Common,
         kind: CardKind::Gear(Gear {
@@ -419,6 +467,7 @@ pub static CARDS: &[CardDef] = &[
         power(PowerKind::OnPlay(&[Draw(1)])),
     ),
     CardDef {
+        limit_one: false,
         name: "Greeter Elder",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -616,6 +665,7 @@ pub static CARDS: &[CardDef] = &[
         None,
     ),
     CardDef {
+        limit_one: false,
         name: "Rocklet",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -657,6 +707,7 @@ pub static CARDS: &[CardDef] = &[
         }),
     },
     CardDef {
+        limit_one: false,
         name: "Mothwing",
         rarity: Rarity::Common,
         kind: CardKind::Creature(Creature {
@@ -764,6 +815,7 @@ pub static CARDS: &[CardDef] = &[
         None,
     ),
     CardDef {
+        limit_one: false,
         rarity: Rarity::Rare,
         ..basic(
             "Cinderwisp",
@@ -778,6 +830,28 @@ pub static CARDS: &[CardDef] = &[
     energy("Homing Energy", EnergyCard::Homing),
     energy("Mending Energy", EnergyCard::Mending),
     energy("Anchor Energy", EnergyCard::Anchored),
+    gear("Trade Tip", &[Trade]),
+    gear("Pick Up", &[PickUp]),
+    gear("Comeback", &[DrawPerPrizeTaken { base: 1 }]),
+    gear("Bench Call", &[BenchFromDeck(Find::Basic)]),
+    basic(
+        "Crossling",
+        50,
+        Colorless,
+        None,
+        &[atk(
+            "Crowd",
+            &[Colorless],
+            10,
+            &[AddPerBench {
+                per: 10,
+                neutral_only: false,
+            }],
+        )],
+        None,
+    ),
+    branch("Crossfire", Fire, &[atk("Blaze", &[Fire], 40, &[])]),
+    branch("Crosswave", Water, &[atk("Surge", &[Water], 40, &[])]),
 ];
 
 /// A legal 60-card deck: 12 Basics, a Stage 1/2 line, 4 Gear cards, 39 energy.
@@ -846,4 +920,26 @@ pub fn attack_deck() -> Vec<CardId> {
         (PSYCHIC_E, 4),
     ]);
     build(&cards)
+}
+
+/// A legal deck with a branching line (one Neutral Basic, two coloured
+/// awakenings), every Crossroads trainer and every special energy.
+pub fn crossroads_deck() -> Vec<CardId> {
+    build(&[
+        (CROSSLING, 4),
+        (CROSS_FIRE, 2),
+        (CROSS_WATER, 2),
+        (MOSSLING, 3),
+        (TRADE_TIP, 2),
+        (PICK_UP, 2),
+        (COMEBACK, 2),
+        (BENCH_CALL, 2),
+        (FIELD_NOTES, 1),
+        (FIRE_E, 12),
+        (WATER_E, 12),
+        (ANY_E, 4),
+        (HOMING_E, 4),
+        (MENDING_E, 4),
+        (ANCHOR_E, 4),
+    ])
 }

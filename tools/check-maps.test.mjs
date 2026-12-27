@@ -536,6 +536,19 @@ test("#381: a reveal shot with no caption fails", () => {
   writeFileSync(f, JSON.stringify(m));
   shotFails(dir, /a reveal shot names its place/);
 });
+test("#410: a reveal with a shot and a stone:wake is held to its place caption too", () => {
+  const withWake = (caption, caption_fr) => {
+    const dir = shotWorld("reveal_x", "s", theatre("s", 3.5, [aimed]));
+    const f = join(dir, "maps", "vale.json"), m = JSON.parse(readFileSync(f, "utf8"));
+    Object.assign(m.scripts[0], { caption, caption_fr });
+    m.props.push({ asset: "seal_stone", x: 2, z: 2, rot: 0 });
+    m.scripts[0].steps[0].do.push("stone:wake");
+    writeFileSync(f, JSON.stringify(m));
+    return dir;
+  };
+  shotFails(withWake("Elsewhere", "Ailleurs"), /a reveal shot names its place/);
+  passes(withWake("Vale", "Val"));
+});
 test("#255: a keyframe pitched straight down, or with fov 70, fails", () => {
   shotFails(shotWorld("scene", "s", theatre("s", 3, [ok, { ...ok, t: 2, z: 0 }])), /pitches 90 degrees at 2 s/);
   shotFails(shotWorld("scene", "s", theatre("s", 3, [ok, { ...ok, t: 2, fov: 70 }])), /fov 70 at 2 s/);

@@ -1248,6 +1248,14 @@ Awakening was called evolution before the rename; the rule IDs keep the `R-EVO` 
   duplicate name), so counting by name and by id agree; "different versions with the same name"
   cannot occur in a valid card set.
 
+### R-DECK-04: One copy of a one-per-deck card
+- **Rule.** A card marked one-per-deck (`CardDef::limit_one`) may appear once in a deck; a second copy is
+  `DeckError::OnePerDeck`, and the deck editor refuses to add it. Every card whose Power locks the duel
+  (`Blocker`, `EvolutionLock`) carries the mark (`validate_cards`). This takes the place of R-DECK-03's 4 for
+  those cards.
+- **Status.** DESIGN (original rule, not in the reference ROM; `docs/SET_DESIGN.md` §6.1).
+- **Test.** `one_per_deck_card_limited_to_one`, `validate_cards_checks_evolution_chain`
+
 ### R-ZONE-01: Bench limit and placing a Hexon
 - **Rule.** A player can have at most 6 Hexons in play: 1 Active and 5 Benched. This is enforced
   for playing from hand, for setup placement and for effects. A newly placed Hexon has full HP, its
@@ -1445,6 +1453,22 @@ Awakening was called evolution before the rename; the rule IDs keep the `R-EVO` 
   the deck to the acting Hexon, then shuffle (R-ZONE-03). Tests:
   `add_per_damage_counts_damage_on_self_or_defender`, `heal_all_heals_every_own_creature`,
   `attach_from_deck_puts_chosen_energy_on_self_and_shuffles`.
+- **Bench extensions.** `AddPerBench { per, neutral_only }` adds `per` damage for each of the
+  attacker's own Benched Hexons, counting only Neutral (colourless) ones with `neutral_only`, before
+  weakness. `BenchFromDeck(find)` puts a matching Basic Hexon from the deck onto the Bench, then
+  shuffles (R-ZONE-03); it is refused with a full Bench or an empty deck, and no on-play Power fires
+  (R-POWER-06). `Find::Awakened` matches Awaken 1 and Awaken 2 cards only (R-ZONE-04). Tests:
+  `add_per_bench_counts_benched_hexons`,
+  `bench_from_deck_places_a_basic_and_refuses_a_full_bench`,
+  `search_awakened_finds_only_awaken_cards`.
+- **Hand and Bench trainers.** `Trade` swaps a Hexon card of the hand with a Hexon card of the deck,
+  then shuffles (R-ZONE-03); it is refused without a Hexon in both zones. `PickUp` returns a Benched
+  Hexon's Basic to the hand and discards its other cards (R-ZONE-05); the Active is never an option and
+  an empty Bench refuses it. `DrawPerPrizeTaken { base }` draws `base` plus one per prize the opponent
+  has taken, stopping at an empty deck (R-TURN-02). Tests:
+  `trade_swaps_hand_and_deck_hexons_and_shuffles`,
+  `pick_up_returns_a_benched_hexon_and_discards_its_cards`,
+  `draw_per_prize_taken_adds_the_opponents_prizes`.
 - **Status.** CORRECTED. The force-switch is a phase-5 selection, not a precondition, and healing
   targets slot 0.
 - **Evidence.** `0B:4117`, `0B:4221`, `0B:425B`, `0B:4140`, `0B:4149`, `0B:6539`, `0B:500E`.

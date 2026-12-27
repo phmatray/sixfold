@@ -19,6 +19,10 @@ pub enum Effect {
     /// or on the defender, counted before damage (R-EFFECT-04 "add to the
     /// damage"; an engine extension).
     AddPerDamage { per: u16, own: bool },
+    /// The attack does `per` more damage for each of the player's own Benched
+    /// Hexons, only the Neutral (colourless) ones with `neutral_only`
+    /// (R-EFFECT-04, an engine extension).
+    AddPerBench { per: u16, neutral_only: bool },
     /// This attack's damage skips weakness and resistance (R-DMG-10).
     IgnoreWeaknessResistance,
     /// Self's attack on its owner's next turn does double damage (R-DMG-08).
@@ -107,6 +111,20 @@ pub enum Effect {
     Search(Find),
     /// Put a matching card from the discard pile into the hand (R-ZONE-05).
     Recover(Find),
+    /// Put a matching Basic Hexon from the deck straight onto the Bench, then
+    /// shuffle (R-ZONE-03, R-EFFECT-04). Refused with a full Bench or an empty
+    /// deck. No on-play Power fires (R-POWER-06).
+    BenchFromDeck(Find),
+    /// Swap a Hexon card from the hand with one from the deck, then shuffle
+    /// (R-ZONE-03/04, R-EFFECT-04). Refused without a Hexon in both zones.
+    Trade,
+    /// Return a Benched Hexon to the hand (its Basic) and discard the rest of
+    /// its cards (R-ZONE-05, R-EFFECT-04). Never the Active; refused on an
+    /// empty Bench.
+    PickUp,
+    /// Draw `base` cards plus one per prize the opponent has taken, clamped to
+    /// the deck (R-TURN-02, R-EFFECT-04).
+    DrawPerPrizeTaken { base: u8 },
     /// Gear: this card stays attached to the own Active as a +10 Gear
     /// (R-DMG-01, R-GEAR-05).
     AttachPlus10,
@@ -132,6 +150,8 @@ pub enum Find {
     Creature,
     BasicEnergy,
     Gear,
+    /// A Hexon card of Awaken 1 or Awaken 2.
+    Awakened,
 }
 
 /// One option of a `PromptKind::Choose`.
@@ -147,6 +167,8 @@ pub enum Choice {
     Card(CardId),
     /// Stage-skip: this hand card onto this slot.
     Evolve { hand: usize, slot: usize },
+    /// Trade: this hand card (by index) for this deck card.
+    Trade { hand: usize, deck: CardId },
 }
 
 /// When an effect runs inside the pipeline (R-EFFECT-01/02).
@@ -167,6 +189,7 @@ impl Effect {
             DiscardEnergy { .. } | DiscardAllEnergy | OnceWhileInPlay => Phase::Cost,
             AddPerHeads { .. }
             | AddPerDamage { .. }
+            | AddPerBench { .. }
             | IgnoreWeaknessResistance
             | DoubleNextAttack
             | Inflict { .. }

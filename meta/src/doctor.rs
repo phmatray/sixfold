@@ -7,7 +7,6 @@ use crate::collection::Collection;
 use sixfold_engine::set::{basic_energy, LUCKY_SATCHEL, TRAIL_COMPASS};
 use sixfold_engine::tr;
 use sixfold_engine::Effect;
-use sixfold_engine::MAX_COPIES;
 use sixfold_engine::{card, card_id, CardDef, CardId, CardKind, Color};
 
 /// Fewer Basics than this and some opening hands have none.
@@ -155,7 +154,7 @@ impl Chart<'_> {
     fn can_add(&self, id: CardId) -> bool {
         let d = card(id);
         let n = self.n(id);
-        self.owned.count(id) > n && (d.is_basic_energy() || n < MAX_COPIES)
+        self.owned.count(id) > n && (d.is_basic_energy() || n < d.max_copies())
     }
 
     fn cards(&self) -> impl Iterator<Item = &'static CardDef> + '_ {
@@ -207,6 +206,10 @@ impl Chart<'_> {
             .filter(|&id| self.can_add(id) && !sixfold_engine::set::is_promo(id))
             .max_by_key(|&id| card(id).creature().map_or(0, |c| c.hp))
     }
+}
+
+fn from_name(evo: CardId) -> Option<&'static str> {
+    card(evo).creature().and_then(|c| c.evolves_from)
 }
 
 fn swap(out: Option<CardId>, into: Option<CardId>) -> Option<Swap> {
@@ -291,8 +294,23 @@ pub fn diagnose(deck: &[CardId], owned: &Collection) -> Vec<Advice> {
                 Issue::BrokenLine(evo),
                 swap(Some(evo), into),
             );
-        } else if x.n(evo) > under {
-            say(Severity::Tip, Issue::TopHeavy(evo), swap(Some(evo), into));
+        } else {
+            // A branching line (one Basic, several awakenings) is top-heavy
+            // only when all its awakenings together outnumber the Basic; the
+            // tip names the awakening the deck holds most of.
+            let siblings: Vec<CardId> = evolutions
+                .iter()
+                .copied()
+                .filter(|&e| from_name(e) == from_name(evo))
+                .collect();
+            let heaviest = siblings
+                .iter()
+                .copied()
+                .max_by_key(|&e| (x.n(e), std::cmp::Reverse(e)));
+            let total: usize = siblings.iter().map(|&e| x.n(e)).sum();
+            if total > under && heaviest == Some(evo) {
+                say(Severity::Tip, Issue::TopHeavy(evo), swap(Some(evo), into));
+            }
         }
     }
 
@@ -443,6 +461,37 @@ mod tests {
             .find(|a| a.issue == Issue::TopHeavy(FLARROW))
             .unwrap();
         assert_eq!(t.swap, None);
+    }
+
+    /// A branching line (one Neutral Basic, several awakenings) counts all its
+    /// awakenings against the Basic, not each on its own.
+    #[test]
+    fn a_branching_line_is_top_heavy_by_its_summed_awakenings() {
+        use sixfold_engine::fixtures::*;
+        let mut owned = Collection::new();
+        for id in [CROSSLING, CROSS_FIRE, CROSS_WATER] {
+            owned.add(id, 8);
+        }
+        let deck = |basics: usize, fire: usize, water: usize| {
+            let mut d = vec![CROSSLING; basics];
+            d.extend(vec![CROSS_FIRE; fire]);
+            d.extend(vec![CROSS_WATER; water]);
+            d
+        };
+        // Four Basics under four awakenings (two of each): fine.
+        assert!(!issues(&deck(4, 2, 2), &owned).contains(&Issue::TopHeavy(CROSS_FIRE)));
+        assert!(!issues(&deck(4, 2, 2), &owned).contains(&Issue::TopHeavy(CROSS_WATER)));
+        // Two Basics under three awakenings: top-heavy, named once.
+        let a = issues(&deck(2, 2, 1), &owned);
+        assert_eq!(
+            a.iter().filter(|i| matches!(i, Issue::TopHeavy(_))).count(),
+            1
+        );
+        assert!(a.contains(&Issue::TopHeavy(CROSS_FIRE)));
+        // No Basic at all stays a broken line for each awakening.
+        let a = issues(&deck(0, 1, 1), &owned);
+        assert!(a.contains(&Issue::BrokenLine(CROSS_FIRE)));
+        assert!(a.contains(&Issue::BrokenLine(CROSS_WATER)));
     }
 
     #[test]
