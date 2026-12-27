@@ -72,12 +72,12 @@ const MARLO = ["f:keepers", "f:intro", "f:reveal_bellflats", "f:beat_bramble", "
 
 export const TAKES = {
   // Sixfold Meadow at midday. Two townsfolk walk loops side by side below the main path: Pip from 14,23 (two
-  // tiles east and back) and Wren from 17,24 (a square down to z 26). 16,22, one row under the path and off
-  // both loops, puts the pair just south of the hero, in the middle of the frame.
+  // tiles east and back) and Wren from 17,24 (a square down to z 26). 17,23, two rows under the path and off
+  // both loops, keeps both walkers in frame around the hero.
   "meadow-routines": {
     seconds: 8,
     async setup(page) {
-      await intoWorld(page, ["f:intro"], "overworld,16,22,s");
+      await intoWorld(page, ["f:intro"], "overworld,17,23,s");
       await host(page, "sixfoldClock", 720);
       await page.waitForTimeout(2500); // shaders compiled, the first frames settled
     },
