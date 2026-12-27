@@ -1,4 +1,6 @@
-import { expect, test, loaded, menuItem, readSave, title, warpTo, type Page } from "./helpers";
+import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
+import { expect, test, editSave, loaded, menuItem, readSave, title, warpTo, type Locator, type Page } from "./helpers";
 
 // #117 on Scree Pass: the barred stair (gate scree_bar at 10,25, lifted from 10,24 above) and the drop at the broken
 // fence (18,18 down to 18,19).
@@ -115,4 +117,64 @@ test("AC5 (#117): the hero steps down a drop and can't step back up", async ({ p
   await page.waitForTimeout(1500);
   await page.keyboard.up("ArrowUp");
   expect(await at(page)).toBe("screepass,18,19,n");
+});
+
+/** Every name, crystal, gate ring and the pin on the chart that a place or region name runs into. */
+const crowded = (chart: Locator) =>
+  chart.evaluate((root) => {
+    const boxes = (sel: string) =>
+      [...root.querySelectorAll(sel)].map((e) => {
+        const r = document.createRange();
+        r.selectNodeContents(e);
+        // a name's own lines, not the box they wrap in; a drawn thing's box as it is
+        const drawn = e.matches(".gate-mark circle, .crystal, .pin, .atlas-mark");
+        return { at: e.textContent || e.getAttribute("class") || "", rects: drawn ? [e.getBoundingClientRect()] : [...r.getClientRects()] };
+      });
+    const names = boxes(".atlas-label.region, .atlas-label.place > span[aria-hidden]");
+    const things = boxes(".atlas-post .crystal, .gate-mark circle, .atlas-you .pin, .atlas-mark");
+    const hit = (a: DOMRect, b: DOMRect) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+    return names.flatMap((n, i) =>
+      [...names.slice(i + 1), ...things].filter((o) => n.rects.some((a) => o.rects.some((b) => hit(a, b)))).map((o) => `${n.at} / ${o.at}`),
+    );
+  });
+
+// #341: a charted world is readable on a phone (the chart keeps a size its names fit, and pans); in French on a
+// desktop the Quarry and the Undermine keep apart.
+test("#341: no name on the charted world map runs into another @phone @webkit", async ({ page }) => {
+  const atlas = JSON.parse(readFileSync("../web/world/atlas.json", "utf8"));
+  const flags = [
+    ...atlas.maps.map((m: { id: string }) => `f:seen_${m.id}`),
+    ...atlas.waymarks.map((w: { id: string }) => `f:way_${w.id}`),
+    ...atlas.marks.filter((k: { id?: string }) => k.id).map((k: { id: string }) => `f:sc_${k.id}`),
+  ];
+  await explore(page);
+  await page.reload(); // back to the title, so the running world saves nothing over the edit
+  await expect(page.getByRole("navigation", { name: "Main menu" })).toBeVisible({ timeout: 30_000 });
+  await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "") + ",${flags.join(",")}"]; secs.world_at = ["overworld,25,13,s"];`);
+  for (const [lang, resume, sheet] of [["en", "Continue", "World map"], ["fr", "Continuer", "Carte du monde"]]) {
+    await page.evaluate((l) => localStorage.setItem("sixfold.lang", l), lang);
+    for (const [width, height] of [[390, 844], [1440, 900]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      await page.getByRole("button", { name: new RegExp(`^${resume}`) }).click();
+      await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
+      await expect(page.getByRole("status").filter({ hasText: /Loading the world|Chargement du monde/ })).toBeHidden({ timeout: 60_000 });
+      await page.keyboard.press("m");
+      const chart = page.getByRole("dialog").filter({ hasText: sheet });
+      await expect(chart.locator(".atlas-label.place")).toHaveCount(atlas.maps.length);
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: test.info().outputPath(`chart-${lang}-${width}.png`) });
+      const hits = await crowded(chart);
+      if (width < 720) {
+        expect(hits, `${lang} ${width}`).toEqual([]);
+        // "You are here" is in view as the map opens.
+        await expect(chart.locator(".atlas-you")).toBeInViewport({ ratio: 1 });
+        // the panned chart stays clean for axe
+        const axe = await new AxeBuilder({ page }).include(".world-sheet").analyze();
+        expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+      } else if (lang === "fr") {
+        expect(hits.filter((h) => /Pas-de-Braise/.test(h) && /Galeries/.test(h))).toEqual([]);
+      }
+    }
+  }
 });
