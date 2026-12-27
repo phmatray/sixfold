@@ -438,7 +438,7 @@ and the hub only.
 | `moonwell` | met | met | partial (C2, C10) | met | met | met | n/a | met | partial (I2) | met | awaiting manual QA | scatter 1.22, density cv 0.07; I2: hedge at 12,3 (#273) |
 | `overworld` | met | partial (B4) | partial (C2, C3) | met | met | met | met | met | met | met | awaiting manual QA | B4: 4 ways at 37,2 and 25,20; scatter 1.30, tree 69% in one chunk; bench sit at 16,20 is #488 |
 | `quarry` | met | met | partial (C2) | met | met | met | n/a | met | met | met | awaiting manual QA | scatter 1.18 |
-| `rodspire` | met | met | partial (C3) | met | met | met | n/a | met | met | met | awaiting manual QA | rock_basalt 69% in one chunk; advanced save played in #121 only |
+| `rodspire` | met | met | partial (C3) | met | met | met | n/a | met | met | met | awaiting manual QA | rock_basalt 69% in one chunk; both saves played in its region pass (#121), neither whole-world log |
 | `rootholm` | met | met | partial (C2) | met | met | met | met | met | met | met | awaiting manual QA | scatter 1.12; C5 was not met (a standing tree hid Dorcas, #444), fixed here |
 | `screepass` | met | met | met | met | met | met | n/a | met | met | met | awaiting manual QA |  |
 | `seaside` | met | met | met | met | met | met | n/a | met | met | met | awaiting manual QA |  |
@@ -447,12 +447,16 @@ and the hub only.
 | `undermine` | met | met | met | met | met | met | n/a | met | partial (I8) | met | awaiting manual QA | I8: the cave is very dim at phone size, for the owner to judge |
 | `woodland` | met | met | partial (C2) | met | met | met | n/a | met | met | met | awaiting manual QA | scatter 1.24 (the reference map, see above) |
 
+The partials on P0 items (C2, C3, C10, I2, I8) are this audit's judgement, not a waiver: the owner confirms or
+rejects them with J11 (#363). Hushwillow Lane's `check-maps` warning (4 open tiles the spawn can't reach) is scenery
+behind a declared `vista`.
+
 No cell reads `not met`. The one that did, Rootholm's C5, is fixed (#444). J9 rests on the region passes where a
 whole-world log does not reach a map (Kilnmouth and the Rodspire among them). Open issues on screens or tools that no
 one map's data settles: the world map (#461, #493, #494), a locked way's wording (#465), a walk planned mid-step
 (#492), and two checks `check-maps` lacks (#458, #485).
 
-The phone at night after every fix, `node e2e/perf-night-world.mjs` at `b013f89` (visible Chrome, 390 x 844, CPU
+The phone at night after every fix, `node e2e/perf-night-world.mjs` at this change's branch commit `b013f89` (visible Chrome, 390 x 844, CPU
 slowed 4x, 22:00), exit code 0:
 
 ```
@@ -466,5 +470,17 @@ lanternmere  | 16.7 ms | 17.5 ms | 9.8 ms | 10.9 ms | 197 | 3 | ok  (graphics hi
 budget 16.7 ms busy p95 · lights <= 6 · 0 of 6 maps over
 ```
 
-The other maps were measured by their region's `perf-night` script (the table above).
+No region script samples the quarry, the Undermine, Scree Pass or the Bastion, so they were measured the same way
+(`--maps quarry,undermine,screepass,bastion`, a later docs-only commit, the same code), exit code 0:
+
+```
+map          | rAF p50 | rAF p95 | busy p50 | busy p95 | calls | lights | verdict
+quarry       | 16.7 ms | 17.5 ms | 7.2 ms | 7.2 ms | 182 | 3 | ok  (graphics high)
+undermine    | 16.7 ms | 17.6 ms | 4.7 ms | 4.7 ms | 114 | 3 | ok  (graphics high)
+screepass    | 16.7 ms | 17.6 ms | 7.3 ms | 7.6 ms | 199 | 1 | ok  (graphics high)
+bastion      | 16.7 ms | 17.6 ms | 7.5 ms | 8.3 ms | 200 | 2 | ok  (graphics high)
+budget 16.7 ms busy p95 · lights <= 6 · 0 of 4 maps over
+```
+
+The other eleven maps were measured by their region's `perf-night` script in that region's pass, and not again here.
 
