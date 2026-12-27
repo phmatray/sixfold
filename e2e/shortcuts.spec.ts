@@ -164,7 +164,6 @@ test("#341: no name on the charted world map runs into another @phone @webkit", 
       const chart = page.getByRole("dialog").filter({ hasText: sheet });
       await expect(chart.locator(".atlas-label.place")).toHaveCount(atlas.maps.length);
       await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({ path: test.info().outputPath(`chart-${lang}-${width}.png`) });
       const hits = await crowded(chart);
       if (width < 1440) {
         expect(hits, `${lang} ${width}`).toEqual([]);
