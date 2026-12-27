@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test, loaded, menuItem, readSave, title, type Page } from "./helpers";
 
-// The Nook's way back out: the spawn the game lands the hero on at Bellflats (Playwright runs from e2e/, so ../web is the repo's).
-const nookBack = JSON.parse(readFileSync(resolve("..", "web/world/maps/smugglers_nook.json"), "utf8")).warps.find((w: { to: string }) => w.to === "bellflats").spawn as { x: number; z: number; facing: string };
+// The Nook's way back out: the spawn the game lands the hero on at Bellflats (this spec sits in e2e/, so ../web is the repo's).
+const nookBack = JSON.parse(readFileSync(resolve(__dirname, "../web/world/maps/smugglers_nook.json"), "utf8")).warps.find((w: { to: string }) => w.to === "bellflats").spawn as { x: number; z: number; facing: string };
 
 /** Where the save says the hero stands: `map,x,z,facing`. */
 const at = async (page: Page) => (await readSave(page)).world_at?.[0] ?? "";

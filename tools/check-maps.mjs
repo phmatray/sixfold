@@ -982,7 +982,6 @@ function exitSign(m, e) {
 function views(m) {
   return m.view === undefined ? [] : Array.isArray(m.view?.[0]) ? m.view : [m.view];
 }
-// One outdoor map's level-design analysis: the blocking findings, and what the report shows.
 // #452: every warp's landing is open in its destination, for indoor and outdoor origins alike: no wall or prop on it
 // (enter() throws the hero to the spawn otherwise). Hard, not a placement warning. (A person on it is not checked yet.)
 function landings() {
@@ -996,6 +995,7 @@ function landings() {
     }
 }
 
+// One outdoor map's level-design analysis: the blocking findings, and what the report shows.
 function design(name) {
   if (designed[name]) return designed[name];
   const { m, all, height } = ctx[name], W = m.width, H = m.height;
