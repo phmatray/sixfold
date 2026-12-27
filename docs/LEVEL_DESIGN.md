@@ -452,17 +452,17 @@ whole-world log does not reach a map (Kilnmouth and the Rodspire among them). Op
 one map's data settles: the world map (#461, #493, #494), a locked way's wording (#465), a walk planned mid-step
 (#492), and two checks `check-maps` lacks (#458, #485).
 
-The phone at night after every fix, `node e2e/perf-night-world.mjs` at `631c323` (visible Chrome, 390 x 844, CPU
+The phone at night after every fix, `node e2e/perf-night-world.mjs` at `b013f89` (visible Chrome, 390 x 844, CPU
 slowed 4x, 22:00), exit code 0:
 
 ```
 map          | rAF p50 | rAF p95 | busy p50 | busy p95 | calls | lights | verdict
-downs        | 16.7 ms | 17.5 ms | 7.2 ms | 7.9 ms | 199 | 2 | ok  (graphics high)
-rootholm     | 16.7 ms | 17.5 ms | 12.3 ms | 12.8 ms | 284 | 3 | ok  (graphics high)
-square       | 16.7 ms | 17.6 ms | 8.7 ms | 9.1 ms | 172 | 3 | ok  (graphics high)
-gullhaven    | 16.7 ms | 17.6 ms | 9.1 ms | 9.6 ms | 168 | 3 | ok  (graphics high)
-cinderwick   | 16.7 ms | 17.5 ms | 8.7 ms | 9.6 ms | 262 | 2 | ok  (graphics high)
-lanternmere  | 16.7 ms | 17.6 ms | 10.3 ms | 10.6 ms | 197 | 3 | ok  (graphics high)
+downs        | 16.7 ms | 17.6 ms | 7.3 ms | 7.9 ms | 199 | 2 | ok  (graphics high)
+rootholm     | 16.7 ms | 17.6 ms | 12.4 ms | 13.2 ms | 284 | 3 | ok  (graphics high)
+square       | 16.7 ms | 17.6 ms | 8.4 ms | 9.2 ms | 172 | 3 | ok  (graphics high)
+gullhaven    | 16.7 ms | 17.6 ms | 9.0 ms | 9.9 ms | 168 | 3 | ok  (graphics high)
+cinderwick   | 16.7 ms | 17.6 ms | 9.1 ms | 9.5 ms | 262 | 2 | ok  (graphics high)
+lanternmere  | 16.7 ms | 17.5 ms | 9.8 ms | 10.9 ms | 197 | 3 | ok  (graphics high)
 budget 16.7 ms busy p95 · lights <= 6 · 0 of 6 maps over
 ```
 
