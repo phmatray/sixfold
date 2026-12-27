@@ -145,11 +145,13 @@ pub fn Journal() -> impl IntoView {
             view! {
                 <p class="objective">
                     <span class="objective-label">{tr("Next", "À faire")}</span>
-                    {before}
-                    <span class=format!("ch-earn t-{tone}") aria-hidden="true">
-                        {run.chars().map(|c| view! { <i class:on=c == '●'></i> }).collect_view()}
+                    <span class="objective-text">
+                        {before}
+                        <span class=format!("ch-earn t-{tone}") aria-hidden="true">
+                            {run.chars().map(|c| view! { <i class:on=c == '●'></i> }).collect_view()}
+                        </span>
+                        {after}
                     </span>
-                    {after}
                 </p>
             }
             .into_any()
