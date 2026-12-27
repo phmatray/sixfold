@@ -193,12 +193,15 @@ test("with the ferry pass, the hero walks the Gullhaven jetty to the gangway and
   await host("sixfoldClock", 12 * 60);
   // The foot of the town's pier, past both sailors from the gangway. From further off the walk alone outlasts the poll on CI.
   await warpTo(page, "gullhaven", 42, 22, "s");
-  // Asked again until it is there: a warp's fade swallows a walk.
+  // Asked again only once the hero has stopped (a warp's fade swallows a walk): a walk planned mid-step
+  // starts from the tile being left, and ends one tile past the gangway.
+  let last = "";
   await expect
     .poll(
       async () => {
-        const there = (await at(page)).startsWith("gullhaven,31,25,");
-        if (!there) await host("sixfoldWalk", 31, 25);
+        const now = await at(page), there = now.startsWith("gullhaven,31,25,");
+        if (!there && now === last) await host("sixfoldWalk", 31, 25);
+        last = now;
         return there;
       },
       { timeout: 180_000, intervals: [5000] },
