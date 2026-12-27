@@ -1,4 +1,6 @@
-import { expect, test, frames, menuItem, readSave, skipSplash, title, type Page } from "./helpers";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, test, frames, menuItem, readSave, skipSplash, title, warpTo, type Page } from "./helpers";
 
 /** Where the save says the hero stands: `map,x,z,facing`. */
 const at = async (page: Page) => (await readSave(page)).world_at?.[0] ?? "";
@@ -175,4 +177,41 @@ test("a release build ignores ?debug: the overlays (web/world/debug.js) are neve
   expect(asked.some((u) => u.includes("/world/world.js"))).toBe(true);
   expect(asked.filter((u) => /\/world\/(debug|editor)\.js/.test(u))).toEqual([]);
   await expect(page.locator(".debug-panel")).toHaveCount(0);
+});
+
+// #472: two sailors stood diagonally across the jetty, so the town's side of it never reached the Stormwatch gangway.
+test("with the ferry pass, the hero walks from Gullhaven town to the gangway and sails @phone", async ({ page }) => {
+  test.slow(); // some forty tiles at ~1 frame a second on CI's software GL
+  const host = <T>(f: string, ...args: unknown[]) =>
+    page.evaluate(([f, args]) => (document.querySelector(".world-host") as any)[f as string](...(args as unknown[])), [f, args] as const) as Promise<T>;
+  await title(page);
+  await page.evaluate((save) => localStorage.setItem("sixfold.save.1", save), readFileSync(join(__dirname, "../meta/tests/fixtures/saves/v1.14.0-world.txt"), "utf8").trimEnd());
+  await page.reload();
+  await skipSplash(page);
+  await menuItem(page, "Continue").click();
+  await loaded(page);
+  await host("sixfoldClock", 12 * 60);
+  await warpTo(page, "gullhaven", 2, 9, "e");
+  // Asked again until it is there: a warp's fade swallows a walk, and a passer-by can stop one.
+  await expect
+    .poll(
+      async () => {
+        const there = (await at(page)).startsWith("gullhaven,31,25,");
+        if (!there) await host("sixfoldWalk", 31, 25);
+        return there;
+      },
+      { timeout: 180_000, intervals: [5000] },
+    )
+    .toBe(true);
+  // The water below: the hero only turns, to the gangway's sign.
+  await page.keyboard.down("ArrowDown"); // held for a frame or two: a tap between frames is missed
+  await expect.poll(async () => (await host<{ kind: string } | null>("sixfoldFacing"))?.kind).toBe("sign");
+  await page.keyboard.up("ArrowDown");
+  await page.keyboard.press("e");
+  const talk = page.locator(".talk-box");
+  await expect(talk).toBeVisible();
+  await expect(async () => {
+    await page.keyboard.press("e");
+    expect(await at(page)).toMatch(/^stormwatch,/);
+  }).toPass({ timeout: 60_000 });
 });
