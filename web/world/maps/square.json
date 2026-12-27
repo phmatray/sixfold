@@ -3028,5 +3028,23 @@
       36,
       25
     ]
+  ],
+  "scripts": [
+    {
+      "id": "reveal_square",
+      "if": "!flag:reveal_square",
+      "on": "enter",
+      "caption": "Brightwell Square",
+      "caption_fr": "Place de Clairpuits",
+      "steps": [
+        {
+          "do": [
+            "shot:reveal_square",
+            "cam:hero",
+            "flag:reveal_square"
+          ]
+        }
+      ]
+    }
   ]
 }
