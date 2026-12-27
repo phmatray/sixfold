@@ -65,7 +65,8 @@ async function walk(page, x, z) {
   const path = await host(page, "sixfoldWalk", x, z);
   if (!path.length) throw new Error(`no way to walk to ${x},${z}`);
 }
-const says = (page, who, line) => page.getByRole("dialog", { name: who }).filter({ hasText: line }).waitFor({ timeout: T });
+// `ms`: a line that must be in the clip gets the take's own length, so one that comes later fails the take.
+const says = (page, who, line, ms = T) => page.getByRole("dialog", { name: who }).filter({ hasText: line }).waitFor({ timeout: ms });
 
 const SEALS = ["bramble", "marlo", "cinza", "quill", "orla", "lumen"].map((keeper) => `f:beat_${keeper}`);
 const MARLO = ["f:keepers", "f:intro", "f:reveal_bellflats", "f:beat_bramble", "f:beat_t_tobin", "f:beat_t_pell", "f:beat_t_nell", "f:beat_t_skye"];
@@ -106,7 +107,7 @@ export const TAKES = {
     },
     async play(page) {
       await walk(page, 22, 17);
-      await says(page, "Marlo", "There you are.");
+      await says(page, "Marlo", "There you are.", this.seconds * 1000);
     },
   },
   // The sealed door rings for six seals and Sable speaks through it; then through the door to her entrance.
@@ -118,7 +119,7 @@ export const TAKES = {
     },
     async play(page) {
       await walk(page, 1, 6);
-      await says(page, "Sable", "Come through");
+      await says(page, "Sable", "Come through", this.seconds * 1000);
       await page.waitForTimeout(2000); // the line is read
       const sable = page.getByRole("dialog", { name: "Sable" });
       for (let i = 0; i < 5 && (await sable.isVisible()); i++) {

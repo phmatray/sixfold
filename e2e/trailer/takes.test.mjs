@@ -1,4 +1,4 @@
-// Holds the trailer's take recipes (takes.mjs) to the storyboard: no recipe the storyboard does not declare.
+// Holds the trailer's take recipes (takes.mjs) to the storyboard: every by: "trailer" take has one, and no other.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
