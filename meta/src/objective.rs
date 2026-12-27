@@ -240,8 +240,8 @@ impl Objective {
             )
             .into(),
             Objective::Lesson => tr(
-                "Duel Tobin, the kid in the red shirt by the lantern in Sixfold Meadow: he'll show you how a duel goes.",
-                "Défiez Tobin, le garçon en chemise rouge près de la lanterne du Pré de Sixfold\u{a0}: il vous montrera comment se passe un duel.",
+                "Duel Tobin, the kid in the red shirt by the lantern at the south end of Sixfold Meadow: he'll show you how a duel goes.",
+                "Défiez Tobin, le garçon en chemise rouge près de la lanterne, au sud du Pré de Sixfold\u{a0}: il vous montrera comment se passe un duel.",
             )
             .into(),
             Objective::Rival(r) if !r.seal => tr(
@@ -373,6 +373,7 @@ mod tests {
                 t.contains("Tobin") && t.contains("red shirt") && t.contains("lantern"),
                 "{t}"
             );
+            assert!(t.contains("south"), "{t}");
         }
     }
 
