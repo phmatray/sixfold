@@ -1,4 +1,4 @@
-import { expect, test, loaded, menuItem, readSave, title, warpTo, type Page } from "./helpers";
+import { expect, test, editSave, loaded, menuItem, readSave, title, warpTo, type Page } from "./helpers";
 
 // Re-entering a map (#338). High graphics, forced: the blank frame was a NaN emissive that only High's bloom
 // spreads over the whole picture. A small window keeps High quick on CI's software GL.
@@ -64,8 +64,11 @@ test("every arrival draws the world, the 20th re-entry and a rebuilt world inclu
 
 test("a tile sealed behind rubble starts the hero on the map's spawn", async ({ page }) => {
   await start(page);
-  // North of the first slate fall, whose flag a new save lacks.
-  await page.evaluate(() => (document.querySelector(".world-host") as any).sixfoldWarp("undermine", 12, 2, "s"));
+  // North of the first slate fall, whose flag a new save lacks. A saved tile: a warp takes its own as asked.
+  await editSave(page, `secs.world_at = ["undermine,12,2,s"];`);
+  await page.reload();
+  await menuItem(page, "Continue").click();
+  await loaded(page);
   await expect.poll(async () => (await readSave(page)).world_at?.[0], { timeout: 60_000 }).toBe("undermine,2,7,e");
 });
 

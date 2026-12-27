@@ -634,7 +634,8 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
   // Load a map (and its models), build it, and put the hero on `spawn` (or on
   // `spawn(map)` for an edge exit). Only this map is built; its neighbours are
   // fetched lazily once it is up, so the next walk off the edge is quick.
-  async function enter(name, spawn) {
+  // `resume`: `spawn` is the saved tile, which a changed map may have sealed in. A warp's own tile is taken as asked.
+  async function enter(name, spawn, resume = false) {
     const map = await loadMap(name);
     if (typeof spawn === "function") spawn = spawn(map);
     const names = assetNames(map);
@@ -676,7 +677,9 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     world.scriptsDue = true; // an `enter` cutscene starts once the map is on screen
     cb("clock", String(Math.floor(minute)), "");
     cb("seen", name, L.indoor ? "in" : "out");
-    const s = startTile(next, spawn, map); // a stale saved tile (blocked, or sealed in) falls back
+    // A taken or blocked tile falls back to the map's spawn; so does a saved one with no way out (#338).
+    const free = spawn && !next.blocked(spawn.x, spawn.z) && !next.npcAt(spawn.x, spawn.z);
+    const s = resume ? startTile(next, spawn, map) : free ? spawn : map.spawn;
     Object.assign(hero, { x: s.x, z: s.z, face: s.facing, step: null, idle: 0, turnedAt: -Infinity, sit: null, pose: null }); // a fresh map clock; standing
     hero.obj.rotation.y = angle(s.facing);
     // A scene about to play on arrival that opens on its own music keeps what is playing until it
@@ -717,7 +720,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
   // The first build counts as a warp: travel or an edge warp while its materials compile would dispose them
   // mid-compile (three's compileAsync then never settles and the world stays on "Loading").
   warping = true;
-  (at ? enter(sm, at).catch(() => enter("overworld")) : enter("overworld"))
+  (at ? enter(sm, at, true).catch(() => enter("overworld")) : enter("overworld"))
     .finally(() => (warping = false))
     .then(() => {
       if (!alive) return;
