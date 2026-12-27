@@ -104,6 +104,13 @@
       "rot": 0
     },
     {
+      "asset": "signpost",
+      "x": 11,
+      "z": 20,
+      "rot": 0,
+      "why": "the lane's fork before the bridge: confirms the Hush ford is south down this lane, before the stepping stones"
+    },
+    {
       "asset": "wall_dry_end",
       "x": 3,
       "z": 10,
@@ -1781,8 +1788,15 @@
       "x": 16,
       "z": 4,
       "kind": "sign",
-      "text": "North: Brightwell Square. South: Lanternmere, on its lake. West, over the ford: the Deepgrove.",
-      "text_fr": "Nord : la Place de Clairpuits. Sud : Lac-aux-Lanternes, sur son lac. Ouest, après le gué : le Bois-Profond."
+      "text": "North: Brightwell Square. South: Lanternmere, on its lake. Southwest, down the lane and over the Hush ford: the Deepgrove.",
+      "text_fr": "Nord : la Place de Clairpuits. Sud : Lac-aux-Lanternes, sur son lac. Sud-ouest, par l'allée puis le gué du Murmure : le Bois-Profond."
+    },
+    {
+      "x": 11,
+      "z": 20,
+      "kind": "sign",
+      "text": "The Hush ford: keep south down this lane, then turn west along the path to the stepping stones.",
+      "text_fr": "Le gué du Murmure : continuez au sud sur cette allée, puis tournez à l'ouest sur le chemin jusqu'aux pierres."
     },
     {
       "x": 15,
