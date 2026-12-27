@@ -216,3 +216,39 @@ test("with the ferry pass, the hero walks the Gullhaven jetty to the gangway and
     expect(await at(page)).toMatch(/^stormwatch,/);
   }).toPass({ timeout: 60_000 });
 });
+
+test.describe("talking", () => {
+  // #479: the E that closes a talk's last line reached the world too, which started the talk again.
+  test("E closes a talk on its last line, and only a second press starts it again @phone @webkit", async ({ page }) => {
+    await title(page);
+    await menuItem(page, "Explore the world").click();
+    await loaded(page);
+    const skip = page.getByRole("button", { name: /^Skip/ });
+    await expect(skip).toBeVisible();
+    await page.waitForTimeout(450); // a scene ignores a skip in its first 400 ms (#155)
+    await page.keyboard.press("Escape");
+    await expect(skip).toBeHidden();
+    await page.locator(".world-host").evaluate((el) => (el as unknown as { sixfoldClock: (m: number) => void }).sixfoldClock(23 * 60));
+    await warpTo(page, "rootholm", 10, 31, "w"); // beside Agnes, at night
+    const prompt = page.getByRole("button", { name: /^Talk to Agnes/ });
+    await expect(prompt).toBeVisible();
+
+    const talk = page.locator(".talk-box");
+    await page.keyboard.press("e");
+    await expect(talk).toBeVisible();
+    // One press per line (or per line's typing), looking between them: on the last one the box goes.
+    await expect
+      .poll(async () => {
+        if (await talk.isVisible()) await page.keyboard.press("e");
+        await frames(page);
+        return talk.isVisible();
+      }, { intervals: [500], timeout: 30_000 })
+      .toBe(false);
+    await page.waitForTimeout(500); // a reopened talk would be up by now
+    await expect(talk).toBeHidden();
+
+    await expect(prompt).toBeVisible();
+    await page.keyboard.press("e");
+    await expect(talk).toBeVisible();
+  });
+});

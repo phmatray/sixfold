@@ -305,7 +305,9 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
       return release(k);
     }
     if (k === "shift") return void (shift = true);
-    if (e.target.closest?.("input, select, textarea, dialog")) return;
+    // A key something already took is spent: the talk box's E removes the box before the event gets
+    // here, so its target alone no longer says "dialog" and the same press would talk again (#479).
+    if (e.defaultPrevented || e.target.closest?.("input, select, textarea, dialog")) return;
     // The arrows stay the world's while it is busy too (a warp, a lift): a pad
     // (web/gamepad.js) moves focus with the arrows nothing takes. One pressed during
     // a warp is kept (the warp drops only those held before it): the hero walks once it is in.
