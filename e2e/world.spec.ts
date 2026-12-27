@@ -234,7 +234,7 @@ test("#478: the world map's legend keys each gate mark, open or closed, in both 
     await page.reload(); // back to the title, so no running world saves over the edit
     await expect(page.getByRole("button", { name: new RegExp(`^${resume}`) })).toBeVisible({ timeout: 30_000 });
     await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "")${held ? "" : '.replace(/i:(?!running)[a-z_]+,/g, "")'} + ",${seen}"];`);
-    for (const [width, height] of [[390, 844], [1440, 900]]) {
+    for (const [width, height] of [[390, 844], [960, 600], [1280, 800], [1440, 900]]) {
       await page.setViewportSize({ width, height });
       await page.goto("/");
       await page.getByRole("button", { name: new RegExp(`^${resume}`) }).click();
@@ -245,7 +245,8 @@ test("#478: the world map's legend keys each gate mark, open or closed, in both 
       // one line for each kind of gate on the chart
       await expect(legend.locator("li[data-gate]")).toHaveCount(new Set(atlas.links.flatMap((l: { icon?: string }) => l.icon ?? [])).size);
       await expect(legend.locator('li[data-gate="boots"]')).toHaveText(boot);
-      // AC3: every line whole on the screen as the map opens
+      // AC3: every line whole on the screen as the map opens, with Travel under it on a tall enough window
+      if (height >= 700) await expect(page.getByRole("button", { name: /^(Travel|Voyager)$/ }), `${lang} ${width}`).toBeInViewport({ ratio: 1 });
       for (const line of await legend.locator("li").all()) await expect(line, `${lang} ${width}`).toBeInViewport({ ratio: 1 });
     }
   }
