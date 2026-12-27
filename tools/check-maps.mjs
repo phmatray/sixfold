@@ -426,13 +426,13 @@ function arrivals(name, m) {
 
 // People are solid (#472): from every arrival, at every hour, no one standing on the map cuts the hero off from a
 // warp, a gangway (a spot whose dialogue warps) or an exit that the walk reaches without them. A walker (`route`)
-// steps aside in time, and someone whose `if` asks for more than the hour may not be there; neither counts.
+// steps aside in time, and someone who only comes with a flag or item may not be there; neither counts.
 function sealed(name, m, flood, exitTiles, near) {
   const people = (m.npcs ?? []).filter((n) => !n.route);
   if (!people.length) return;
   const ways = [
     ...(m.warps ?? []).map((w) => [`the warp at ${w.x},${w.z}`, (seen) => near(seen, w.x, w.z)]),
-    ...(m.interactions ?? []).filter((i) => JSON.stringify(i.dialogue ?? []).includes('"warp:')).map((i) => [`the gangway ${i.id ?? `at ${i.x},${i.z}`}`, (seen) => near(seen, i.x, i.z)]),
+    ...[...(m.interactions ?? []), ...(m.npcs ?? [])].filter((i) => JSON.stringify(i.dialogue ?? []).includes('"warp:')).map((i) => [`the gangway ${i.id ?? `at ${i.x},${i.z}`}`, (seen) => near(seen, i.x, i.z, !!i.model)]), // a ferryman is talked to across a counter
     ...(m.exits ?? []).map((e) => {
       const tiles = exitTiles.filter(([x, z]) => ({ n: z === 0, s: z === m.height - 1, w: x === 0, e: x === m.width - 1 })[e.side]);
       return [`the ${e.side} exit`, (seen) => tiles.some(([x, z]) => seen.has(`${x},${z}`))];
@@ -447,7 +447,7 @@ function sealed(name, m, flood, exitTiles, near) {
     const hour = Math.floor(minute / 60) % 24;
     if (term.startsWith("time:")) return (term.slice(5) === phase) !== neg;
     if (from) return (+from <= +to ? hour >= +from && hour < +to : hour >= +from || hour < +to) !== neg;
-    return false;
+    return neg; // on a new save no flag or item is held
   });
   const tried = new Set(), told = new Set(), open = {};
   for (const minute of minutes) {
@@ -508,7 +508,7 @@ function reach(name, m, solid0, height0) {
   // `walls` (#116): extra tiles held solid, such as a secret's hedge gaps.
   const drops = new Set((m.drops ?? []).map((d) => `${d.from},${d.to}`));
   const flood = (open, starts = [[m.spawn.x, m.spawn.z]], down = true, walls = []) => {
-    const solid = new Set([...solid0, ...walls]), h = { ...height };
+    const solid = new Set(solid0), h = { ...height };
     for (const g of gates)
       for (const [x, z, y] of g.tiles ?? []) {
         const k = `${x},${z}`, c = m.tiles[z]?.[x];
@@ -521,6 +521,7 @@ function reach(name, m, solid0, height0) {
         const base = y ?? (c >= "1" && c <= "9" ? +c : 0);
         h[k] = g.floor ?? (deck ? base + deck[0] : h[k] ?? 0);
       }
+    for (const k of walls) solid.add(k); // after the gates: someone can stand on an open one
     const step = (ax, az, bx, bz) => {
       if (down === "back") [ax, az, bx, bz] = [bx, bz, ax, az];
       if (drops.has(`${bx},${bz},${ax},${az}`)) return false;

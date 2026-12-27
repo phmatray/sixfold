@@ -90,8 +90,23 @@ test("#472: people are solid, so two set diagonally across a two-tile way to an 
   const sealed = (o) => /\[sealed\]/.test(run(way(sealing(o)), "--strict").out);
   assert.ok(sealed({ if: "time:night" }), "a condition on the hour alone does come true");
   assert.ok(!sealed({ if: "flag:met" }), "someone who may not be there seals nothing");
+  assert.ok(sealed({ if: "!flag:met" }), "there on a new save");
+  assert.ok(sealed({ if: "hour:22-2" }), "an hour range over midnight");
   assert.ok(!sealed({ route: ["e", "w"] }), "a walker steps aside");
   assert.ok(!/\[sealed\]/.test(run(way([npc("lou", 11, 1), npc("dorrit", 12, 3)]), "--strict").out), "two tiles apart, the way is open");
+});
+
+test("#472: a gangway, a ferryman and a way over an open gate are held to it too", () => {
+  const sealed = (change) => run(world((m) => {
+    m.vale.tiles = m.vale.tiles.map((r, z) => (z >= 1 && z <= 3 ? `${r.slice(0, 1)}${"#".repeat(10)}..${"#".repeat(12)}#` : r));
+    m.vale.interactions = [];
+    m.vale.npcs = [["lou", 11, 2], ["dorrit", 12, 3]].map(([id, x, z]) => ({ id, model: "npc_sailor", x, z, facing: "s" }));
+    change(m.vale);
+  }), "--strict").out;
+  const cue = { dialogue: [{ lines: ["Sail"], lines_fr: ["Voile"], do: ["warp:fell:12:13:n"] }] };
+  assert.match(sealed((v) => v.interactions.push({ kind: "sign", id: "plank", x: 10, z: 1, ...cue })), /the gangway plank is cut off/);
+  assert.match(sealed((v) => v.npcs.push({ id: "bo", model: "npc_sailor", x: 12, z: 1, facing: "s", ...cue })), /the gangway bo is cut off/);
+  assert.match(sealed((v) => (v.gates = [{ id: "g", tiles: [[11, 2], [12, 3]], if: "flag:x", text: "Shut", text_fr: "Fermé", name: "Gate", name_fr: "Porte" }])), /\[sealed\]/);
 });
 
 test("a prop with no rot fails --strict (the game would not draw it); the same prop turned passes", () => {
