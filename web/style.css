@@ -3209,9 +3209,9 @@ button.tally-row:hover { background: rgba(255, 255, 255, 0.05); }
 /* Full size, wider fonts (Linux) run Quarry, Undermine and Scree Pass together: nudge them apart, clear of the lantern
    road's two gate rings (#461). The narrow chart below has its own nudges. */
 @media (min-width: 721px) and (min-height: 501px) {
-  .atlas-label.place[data-map="quarry"] { translate: 14px 16px; }
-  .atlas-label.place[data-map="undermine"] { translate: 2px 28px; }
-  .atlas-label.place[data-map="screepass"] { translate: -18px 24px; }
+  .atlas-label.place[data-map="quarry"] { translate: 38px 18px; }
+  .atlas-label.place[data-map="undermine"] { translate: 10px 28px; }
+  .atlas-label.place[data-map="screepass"] { translate: -22px 28px; }
 }
 /* A phone, upright or on its side, can't hold the chart's names (#341): it keeps a size they fit, and is panned. */
 @media (max-width: 720px), (max-height: 500px) {
