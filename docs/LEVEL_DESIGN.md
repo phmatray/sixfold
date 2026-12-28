@@ -436,12 +436,12 @@ and the hub only.
 | `kilnmouth` | met | met | partial (C2, C3) | met | met | met | n/a | met | met | met | approved | scatter 1.52; rock chunks up to 77% |
 | `lanternmere` | met | met | partial (C2) | met | met | met | met | met | met | met | approved | scatter 1.20 |
 | `moonwell` | met | met | partial (C2, C10) | met | met | met | n/a | met | partial (I2) | met | approved | scatter 1.22, density cv 0.07; I2: hedge at 12,3 (#273) |
-| `overworld` | met | partial (B4) | partial (C2, C3) | met | met | met | met | met | met | met | approved | B4: 4 ways at 37,2 and 25,20; scatter 1.30, tree 69% in one chunk; bench sit at 16,20 is #488 |
+| `overworld` | met | partial (B4) | partial (C2, C3) | met | met | met | met | met | met | met | approved | B4: 4 ways at 37,2 and 25,20; scatter 1.30, tree 69% in one chunk |
 | `quarry` | met | met | partial (C2) | met | met | met | n/a | met | met | met | approved | scatter 1.18 |
 | `rodspire` | met | met | partial (C3) | met | met | met | n/a | met | met | met | approved | rock_basalt 69% in one chunk; both saves played in its region pass (#121), neither whole-world log |
 | `rootholm` | met | met | partial (C2) | met | met | met | met | met | met | met | approved | scatter 1.12; C5 was not met (a standing tree hid Dorcas, #444), fixed here |
 | `screepass` | met | met | met | met | met | met | n/a | met | met | met | approved | every section met; rests on its region pass (#120), the whole-world logs barely cross it |
-| `seaside` | met | met | met | met | met | met | n/a | met | met | met | approved | every section met; the walk-in bench sit at 36,14 is intended (#345, log row new:88) |
+| `seaside` | met | met | met | met | met | met | n/a | met | met | met | approved | every section met; sitting by pressing into a seat is intended (#345); a walk that only arrives at one stops there (#488) |
 | `square` | partial (A5) | partial (B4) | partial (C2, C3) | met | met | met | met | met | met | met | approved | A5: no loop; B4: 4 ways at 26,9; scatter 1.27, bush 82% in one chunk |
 | `stormwatch` | partial (A5) | partial (B4) | partial (C3) | met | met | met | met | met | met | met | approved | A5: no loop; B4: 4 ways at 24,28; heather 85% in one chunk |
 | `undermine` | met | met | met | met | met | met | n/a | met | partial (I8) | met | approved | I8: the cave is very dim at phone size, for the owner to judge |
