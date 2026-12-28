@@ -143,6 +143,16 @@ test("a walk that arrives at a seat stops there: only a new press into it sits",
   await frames(page);
   expect(await sitting(page)).toBe(false);
   await expect(page.getByRole("button", { name: /^Sit/ })).toBeVisible();
+  // A tap another way, the old key still held: turning back doesn't sit either.
+  await page.evaluate(() => new Promise<void>((done) => {
+    const key = (type: string) => document.body.dispatchEvent(new KeyboardEvent(type, { key: "ArrowUp", bubbles: true }));
+    key("keydown");
+    requestAnimationFrame(() => (key("keyup"), done()));
+  }));
+  await expect.poll(() => at(page)).toBe("overworld,20,22,w");
+  await page.waitForTimeout(500);
+  await frames(page);
+  expect(await sitting(page)).toBe(false);
   await page.keyboard.up("ArrowLeft");
   await page.keyboard.down("ArrowLeft");
   await expect.poll(() => sitting(page)).toBe(true);
