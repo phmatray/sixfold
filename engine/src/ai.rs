@@ -1261,8 +1261,13 @@ fn attack_score(x: &Ctx, i: usize) -> f32 {
         .iter()
         .map(|&(chance, d)| chance * (d.min(hp) as f32 + if d >= hp { 100.0 } else { 0.0 }))
         .sum();
+    // R-DMG-13: a coin-flip defender also drops a queued condition or a placed
+    // effect on a heads, so those count half (the damage side is in `outcomes`).
+    let flip = x.game.passive(x.opp(), 0) == Some(PowerKind::CoinPrevention);
     for e in me.creature().attacks[i].effects {
-        s += effect_value(x, me, def, e);
+        let v = effect_value(x, me, def, e);
+        let on_defender = matches!(e, Effect::Inflict { .. } | Effect::Place { .. });
+        s += if flip && on_defender { v / 2.0 } else { v };
     }
     // R-STATUS-06: a Confused attacker fails on tails and hurts itself.
     if x.mine().condition.is_confused() || x.mine().effects.placed == Some(Placed::Accuracy) {
@@ -2319,6 +2324,28 @@ mod tests {
         let (flip_score, flip_ko) = scores(&g);
         assert_eq!(flip_ko, 0.125, "Luckshell flips the KO half the time");
         assert_eq!(flip_score, score / 2.0, "the score halves with the flip");
+    }
+
+    /// R-DMG-13: a flip also drops a queued condition, so Lull's Asleep (worth
+    /// 25) counts half against a coin-flip defender and in full otherwise.
+    #[test]
+    fn effect_score_halves_under_coin_prevention() {
+        use crate::set::{PSYCHIC_ENERGY, WISPUN};
+        let score = |def| {
+            let mut g = main_phase(2);
+            g.players[0].active = Some(creature(WISPUN, &[PSYCHIC_ENERGY]));
+            g.players[1].active = Some(creature(def, &[]));
+            let x = Ctx {
+                game: &g,
+                v: g.view(0),
+                me: 0,
+                legal: g.legal_actions(),
+                style: Style::default(),
+            };
+            attack_score(&x, 0)
+        };
+        assert_eq!(score(TIDEPUP), 25.0, "no coin prevention");
+        assert_eq!(score(LUCKSHELL), 12.5, "Luckshell flips the condition half the time");
     }
 
     /// R-AI-12: draw-2 needs at least 10 cards left in the deck.
