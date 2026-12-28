@@ -415,6 +415,30 @@ pub static FR: &[CardFr] = &[
         ("Garde des Six", "Pendant le prochain tour de votre adversaire, les attaques infligent 20 dégâts de moins à ce Hexon."),
         ("Frappe couronnée", ""),
     ], Some(("Calme du champion", "Ce Hexon est immunisé contre les altérations."))),
+    // ----- 1.15: the base set's quick wins -----
+    c("Ohmarch", "Ohmarque", &[
+        ("Salve sur rail", "Inflige 10 dégâts à 1 des Hexons de votre adversaire."),
+        ("Surtension", "Défaussez 1 carte Énergie Orage attachée à ce Hexon."),
+    ], None),
+    c("Vortegret", "Vortaigrette", &[
+        ("Sillage", "Échangez ce Hexon contre 1 de vos Hexons de Banc."),
+        ("Claque cyclone", "Échangez le Hexon en défense contre 1 des Hexons du Banc adverse, de votre choix."),
+    ], None),
+    c("Candlecrest", "Chandelhuppe", &[
+        ("Bec de cire", ""),
+        ("Flambée de suif", "Défaussez 1 carte Énergie Braise attachée à ce Hexon."),
+    ], None),
+    c("Rimemoray", "Givrurène", &[
+        ("Anneau de givre", "Le Hexon en défense ne peut pas battre en retraite pendant le prochain tour de votre adversaire."),
+        ("Mâchoire glaciaire", "Lancez une pièce. Si c'est face, le Hexon en défense est maintenant Paralysé."),
+    ], None),
+    c("Gloamwarden", "Veillehibou", &[
+        ("Regard de lanterne", "Lancez une pièce. Si c'est face, le Hexon en défense est maintenant Endormi."),
+        ("Ronde de nuit", ""),
+    ], None),
+    t("Padded Gloves", "Gants rembourrés", "Pendant le prochain tour de votre adversaire, les attaques de son Hexon Actif infligent 20 dégâts de moins."),
+    t("Nursing Basket", "Panier de convalescence", "Posez une carte Hexon de Base de votre défausse sur votre Banc, avec des dégâts égaux à la moitié de ses PV, arrondie à la dizaine inférieure."),
+    t("Chalk Almanac", "Almanach à la craie", "Regardez les 4 cartes du dessus de votre deck et reposez-les dans l'ordre de votre choix."),
 ];
 
 #[cfg(test)]

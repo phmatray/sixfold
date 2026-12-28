@@ -998,11 +998,16 @@ fn campaign_sweep() {
 /// A collection grown from a new player's by opening `packs` packs, the
 /// boosters in turn, from a fixed seed.
 fn grown(packs: u32) -> Collection {
+    grown_from(packs, 9_000)
+}
+
+/// [`grown`] with the pack seeds starting at `base`.
+fn grown_from(packs: u32, base: u64) -> Collection {
     let mut p = Profile::new_player();
     for i in 0..packs {
         let b = i as usize % BOOSTERS.len();
         p.wallet.grant(b, 1);
-        p.open_pack(b, 9_000 + u64::from(i));
+        p.open_pack(b, base + u64::from(i));
     }
     p.collection
 }
@@ -1070,24 +1075,29 @@ fn auto_build_sweep() {
 /// starter, from the same collection: a new player's (where the two are
 /// all but the same deck), and after 10 and 20 packs. Both decks sorted, so
 /// card order isn't what differs; 20 seeded games against each prebuilt.
+/// Six different pack openings at each size: one opening swings too much to
+/// say anything (a change to the set reshuffles every card in it).
 #[test]
 fn auto_built_decks_play_at_least_as_well_as_the_starter() {
     use crate::builder::{auto_build, Pick, Plan, Style};
     let mut starter = STARTER.cards();
     starter.sort();
+    let plan = Plan {
+        pick: Pick::Surprise(0),
+        style: Style::Balanced,
+    };
     let (mut mine, mut theirs) = (0, 0);
     for packs in [0, 10, 20] {
-        let c = grown(packs);
-        let plan = Plan {
-            pick: Pick::Surprise(0),
-            style: Style::Balanced,
-        };
-        let auto = auto_build(&c, &plan).cards;
-        let (a, s) = (
-            wins_vs_prebuilts(&auto, 20, packs.into()),
-            wins_vs_prebuilts(&starter, 20, packs.into()),
-        );
-        eprintln!("{packs} packs: auto-built {a}/120, starter {s}/120");
+        let (mut a, mut s) = (0, 0);
+        // With no packs every opening is the same collection.
+        for k in 0..if packs == 0 { 1 } else { 6 } {
+            let c = grown_from(packs, 9_000 + 1_000 * k);
+            let auto = auto_build(&c, &plan).cards;
+            let salt = u64::from(packs) + 100 * k;
+            a += wins_vs_prebuilts(&auto, 20, salt);
+            s += wins_vs_prebuilts(&starter, 20, salt);
+        }
+        eprintln!("{packs} packs: auto-built {a}, starter {s}");
         if packs > 0 {
             assert!(a >= s, "{packs} packs: auto-built {a}, starter {s}");
         }

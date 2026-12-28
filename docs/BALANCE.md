@@ -770,3 +770,36 @@ don't.
 
 "Before" is the same test run with the previous `ai.rs`. The wall deck's own play doesn't change: the
 new rules only act when the opponent has a wall or a ward, or when a mover is in hand or in play.
+
+## 1.15: eight new base-set cards (#279)
+
+The quick wins Q1–Q5 of `docs/SET_DESIGN.md` §4, ids 110–117. No existing card changes. The five Hexons
+are inside their budget (`every_creature_is_within_its_budget`):
+
+| Card | Stage | Awakens from | HP | Score |
+|---|---|---|---|---|
+| Ohmarch (Storm, Rare) | 2 | Ohmrunner | 100 | +10, with a drawback |
+| Vortegret (Neutral, Rare) | 2 | Galeheron | 100 | +17 |
+| Candlecrest (Ember, Uncommon) | 1 | Waxwick | 70 | −5, with a drawback |
+| Rimemoray (Tide, Uncommon) | 1 | Frosteel | 90 | +7 |
+| Gloamwarden (Dream, Uncommon) | 1 | Gloamowl | 80 | +12 |
+
+The three Gear cards use existing effects: Padded Gloves (Uncommon, 20 less damage next turn), Nursing
+Basket (Uncommon, `BenchFromDiscard`) and Chalk Almanac (Common, `Arrange(4)`).
+
+Measured with the new cards in the set:
+
+| Check | Before | After |
+|---|---|---|
+| `deck_sweep`, the six prebuilts (none plays a new card) | 45–56% | 45–56% |
+| `economy_sim`, first playthrough / exploring | — | 5.28 / 5.23 packs an hour (target 3.5–6) |
+| `campaign_sweep`, median duels (range) | 107 (77–128) | 105 (89–128) |
+| `campaign_sweep`, median rival duels (range) | 48 (18–69) | 46 (30–69) |
+
+`campaign_sweep` already overran the budget of 52 rival duels before these cards (slowest seed 69), and
+still does. Booster odds are in `docs/BOOSTERS.md` §3–5.
+
+One pack opening is too noisy to compare the auto-built deck with the starter (any new card reshuffles
+every pack), so `auto_built_decks_play_at_least_as_well_as_the_starter` now sums six openings at each
+size. Over 24 ten-pack openings the auto-built deck won 48% against the starter's 42% (52% before the
+new cards, within the noise), and lost to it on 6 openings (4 before).

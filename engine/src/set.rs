@@ -132,6 +132,15 @@ pub const SQUALLKITE: CardId = CardId(106);
 pub const SLATEBROW: CardId = CardId(107);
 pub const MOONMOTH: CardId = CardId(108);
 pub const HEXCREST: CardId = CardId(109);
+// The 1.15 quick wins (docs/SET_DESIGN.md §4).
+pub const OHMARCH: CardId = CardId(110);
+pub const VORTEGRET: CardId = CardId(111);
+pub const CANDLECREST: CardId = CardId(112);
+pub const RIMEMORAY: CardId = CardId(113);
+pub const GLOAMWARDEN: CardId = CardId(114);
+pub const PADDED_GLOVES: CardId = CardId(115);
+pub const NURSING_BASKET: CardId = CardId(116);
+pub const CHALK_ALMANAC: CardId = CardId(117);
 
 /// The promo cards, in campaign order: one for the first win against each
 /// rival, the last for the champion. They never come from packs.
@@ -150,7 +159,7 @@ pub fn is_promo(id: CardId) -> bool {
     PROMOS.contains(&id)
 }
 
-/// A Holo Rare: a Rare Hexon, of any stage (the 12 Awaken 2s today; Rare
+/// A Holo Rare: a Rare Hexon, of any stage (the 14 Awaken 2s today; Rare
 /// Basics from Crossroads on), found in a pack's upgraded Rare slot (see
 /// `sixfold_meta::booster`). Promos are not.
 pub fn is_holo(id: CardId) -> bool {
@@ -172,9 +181,9 @@ pub enum SetId {
     DeepSeals,
 }
 
-/// The id of the first Crossroads card: the registry's length when the set
-/// was marked. Append-only, like every card id.
-const CROSSROADS_START: u16 = 110;
+/// The id of the first Crossroads card: the end of the base set, the 1.15
+/// quick wins included. Append-only, like every card id.
+const CROSSROADS_START: u16 = 118;
 
 /// The id of the first Deep Seals card: after Crossroads' 64
 /// (`docs/SET_DESIGN.md` §5), so both ranges are reserved before their cards land.
@@ -1189,6 +1198,69 @@ pub static CARDS: &[CardDef] = &[
             kind: PowerKind::StatusImmune,
         }),
     }),
+    // ----- 1.15: the base set's quick wins -----
+    creature("Ohmarch", Rare, Creature {
+        stage: Stage::Stage2, evolves_from: Some("Ohmrunner"), hp: 100, color: Lightning,
+        weakness: Some(Water), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Rail Volley", "Does 10 damage to 1 of your opponent's Hexons.",
+                &[Lightning, Lightning], 30, &[Snipe(10)]),
+            atk("Grid Surge", "Discard 1 Storm energy card attached to this Hexon.",
+                &[Lightning, Lightning, Lightning, Colorless], 90, &[DiscardEnergy { color: Lightning, count: 1 }]),
+        ],
+        power: None,
+    }),
+    creature("Vortegret", Rare, Creature {
+        stage: Stage::Stage2, evolves_from: Some("Galeheron"), hp: 100, color: Colorless,
+        weakness: Some(Lightning), resistance: Some(Fighting), retreat_cost: 1,
+        attacks: &[
+            atk("Slipstream", "Switch this Hexon with 1 of your Benched Hexons.",
+                &[Colorless, Colorless], 30, &[SwitchSelf]),
+            atk("Cyclone Clap", "Switch the defending Hexon with 1 of your opponent's Benched Hexons, chosen by you.",
+                &[Colorless, Colorless, Colorless, Colorless], 60, &[SwitchDefender { chooser_is_attacker: true }]),
+        ],
+        power: None,
+    }),
+    creature("Candlecrest", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Waxwick"), hp: 70, color: Fire,
+        weakness: Some(Water), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Drip Peck", "", &[Fire], 20, &[]),
+            atk("Tallow Blaze", "Discard 1 Ember energy card attached to this Hexon.",
+                &[Fire, Fire, Colorless], 60, &[DiscardEnergy { color: Fire, count: 1 }]),
+        ],
+        power: None,
+    }),
+    creature("Rimemoray", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Frosteel"), hp: 90, color: Water,
+        weakness: Some(Lightning), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Frost Coil", "The defending Hexon can't retreat during your opponent's next turn.",
+                &[Water, Colorless], 20, &[Place { placed: Placed::CantRetreat, coin: false }]),
+            atk("Glacier Jaw", "Flip a coin. If heads, the defending Hexon is now Paralyzed.",
+                &[Water, Water, Colorless], 40, &[Inflict { status: Status::Paralyzed, coin: true }]),
+        ],
+        power: None,
+    }),
+    creature("Gloamwarden", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Gloamowl"), hp: 80, color: Psychic,
+        weakness: Some(Psychic), resistance: Some(Fighting), retreat_cost: 1,
+        attacks: &[
+            atk("Lantern Stare", "Flip a coin. If heads, the defending Hexon is now Asleep.",
+                &[Psychic], 10, &[Inflict { status: Status::Asleep, coin: true }]),
+            atk("Night Watch", "", &[Psychic, Colorless, Colorless], 50, &[]),
+        ],
+        power: None,
+    }),
+    gear("Padded Gloves", Uncommon,
+            "During your opponent's next turn, their Active Hexon's attacks do 20 less damage.",
+            &[Place { placed: Placed::Weaken(20), coin: false }]),
+    gear("Nursing Basket", Uncommon,
+            "Put a Basic Hexon card from your discard pile onto your Bench with damage on it equal to half its HP, rounded down to 10.",
+            &[BenchFromDiscard]),
+    gear("Chalk Almanac", Common,
+            "Look at the top 4 cards of your deck and put them back in any order.",
+            &[Arrange(4)]),
 ];
 
 #[cfg(test)]
@@ -1249,13 +1321,25 @@ mod tests {
             .iter()
             .filter(|c| matches!(c.kind, CardKind::Gear(_)))
             .count();
-        assert_eq!((creatures, gears, CARDS.len()), (78, 25, 110));
+        assert_eq!((creatures, gears, CARDS.len()), (83, 28, 118));
         for color in crate::Color::ALL {
             let n = CARDS
                 .iter()
                 .filter(|c| c.creature().is_some_and(|cr| cr.color == color))
                 .count();
             assert!(n >= 9, "{color:?}: {n} creatures");
+        }
+    }
+
+    /// The five lines the base set extends: one card awakens from each.
+    #[test]
+    fn the_extended_lines_have_one_awakening_each() {
+        for name in ["Ohmrunner", "Galeheron", "Waxwick", "Frosteel", "Gloamowl"] {
+            let n = CARDS
+                .iter()
+                .filter(|c| c.creature().is_some_and(|cr| cr.evolves_from == Some(name)))
+                .count();
+            assert_eq!(n, 1, "{name}");
         }
     }
 
@@ -1362,6 +1446,14 @@ mod tests {
             (SLATEBROW, "Slatebrow"),
             (MOONMOTH, "Moonmoth"),
             (HEXCREST, "Hexcrest"),
+            (OHMARCH, "Ohmarch"),
+            (VORTEGRET, "Vortegret"),
+            (CANDLECREST, "Candlecrest"),
+            (RIMEMORAY, "Rimemoray"),
+            (GLOAMWARDEN, "Gloamwarden"),
+            (PADDED_GLOVES, "Padded Gloves"),
+            (NURSING_BASKET, "Nursing Basket"),
+            (CHALK_ALMANAC, "Chalk Almanac"),
         ];
         assert_eq!(named.len(), CARDS.len());
         for (id, name) in named {

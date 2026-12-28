@@ -296,11 +296,11 @@ mod tests {
         assert!(BOOSTERS.iter().all(|b| !b.holds(FIRE_ENERGY)));
         assert!(sixfold_engine::set::ids()
             .all(|id| WILD_PACK.holds(id) == (!is_promo(id) && !card(id).is_basic_energy())));
-        // Holo Rares are the Rare Hexons: the 12 Awaken 2s in the set today.
+        // Holo Rares are the Rare Hexons: the 14 Awaken 2s in the set today.
         let holos: Vec<CardId> = sixfold_engine::set::ids()
             .filter(|&id| is_holo(id))
             .collect();
-        assert_eq!(holos.len(), 12);
+        assert_eq!(holos.len(), 14);
         assert!(holos.iter().all(|&id| card(id).creature().is_some()));
     }
 
@@ -352,7 +352,7 @@ mod tests {
     /// card close to its even share.
     #[test]
     fn slot_rates_match_the_design() {
-        let packs = 12_000;
+        let packs = 40_000;
         for b in BOOSTERS {
             let mut holo = 0;
             let mut groups = [0usize; 3];
