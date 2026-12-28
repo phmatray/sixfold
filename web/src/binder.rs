@@ -113,6 +113,7 @@ impl Filters {
             self.own.get(),
         );
         let mut ids: Vec<CardId> = set::ids()
+            .filter(|&id| set::is_released(id))
             .filter(|&id| {
                 let def = card(id);
                 let k = match def.kind {
@@ -787,7 +788,9 @@ fn Tally(f: Filters) -> impl IntoView {
 #[component]
 fn Showcase(ids: Memo<Vec<CardId>>, open: Callback<usize>) -> impl IntoView {
     let profile = expect_context::<RwSignal<Profile>>();
-    let total = set::ids().filter(|&id| showpiece(id)).count();
+    let total = set::ids()
+        .filter(|&id| set::is_released(id) && showpiece(id))
+        .count();
     // The pointer tilts each piece; on touch screens a drag must scroll.
     let tilt = wide("(hover: hover) and (pointer: fine)");
     view! {

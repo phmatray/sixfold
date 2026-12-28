@@ -14,7 +14,7 @@
 //! rewards that no pack holds.
 
 use crate::collection::Collection;
-use sixfold_engine::set::{is_holo, is_promo};
+use sixfold_engine::set::{is_holo, is_promo, is_released};
 use sixfold_engine::Rng;
 use sixfold_engine::T;
 use sixfold_engine::{card, CardId, CardKind, Color, Rarity};
@@ -137,11 +137,14 @@ impl Booster {
         }
     }
 
-    /// Whether this card can turn up in the pack: any non-promo card but
-    /// basic energy, and for a themed pack's Rare slot, its own Holo Rares.
+    /// Whether this card can turn up in the pack: any released, non-promo card
+    /// but basic energy, and for a themed pack's Rare slot, its own Holo Rares.
     pub fn holds(&self, id: CardId) -> bool {
         let c = card(id);
-        !is_promo(id) && c.rarity != Rarity::Energy && (!is_holo(id) || self.group(id) == 0)
+        is_released(id)
+            && !is_promo(id)
+            && c.rarity != Rarity::Energy
+            && (!is_holo(id) || self.group(id) == 0)
     }
 
     /// The cards one slot draws from, by group, in id order: `Rare` with
@@ -294,14 +297,24 @@ mod tests {
         assert!(DREAM_PACK.holds(HEXARCH) && !DREAM_PACK.holds(FULGUREX));
         assert!(EMBER_PACK.holds(PUDDOCK), "a stray off-type Common");
         assert!(BOOSTERS.iter().all(|b| !b.holds(FIRE_ENERGY)));
-        assert!(sixfold_engine::set::ids()
-            .all(|id| WILD_PACK.holds(id) == (!is_promo(id) && !card(id).is_basic_energy())));
+        assert!(sixfold_engine::set::ids().all(|id| WILD_PACK.holds(id)
+            == (is_released(id) && !is_promo(id) && !card(id).is_basic_energy())));
         // Holo Rares are the Rare Hexons: the 14 Awaken 2s in the set today.
         let holos: Vec<CardId> = sixfold_engine::set::ids()
-            .filter(|&id| is_holo(id))
+            .filter(|&id| is_released(id) && is_holo(id))
             .collect();
         assert_eq!(holos.len(), 14);
         assert!(holos.iter().all(|&id| card(id).creature().is_some()));
+    }
+
+    #[test]
+    fn unreleased_cards_are_never_sold() {
+        use sixfold_engine::set::{ids_in, SetId};
+        assert!(crate::stats::collectable().all(is_released));
+        for id in ids_in(SetId::Crossroads) {
+            assert!(BOOSTERS.iter().all(|b| !b.holds(id)), "{}", card(id).name);
+            assert!((0..200).all(|day| !crate::shop::daily_stock(day).contains(&id)));
+        }
     }
 
     #[test]
