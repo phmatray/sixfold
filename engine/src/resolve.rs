@@ -5,7 +5,7 @@
 //! stage. A stage that needs a decision raises a `Choose` prompt and stops;
 //! the answer records the choice and queues `Step::Resolve` again.
 
-use crate::action::{Event, PromptKind};
+use crate::action::{Event, PromptKind, ARRANGE_MAX};
 use crate::card::{card, CardId, CardKind, EnergyCard, PowerKind, Stage as CardStage};
 use crate::condition::Status;
 use crate::effect::{Choice, Effect, Find, Phase};
@@ -258,6 +258,16 @@ impl Game {
         let pd = self.pd();
         let (p, source, effects, start) = (pd.player, pd.source, pd.effects, pd.cursor);
         for (i, &effect) in effects.iter().enumerate().skip(start) {
+            if let (false, Effect::Arrange(n)) = (phase5, effect) {
+                let n = usize::from(n).min(ARRANGE_MAX);
+                let cards: Vec<CardId> =
+                    self.players[p].deck.iter().rev().take(n).copied().collect();
+                if !cards.is_empty() {
+                    self.pd_mut().cursor = i;
+                    self.ask(p, PromptKind::Arrange { cards });
+                    return false;
+                }
+            }
             let Some((chooser, options)) = self.options(p, effect, phase5) else {
                 continue;
             };
@@ -265,7 +275,9 @@ impl Game {
                 continue;
             }
             self.pd_mut().cursor = i;
-            let can_cancel = !phase5 && source != Source::OnPlay;
+            // No backing out once the top of the deck has been seen (R-EFFECT-12).
+            let seen = effects[..i].iter().any(|e| matches!(e, Effect::Arrange(_)));
+            let can_cancel = !phase5 && !seen && source != Source::OnPlay;
             self.ask(
                 chooser,
                 PromptKind::Choose {
@@ -338,6 +350,7 @@ impl Game {
                 .into_iter()
                 .filter(|c| matches!(c, Choice::Card(id) if card(*id).is_basic()))
                 .collect(),
+            BenchFromDiscard => distinct(&me.discard, Find::Basic),
             PickUp | BenchToDeck => bench(p),
             MoveDamage { .. } => opp
                 .in_play()
@@ -468,6 +481,21 @@ impl Game {
             pd.choices[pd.cursor] = Some(choice);
             pd.cursor += 1;
         }
+        self.steps.push_front(Step::Resolve);
+    }
+
+    /// The answer to an `Arrange` prompt: `cards` (top first) go back on
+    /// player `p`'s deck in this order.
+    pub(crate) fn arranged(&mut self, p: usize, cards: &[CardId], order: [u8; ARRANGE_MAX]) {
+        let deck = &mut self.players[p].deck;
+        deck.truncate(deck.len() - cards.len());
+        deck.extend(
+            order[..cards.len()]
+                .iter()
+                .rev()
+                .map(|&i| cards[usize::from(i)]),
+        );
+        self.pd_mut().cursor += 1;
         self.steps.push_front(Step::Resolve);
     }
 
@@ -900,6 +928,32 @@ impl Game {
                 self.players[p].shuffle(&mut self.rng);
                 ev.push(Event::Shuffled { player: p });
             }
+            BenchFromDiscard => {
+                let Some(Choice::Card(id)) = choice else {
+                    return;
+                };
+                let pl = &mut self.players[p];
+                let Some(k) = pl.discard.iter().rposition(|&c| c == id) else {
+                    return;
+                };
+                let card = pl.discard.remove(k);
+                self.last_uid += 1;
+                let uid = self.last_uid;
+                let mut c = crate::player::InPlay {
+                    uid,
+                    ..crate::player::InPlay::new(card)
+                };
+                c.hp -= c.hp / 2 / 10 * 10;
+                pl.bench.push(c);
+                ev.push(Event::Placed {
+                    player: p,
+                    slot: pl.bench.len(),
+                    uid,
+                    card,
+                });
+            }
+            // Done when the prompt is answered.
+            Arrange(_) => {}
             Trade => {
                 if let Some(Choice::Trade { hand, deck }) = choice {
                     let pl = &mut self.players[p];
@@ -1921,6 +1975,87 @@ mod tests {
             }],
         );
         assert_eq!(damage_to(&ev, 1, 0), vec![100]);
+    }
+
+    /// R-EFFECT-11
+    #[test]
+    fn bench_from_discard_returns_a_basic_with_half_its_hp_in_damage() {
+        // Half of 60 is 30; half of 50 is 25, rounded down to 20.
+        for (i, card, damage) in [(0, PEBBLET, 30), (1, MOSSLING, 20)] {
+            let mut g = main_phase(0);
+            g.players[0].discard = vec![MOSSBACK, FIRE_E, PEBBLET, MOSSLING];
+            gear_with(&mut g, &[BenchFromDiscard]);
+            let (_, options, _) = choose_options(&g);
+            assert_eq!(options, vec![Choice::Card(PEBBLET), Choice::Card(MOSSLING)]);
+            ok(&mut g, Action::Choose(i));
+            let c = &g.players[0].bench[0];
+            assert_eq!((c.top(), c.damage()), (card, damage));
+            assert_eq!(g.players[0].discard.len(), 3);
+            assert!(!g.players[0].discard.contains(&card));
+            assert_eq!(prompt_of(&g), (0, PromptKind::MainPhase));
+        }
+    }
+
+    /// R-EFFECT-11
+    #[test]
+    fn bench_from_discard_refused_with_a_full_bench_or_no_basic() {
+        let mut g = main_phase(0);
+        g.players[0].discard = vec![MOSSBACK];
+        let check = |g: &crate::Game| g.effect_check(0, 0, &BenchFromDiscard, Source::Gear);
+        assert_eq!(check(&g), Err(RuleError::NoTarget));
+        g.players[0].discard = vec![MOSSLING];
+        g.players[0].bench = vec![creature(MOSSLING, &[]); crate::game::MAX_BENCH];
+        assert_eq!(check(&g), Err(RuleError::BenchFull));
+    }
+
+    /// R-EFFECT-12
+    #[test]
+    fn arrange_puts_the_top_four_back_in_the_chosen_order() {
+        let mut g = main_phase(0);
+        // The deck's top is its end.
+        g.players[0].deck = vec![GRASS_E, MOSSBACK, FIRE_E, EMBERKIT, MOSSLING];
+        gear_with(&mut g, &[Arrange(4)]);
+        let top = vec![MOSSLING, EMBERKIT, FIRE_E, MOSSBACK];
+        assert_eq!(prompt_of(&g), (0, PromptKind::Arrange { cards: top }));
+        assert_eq!(g.legal_actions().len(), 24);
+        assert_eq!(
+            err(&mut g, Action::Arrange([0, 0, 1, 2])),
+            RuleError::NoSuchChoice
+        );
+        assert_eq!(err(&mut g, Action::Cancel), RuleError::NotNow);
+        ok(&mut g, Action::Arrange([2, 0, 3, 1]));
+        assert_eq!(
+            g.players[0].deck,
+            vec![GRASS_E, EMBERKIT, MOSSBACK, MOSSLING, FIRE_E]
+        );
+        assert_eq!(prompt_of(&g), (0, PromptKind::MainPhase));
+    }
+
+    /// R-EFFECT-12: neither the order nor a later choice can be backed out of.
+    #[test]
+    fn a_choice_after_arrange_cannot_be_cancelled() {
+        let mut g = main_phase(0);
+        g.players[0].discard = vec![MOSSLING];
+        gear_with(&mut g, &[Arrange(4), Recover(Find::Any)]);
+        ok(&mut g, Action::Arrange([0, 1, 2, 3]));
+        let (_, _, can_cancel) = choose_options(&g);
+        assert!(!can_cancel);
+    }
+
+    /// R-EFFECT-12: a short deck shows what is left; an empty one refuses.
+    #[test]
+    fn arrange_on_a_short_deck() {
+        let mut g = main_phase(0);
+        g.players[0].deck = vec![FIRE_E, MOSSLING];
+        gear_with(&mut g, &[Arrange(4)]);
+        assert_eq!(g.legal_actions().len(), 2);
+        ok(&mut g, Action::Arrange([1, 0, 2, 3]));
+        assert_eq!(g.players[0].deck, vec![MOSSLING, FIRE_E]);
+        empty_deck(&mut g, 0);
+        assert_eq!(
+            g.effect_check(0, 0, &Arrange(4), Source::Gear),
+            Err(RuleError::DeckEmpty)
+        );
     }
 
     /// R-EFFECT-04, R-ZONE-03: a matching Basic goes from the deck to the

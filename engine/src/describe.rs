@@ -352,6 +352,15 @@ impl fmt::Display for Effect {
                 "Draw {} plus 1 for each Prize card your opponent has taken.",
                 plural(base, "card")
             ),
+            BenchFromDiscard => write!(
+                f,
+                "Put a Basic Hexon from your discard pile onto your Bench with damage on it equal to half its HP, rounded down to 10."
+            ),
+            Arrange(n) => write!(
+                f,
+                "Look at the top {} of your deck and put them back in any order.",
+                plural(n, "card")
+            ),
             BenchFromDeck(find) => write!(
                 f,
                 "Search your deck for {find} and put it onto your Bench, then shuffle your deck."
@@ -552,6 +561,15 @@ fn effect_fr(e: &Effect, f: &mut fmt::Formatter) -> fmt::Result {
             "Piochez {} plus 1 pour chaque carte Récompense que votre adversaire a prise.",
             pluriel(base, "carte")
         ),
+        BenchFromDiscard => write!(
+            f,
+            "Posez sur votre Banc un Hexon de Base de votre défausse, avec des dégâts égaux à la moitié de ses PV, arrondie à la dizaine inférieure."
+        ),
+        Arrange(n) => write!(
+            f,
+            "Regardez les {} du dessus de votre deck et replacez-les dans l'ordre de votre choix.",
+            pluriel(n, "carte")
+        ),
         BenchFromDeck(find) => write!(
             f,
             "Cherchez {find} dans votre deck et posez-la sur votre Banc, puis mélangez votre deck."
@@ -598,6 +616,9 @@ fn prompt_fr(k: &PromptKind, f: &mut fmt::Formatter) -> fmt::Result {
         PromptKind::ChooseReplacement => {
             write!(f, "Votre Actif est K.O. : choisissez son remplaçant")
         }
+        PromptKind::Arrange { .. } => {
+            write!(f, "Choisissez l'ordre du dessus de votre deck")
+        }
         PromptKind::Choose { effect, .. } => match *effect {
             DisableAttack => write!(f, "Choisissez l'attaque à bloquer"),
             CopyAttack => write!(f, "Choisissez l'attaque à copier"),
@@ -612,6 +633,12 @@ fn prompt_fr(k: &PromptKind, f: &mut fmt::Formatter) -> fmt::Result {
             SwitchSelf => write!(f, "Choisissez le Hexon de Banc à faire entrer"),
             Search(find) => write!(f, "Choisissez {find} à prendre dans votre deck"),
             Recover(find) => write!(f, "Choisissez {find} à prendre dans votre défausse"),
+            BenchFromDiscard => {
+                write!(
+                    f,
+                    "Choisissez le Hexon de Base de votre défausse à mettre sur le Banc"
+                )
+            }
             BenchFromDeck(find) => {
                 write!(f, "Choisissez {find} de votre deck à mettre sur le Banc")
             }
@@ -657,6 +684,7 @@ impl fmt::Display for PromptKind {
             PromptKind::ChooseReplacement => {
                 write!(f, "Your Active was knocked out: choose its replacement")
             }
+            PromptKind::Arrange { .. } => write!(f, "Order the top of your deck"),
             PromptKind::Choose { effect, .. } => match *effect {
                 DisableAttack => write!(f, "Choose the attack to disable"),
                 CopyAttack => write!(f, "Choose the attack to copy"),
@@ -671,6 +699,12 @@ impl fmt::Display for PromptKind {
                 SwitchSelf => write!(f, "Choose the Benched Hexon to switch in"),
                 Search(find) => write!(f, "Choose {find} to take from your deck"),
                 Recover(find) => write!(f, "Choose {find} to take from your discard pile"),
+                BenchFromDiscard => {
+                    write!(
+                        f,
+                        "Choose a Basic Hexon from your discard pile to put on your Bench"
+                    )
+                }
                 BenchFromDeck(find) => {
                     write!(f, "Choose {find} from your deck to put on your Bench")
                 }
@@ -798,6 +832,22 @@ impl View<'_> {
                     .map_or("?".to_string(), |&c| self.describe_choice(c)),
                 _ => "?".to_string(),
             },
+            Action::Arrange(order) => {
+                let cards = match kind {
+                    Some(PromptKind::Arrange { cards }) => &cards[..],
+                    _ => &[],
+                };
+                let names: Vec<&str> = order
+                    .iter()
+                    .filter_map(|&i| cards.get(usize::from(i)))
+                    .map(|&c| name(c))
+                    .collect();
+                let names = names.join(", ");
+                tr(
+                    format!("From the top: {names}"),
+                    format!("Du dessus\u{a0}: {names}"),
+                )
+            }
             Action::TakePrize(i) => {
                 format!("{} {}", tr("Take prize", "Prendre la Récompense"), i + 1)
             }

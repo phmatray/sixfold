@@ -6,7 +6,7 @@
 
 use std::collections::VecDeque;
 
-use crate::action::{Action, Event, Prompt, PromptKind, RuleError};
+use crate::action::{Action, Event, Prompt, PromptKind, RuleError, ARRANGE_MAX};
 use crate::card::{card, CardDef, CardId};
 use crate::deck::{validate_deck, DeckError};
 use crate::player::Player;
@@ -177,6 +177,15 @@ impl Game {
         if let PromptKind::Choose { options, .. } = &prompt.kind {
             all.extend((0..options.len()).map(Action::Choose));
         }
+        if matches!(prompt.kind, PromptKind::Arrange { .. }) {
+            // Every order of four; `validate` keeps those for the cards shown.
+            let digit = |n: usize, i: u32| (n / ARRANGE_MAX.pow(i) % ARRANGE_MAX) as u8;
+            all.extend((0..ARRANGE_MAX.pow(ARRANGE_MAX as u32)).map(|n| {
+                Action::Arrange(std::array::from_fn(|i| {
+                    digit(n, (ARRANGE_MAX - 1 - i) as u32)
+                }))
+            }));
+        }
         all.extend((0..=MAX_BENCH).map(Action::UsePower));
         all.extend((1..=MAX_BENCH).map(Action::Promote));
         all.extend((0..pl.prizes.len()).map(Action::TakePrize));
@@ -244,6 +253,15 @@ impl Game {
                 },
                 Action::Cancel,
             ) => Ok(()),
+            (K::Arrange { cards }, Action::Arrange(order)) => {
+                let k = cards.len();
+                let shown = |i: usize| order[..k].contains(&(i as u8));
+                if (0..k).all(shown) && (k..ARRANGE_MAX).all(|i| order[i] == i as u8) {
+                    Ok(())
+                } else {
+                    Err(RuleError::NoSuchChoice)
+                }
+            }
             _ => Err(RuleError::NotNow),
         }
     }
@@ -277,6 +295,7 @@ impl Game {
                 Action::Choose(i),
             ) => self.chosen(effect, options[i]),
             (K::Choose { .. }, Action::Cancel) => self.cancel_pending(),
+            (K::Arrange { cards }, Action::Arrange(order)) => self.arranged(p, &cards, order),
             _ => unreachable!("validated"),
         }
     }

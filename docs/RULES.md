@@ -1552,6 +1552,24 @@ Awakening was called evolution before the rename; the rule IDs keep the `R-EVO` 
 - **Status.** Sixfold rule, for Deep Seals.
 - **Test.** `bench_to_deck_shuffles_a_benched_hexon_never_the_active`
 
+### R-EFFECT-11: Bench a Basic from the discard pile
+- **Rule.** `BenchFromDiscard` puts one Basic Hexon from the player's discard pile onto their Bench
+  with damage equal to half its HP, rounded down to 10 (a 50 HP Hexon gets 20). The player picks
+  which. It is refused with a full Bench or with no Basic Hexon in the discard pile. The Hexon
+  counts as just played (it can't awaken this turn) and no on-play Power fires (R-POWER-06).
+- **Status.** Sixfold rule.
+- **Test.** `bench_from_discard_returns_a_basic_with_half_its_hp_in_damage`,
+  `bench_from_discard_refused_with_a_full_bench_or_no_basic`
+
+### R-EFFECT-12: Order the top of the deck
+- **Rule.** `Arrange(n)` shows the player the top n cards of their deck (at most 4; fewer if fewer
+  are left) and they put them back in any order, without shuffling. The opponent is shown nothing.
+  It can't be cancelled, and no later choice of the same effect list can be either. As a Gear card
+  or Power it is refused with an empty deck. The order is asked before anything in the list
+  resolves, so `Arrange` is a Gear card's first effect, never an attack's.
+- **Status.** Sixfold rule.
+- **Test.** `arrange_puts_the_top_four_back_in_the_chosen_order`, `arrange_on_a_short_deck`
+
 ---
 
 ## 11. Powers (R-POWER)
@@ -1680,6 +1698,7 @@ notes give the decision order and the weightings to copy where helpful.
 | R-AI-17 | Powers: each Power has its own heuristic. All Powers are skipped while a blocker is in play or the random gate fires. A condition on the Active skips only the Active's own Power (`08:637F-6401`). | CORRECTED | `ai_skips_active_power_when_confused` |
 | R-AI-18 | *(verifier-found)* A no-damage counter raises the retreat score. An anti-stall mode against one particular defender exists (card-specific, skip it) (`05:6A62-6A84`, `05:5649`). | CONFIRMED | `ai_no_damage_counter_increments` |
 | R-AI-19 | *(clean-room addition, not from the reference)* AI styles: on top of its difficulty, an AI may lean Aggressive (energy to the Active, any usable attack, retreat only from a knock-out), Stall (early heals, Sleep and Paralysis valued, earlier retreats, energy spread over the Bench) or Bench sniper (Bench damage scored by how close it brings a Hexon to a knock-out, a forced switch for the lowest HP). Balanced is the plain policy above. See section 16. | ORIGINAL | `aggressive_retreats_only_from_a_knock_out`, `stall_heals_early`, `bench_sniper_goes_for_the_weakest`, `bench_sniper_switches_in_the_lowest_hp` |
+| R-AI-20 | *(clean-room addition)* Two Sixfold trainers. Back from the discard pile to the Bench: played with fewer than 4 Hexons in play, taking the Basic the AI wants most (most HP). Ordering the top of the deck: played with at least 2 cards left, last before the attack, putting the most wanted card on top. | ORIGINAL | `ai_plays_the_two_trainers_when_they_help`, `ai_brings_a_basic_back_to_a_thin_board`, `ai_arranges_the_most_wanted_card_on_top` |
 
 ---
 
