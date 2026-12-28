@@ -2330,10 +2330,10 @@ mod tests {
     /// 25) counts half against a coin-flip defender and in full otherwise.
     #[test]
     fn effect_score_halves_under_coin_prevention() {
-        use crate::set::{PSYCHIC_ENERGY, WISPUN};
-        let score = |def| {
+        use crate::set::{FLARROW, PSYCHIC_ENERGY, WISPUN};
+        let score = |att, def| {
             let mut g = main_phase(2);
-            g.players[0].active = Some(creature(WISPUN, &[PSYCHIC_ENERGY]));
+            g.players[0].active = Some(creature(att, &[PSYCHIC_ENERGY]));
             g.players[1].active = Some(creature(def, &[]));
             let x = Ctx {
                 game: &g,
@@ -2344,8 +2344,12 @@ mod tests {
             };
             attack_score(&x, 0)
         };
-        assert_eq!(score(TIDEPUP), 25.0, "no coin prevention");
-        assert_eq!(score(LUCKSHELL), 12.5, "Luckshell flips the condition half the time");
+        assert_eq!(score(WISPUN, TIDEPUP), 25.0, "no coin prevention");
+        assert_eq!(score(WISPUN, LUCKSHELL), 12.5, "Luckshell flips the condition half the time");
+        // A placed effect (Heat Haze's Accuracy) is dropped on a heads too.
+        let placed = score(FLARROW, TIDEPUP);
+        assert!(placed > 0.0, "Heat Haze is worth something to the AI");
+        assert_eq!(score(FLARROW, LUCKSHELL), placed / 2.0, "Luckshell flips the placed effect");
     }
 
     /// R-AI-12: draw-2 needs at least 10 cards left in the deck.
