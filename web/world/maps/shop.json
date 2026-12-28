@@ -432,7 +432,7 @@
       "name": "Sable",
       "model": "rival_champion",
       "x": 1,
-      "z": 6,
+      "z": 5,
       "facing": "e",
       "idle": "Idle",
       "if": "flag:rook_4_left & !flag:sable_door",
