@@ -35,6 +35,7 @@ test("parseArgv refuses a duplicate --maps, a second URL, an empty argument and 
   assert.throws(() => parseArgv(["--out=/x"]), /unknown option --out=\/x/);
   assert.throws(() => parseArgv(["--maps", "--verbose", "/tmp/out"]), /takes a comma-separated/);
   assert.throws(() => parseArgv(["HTTP://a", "http://b"]), /at most one URL/);
+  assert.throws(() => parseArgv(["--maps", "a,,b", "/tmp/out"]), /comma-separated/);
 });
 
 test("exit arrivals face away from their edge", () => {

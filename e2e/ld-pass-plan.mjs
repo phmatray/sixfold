@@ -29,7 +29,7 @@ export const parseArgv = (argv) => {
   if (maps.length > 1) throw new Error("--maps may be given once");
   const mi = maps[0] ?? -1;
   const only = mi >= 0 ? a[mi + 1]?.split(",") ?? null : null;
-  if (mi >= 0 && (!only?.[0] || a[mi + 1].startsWith("--"))) throw new Error("--maps takes a comma-separated list of map ids");
+  if (mi >= 0 && (!only || only.some((x) => !x) || a[mi + 1].startsWith("--"))) throw new Error("--maps takes a comma-separated list of map ids");
   const flag = a.find((x, i) => x.startsWith("--") && x !== "--maps" && (mi < 0 || i !== mi + 1));
   if (flag) throw new Error(`unknown option ${flag}`);
   const rest = a.filter((x, i) => !x.startsWith("--") && (mi < 0 || i !== mi + 1));
