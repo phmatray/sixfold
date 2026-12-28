@@ -18,7 +18,8 @@
 
 use crate::action::{Action, PromptKind};
 use crate::card::{
-    card, energy_units, Attack, CardId, CardKind, Color, EnergyCard, PowerKind, Stage, Units,
+    card, energy_units, Attack, CardId, CardKind, Color, Creature, EnergyCard, PowerKind, Stage,
+    Units,
 };
 use crate::condition::{Placed, Poison, Shield, Special, Status};
 use crate::effect::{Choice, Effect, Find};
@@ -323,7 +324,14 @@ impl Ai {
         };
         let margin = if x.style == Style::Stall { 5 } else { 20 };
         let best = x.legal_bench().map(|c| bring_in_score(x, c)).max()?;
-        if !trouble || best <= active_score(x) + margin - 10 * self.idle as i32 {
+        // Shut out by a wall or ward with a Benched creature that gets through.
+        let escape = self.difficulty != Difficulty::Easy
+            && x.theirs().active.is_some_and(|def| {
+                let w = ward(x);
+                shut_out(w, active.creature(), def)
+                    && x.legal_bench().any(|c| best_rough(w, c, def, 1) > 0)
+            });
+        if !escape && (!trouble || best <= active_score(x) + margin - 10 * self.idle as i32) {
             return None;
         }
         let switch = x.legal.iter().copied().find(|&a| {
@@ -874,13 +882,16 @@ fn bring_in_score(x: &Ctx, c: &InPlay) -> i32 {
         s -= 100;
     }
     if let Some(def) = x.theirs().active {
-        let mine = best_rough(c, def, 0);
+        let mine = best_rough(ward(x), c, def, 0);
         s += mine as i32;
         if mine >= def.hp {
             s += 60;
         }
-        if best_rough(def, c, 1) >= c.hp {
+        if best_rough(None, def, c, 1) >= c.hp {
             s -= 50;
+        }
+        if shut_out(ward(x), c.creature(), def) {
+            s -= 60;
         }
     }
     let need = c
@@ -964,7 +975,8 @@ fn bench(x: &Ctx) -> Option<Action> {
 }
 
 /// R-AI-05: evolving keeps the damage and the energy and adds HP, better
-/// attacks and a cure, so the AI always evolves, the Active first. A branching
+/// attacks and a cure, so the AI always evolves, the Active first, unless the
+/// opposing wall or ward would then shut it out ([`evolves_into_wall`]). A branching
 /// line (several awakenings of one Basic in hand) takes the awakening worth
 /// the most with the energy already attached ([`evolve_value`]).
 fn evolve(x: &Ctx) -> Option<Action> {
@@ -972,11 +984,63 @@ fn evolve(x: &Ctx) -> Option<Action> {
         .iter()
         .copied()
         .filter_map(|a| match a {
-            Action::Evolve { hand, slot } => Some((slot, evolve_value(x, hand, slot), a)),
+            Action::Evolve { hand, slot } if !evolves_into_wall(x, hand, slot) => {
+                Some((slot, evolve_value(x, hand, slot), a))
+            }
             _ => None,
         })
         .min_by_key(|&(slot, value, _)| (slot, std::cmp::Reverse(value)))
         .map(|(_, _, a)| a)
+}
+
+/// The opposing Active's working Power when it can shut an attacker out: a
+/// threshold wall or an anti-evolution ward. A blocked or hushed one is none.
+fn ward(x: &Ctx) -> Option<PowerKind> {
+    x.game.passive(x.opp(), 0).filter(|p| {
+        matches!(
+            p,
+            PowerKind::PreventAtLeast(_) | PowerKind::ShieldFromEvolved
+        )
+    })
+}
+
+/// What `ward` lets through of `damage` from an attacker of this stage.
+fn lands(ward: Option<PowerKind>, stage: Stage, damage: u16) -> u16 {
+    match ward {
+        Some(PowerKind::PreventAtLeast(n)) if damage >= n => 0,
+        Some(PowerKind::ShieldFromEvolved) if stage != Stage::Basic => 0,
+        _ => damage,
+    }
+}
+
+/// No attack of `c` can damage `def` through `ward`.
+fn shut_out(ward: Option<PowerKind>, c: &Creature, def: &InPlay) -> bool {
+    ward.is_some()
+        && c.attacks
+            .iter()
+            .all(|a| lands(ward, c.stage, rough(c.color, a, def)) == 0)
+}
+
+/// R-AI-05: don't evolve the Active (or my last creature that can hurt it)
+/// into one the opposing wall or ward shuts out.
+fn evolves_into_wall(x: &Ctx, hand: usize, slot: usize) -> bool {
+    let (Some(c), Some(def)) = (x.at(x.me, slot), x.theirs().active) else {
+        return false;
+    };
+    let Some(to) = card(x.v.hand[hand]).creature() else {
+        return false;
+    };
+    let w = ward(x);
+    if shut_out(w, c.creature(), def) || !shut_out(w, to, def) {
+        return false;
+    }
+    let side = x.mine();
+    slot == 0
+        || !side
+            .active
+            .into_iter()
+            .chain(side.bench)
+            .any(|o| o.uid != c.uid && !shut_out(w, o.creature(), def))
 }
 
 /// What evolving this slot into this hand card is worth: its best attack's
@@ -1023,12 +1087,25 @@ fn attach_score(x: &Ctx, energy: CardId, slot: usize) -> Option<i32> {
     let before = c.units();
     let after = add_units(before, energy);
     let mut best = None;
+    // An attack the opposing wall or ward prevents is worth no damage.
+    let w = ward(x);
+    let worth = |of: &Creature, atk: &Attack| {
+        let through = x
+            .theirs()
+            .active
+            .is_none_or(|d| lands(w, of.stage, rough(of.color, atk, d)) > 0);
+        if atk.damage == 0 || through {
+            atk.damage as i32 / 2
+        } else {
+            -10
+        }
+    };
     for (i, atk) in c.creature().attacks.iter().enumerate() {
         let (was, now) = (missing(&before, atk.cost), missing(&after, atk.cost));
         if now >= was {
             continue;
         }
-        let mut s = 20 + atk.damage as i32 / 2 - 10 * now as i32;
+        let mut s = 20 + worth(c.creature(), atk) - 10 * now as i32;
         if slot == 0 && now == 0 {
             s += 30;
             let ko = x.game.preview_attack(x.me, i).zip(x.theirs().active);
@@ -1040,10 +1117,13 @@ fn attach_score(x: &Ctx, energy: CardId, slot: usize) -> Option<i32> {
     }
     let name = card(c.top()).name;
     for &e in x.v.hand.iter().filter(|&&e| evolves_from(e) == Some(name)) {
-        for atk in card(e).creature().map_or(&[][..], |c| c.attacks) {
+        let Some(to) = card(e).creature() else {
+            continue;
+        };
+        for atk in to.attacks {
             let (was, now) = (missing(&before, atk.cost), missing(&after, atk.cost));
             if now < was {
-                best = best.max(Some(10 + atk.damage as i32 / 2 - 10 * now as i32));
+                best = best.max(Some(10 + worth(to, atk) - 10 * now as i32));
             }
         }
     }
@@ -1108,6 +1188,11 @@ fn gear_step(x: &Ctx, effects: &[Effect]) -> Option<Step> {
             let t = threat(x) + poison(x);
             yes(Step::PreAttack, t >= active.hp && t < active.hp + 20)
         }
+        // Only when it brings damage onto their Active.
+        MoveDamage { .. } => yes(Step::Support, damage_to_pile(x)),
+        MoveEnergy => yes(Step::Support, energy_move_wanted(x)),
+        // Evolving past a stage walks into an anti-evolution ward.
+        StageSkip => yes(Step::Support, ward(x) != Some(PowerKind::ShieldFromEvolved)),
         // Played only by the retreat step (R-AI-08).
         SwitchSelf => None,
         // Cure, Devolve, StageSkip, energy removal and the rest: the engine
@@ -1146,9 +1231,41 @@ fn search_wanted(x: &Ctx, find: Find) -> bool {
     }
 }
 
-/// Movers the AI leaves alone until it learns them (#302).
+/// The AI doesn't reset its Bench: it would only throw creatures away.
 fn misplayed(e: &Effect) -> bool {
-    matches!(e, Effect::MoveEnergy | Effect::BenchToDeck)
+    matches!(e, Effect::BenchToDeck)
+}
+
+/// Damage waits on their Bench to be moved onto their Active (which keeps
+/// 10 HP, so a move never knocks out by itself; the attack after it does).
+fn damage_to_pile(x: &Ctx) -> bool {
+    let opp = x.theirs();
+    opp.active.is_some_and(|d| d.hp > 10) && opp.bench.iter().any(|c| c.damage() > 0)
+}
+
+/// Moving this energy from a Benched creature pays for an attack of my
+/// Active that it can't pay now.
+fn completes_attack(x: &Ctx, from: usize, energy: CardId, to: usize) -> bool {
+    let Some(active) = x.mine().active else {
+        return false;
+    };
+    let before = active.units();
+    let after = add_units(before, energy);
+    from != 0
+        && to == 0
+        && active
+            .creature()
+            .attacks
+            .iter()
+            .any(|a| missing(&before, a.cost) > 0 && missing(&after, a.cost) == 0)
+}
+
+fn energy_move_wanted(x: &Ctx) -> bool {
+    x.mine()
+        .bench
+        .iter()
+        .enumerate()
+        .any(|(i, c)| c.energy.iter().any(|&e| completes_attack(x, i + 1, e, 0)))
 }
 
 /// R-AI-17: each Power by what it does.
@@ -1180,6 +1297,8 @@ fn power_wanted(x: &Ctx, slot: usize, effects: &[Effect]) -> bool {
         Some(HealAll(n)) => side_damage(x.mine(), *n) >= 10,
         Some(Draw(_)) => x.mine().deck_count >= 10,
         Some(Search(_)) => x.mine().deck_count >= 5,
+        Some(MoveDamage { .. }) => damage_to_pile(x),
+        Some(MoveEnergy) => energy_move_wanted(x),
         Some(SetOwnColor(c)) => {
             let weak = x
                 .theirs()
@@ -1205,11 +1324,13 @@ fn plus10_makes_ko(x: &Ctx) -> bool {
     let Some(def) = x.theirs().active else {
         return false;
     };
+    let stage = x.mine().active.map_or(Stage::Basic, |a| a.creature().stage);
     !sure_ko(x)
         && attacks(x).any(|i| {
-            x.game
-                .preview_attack(x.me, i)
-                .is_some_and(|h| h.amount > 0 && h.amount + 10 >= def.hp)
+            x.game.preview_attack(x.me, i).is_some_and(|h| {
+                // +10 can push a hit over a wall's threshold.
+                h.amount > 0 && h.amount + 10 >= def.hp && lands(ward(x), stage, h.amount + 10) > 0
+            })
         })
 }
 
@@ -1221,7 +1342,8 @@ fn ko_able_bench(x: &Ctx) -> bool {
     x.theirs()
         .bench
         .iter()
-        .any(|c| best_rough(me, c, 0) >= c.hp)
+        .enumerate()
+        .any(|(i, c)| best_rough(x.game.passive(x.opp(), i + 1), me, c, 0) >= c.hp)
 }
 
 /// One of my usable attacks knocks out the defender even with every coin tails.
@@ -1335,7 +1457,8 @@ const AI_COUNTER_KO_PRICE: f32 = 20.0;
 /// What one attack effect is worth, in damage points.
 fn effect_value(x: &Ctx, me: &InPlay, def: &InPlay, e: &Effect) -> f32 {
     use Effect::*;
-    let negated = x.theirs().effects.shield == Some(Shield::PreventAll);
+    // A whole-attack shield, or my evolved attacker against a ward.
+    let negated = x.game.attack_negated(x.me);
     let coin = |c: bool| if c { 0.5 } else { 1.0 };
     let stall = x.style == Style::Stall;
     // Damage to a creature off the Active spot. The sniper scores it by how
@@ -1394,7 +1517,10 @@ fn effect_value(x: &Ctx, me: &InPlay, def: &InPlay, e: &Effect) -> f32 {
         }
         Snipe(n) => {
             let opp = x.theirs();
+            // A threshold wall or a ward also stops a snipe on the Active.
+            let stage = me.creature().stage;
             opp.active
+                .filter(|_| !negated && lands(ward(x), stage, n) > 0)
                 .into_iter()
                 .chain(opp.bench)
                 .map(|c| hits(c, n))
@@ -1450,9 +1576,10 @@ fn effect_value(x: &Ctx, me: &InPlay, def: &InPlay, e: &Effect) -> f32 {
         }
         GearLock => 5.0,
         InflictSelf(_) => -30.0,
-        MoveDamage { amount } => f32::from(amount),
+        MoveDamage { amount } if damage_to_pile(x) => f32::from(amount),
         MoveEnergy => 5.0,
-        // ponytail: the AI neither reads a revealed hand nor resets its Bench.
+        // ponytail: the look itself has no price; `threat` reads the hand once
+        // shown. A Bench reset is never worth anything to the AI.
         RevealHand | BenchToDeck => 0.0,
         _ => 0.0,
     };
@@ -1503,14 +1630,26 @@ fn outcomes(x: &Ctx, p: usize, i: usize) -> Vec<(f32, u16)> {
 }
 
 /// The most the opposing Active could do to mine next turn: its attacks that
-/// it can pay now or after one more attachment, every coin heads.
+/// it can pay now or after one more attachment, every coin heads. With their
+/// hand revealed (R-EFFECT-09), only the energy it holds can be that one.
 fn threat(x: &Ctx) -> u16 {
     let Some(def) = x.theirs().active else {
         return 0;
     };
     let units = def.units();
+    let shown = x.theirs().revealed_hand;
+    let payable = |cost: &[Color]| match shown {
+        None => missing(&units, cost) <= 1,
+        Some(hand) => {
+            missing(&units, cost) == 0
+                || hand.iter().any(|&e| {
+                    matches!(card(e).kind, CardKind::Energy(_))
+                        && missing(&add_units(units, e), cost) == 0
+                })
+        }
+    };
     (0..def.creature().attacks.len())
-        .filter(|&j| missing(&units, def.creature().attacks[j].cost) <= 1)
+        .filter(|&j| payable(def.creature().attacks[j].cost))
         .flat_map(|j| outcomes(x, x.opp(), j))
         .map(|(_, d)| d)
         .max()
@@ -1556,7 +1695,8 @@ fn choice_score(x: &Ctx, effect: Effect, choice: Choice) -> i32 {
                 // R-AI-13: one I can knock out, then one weak to me, then one
                 // with little energy and HP.
                 let me = x.mine().active;
-                let ko = me.is_some_and(|m| best_rough(m, c, 0) >= c.hp);
+                let ward = x.game.passive(player, slot);
+                let ko = me.is_some_and(|m| best_rough(ward, m, c, 0) >= c.hp);
                 if x.style == Style::BenchSniper {
                     // The lowest HP left.
                     return 1000 * ko as i32 - c.hp as i32;
@@ -1582,10 +1722,16 @@ fn choice_score(x: &Ctx, effect: Effect, choice: Choice) -> i32 {
             // Onto their Active first, off it last: moving damage away heals it.
             let active = i32::from(to == 0) - i32::from(from == 0);
             x.at(opp, to)
-                .map_or(i32::MIN, |c| 1000 * active - c.hp as i32)
+                .zip(x.at(opp, from))
+                .map_or(i32::MIN, |(c, src)| {
+                    1000 * active - c.hp as i32 + src.damage() as i32
+                })
         }
-        // Feed the Active from the Bench.
-        Choice::MoveEnergy { from, to, .. } => i32::from(to == 0) - i32::from(from == 0),
+        // Feed the Active from the Bench, paying for an attack if one can.
+        Choice::MoveEnergy { from, energy, to } => {
+            10 * i32::from(completes_attack(x, from, energy, to)) + i32::from(to == 0)
+                - i32::from(from == 0)
+        }
         Choice::Energy(i) => {
             // The energy whose loss hurts the defender's attacks most.
             let Some(def) = x.theirs().active else {
@@ -1756,28 +1902,29 @@ fn weak_to(side: &Side, c: &InPlay, by: Color) -> bool {
     c.weak_to(changed.or(c.creature().weakness), by)
 }
 
-/// A rough average of what `att` could do to `def` with its best attack that
-/// is at most `short` energy away: printed damage, average heads, weakness ×2
-/// and resistance −30 (R-DMG-01). Used where the engine preview can't be
-/// (Benched creatures).
-fn best_rough(att: &InPlay, def: &InPlay, short: u32) -> u16 {
-    let col = color(att);
+/// An attack's average damage on `def` from a creature of colour `col`, by
+/// its printed weakness and resistance.
+fn rough(col: Color, a: &Attack, def: &InPlay) -> u16 {
+    let mut d = (a.damage + avg_heads(a)) as i32;
+    if d > 0 && !a.effects.contains(&Effect::IgnoreWeaknessResistance) {
+        if def.weak_to(def.creature().weakness, col) {
+            d *= 2;
+        }
+        if def.creature().resistance == Some(col) {
+            d -= 30;
+        }
+    }
+    d.max(0) as u16
+}
+
+/// The most `att` could do to `def`, whose Power is `ward`, with an attack at
+/// most `short` energy away.
+fn best_rough(ward: Option<PowerKind>, att: &InPlay, def: &InPlay, short: u32) -> u16 {
     att.creature()
         .attacks
         .iter()
         .filter(|a| missing(&att.units(), a.cost) <= short)
-        .map(|a| {
-            let mut d = (a.damage + avg_heads(a)) as i32;
-            if d > 0 && !a.effects.contains(&Effect::IgnoreWeaknessResistance) {
-                if def.weak_to(def.creature().weakness, col) {
-                    d *= 2;
-                }
-                if def.creature().resistance == Some(col) {
-                    d -= 30;
-                }
-            }
-            d.max(0) as u16
-        })
+        .map(|a| lands(ward, att.creature().stage, rough(color(att), a, def)))
         .max()
         .unwrap_or(0)
 }
@@ -2026,6 +2173,78 @@ mod tests {
                 [Some(Difficulty::Normal), Some(Difficulty::Hard)],
             );
         }
+    }
+
+    /// R-AI-05: the Active isn't evolved into a creature a threshold wall
+    /// (Root Slam's 30) or an anti-evolution ward shuts out, and is once the
+    /// Power is hushed.
+    #[test]
+    fn ai_does_not_evolve_into_a_wall_or_a_ward() {
+        for wall in [BULWARK, MIRAGE] {
+            let mut g = main_phase_with(3, [MOSSLING, wall]);
+            set_hand(&mut g, 0, &[MOSSBACK]);
+            let evolve = Action::Evolve { hand: 0, slot: 0 };
+            assert_ne!(pick(&g), evolve, "{}", card(wall).name);
+            g.players[1].effects.placed = Some(Placed::PowersOff);
+            assert_eq!(pick(&g), evolve, "a hushed {}", card(wall).name);
+        }
+    }
+
+    /// R-AI-07: an evolved Active facing a ward makes way for a Basic.
+    #[test]
+    fn ai_sends_a_basic_against_a_ward() {
+        let mut g = main_phase_with(3, [MOSSBACK, MIRAGE]);
+        set_hand(&mut g, 0, &[]);
+        g.players[0].active = Some(creature(MOSSBACK, &[GRASS_E, GRASS_E, GRASS_E]));
+        g.players[0].bench.push(creature(EMBERKIT, &[FIRE_E]));
+        assert_eq!(pick(&g), Action::Retreat);
+    }
+
+    /// R-EFFECT-07: damage moves onto their Active, never off it.
+    #[test]
+    fn ai_moves_damage_only_onto_the_active() {
+        let mut g = main_phase(3);
+        set_hand(&mut g, 0, &[SHIFT_SALVE]);
+        g.players[1].bench.push(creature(EMBERKIT, &[]));
+        g.players[1].active.as_mut().unwrap().hp -= 20;
+        assert_ne!(pick(&g), Action::PlayGear(0), "it would heal their Active");
+        g.players[1].bench[0].hp -= 20;
+        assert_eq!(pick(&g), Action::PlayGear(0));
+    }
+
+    /// R-EFFECT-08: energy moves from the Bench when it pays for an attack.
+    #[test]
+    fn ai_moves_energy_to_pay_for_an_attack() {
+        let mut g = main_phase(3);
+        set_hand(&mut g, 0, &[]);
+        g.players[0].active = Some(creature(PORTERLING, &[]));
+        g.players[0].bench.push(creature(MOSSLING, &[]));
+        assert!(!matches!(pick(&g), Action::UsePower(_)), "nothing to move");
+        g.players[0].bench[0] = creature(MOSSLING, &[GRASS_E]);
+        assert_eq!(pick(&g), Action::UsePower(0));
+    }
+
+    /// R-EFFECT-09: with their hand shown and no energy in it, the attack one
+    /// energy short is no threat.
+    #[test]
+    fn ai_reads_a_revealed_hand() {
+        let mut g = main_phase(3);
+        g.players[1].active = Some(creature(PEBBLET, &[FIGHTING_E]));
+        set_hand(&mut g, 1, &[]);
+        let worst = |g: &Game| {
+            threat(&Ctx {
+                game: g,
+                v: g.view(0),
+                me: 0,
+                legal: Vec::new(),
+                style: Style::Balanced,
+            })
+        };
+        let hidden = worst(&g);
+        g.players[1].hand_revealed = true;
+        assert!(worst(&g) < hidden, "{} vs {hidden}", worst(&g));
+        set_hand(&mut g, 1, &[FIGHTING_E]);
+        assert_eq!(worst(&g), hidden);
     }
 
     /// R-AI-06: the energy goes to the Active when it enables a knock-out,
@@ -2303,7 +2522,7 @@ mod tests {
     #[test]
     fn ai_reads_deepglass_weakness_and_ward_immunity() {
         let stone = creature(PEBBLET, &[FIGHTING_E, FIGHTING_E]);
-        let rough = |held: &[CardId]| best_rough(&stone, &creature(MOSSLING, held), 0);
+        let rough = |held: &[CardId]| best_rough(None, &stone, &creature(MOSSLING, held), 0);
         assert_eq!(rough(&[DEEP_E]), 2 * rough(&[]));
 
         let immune = |held: &[CardId]| {

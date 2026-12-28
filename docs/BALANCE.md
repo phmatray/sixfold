@@ -755,3 +755,18 @@ deck slot, not the Hexon budget, each one unit, what it gives set against what i
 
 All three count against the 4-copy limit (R-DECK-03). The AI values them in `card_score`
 (`engine/src/ai.rs`): Any-colour 30, Drawing 25, Ward 20.
+
+## Deep Seals: the AI around locks, walls and wards (#302)
+
+Fixture decks, Normal on both sides, 2000 seeded games, seats alternating (`wall_win_rate` in
+`engine/src/playtest.rs`, ignored). The wall deck holds 4 Bulwarks (attack damage of 30 or more is
+prevented); the attacking deck's line has a 10-damage attack that gets through and 30-damage ones that
+don't.
+
+| AI | Attacker's win rate against the wall |
+|---|---|
+| Before (1.16 heuristics) | 39.4% (787/2000) |
+| After | 47.9% (957/2000) |
+
+"Before" is the same test run with the previous `ai.rs`. The wall deck's own play doesn't change: the
+new rules only act when the opponent has a wall or a ward, or when a mover is in hand or in play.

@@ -375,7 +375,12 @@ impl Game {
         };
         let mut rng = Rng::new(seed ^ 0x9e37_79b9_7f4a_7c15);
         for (p, pl) in g.players.iter_mut().enumerate() {
-            let hand = if p == me { 0 } else { pl.hand.len() };
+            // A revealed hand is seen, so it stays (R-EFFECT-09).
+            let hand = if p == me || pl.hand_revealed {
+                0
+            } else {
+                pl.hand.len()
+            };
             let mut pool = std::mem::take(&mut pl.deck);
             pool.extend(pl.hand.drain(pl.hand.len() - hand..));
             pool.extend(pl.prizes.iter().flatten());
@@ -800,6 +805,12 @@ mod tests {
             assert_eq!(hidden(&g, p, p == 1), hidden(&d, p, p == 1));
         }
         assert_eq!(g.players[0].hand, d.players[0].hand, "my own hand stays");
+        g.players[1].hand_revealed = true;
+        let shown = g.determinize(0, 99);
+        assert_eq!(
+            g.players[1].hand, shown.players[1].hand,
+            "a shown hand stays"
+        );
         assert_ne!(
             g.players[0].deck, d.players[0].deck,
             "my deck order is hidden"
