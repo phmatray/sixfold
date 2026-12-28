@@ -24,7 +24,8 @@ pub(crate) struct Region {
     x: f64,
     y: f64,
     r: f64,
-    /// Where its name sits (y), when the default spot at the land's edge would sit on a place's name or marks.
+    /// Where its name sits, when the default spot at the land's edge would sit on a crystal, a place's name or marks.
+    label_x: Option<f64>,
     label_y: Option<f64>,
 }
 
@@ -104,6 +105,7 @@ pub(crate) fn atlas() -> Atlas {
                 x: num(r, "x"),
                 y: num(r, "y"),
                 r: num(r, "r"),
+                label_x: field(r, "label_x").as_f64(),
                 label_y: field(r, "label_y").as_f64(),
             })
             .collect(),
@@ -417,7 +419,7 @@ pub fn WorldMap(
             // Along the land's outer edge (the top of a northern land, the foot of a
             // southern one), clear of the roads and places nearer the hub.
             let hy = a.regions.iter().find(|h| h.id == "hub").map_or(4.5, |h| h.y);
-            let (lx, ly) = (r.x, r.label_y.unwrap_or(r.y + (r.y - hy).signum() * r.r * 0.72));
+            let (lx, ly) = (r.label_x.unwrap_or(r.x), r.label_y.unwrap_or(r.y + (r.y - hy).signum() * r.r * 0.72));
             view! {
                 <span class="atlas-label region" class:known=known data-region=r.id.clone() style=format!("{}; --rc: {}", at(lx, ly), r.color)>
                     {if known { r.name.clone() } else { tr("Uncharted", "Inexploré").to_string() }}
