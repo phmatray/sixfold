@@ -642,6 +642,19 @@ pub static FR: &[CardFr] = &[
         ("Miroitement", "Lancez une pièce. Si c'est face, le Hexon en défense est maintenant Confus."),
         ("Lumière fendue", "Inflige 10 dégâts à 1 des Hexons de votre adversaire."),
     ], None),
+    // ----- Crossroads: Gear and special energy -----
+    t("Caravan Whistle", "Sifflet de caravane", "Cherchez une carte Hexon de Base dans votre deck et placez-la sur votre Banc, puis mélangez votre deck."),
+    t("Barter Blanket", "Tapis de troc", "Échangez une carte Hexon de votre main contre une carte Hexon de votre deck, puis mélangez votre deck."),
+    t("Homeward Lantern", "Lanterne du retour", "Reprenez en main 1 de vos Hexons de Banc. Défaussez toutes les autres cartes qui lui sont attachées."),
+    t("Second Wind Flask", "Gourde du second souffle", "Piochez 2 cartes, plus 1 carte par Récompense prise par votre adversaire."),
+    t("Roadside Salve", "Baume des chemins", "Votre Hexon Actif guérit de tous ses états et retire jusqu'à 40 dégâts. Il lui faut à la fois des dégâts et un état."),
+    t("Pilgrim's Atlas", "Atlas du pèlerin", "Cherchez une carte Hexon Éveil 1 ou Éveil 2 dans votre deck, ajoutez-la à votre main, puis mélangez votre deck."),
+    t("Folded Road Map", "Carte routière pliée", "Regardez les 3 cartes du dessus de votre deck, reposez-les dans l'ordre de votre choix, puis piochez une carte."),
+    t("Camp Stew", "Ragoût de halte", "Retirez jusqu'à 10 dégâts de chacun de vos Hexons."),
+    e("Waystone Energy", "Énergie Pierre de route"),
+    e("Boomerang Energy", "Énergie Boomerang"),
+    e("Campfire Energy", "Énergie Feu de camp"),
+    e("Rooted Energy", "Énergie Enracinée"),
 ];
 
 #[cfg(test)]

@@ -195,6 +195,18 @@ pub const SWARMSPIRE: CardId = CardId(166);
 pub const THUNDERYOKE: CardId = CardId(167);
 pub const REVERIARCH: CardId = CardId(168);
 pub const PRISMOX: CardId = CardId(169);
+pub const CARAVAN_WHISTLE: CardId = CardId(170);
+pub const BARTER_BLANKET: CardId = CardId(171);
+pub const HOMEWARD_LANTERN: CardId = CardId(172);
+pub const SECOND_WIND_FLASK: CardId = CardId(173);
+pub const ROADSIDE_SALVE: CardId = CardId(174);
+pub const PILGRIMS_ATLAS: CardId = CardId(175);
+pub const FOLDED_ROAD_MAP: CardId = CardId(176);
+pub const CAMP_STEW: CardId = CardId(177);
+pub const WAYSTONE_ENERGY: CardId = CardId(178);
+pub const BOOMERANG_ENERGY: CardId = CardId(179);
+pub const CAMPFIRE_ENERGY: CardId = CardId(180);
+pub const ROOTED_ENERGY: CardId = CardId(181);
 
 /// The promo cards, in campaign order: one for the first win against each
 /// rival, the last for the champion. They never come from packs.
@@ -1824,6 +1836,36 @@ pub static CARDS: &[CardDef] = &[
         ],
         power: None,
     }),
+    // ----- Crossroads: Gear -----
+    gear("Caravan Whistle", Uncommon,
+            "Search your deck for a Basic Hexon card and put it onto your Bench, then shuffle your deck.",
+            &[BenchFromDeck(Find::Basic)]),
+    gear("Barter Blanket", Uncommon,
+            "Trade a Hexon card from your hand for a Hexon card from your deck, then shuffle your deck.",
+            &[Trade]),
+    gear("Homeward Lantern", Uncommon,
+            "Return 1 of your Benched Hexons to your hand. Discard everything else on it.",
+            &[PickUp]),
+    gear("Second Wind Flask", Rare,
+            "Draw 2 cards, plus 1 card for each prize your opponent has taken.",
+            &[DrawPerPrizeTaken { base: 2 }]),
+    gear("Roadside Salve", Uncommon,
+            "Your Active Hexon recovers from all conditions and removes up to 40 damage. It needs both damage and a condition.",
+            &[Cure { both: false }, Heal(40)]),
+    gear("Pilgrim's Atlas", Rare,
+            "Search your deck for an Awaken 1 or Awaken 2 Hexon card, put it into your hand, then shuffle your deck.",
+            &[Search(Find::Awakened)]),
+    gear("Folded Road Map", Uncommon,
+            "Look at the top 3 cards of your deck, put them back in any order, then draw a card.",
+            &[Arrange(3), Draw(1)]),
+    gear("Camp Stew", Common,
+            "Remove up to 10 damage from each of your Hexons.",
+            &[HealAll(10)]),
+    // ----- Crossroads: special energy -----
+    energy("Waystone Energy", Rare, EnergyCard::AnyColour),
+    energy("Boomerang Energy", Uncommon, EnergyCard::Homing),
+    energy("Campfire Energy", Uncommon, EnergyCard::Mending),
+    energy("Rooted Energy", Rare, EnergyCard::Anchored),
 ];
 
 #[cfg(test)]
@@ -1884,7 +1926,7 @@ mod tests {
             .iter()
             .filter(|c| matches!(c.kind, CardKind::Gear(_)))
             .count();
-        assert_eq!((creatures, gears, CARDS.len()), (135, 28, 170));
+        assert_eq!((creatures, gears, CARDS.len()), (135, 36, 182));
         for color in crate::Color::ALL {
             let n = CARDS
                 .iter()
@@ -2069,6 +2111,18 @@ mod tests {
             (THUNDERYOKE, "Thunderyoke"),
             (REVERIARCH, "Reveriarch"),
             (PRISMOX, "Prismox"),
+            (CARAVAN_WHISTLE, "Caravan Whistle"),
+            (BARTER_BLANKET, "Barter Blanket"),
+            (HOMEWARD_LANTERN, "Homeward Lantern"),
+            (SECOND_WIND_FLASK, "Second Wind Flask"),
+            (ROADSIDE_SALVE, "Roadside Salve"),
+            (PILGRIMS_ATLAS, "Pilgrim's Atlas"),
+            (FOLDED_ROAD_MAP, "Folded Road Map"),
+            (CAMP_STEW, "Camp Stew"),
+            (WAYSTONE_ENERGY, "Waystone Energy"),
+            (BOOMERANG_ENERGY, "Boomerang Energy"),
+            (CAMPFIRE_ENERGY, "Campfire Energy"),
+            (ROOTED_ENERGY, "Rooted Energy"),
         ];
         assert_eq!(named.len(), CARDS.len());
         for (id, name) in named {
@@ -2637,7 +2691,6 @@ mod set_mark_tests {
 
     /// The designed shape of the whole expansion (`docs/SET_DESIGN.md` §5.1).
     #[test]
-    #[ignore = "un-ignored when Crossroads' trainers and special energies land (#290)"]
     fn crossroads_breakdown() {
         use crate::Color;
         let cards: Vec<&CardDef> = ids_in(SetId::Crossroads).map(crate::card::card).collect();
