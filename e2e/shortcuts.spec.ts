@@ -59,8 +59,8 @@ test("AC4 (#117): a shortcut is barred from the near side, lifted from the far s
   await expect(chart.locator('.atlas-mark[data-mark="shortcut"]')).toHaveCount(0);
   // #240: what a mark means is written in the page, and no mark covers a name, a crystal or the pin.
   await expect(chart.locator(".atlas-legend")).toContainText("a one-way drop");
-  // #493: the legend and the mark say where each drawn drop leads.
-  await expect(chart.locator(".atlas-drops")).toContainText("Scree Pass: onto the scree");
+  // #493: the legend and the mark say where each drawn drop leads, and only the drawn ones.
+  await expect(chart.locator(".atlas-drops li")).toHaveText(["Scree Pass: onto the scree"]);
   // each mark names its place for a screen reader, and keeps a hover hint.
   await expect(chart.locator('.atlas-mark[data-mark="drop"]').first()).toHaveAttribute("aria-label", /.+: A drop: one way down .+/);
   await expect(chart.locator('.atlas-mark[data-mark="drop"]').first()).toHaveAttribute("title", "A drop: one way down onto the scree");
@@ -79,13 +79,6 @@ test("AC4 (#117): a shortcut is barred from the near side, lifted from the far s
       }).length;
     });
     expect(hits, `${vp.width}x${vp.height}`).toBe(0);
-    // #493: the drop mark is at least as tall as a line of its place's name.
-    const [mark, line] = await chart.locator('.atlas-mark[data-mark="drop"]').first().evaluate((m) => {
-      const r = document.createRange();
-      r.selectNodeContents(m.closest(".atlas-label")!.querySelector(":scope > span[aria-hidden]")!);
-      return [m.querySelector("svg")!.getBoundingClientRect().height, r.getClientRects()[0].height];
-    });
-    expect(mark, `${vp.width}x${vp.height}`).toBeGreaterThanOrEqual(line);
   }
   await page.keyboard.press("Escape");
   await expect(chart).toBeHidden();
@@ -179,7 +172,18 @@ test("#341: no name on the charted world map runs into another @phone @webkit", 
       for (const k of atlas.marks.filter((k: { kind: string }) => k.kind === "drop")) {
         const place = atlas.maps.find((m: { id: string }) => m.id === k.map)[lang === "fr" ? "name_fr" : "name"];
         await expect(chart.locator(".atlas-drops")).toContainText(`${place}${lang === "fr" ? "\u00a0" : ""}: ${lang === "fr" ? k.to_fr : k.to}`);
+        await expect(chart.locator(`.atlas-label[data-map="${k.map}"] .atlas-mark[data-mark="drop"]`)).toHaveAttribute("aria-label", new RegExp(`${lang === "fr" ? k.to_fr : k.to}$`));
       }
+      // and every drop mark is at least as tall as a line of its place's name
+      const short = await chart.locator('.atlas-mark[data-mark="drop"]').evaluateAll((all) =>
+        all.filter((m) => {
+          const r = document.createRange();
+          r.selectNodeContents(m.closest(".atlas-label")!.querySelector(":scope > span[aria-hidden]")!);
+          return m.querySelector("svg")!.getBoundingClientRect().height < r.getClientRects()[0].height;
+        }).length);
+      expect(short, `${lang} ${width}`).toBe(0);
+      // on a large screen the last landing is read beside the chart, without scrolling
+      if (width === 1440) await expect(chart.locator(".atlas-drops li").last()).toBeInViewport({ ratio: 1 });
       if (width === 960 || width === 1100) {
         // the desktop chart at its smallest: the marks under the names (#493) run into nothing
         expect(hits.filter((h) => h.includes("atlas-mark")), `${lang} ${width}`).toEqual([]);
