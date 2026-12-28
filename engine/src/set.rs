@@ -158,6 +158,43 @@ pub const SPOOLIT: CardId = CardId(130);
 pub const TETHERFOX: CardId = CardId(131);
 pub const CHIMELET: CardId = CardId(132);
 pub const BROLLET: CardId = CardId(133);
+// ----- Crossroads: the coloured Hexons -----
+pub const MOSSMUZZLE: CardId = CardId(134);
+pub const EMBERFELT: CardId = CardId(135);
+pub const BRIMFELT: CardId = CardId(136);
+pub const ZAPFELT: CardId = CardId(137);
+pub const CAIRNFELT: CardId = CardId(138);
+pub const DREAMFELT: CardId = CardId(139);
+pub const SEEDPEDLAR: CardId = CardId(140);
+pub const LAMPWALKER: CardId = CardId(141);
+pub const FERRYCRANE: CardId = CardId(142);
+pub const STORMCOURIER: CardId = CardId(143);
+pub const CAIRNPILGRIM: CardId = CardId(144);
+pub const NIGHTMINSTREL: CardId = CardId(145);
+pub const CHERTKIT: CardId = CardId(146);
+pub const CHERTMANE: CardId = CardId(147);
+pub const TINDERTOAD: CardId = CardId(148);
+pub const BONFROG: CardId = CardId(149);
+pub const FORDLING: CardId = CardId(150);
+pub const FORDSTRIDER: CardId = CardId(151);
+pub const DRIPSNAIL: CardId = CardId(152);
+pub const SPATESNAIL: CardId = CardId(153);
+pub const GRAVELKID: CardId = CardId(154);
+pub const SCARPRAM: CardId = CardId(155);
+pub const MILESTUB: CardId = CardId(156);
+pub const MILESTRODE: CardId = CardId(157);
+pub const HEDGELING: CardId = CardId(158);
+pub const HEDGESTAG: CardId = CardId(159);
+pub const WIREWREN: CardId = CardId(160);
+pub const PYLONHAWK: CardId = CardId(161);
+pub const YAWNLING: CardId = CardId(162);
+pub const NODDERVANE: CardId = CardId(163);
+pub const MEADOWMANE: CardId = CardId(164);
+pub const BRAMBLEBORE: CardId = CardId(165);
+pub const SWARMSPIRE: CardId = CardId(166);
+pub const THUNDERYOKE: CardId = CardId(167);
+pub const REVERIARCH: CardId = CardId(168);
+pub const PRISMOX: CardId = CardId(169);
 
 /// The promo cards, in campaign order: one for the first win against each
 /// rival, the last for the champion. They never come from packs.
@@ -1436,6 +1473,357 @@ pub static CARDS: &[CardDef] = &[
         ],
         power: None,
     }),
+    // ----- Crossroads: the faces Blankin takes -----
+    creature("Mossmuzzle", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Blankin"), hp: 80, color: Grass,
+        weakness: Some(Fire), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Leaf Lap", "", &[Grass], 20, &[]),
+            atk("Shared Shade", "Remove up to 10 damage from each of your Hexons.", &[Grass, Colorless], 20, &[HealAll(10)]),
+        ],
+        power: None,
+    }),
+    creature("Emberfelt", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Blankin"), hp: 70, color: Fire,
+        weakness: Some(Water), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Warm Nose", "", &[Colorless], 10, &[]),
+            atk("Hearth Leap", "This Hexon does 10 damage to itself.", &[Fire, Fire], 50, &[Recoil(10)]),
+        ],
+        power: None,
+    }),
+    creature("Brimfelt", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Blankin"), hp: 80, color: Water,
+        weakness: Some(Lightning), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Splash Shake", "", &[Colorless], 10, &[]),
+            atk("Undertow Tug", "Your opponent switches the defending Hexon with 1 of their Benched Hexons.", &[Water, Colorless], 30, &[SwitchDefender { chooser_is_attacker: false }]),
+        ],
+        power: None,
+    }),
+    creature("Zapfelt", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Blankin"), hp: 70, color: Lightning,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 0,
+        attacks: &[
+            atk("Static Rub", "", &[Lightning], 20, &[]),
+            atk("Dash Home", "Switch this Hexon with 1 of your Benched Hexons.", &[Lightning, Colorless], 30, &[SwitchSelf]),
+        ],
+        power: None,
+    }),
+    creature("Cairnfelt", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Blankin"), hp: 90, color: Fighting,
+        weakness: Some(Grass), resistance: Some(Lightning), retreat_cost: 2,
+        attacks: &[
+            atk("Stone Paw", "", &[Fighting], 20, &[]),
+            atk("Dig In", "During your opponent's next turn, this Hexon takes 20 less damage from attacks.", &[Fighting, Colorless], 20, &[Protect { shield: Shield::Reduce(20), coin: false }]),
+        ],
+        power: None,
+    }),
+    creature("Dreamfelt", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Blankin"), hp: 70, color: Psychic,
+        weakness: Some(Psychic), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Nap Mark", "The defending Hexon is now Asleep.", &[Psychic], 10, &[Inflict { status: Status::Asleep, coin: false }]),
+            atk("Moon Gaze", "", &[Psychic, Colorless], 30, &[]),
+        ],
+        power: None,
+    }),
+    // ----- Crossroads: the Wayfarers -----
+    creature("Seedpedlar", Rare, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 60, color: Grass,
+        weakness: Some(Fire), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Sow Along", "Search your deck for a Basic Hexon card and put it onto your Bench, then shuffle your deck.", &[Colorless], 0, &[BenchFromDeck(Find::Basic)]),
+            atk("Heavy Sack", "This Hexon does 20 damage to itself.", &[Grass, Grass, Colorless], 70, &[Recoil(20)]),
+        ],
+        power: None,
+    }),
+    creature("Lampwalker", Rare, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 60, color: Fire,
+        weakness: Some(Water), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Long Wick", "Discard 1 Ember energy card attached to this Hexon.", &[Fire], 30, &[DiscardEnergy { color: Fire, count: 1 }]),
+            atk("Guiding Glare", "The defending Hexon can't retreat during your opponent's next turn.", &[Fire, Colorless], 30, &[Place { placed: Placed::CantRetreat, coin: false }]),
+        ],
+        power: None,
+    }),
+    creature("Ferrycrane", Rare, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 60, color: Water,
+        weakness: Some(Lightning), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Ferry Across", "Switch this Hexon with 1 of your Benched Hexons.", &[Colorless], 10, &[SwitchSelf]),
+            atk("Beak Plunge", "Discard 1 Tide energy card attached to this Hexon.", &[Water, Water], 50, &[DiscardEnergy { color: Water, count: 1 }]),
+        ],
+        power: None,
+    }),
+    creature("Stormcourier", Rare, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 60, color: Lightning,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 0,
+        attacks: &[
+            atk("Express Jolt", "This Hexon does 10 damage to itself.", &[Lightning], 30, &[Recoil(10)]),
+            atk("Parcel Shock", "This attack can be used only once while this Hexon stays in play.", &[Lightning, Lightning, Colorless], 80, &[OnceWhileInPlay]),
+        ],
+        power: None,
+    }),
+    creature("Cairnpilgrim", Rare, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 70, color: Fighting,
+        weakness: Some(Grass), resistance: None, retreat_cost: 3,
+        attacks: &[
+            atk("Stack a Stone", "", &[Fighting], 10, &[]),
+            atk("Pilgrim's Weight", "This Hexon does 10 damage to itself.", &[Fighting, Fighting, Colorless], 60, &[Recoil(10)]),
+        ],
+        power: None,
+    }),
+    creature("Nightminstrel", Rare, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 60, color: Psychic,
+        weakness: Some(Psychic), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Lullaby Verse", "The defending Hexon is now Asleep.", &[Psychic], 0, &[Inflict { status: Status::Asleep, coin: false }]),
+            atk("Off-Key Finale", "This Hexon is now Asleep.", &[Psychic, Colorless], 30, &[InflictSelf(Status::Asleep)]),
+        ],
+        power: Some(Power {
+            name: "Road Song",
+            text: "This Hexon can't be affected by conditions.",
+            kind: PowerKind::StatusImmune,
+        }),
+    }),
+    // ----- Crossroads: Ember two-stage lines -----
+    creature("Chertkit", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Fire,
+        weakness: Some(Water), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Spark Scratch", "", &[Colorless], 10, &[]),
+            atk("Chert Strike", "", &[Fire, Colorless], 20, &[]),
+        ],
+        power: None,
+    }),
+    creature("Chertmane", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Chertkit"), hp: 80, color: Fire,
+        weakness: Some(Water), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Quick Strike", "", &[Fire], 20, &[]),
+            atk("Shard Shower", "Does 10 damage to each of your opponent's Benched Hexons.", &[Fire, Fire, Colorless], 50, &[BenchDamage { amount: 10, own: false, opponent: true }]),
+        ],
+        power: None,
+    }),
+    creature("Tindertoad", Uncommon, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 60, color: Fire,
+        weakness: Some(Water), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Smoulder", "Search your deck for an Ember energy card and attach it to this Hexon, then shuffle your deck.", &[Fire], 0, &[AttachFromDeck(Fire)]),
+            atk("Hot Tongue", "", &[Fire, Fire], 30, &[]),
+        ],
+        power: None,
+    }),
+    creature("Bonfrog", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Tindertoad"), hp: 90, color: Fire,
+        weakness: Some(Water), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Feed the Blaze", "Search your deck for an Ember energy card and attach it to this Hexon, then shuffle your deck.", &[Colorless], 0, &[AttachFromDeck(Fire)]),
+            atk("Bonfire Belly", "Discard 1 Ember energy card attached to this Hexon.", &[Fire, Fire, Colorless], 60, &[DiscardEnergy { color: Fire, count: 1 }]),
+        ],
+        power: None,
+    }),
+    // ----- Crossroads: Tide two-stage lines -----
+    creature("Fordling", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Water,
+        weakness: Some(Lightning), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Wade In", "Search your deck for a Basic Hexon card and put it onto your Bench, then shuffle your deck.", &[Colorless], 0, &[BenchFromDeck(Find::Basic)]),
+            atk("Ford Splash", "", &[Water, Colorless], 20, &[]),
+        ],
+        power: None,
+    }),
+    creature("Fordstrider", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Fordling"), hp: 80, color: Water,
+        weakness: Some(Lightning), resistance: Some(Fire), retreat_cost: 1,
+        attacks: &[
+            atk("Crossing Call", "Switch this Hexon with 1 of your Benched Hexons.", &[Water], 10, &[SwitchSelf]),
+            atk("Convoy Wave", "Does 10 more damage for each of your Benched Hexons.", &[Water, Colorless, Colorless], 30, &[AddPerBench { per: 10, neutral_only: false }]),
+        ],
+        power: None,
+    }),
+    creature("Dripsnail", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 60, color: Water,
+        weakness: Some(Lightning), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Slime Slide", "The defending Hexon can't retreat during your opponent's next turn.", &[Water], 10, &[Place { placed: Placed::CantRetreat, coin: false }]),
+            atk("Shell Bump", "", &[Water, Colorless, Colorless], 30, &[]),
+        ],
+        power: None,
+    }),
+    creature("Spatesnail", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Dripsnail"), hp: 100, color: Water,
+        weakness: Some(Lightning), resistance: Some(Fire), retreat_cost: 3,
+        attacks: &[
+            atk("Cloudburst", "During your opponent's next turn, this Hexon takes 20 less damage from attacks.", &[Water, Water], 30, &[Protect { shield: Shield::Reduce(20), coin: false }]),
+            atk("Flood Crawl", "", &[Water, Water, Colorless], 50, &[]),
+        ],
+        power: None,
+    }),
+    // ----- Crossroads: Stone two-stage lines -----
+    creature("Gravelkid", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 60, color: Fighting,
+        weakness: Some(Grass), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Kick Grit", "", &[Colorless], 10, &[]),
+            atk("Little Butt", "", &[Colorless, Colorless], 20, &[]),
+        ],
+        power: None,
+    }),
+    creature("Scarpram", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Gravelkid"), hp: 90, color: Fighting,
+        weakness: Some(Grass), resistance: Some(Lightning), retreat_cost: 1,
+        attacks: &[
+            atk("Scree Charge", "This Hexon does 10 damage to itself.", &[Fighting, Colorless], 40, &[Recoil(10)]),
+            atk("Summit Crash", "", &[Fighting, Fighting, Colorless], 60, &[]),
+        ],
+        power: None,
+    }),
+    creature("Milestub", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Fighting,
+        weakness: Some(Grass), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Stand Fast", "During your opponent's next turn, this Hexon takes 20 less damage from attacks.", &[Colorless], 0, &[Protect { shield: Shield::Reduce(20), coin: false }]),
+            atk("Post Thump", "", &[Fighting, Colorless], 20, &[]),
+        ],
+        power: None,
+    }),
+    creature("Milestrode", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Milestub"), hp: 90, color: Fighting,
+        weakness: Some(Grass), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Road Tremor", "Does 10 damage to each Benched Hexon, yours and your opponent's.", &[Fighting, Fighting], 30, &[BenchDamage { amount: 10, own: true, opponent: true }]),
+            atk("Long Stride", "", &[Fighting, Colorless, Colorless], 40, &[]),
+        ],
+        power: Some(Power {
+            name: "Gritty Hide",
+            text: "Whenever this Hexon takes damage that isn't from a Power, your opponent's Active Hexon takes 10 damage.",
+            kind: PowerKind::Retaliate,
+        }),
+    }),
+    // ----- Crossroads: Grove, Storm and Dream two-stage lines -----
+    creature("Hedgeling", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Grass,
+        weakness: Some(Fire), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Thorn Tickle", "", &[Colorless], 10, &[]),
+            atk("Thicket Rush", "", &[Grass, Colorless], 20, &[]),
+        ],
+        power: None,
+    }),
+    creature("Hedgestag", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Hedgeling"), hp: 90, color: Grass,
+        weakness: Some(Fire), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Antler Sweep", "", &[Grass, Colorless], 30, &[]),
+            atk("Hedge Charge", "", &[Grass, Grass, Colorless], 50, &[]),
+        ],
+        power: Some(Power {
+            name: "Green Shelter",
+            text: "Once during your turn, you may remove 10 damage from your Active Hexon.",
+            kind: PowerKind::Activated { effects: &[Heal(10)], once_per_turn: true, settled_only: false },
+        }),
+    }),
+    creature("Wirewren", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 40, color: Lightning,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 0,
+        attacks: &[
+            atk("Wire Peck", "", &[Colorless], 10, &[]),
+            atk("Low Hum", "", &[Colorless, Colorless], 20, &[]),
+        ],
+        power: None,
+    }),
+    creature("Pylonhawk", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Wirewren"), hp: 80, color: Lightning,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Live Wire", "Flip a coin. If heads, the defending Hexon is now Paralyzed.", &[Lightning], 10, &[Inflict { status: Status::Paralyzed, coin: true }]),
+            atk("High Tension", "Discard 1 Storm energy card attached to this Hexon.", &[Lightning, Lightning, Colorless], 70, &[DiscardEnergy { color: Lightning, count: 1 }]),
+        ],
+        power: None,
+    }),
+    creature("Yawnling", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Psychic,
+        weakness: Some(Psychic), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Big Yawn", "The defending Hexon is now Asleep.", &[Psychic], 0, &[Inflict { status: Status::Asleep, coin: false }]),
+            atk("Head Nod", "", &[Psychic, Colorless], 20, &[]),
+        ],
+        power: None,
+    }),
+    creature("Noddervane", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Yawnling"), hp: 80, color: Psychic,
+        weakness: Some(Psychic), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Drowsy Turn", "The defending Hexon is now Asleep.", &[Psychic], 10, &[Inflict { status: Status::Asleep, coin: false }]),
+            atk("Gathered Dreams", "Does 10 more damage for each of your Benched Hexons.", &[Psychic, Colorless, Colorless], 40, &[AddPerBench { per: 10, neutral_only: false }]),
+        ],
+        power: Some(Power {
+            name: "Sleep Watch",
+            text: "Once during your turn, you may look at your opponent's hand until the end of your turn.",
+            kind: PowerKind::Activated { effects: &[RevealHand], once_per_turn: true, settled_only: false },
+        }),
+    }),
+    // ----- Crossroads: continuations of base-set lines -----
+    creature("Meadowmane", Rare, Creature {
+        stage: Stage::Stage2, evolves_from: Some("Honeymane"), hp: 110, color: Grass,
+        weakness: Some(Fire), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Clover Pounce", "", &[Grass, Colorless], 30, &[]),
+            atk("Meadow Mane", "Remove up to 10 damage from each of your Hexons.", &[Grass, Grass, Colorless, Colorless], 70, &[HealAll(10)]),
+        ],
+        power: None,
+    }),
+    creature("Bramblebore", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Briarhog"), hp: 100, color: Grass,
+        weakness: Some(Fire), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Snout Shove", "", &[Grass, Colorless], 30, &[]),
+            atk("Bramble Stampede", "This Hexon does 10 damage to itself.", &[Grass, Grass, Colorless], 60, &[Recoil(10)]),
+        ],
+        power: None,
+    }),
+    creature("Swarmspire", Rare, Creature {
+        stage: Stage::Stage2, evolves_from: Some("Hivevolt"), hp: 100, color: Lightning,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Scatter Sting", "Does 10 damage to each of your opponent's Benched Hexons.", &[Lightning, Lightning], 30, &[BenchDamage { amount: 10, own: false, opponent: true }]),
+            atk("Spire Strike", "Discard 2 Storm energy cards attached to this Hexon.", &[Lightning, Lightning, Lightning, Colorless], 100, &[DiscardEnergy { color: Lightning, count: 2 }]),
+        ],
+        power: None,
+    }),
+    creature("Thunderyoke", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Stormox"), hp: 100, color: Lightning,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 3,
+        attacks: &[
+            atk("Yoke Jolt", "", &[Lightning], 20, &[]),
+            atk("Herd Thunder", "Does 10 more damage for each of your Benched Hexons.", &[Lightning, Colorless, Colorless], 40, &[AddPerBench { per: 10, neutral_only: false }]),
+        ],
+        power: None,
+    }),
+    creature("Reveriarch", Rare, Creature {
+        stage: Stage::Stage2, evolves_from: Some("Somnitar"), hp: 100, color: Psychic,
+        weakness: Some(Psychic), resistance: Some(Fighting), retreat_cost: 2,
+        attacks: &[
+            atk("Heavy Lids", "Flip a coin. If heads, the defending Hexon is now Asleep.", &[Psychic, Colorless], 30, &[Inflict { status: Status::Asleep, coin: true }]),
+            atk("Night Tide", "", &[Psychic, Psychic, Colorless, Colorless], 70, &[]),
+        ],
+        power: Some(Power {
+            name: "Traded Dreams",
+            text: "Once during your turn, you may move 10 damage from 1 of your opponent's Hexons to another of their Hexons.",
+            kind: PowerKind::Activated { effects: &[MoveDamage { amount: 10 }], once_per_turn: true, settled_only: false },
+        }),
+    }),
+    creature("Prismox", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Glimmox"), hp: 80, color: Psychic,
+        weakness: Some(Psychic), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Shimmer", "Flip a coin. If heads, the defending Hexon is now Confused.", &[Psychic], 10, &[Inflict { status: Status::Confused, coin: true }]),
+            atk("Split Light", "Does 10 damage to 1 of your opponent's Hexons.", &[Psychic, Psychic, Colorless], 50, &[Snipe(10)]),
+        ],
+        power: None,
+    }),
 ];
 
 #[cfg(test)]
@@ -1496,7 +1884,7 @@ mod tests {
             .iter()
             .filter(|c| matches!(c.kind, CardKind::Gear(_)))
             .count();
-        assert_eq!((creatures, gears, CARDS.len()), (99, 28, 134));
+        assert_eq!((creatures, gears, CARDS.len()), (135, 28, 170));
         for color in crate::Color::ALL {
             let n = CARDS
                 .iter()
@@ -1645,6 +2033,42 @@ mod tests {
             (TETHERFOX, "Tetherfox"),
             (CHIMELET, "Chimelet"),
             (BROLLET, "Brollet"),
+            (MOSSMUZZLE, "Mossmuzzle"),
+            (EMBERFELT, "Emberfelt"),
+            (BRIMFELT, "Brimfelt"),
+            (ZAPFELT, "Zapfelt"),
+            (CAIRNFELT, "Cairnfelt"),
+            (DREAMFELT, "Dreamfelt"),
+            (SEEDPEDLAR, "Seedpedlar"),
+            (LAMPWALKER, "Lampwalker"),
+            (FERRYCRANE, "Ferrycrane"),
+            (STORMCOURIER, "Stormcourier"),
+            (CAIRNPILGRIM, "Cairnpilgrim"),
+            (NIGHTMINSTREL, "Nightminstrel"),
+            (CHERTKIT, "Chertkit"),
+            (CHERTMANE, "Chertmane"),
+            (TINDERTOAD, "Tindertoad"),
+            (BONFROG, "Bonfrog"),
+            (FORDLING, "Fordling"),
+            (FORDSTRIDER, "Fordstrider"),
+            (DRIPSNAIL, "Dripsnail"),
+            (SPATESNAIL, "Spatesnail"),
+            (GRAVELKID, "Gravelkid"),
+            (SCARPRAM, "Scarpram"),
+            (MILESTUB, "Milestub"),
+            (MILESTRODE, "Milestrode"),
+            (HEDGELING, "Hedgeling"),
+            (HEDGESTAG, "Hedgestag"),
+            (WIREWREN, "Wirewren"),
+            (PYLONHAWK, "Pylonhawk"),
+            (YAWNLING, "Yawnling"),
+            (NODDERVANE, "Noddervane"),
+            (MEADOWMANE, "Meadowmane"),
+            (BRAMBLEBORE, "Bramblebore"),
+            (SWARMSPIRE, "Swarmspire"),
+            (THUNDERYOKE, "Thunderyoke"),
+            (REVERIARCH, "Reveriarch"),
+            (PRISMOX, "Prismox"),
         ];
         assert_eq!(named.len(), CARDS.len());
         for (id, name) in named {
@@ -1678,7 +2102,10 @@ mod tests {
                 let below = crate::card::card(card_id(from).unwrap())
                     .creature()
                     .unwrap();
-                assert_eq!(below.color, cr.color, "{} changes colour", c.name);
+                // Blankin, the branching Basic, takes its colour on awakening.
+                if from != "Blankin" {
+                    assert_eq!(below.color, cr.color, "{} changes colour", c.name);
+                }
                 assert!(below.hp < cr.hp, "{} loses HP when evolving", c.name);
             }
         }
@@ -2185,6 +2612,26 @@ mod set_mark_tests {
         for &id in &ids[..16] {
             let cr = crate::card::card(id).creature().expect("a Hexon");
             assert_eq!(cr.color, crate::Color::Colorless);
+        }
+    }
+
+    /// The branching line: one Neutral Basic with one direct awakening per face.
+    #[test]
+    fn the_branching_basic_takes_each_face() {
+        let faces: Vec<_> = CARDS
+            .iter()
+            .filter_map(|c| c.creature())
+            .filter(|cr| cr.evolves_from == Some("Blankin"))
+            .map(|cr| (cr.stage, cr.color))
+            .collect();
+        assert_eq!(faces.len(), 6, "{faces:?}");
+        for color in crate::Color::ALL {
+            let want = usize::from(color != crate::Color::Colorless);
+            let n = faces
+                .iter()
+                .filter(|&&f| f == (Stage::Stage1, color))
+                .count();
+            assert_eq!(n, want, "{color:?}");
         }
     }
 
