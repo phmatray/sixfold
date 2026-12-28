@@ -28,6 +28,13 @@ test("every arrival is an in-bounds tile facing into the map", () => {
   }
 });
 
+test("parseArgv refuses a duplicate --maps, a second URL, an empty argument and an unknown flag", () => {
+  assert.throws(() => parseArgv(["--maps", "a", "--maps", "b", "/tmp/out"]), /given once/);
+  assert.throws(() => parseArgv(["http://a", "http://b"]), /at most one URL/);
+  assert.throws(() => parseArgv(["", "/tmp/out"]), /empty argument/);
+  assert.throws(() => parseArgv(["--out=/x"]), /unknown option --out=\/x/);
+});
+
 test("exit arrivals face away from their edge", () => {
   const a = arrivals({ width: 10, height: 8, spawn: { x: 1, z: 1, facing: "s" }, exits: [{ side: "n", span: [2, 4], to: "x" }, { side: "e", span: [1, 2], to: "y" }] });
   assert.deepEqual(a.map((s) => [s.x, s.z, s.facing]), [[1, 1, "s"], [3, 0, "s"], [9, 1, "w"]]);

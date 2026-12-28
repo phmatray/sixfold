@@ -22,13 +22,21 @@ export const arrivals = (m) => [
 ];
 
 // The command line: [url], [out-dir] and --maps a,b (or --maps=a,b) in any order. A value after --maps is never a positional.
+// Refused, not guessed: a second --maps, a second URL, an empty argument, an unknown --flag.
 export const parseArgv = (argv) => {
   const a = argv.flatMap((x) => (x.startsWith("--maps=") ? ["--maps", x.slice(7)] : [x]));
-  const mi = a.indexOf("--maps");
+  const maps = a.flatMap((x, i) => (x === "--maps" ? [i] : []));
+  if (maps.length > 1) throw new Error("--maps may be given once");
+  const mi = maps[0] ?? -1;
   const only = mi >= 0 ? a[mi + 1]?.split(",") ?? null : null;
   if (mi >= 0 && !only?.[0]) throw new Error("--maps takes a comma-separated list of map ids");
+  const flag = a.find((x, i) => x.startsWith("--") && x !== "--maps" && (mi < 0 || i !== mi + 1));
+  if (flag) throw new Error(`unknown option ${flag}`);
   const rest = a.filter((x, i) => !x.startsWith("--") && (mi < 0 || i !== mi + 1));
-  const given = rest.find((x) => /^https?:/.test(x));
+  if (rest.includes("")) throw new Error("an empty argument is neither a URL nor an out-dir");
+  const urls = rest.filter((x) => /^https?:/.test(x));
+  if (urls.length > 1) throw new Error("give at most one URL");
+  const given = urls[0];
   return { given, out: rest.find((x) => x !== given), only };
 };
 
