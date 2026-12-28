@@ -659,8 +659,10 @@ pub static RIVALS: [Rival; 7] = [
                 (BROOKHORN, 3),
                 (KELPUP, 4),
                 (KELPWARDEN, 3),
-                (RILLET, 3),
-                (STREAMFIN, 2),
+                (DRIPSNAIL, 1),
+                (SPATESNAIL, 1),
+                (RILLET, 2),
+                (STREAMFIN, 1),
                 (WISPUN, 2),
                 (WISPELLE, 1),
                 (LUCKY_SATCHEL, 2),
@@ -699,7 +701,26 @@ pub static RIVALS: [Rival; 7] = [
         deck: Prebuilt {
             name: EMBER_RUSH.name,
             description: EMBER_RUSH.description,
-            list: EMBER_RUSH.list,
+            list: &[
+                (CINDREL, 4),
+                (FLARROW, 3),
+                (PYREQUILL, 2),
+                (CHERTKIT, 2),
+                (CHERTMANE, 2),
+                (KNOLLOP, 3),
+                (KNOLLGRIM, 2),
+                (TUSKLET, 3),
+                (GRITFANG, 2),
+                (SCAMPIT, 2),
+                (LUCKY_SATCHEL, 4),
+                (TRAIL_COMPASS, 2),
+                (SPIKE_CHARM, 2),
+                (SNARE_HOOK, 2),
+                (RELAY_BATON, 1),
+                (FIRE_ENERGY, 11),
+                (FIGHTING_ENERGY, 10),
+                (TWOFOLD_ENERGY, 3),
+            ],
         },
         difficulty: Difficulty::Normal,
         prizes: 4,
@@ -728,7 +749,28 @@ pub static RIVALS: [Rival; 7] = [
         deck: Prebuilt {
             name: STORM_FRONT.name,
             description: STORM_FRONT.description,
-            list: STORM_FRONT.list,
+            list: &[
+                (SPARKIT, 4),
+                (ARCFANG, 3),
+                (FULGUREX, 2),
+                (OHMLET, 3),
+                (OHMRUNNER, 2),
+                (STORMCOURIER, 2),
+                (RILLET, 2),
+                (STREAMFIN, 2),
+                (FERRYCRANE, 1),
+                (GULFWYRM, 1),
+                (LUCKY_SATCHEL, 3),
+                (TRAIL_COMPASS, 2),
+                (JOLT_WIRE, 2),
+                (CLEARWATER_VIAL, 2),
+                (SNARE_HOOK, 1),
+                (DRAIN_BRUSH, 1),
+                (WIDE_SATCHEL, 1),
+                (DOWSING_ROD, 1),
+                (LIGHTNING_ENERGY, 15),
+                (WATER_ENERGY, 10),
+            ],
         },
         difficulty: Difficulty::Normal,
         prizes: 4,
@@ -765,13 +807,12 @@ pub static RIVALS: [Rival; 7] = [
                 (CRAGMASTIFF, 2),
                 (KNOLLOP, 3),
                 (KNOLLGRIM, 2),
-                (KNOLLOSSUS, 1),
-                (BOULDERGUT, 2),
+                (GRAVELKID, 2),
+                (SCARPRAM, 2),
                 (LUCKY_SATCHEL, 4),
                 (TRAIL_COMPASS, 3),
                 (SPIKE_CHARM, 2),
                 (BARK_SHIELD, 2),
-                (FIELD_GUIDE, 1),
                 (HEARTY_BROTH, 1),
                 (SNARE_HOOK, 1),
                 (FIGHTING_ENERGY, 19),
@@ -812,16 +853,16 @@ pub static RIVALS: [Rival; 7] = [
                 (GLIMMOX, 2),
                 (DOZEL, 3),
                 (SOMNITAR, 2),
+                (REVERIARCH, 2),
                 (PUDDOCK, 3),
                 (BROOKHORN, 2),
                 (TIDEMAW, 1),
                 (LUCKY_SATCHEL, 3),
                 (TRAIL_COMPASS, 2),
                 (MOSS_POULTICE, 2),
-                (DRAIN_BRUSH, 2),
+                (DRAIN_BRUSH, 1),
                 (BARK_SHIELD, 2),
                 (RECALL_HORN, 1),
-                (UNWIND_SPRAY, 1),
                 (BLOOM_SEED, 1),
                 (PSYCHIC_ENERGY, 14),
                 (WATER_ENERGY, 10),
@@ -861,10 +902,10 @@ pub static RIVALS: [Rival; 7] = [
                 (RILLET, 3),
                 (STREAMFIN, 2),
                 (GULFWYRM, 1),
-                (SHELLMOTE, 2),
+                (FERRYCRANE, 2),
                 (BRAWLET, 3),
                 (IRONBRAWL, 2),
-                (BOULDERGUT, 2),
+                (CAIRNPILGRIM, 2),
                 (LUCKY_SATCHEL, 4),
                 (TRAIL_COMPASS, 3),
                 (DRAIN_BRUSH, 2),
@@ -899,8 +940,12 @@ pub static RIVALS: [Rival; 7] = [
 mod tests {
     use super::*;
     use crate::booster::BOOSTERS;
+    use crate::collection::Collection;
+    use crate::decklist::DeckList;
     use sixfold_engine::ai::Ai;
+    use sixfold_engine::card;
     use sixfold_engine::decks::STARTER;
+    use sixfold_engine::set::{set_of, SetId};
     use sixfold_engine::{validate_deck, Config, Game};
 
     /// The slope test's games per rival, the most a rival may sit below the
@@ -1328,6 +1373,41 @@ mod tests {
                 w[0],
                 w[1]
             );
+        }
+    }
+
+    /// #294: every rival after the first plays 2 to 4 Crossroads cards of
+    /// their colours in a legal deck; the first rival plays none.
+    #[test]
+    fn rivals_after_the_first_bring_crossroads_cards_of_their_colours() {
+        for (i, r) in RIVALS.iter().enumerate() {
+            let mut list = DeckList::new(r.name);
+            list.cards = r.deck.cards();
+            let mut owned = Collection::new();
+            list.cards.iter().for_each(|&id| owned.add(id, 1));
+            assert_eq!(list.validate(&owned), Ok(()), "{}", r.name);
+            let new: Vec<CardId> = list
+                .cards
+                .iter()
+                .copied()
+                .filter(|&id| set_of(id) == SetId::Crossroads)
+                .collect();
+            if i == 0 {
+                assert!(new.is_empty(), "{}: the first rival is unchanged", r.name);
+                continue;
+            }
+            assert!((2..=4).contains(&new.len()), "{}: {}", r.name, new.len());
+            for &id in &new {
+                let c = card(id).creature().expect("a Crossroads Hexon");
+                assert!(r.colors.contains(&c.color), "{}: {}", r.name, card(id).name);
+                if let Some(from) = c.evolves_from {
+                    assert!(
+                        list.cards.iter().any(|&b| card(b).name == from),
+                        "{}: no {from}",
+                        r.name
+                    );
+                }
+            }
         }
     }
 

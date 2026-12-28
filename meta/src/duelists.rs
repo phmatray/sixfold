@@ -2,7 +2,7 @@
 //! (`docs/WORLD_DESIGN.md` §4). A beaten duelist is the flag `beat_<id>`
 //! (ids start with `t_`), as for rivals, but never counts as a seal.
 //!
-//! Their decks come from twenty short [`Recipe`]s ("kits"), padded to 60 with
+//! Their decks come from twenty-three short [`Recipe`]s ("kits"), padded to 60 with
 //! basic energy by [`Kit::deck`], plus one signature card per duelist so two
 //! duelists on one kit still play differently.
 //!
@@ -309,22 +309,32 @@ pub static TRANCE: Recipe =
 pub static SCRAP: Recipe = recipe!("Scrap", None, [BURROWBIT 4, PECKLET 4, POCKETMOUSE 3, SCAMPIT 3, RELAY_BATON 2, TWOFOLD_ENERGY 2]);
 pub static FLOCK: Recipe = recipe!("Flock", Some(&SCRAP), [WARRENBUCK 3, GALEHERON 2, ECHOPUP 2, HAULOX 1, MENDLARK 1, LUCKY_SATCHEL 2, TRAIL_COMPASS 1]);
 
-// Rook's decks (§8.2): each the one before plus a few cards, basic energy
-// trimmed to keep 60 (Kit::deck pads Fire and Water for a Neutral deck); the
-// last is its own list.
+// Crossroads kits for a few duelists past Rook's first duel (#294).
+pub static SQUALL: Recipe = recipe!("Squall", Some(&STATIC), [WIREWREN 3, PYLONHAWK 2]);
+pub static NIGHTFALL: Recipe = recipe!("Nightfall", Some(&REVERIE), [YAWNLING 3, NODDERVANE 2]);
+pub static SCREE: Recipe = recipe!("Scree", Some(&RUBBLE), [GRAVELKID 3, SCARPRAM 2]);
+
+// Rook's decks (§8.2): Blank Slate from the first set, then Neutral Crossroads
+// Hexons; Hollow Crown is Open Sky plus a few cards, the last its own list.
+// Kit::deck pads Fire and Water for a Neutral deck.
 pub static BLANK_SLATE: Recipe = recipe!("Blank Slate", None, [BURROWBIT 4, PECKLET 4, POCKETMOUSE 4, SCAMPIT 3, RELAY_BATON 2, LUCKY_SATCHEL 2]);
-pub static OPEN_SKY: Recipe = recipe!("Open Sky", Some(&BLANK_SLATE), [WARRENBUCK 3, GALEHERON 3, ECHOPUP 2, HAULOX 2, TWOFOLD_ENERGY 2]);
-pub static HOLLOW_CROWN: Recipe = recipe!("Hollow Crown", Some(&OPEN_SKY), [WARRENKING 2, MENDLARK 3, WIDE_SATCHEL 1, SNARE_HOOK 1]);
+pub static OPEN_SKY: Recipe = recipe!("Open Sky", None, [
+    HAILPUP 4, HORNHOUND 4, BUNDLET 3, PACKRAM 3,
+    BURROWBIT 3, WARRENBUCK 3, PECKLET 3, GALEHERON 3,
+    LUCKY_SATCHEL 3, TRAIL_COMPASS 2, CARAVAN_WHISTLE 2, TWOFOLD_ENERGY 4,
+]);
+pub static HOLLOW_CROWN: Recipe = recipe!("Hollow Crown", Some(&OPEN_SKY), [CARAVOX 2, WARRENKING 2, SECOND_WIND_FLASK 2, SNARE_HOOK 2]);
 pub static SEVENTH_FACE: Recipe = recipe!("Seventh Face", None, [
-    BURROWBIT 4, WARRENBUCK 3, WARRENKING 2, PECKLET 4, GALEHERON 3, MENDLARK 3, ECHOPUP 2, HAULOX 2, POCKETMOUSE 2,
-    LUCKY_SATCHEL 3, TRAIL_COMPASS 2, SNARE_HOOK 2, HEARTY_BROTH 2, WIDE_SATCHEL 1, RELAY_BATON 1, TWOFOLD_ENERGY 4,
+    HAILPUP 4, HORNHOUND 4, BUNDLET 3, PACKRAM 3, CARAVOX 2,
+    BURROWBIT 4, WARRENBUCK 3, WARRENKING 2, PECKLET 3, GALEHERON 3,
+    LUCKY_SATCHEL 3, TRAIL_COMPASS 2, PILGRIMS_ATLAS 2, SECOND_WIND_FLASK 2, SNARE_HOOK 2, TWOFOLD_ENERGY 4,
 ]);
 
 /// Every kit, Sprout tiers first per colour.
-pub static KITS: [&Recipe; 20] = [
+pub static KITS: [&Recipe; 23] = [
     &KINDLING, &BELLOWS, &FORGE, &PUDDLE, &CURRENT, &UNDERTOW, &SEEDLING, &HEDGEROW, &CANOPY,
     &SPARK, &STATIC, &TEMPEST, &PEBBLE, &RUBBLE, &LANDSLIDE, &MURMUR, &REVERIE, &TRANCE, &SCRAP,
-    &FLOCK,
+    &FLOCK, &SQUALL, &NIGHTFALL, &SCREE,
 ];
 
 /// The Sprout kits: Basics only, the first duelists a player meets.
@@ -419,7 +429,7 @@ pub static DUELISTS: [Duelist; 59] = [
         night: true,
         ..duelist!("t_odo", "Odo", "Storm Chaser" / "Chasseur d'orages", One(&TEMPEST), STORMOX 2, 3, Hard)
     },
-    duelist!("t_corra", "Corra", "Lineworker" / "Monteuse de lignes", One(&STATIC), ARCFANG 1, 3, Normal),
+    duelist!("t_corra", "Corra", "Lineworker" / "Monteuse de lignes", One(&SQUALL), ARCFANG 1, 3, Normal),
     duelist!("t_ves", "Ves", "Signal Keeper" / "Gardienne des signaux", Mix(&STATIC, &CURRENT), STREAMFIN 1, 3, Normal),
     Duelist {
         rule: Some(Rule::LightEnergy),
@@ -446,7 +456,7 @@ pub static DUELISTS: [Duelist; 59] = [
         heard: Some("willow_dusk"),
         ..duelist!("t_faye", "Faye", "Dusk Dancer" / "Danseuse du crépuscule", One(&REVERIE), WISPELLE 1, 2, Normal)
     },
-    duelist!("t_maud", "Maud", "Moth Catcher" / "Chasseuse de phalènes", One(&REVERIE), GLOAMOWL 1, 3, Normal),
+    duelist!("t_maud", "Maud", "Moth Catcher" / "Chasseuse de phalènes", One(&NIGHTFALL), GLOAMOWL 1, 3, Normal),
     duelist!("t_noor", "Noor", "Dream Reader" / "Liseuse de rêves", Mix(&REVERIE, &SEEDLING), SOMNITAR 1, 3, Normal),
     Duelist {
         night: true,
@@ -473,7 +483,7 @@ pub static DUELISTS: [Duelist; 59] = [
     duelist!("t_jet", "Jet", "Cart Pusher" / "Pousseur de wagonnet", One(&PEBBLE), BRAWLET 1, 1, Easy),
     duelist!("t_mica", "Mica", "Prospector" / "Prospectrice", One(&RUBBLE), GRITFANG 1, 2, Normal),
     duelist!("t_ulric", "Ulric", "Cairn Builder" / "Bâtisseur de cairns", One(&PEBBLE), SHALEPUP 1, 2, Normal),
-    duelist!("t_ida", "Ida", "Climbing Instructor" / "Monitrice d'escalade", One(&RUBBLE), IRONBRAWL 1, 2, Normal),
+    duelist!("t_ida", "Ida", "Climbing Instructor" / "Monitrice d'escalade", One(&SCREE), IRONBRAWL 1, 2, Normal),
     duelist!("t_garth", "Garth", "Rope Instructor" / "Moniteur de corde", Mix(&RUBBLE, &FLOCK), HAULOX 1, 2, Normal),
     duelist!("t_petra", "Petra", "Quarrywoman" / "Ouvrière de carrière", One(&LANDSLIDE), KNOLLGRIM 1, 3, Normal),
     Duelist {
@@ -495,6 +505,7 @@ pub static DUELISTS: [Duelist; 59] = [
 mod tests {
     use super::*;
     use crate::campaign::{rival, seals};
+    use sixfold_engine::set::{set_of, SetId};
     use sixfold_engine::validate_deck;
     use sixfold_engine::Stage;
 
@@ -622,10 +633,10 @@ mod tests {
         assert_eq!((p.coins(), seals(&p)), (start + 45, 0));
     }
 
-    /// §8.2: Rook's four decks, legal, Neutral Hexons only, each growing on
-    /// the one before (the last its own list), with their prizes and AI.
+    /// §8.2: Rook's four decks, legal, Neutral Hexons only, with their prizes
+    /// and AI (the third grows on the second, the others are their own lists).
     #[test]
-    fn rooks_decks_are_neutral_and_grow() {
+    fn rooks_decks_are_neutral() {
         let rook: Vec<&Duelist> = DUELISTS.iter().filter(|t| t.story()).collect();
         let ids: Vec<&str> = rook.iter().map(|t| t.id).collect();
         assert_eq!(ids, ["rook_1", "rook_2", "rook_3", "rook_4"]);
@@ -657,25 +668,63 @@ mod tests {
             assert_eq!(t.class.fr, "Le Sans-Couleur");
         }
         let n = |t: &Duelist, id| t.deck().iter().filter(|&&c| c == id).count();
-        // Blank Slate: 19 cards and 41 energy; Open Sky adds 12, Hollow Crown 7.
+        // Blank Slate: 19 cards and 41 energy; Hollow Crown is Open Sky plus 8.
         let energy = |t: &Duelist| n(t, FIRE_ENERGY) + n(t, WATER_ENERGY);
         assert_eq!(
             rook.iter().map(|t| energy(t)).collect::<Vec<_>>(),
-            [41, 29, 22, 20]
+            [41, 23, 15, 14]
         );
-        assert_eq!((n(rook[1], GALEHERON), n(rook[1], TWOFOLD_ENERGY)), (3, 2));
-        assert_eq!((n(rook[2], WARRENKING), n(rook[2], SNARE_HOOK)), (2, 1));
-        // Seventh Face: two Pocketmouse, no Scampit, ten of each energy.
+        assert_eq!((n(rook[1], GALEHERON), n(rook[1], TWOFOLD_ENERGY)), (3, 4));
+        assert_eq!((n(rook[2], CARAVOX), n(rook[2], SNARE_HOOK)), (2, 2));
         let last = rook[3];
-        assert_eq!((n(last, POCKETMOUSE), n(last, SCAMPIT)), (2, 0));
         assert_eq!(
             (
                 n(last, FIRE_ENERGY),
                 n(last, WATER_ENERGY),
                 n(last, TWOFOLD_ENERGY)
             ),
-            (10, 10, 4)
+            (7, 7, 4)
         );
+    }
+
+    /// #294: from his second duel Rook's Hexons are mostly Crossroads ones.
+    #[test]
+    fn rooks_later_decks_are_built_on_crossroads() {
+        for (id, rebuilt) in [
+            ("rook_1", false),
+            ("rook_2", true),
+            ("rook_3", true),
+            ("rook_4", true),
+        ] {
+            let hexons: Vec<CardId> = duelist(id)
+                .unwrap()
+                .deck()
+                .into_iter()
+                .filter(|&c| card(c).creature().is_some())
+                .collect();
+            let new = hexons
+                .iter()
+                .filter(|&&c| set_of(c) == SetId::Crossroads)
+                .count();
+            assert_eq!(
+                new * 2 > hexons.len(),
+                rebuilt,
+                "{id}: {new} of {}",
+                hexons.len()
+            );
+        }
+    }
+
+    /// #294: route duelists with a Crossroads kit, out on roads past Rook's
+    /// first duel.
+    #[test]
+    fn some_route_duelists_play_crossroads_kits() {
+        let with: Vec<&str> = DUELISTS
+            .iter()
+            .filter(|t| !t.story() && t.deck().iter().any(|&c| set_of(c) == SetId::Crossroads))
+            .map(|t| t.id)
+            .collect();
+        assert_eq!(with, ["t_corra", "t_maud", "t_ida"]);
     }
 
     /// A story duel won pays its purse once and marks it beaten; lost, it

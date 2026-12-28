@@ -803,3 +803,24 @@ One pack opening is too noisy to compare the auto-built deck with the starter (a
 every pack), so `auto_built_decks_play_at_least_as_well_as_the_starter` now sums six openings at each
 size. Over 24 ten-pack openings the auto-built deck won 48% against the starter's 42% (52% before the
 new cards, within the noise), and lost to it on 6 openings (4 before).
+
+## Crossroads in the rival, Rook and route lists (#294)
+
+Measured on the lists of `docs/WORLD_DESIGN.md` §4 and §8.2, before → after. The sweeps of the Open
+campaign as a whole (bands, economy) are #297's.
+
+- Rivals against the starter, in campaign order, 40 games (`rivals_rise_gently_against_the_starter`):
+  15, 45, 60, 55, 80, 72, 80 → 15, 45, 60, 62, 77, 72, 77.
+- `campaign_sweep`, 16 seeds: median 106 → 104 duels; rival duels median 47 → 45, slowest seed 69 → 62
+  (budget 52: over it before and after).
+- `deck_sweep`: every prebuilt 45–56%. Cinza's and Quill's own lists are not in its field (it goes by deck
+  name); `rival_strength_against_the_starter`, 60 games: Cinza 58 → 50%, Quill 61 → 65%.
+- Kits at 2 prizes against the field: Squall 40%, Nightfall 45%, Scree 51% (all under 60%).
+- `rook_decks_sweep`:
+
+| Scene | Against the starter | Against the player's deck there |
+|---|---|---|
+| `rook_1` (unchanged) | 2% → 2% | 4% → 5% |
+| `rook_2` | 43% → 43% | 62% → 45% |
+| `rook_3` | 60% → 57% | 88% → 57% |
+| `rook_4` | 85% → 73% | 89% → 66% |
