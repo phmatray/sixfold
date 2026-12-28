@@ -429,7 +429,7 @@ FR : « Son abdomen de mica abrite un essaim d'étincelles. Il les lâche trois 
 
 ---
 
-## Ohmlet line / Lignée d'Ohmelette (039–040)
+## Ohmlet line / Lignée d'Ohmelette (039–040, 079)
 
 **The line in one breath.** A round little chick whose tail is two short copper rails grows into a
 long-legged sharpshooter that stands perfectly still and fires a bead of light up its tail rails at a
@@ -440,6 +440,10 @@ wings; the feathered tail is replaced by copper.
 tireur d'élite aux longues pattes, qui se tient immobile et tire une perle de lumière le long de ses
 rails vers une cible lointaine. De l'oiseau coureur restent la tête ronde, les pattes à trois doigts et
 les ailes repliées ; la queue de plumes est remplacée par du cuivre.*
+
+At Awaken 2, the Ohmarch bends its two rails into one closed ring of track.
+
+*À l'Éveil 2, l'Ohmarque courbe ses deux rails en un anneau fermé.*
 
 ### 039 · Ohmlet / Ohmelette
 
@@ -523,8 +527,8 @@ FR : « Une perle de lumière remonte les rails de cuivre de sa queue et jaillit
 
 ### 040 · Ohmrunner / Ohmcoureur
 
-**1. Identity / Identité.** No. 040 · Storm · Awaken 1 · from Ohmlet. 80 HP, uncommon.
-*N° 040 · Orage · Éveil 1 · d'Ohmelette. 80 PV, peu commun.*
+**1. Identity / Identité.** No. 040 · Storm · Awaken 1 · from Ohmlet → Ohmarch. 80 HP, uncommon.
+*N° 040 · Orage · Éveil 1 · d'Ohmelette → Ohmarque. 80 PV, peu commun.*
 
 **2. Animal base / Base animale.** EN: Kept: a ground-runner's long legs, lean body and swept-back crest.
 Invented: two long copper rails rising straight up as its tail, taller than its back, along which a bead
@@ -569,10 +573,7 @@ from the pylons' copper. Likes: a clear line of sight. Dislikes: fog, which hide
 crabes des rochers et du courant picoré à même le cuivre des pylônes. Aime une ligne de mire dégagée.
 Déteste le brouillard, qui cache sa cible.*
 
-**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: The last stage of its line. Pairs nest under
-the boardwalks, and an Ohmrunner's rails grow a finger longer every year it lives. *FR : Dernier stade de
-sa lignée. Les couples nichent sous les passerelles, et les rails d'un Ohmcoureur s'allongent d'un doigt
-chaque année.*
+**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: An Ohmrunner's rails grow a finger longer every year it lives; when they are long enough to bend and touch, it awakens into an Ohmarch. *FR : Les rails d'un Ohmcoureur s'allongent d'un doigt chaque année ; quand ils peuvent se courber et se toucher, il s'éveille en Ohmarque.*
 
 **10. Abilities / Capacités.** EN: **Live Current**: it pecks a source of current and comes away charged.
 **Rail Shot**: the bead races up its rails and strikes any foe it picks, even one far behind the lines.
@@ -605,6 +606,40 @@ longs rails de cuivre dressés et leur perle, huppe de cinq filaments. Debout et
 **15. Dex line / Ligne de registre.**
 EN: "To aim, it stands perfectly still. Then a bead of light races up its tail rails and strikes a foe far down the line."
 FR : « Pour viser, il se fige. Puis une perle de lumière file le long de ses rails et frappe un adversaire loin derrière les lignes. »
+
+### 079 · Ohmarch / Ohmarque
+
+**1. Identity / Identité.** No. 079 · Storm · Awaken 2 · from Ohmrunner. 100 HP, rare. *N° 079 · Orage · Éveil 2 · d'Ohmcoureur. 100 PV, rare.*
+
+**2. Animal base / Base animale.** EN: Kept: a ground-runner's long legs, lean body and swept-back crest. Invented: the two tail rails of the earlier stages have grown together into one closed ring of copper track standing behind its back, around which a bead of light races lap after lap. *FR : Gardé : les longues pattes, le corps fin et la huppe rabattue d'un oiseau coureur. Inventé : les deux rails de queue des stades précédents se sont rejoints en un anneau de cuivre fermé, dressé derrière son dos, où une perle de lumière file tour après tour.*
+
+**3. Morphology / Morphologie.** EN: A tall, proud bird-creature standing with its neck raised high, covered in sleek deep slate storm-felt with a butter-yellow throat. Six mica insulator discs are stacked up its neck. Two long slate legs end in three toes forward, with a mica bead at each ankle; its wings stay folded tight. Its tail is one large closed hoop of burnished copper rail, upright behind its back, with a bright bead of white-blue light racing round it. A crest of seven copper filament quills sweeps back from its crown; a long straight copper beak and narrow yellow eyes. *FR : Un grand oiseau-créature fier, le cou dressé haut, couvert d'un feutre d'orage ardoise profond et lisse, la gorge jaune beurre. Six disques isolants de mica s'empilent sur son cou. Deux longues pattes ardoise finissent en trois doigts vers l'avant, une perle de mica à chaque cheville ; ses ailes restent serrées. Sa queue est un grand anneau fermé de rail de cuivre bruni, dressé derrière son dos, où file une perle de lumière bleu-blanc. Une huppe de sept plumes-filaments de cuivre se rabat depuis son crâne ; long bec de cuivre droit, yeux jaunes étroits.*
+
+**4. Size and weight / Taille et poids.** 1.3 m to the top of its ring, 14 kg. *1,3 m au sommet de l'anneau, 14 kg.*
+
+**5. Colours and materials / Couleurs et matières.** Deep slate felt, butter-yellow throat, burnished copper ring, crest and beak, clear mica discs and ankle beads, white-blue bead of light. *Feutre ardoise profond, gorge jaune beurre, anneau, huppe et bec de cuivre bruni, disques et perles de mica claires, perle de lumière bleu-blanc.*
+
+**6. Habitat.** EN: The highest basalt crags of the Rodspire, above the relay pylons, where the air is charged even on clear days. *FR : Les plus hauts rochers de basalte de l'Aiguille-Foudre, au-dessus des pylônes relais, où l'air est chargé même par beau temps.*
+
+**7. Behaviour / Comportement.** EN: It rarely runs. It stands on its crag, spins up the bead until the ring sings, and waits for the whole hillside to fall quiet before it lets the charge go. *FR : Il court rarement. Il se tient sur son rocher, lance la perle jusqu'à faire chanter l'anneau, et attend que toute la colline se taise avant de lâcher la charge.*
+
+**8. Diet and preferences / Régime et goûts.** EN: Lightning straight off the rod tips, and crabs brought up by the tide. Likes: a high, open crag. Dislikes: roofs. *FR : La foudre à même la pointe des paratonnerres, et des crabes remontés par la marée. Aime un rocher haut et dégagé. Déteste les toits.*
+
+**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: The last stage of its line. An Ohmrunner whose rails grow long enough to bend and touch wakes one stormy night with them fused into a ring. *FR : Dernier stade de sa lignée. Un Ohmcoureur dont les rails sont devenus assez longs pour se courber et se toucher s'éveille, une nuit d'orage, avec les deux soudés en anneau.*
+
+**10. Abilities / Capacités.** EN: **Rail Volley**: the bead flies off the ring and strikes the foe in front, with a stray spark for one waiting behind. **Grid Surge**: it empties a lap's worth of charge at once, spending some of its stored current. *FR : **Salve sur rail** : la perle quitte l'anneau et frappe l'adversaire de face, avec une étincelle perdue pour un autre, en réserve. **Surtension** : il décharge d'un coup tout un tour d'énergie, au prix d'une part de son courant.*
+
+**11. People and duelists / Relations avec les humains.** EN: Pylon crews time their repairs by the hum of the nearest Ohmarch: when the ring goes silent, a strike is coming. *FR : Les équipes des pylônes règlent leurs réparations sur le bourdonnement de l'Ohmarque le plus proche : quand l'anneau se tait, la foudre arrive.*
+
+**12. Rarity and sightings / Rareté et observation.** EN: Rare. Seen only on the crags, in the blue hour before a storm, its ring drawing a circle of light against the sky. *FR : Rare. On ne le voit que sur les rochers, à l'heure bleue avant l'orage, son anneau traçant un cercle de lumière sur le ciel.*
+
+**13. Folklore.** EN: Old sailors say a full lap of light round the ring is a wish granted to whoever saw it start. *FR : Les vieux marins disent qu'un tour complet de lumière autour de l'anneau exauce le vœu de qui l'a vu partir.*
+
+**14. Visual key / Clé visuelle.** Must show: lean deep-slate felt bird body with a butter-yellow throat; six mica discs on its neck; two legs, three toes forward, a mica bead at each ankle; wings folded; one closed copper ring upright behind its back with a racing bead of light; crest of seven copper quills; long copper beak. Pose: low angle, standing tall on a crag, backlit by a storm. Avoid: a real heron or peacock; a feathered tail or fan; no hexagon shapes or markings. *À montrer : corps fin de feutre ardoise, gorge jaune, six disques de mica sur le cou, trois doigts par pied, ailes repliées, un anneau de cuivre fermé dressé et sa perle, sept filaments. Contre-plongée, contre-jour d'orage. À éviter : un vrai héron ou un paon, une queue de plumes, aucun hexagone.*
+
+**15. Dex line / Ligne de registre.**
+EN: "Its tail rails have grown into a ring of copper track. When the bead of light completes a lap, the whole hillside hums."
+FR : « Ses rails de queue sont devenus un anneau de cuivre. Quand la perle de lumière boucle un tour, toute la colline bourdonne. »
 
 ---
 

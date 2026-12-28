@@ -179,6 +179,8 @@ struct Dialog {
     title: String,
     sub: Option<String>,
     options: Vec<Opt>,
+    /// The cards an `Arrange` prompt shows, top first: they get their own list.
+    arrange: Vec<CardId>,
     cancel: bool,
     grid: bool,
     /// The second step of a two-pick choice: a way back to the first.
@@ -283,7 +285,12 @@ fn dialog_model(g: &Game, legal: &[Action], first: Option<First>) -> Option<Dial
             });
         }
     }
-    for &a in legal {
+    let arrange = match &prompt.kind {
+        PromptKind::Arrange { cards } => cards.clone(),
+        _ => vec![],
+    };
+    // Every order is legal: the list below builds one, rather than a button for each.
+    for &a in legal.iter().filter(|_| arrange.is_empty()) {
         if two_step && picked.is_none() {
             break;
         }
@@ -460,6 +467,13 @@ fn dialog_model(g: &Game, legal: &[Action], first: Option<First>) -> Option<Dial
             )
             .into(),
         ),
+        PromptKind::Arrange { .. } => Some(
+            tr(
+                "The first card is the top of your deck: you draw it next.",
+                "La première carte est le dessus de votre deck\u{a0}: vous la piocherez en premier.",
+            )
+            .into(),
+        ),
         _ => None,
     };
     let grid = options.iter().all(|o| o.visual != Visual::Text);
@@ -468,9 +482,70 @@ fn dialog_model(g: &Game, legal: &[Action], first: Option<First>) -> Option<Dial
         sub,
         cancel: legal.contains(&Action::Cancel),
         options,
+        arrange,
         grid,
         back: picked.is_some(),
     })
+}
+
+/// The cards of an `Arrange` prompt, top first, moved up and down with buttons
+/// (so the keyboard, the mouse and touch all work), then confirmed.
+/// `order[pos]` is the prompt's card now at position `pos`.
+#[component]
+fn ArrangeList(cards: Vec<CardId>, order: RwSignal<[u8; 4]>) -> impl IntoView {
+    let ctl = expect_context::<Ctl>();
+    let said = RwSignal::new(String::new());
+    let list = NodeRef::<leptos::html::Ol>::new();
+    let n = cards.len();
+    let cards = StoredValue::new(cards);
+    let name = move |i: u8| cards.with_value(|c| sixfold_engine::card(c[usize::from(i)]).label());
+    let step = move |pos: usize, to: usize, dir: &'static str| {
+        order.update(|o| o.swap(pos, to));
+        let moved = name(order.get_untracked()[to]);
+        said.set(tr(
+            format!("{moved}: card {} of {n}", to + 1),
+            format!("{moved}\u{a0}: carte {} sur {n}", to + 1),
+        ));
+        // The rows are redrawn: focus follows the card to its new place.
+        request_animation_frame(move || {
+            let sel = format!("[data-pos='{to}'] [data-dir='{dir}']");
+            if let Some(Ok(Some(b))) = list.get_untracked().map(|l| l.query_selector(&sel)) {
+                if let Ok(b) = b.dyn_into::<leptos::web_sys::HtmlElement>() {
+                    let _ = b.focus();
+                }
+            }
+        });
+    };
+    view! {
+        <ol class="arrange" node_ref=list>
+            {move || {
+                let o = order.get();
+                (0..n).map(|pos| {
+                    let i = o[pos];
+                    let id = cards.with_value(|c| c[usize::from(i)]);
+                    let card_name = name(i);
+                    let (first, last) = (pos == 0, pos + 1 == n);
+                    view! {
+                        <li data-pos=pos>
+                            <span class="arrange-pos" aria-hidden="true">{pos + 1}</span>
+                            <span class="opt-card" aria-hidden="true"><CardFace id=id hidden=true /></span>
+                            <span class="arrange-name">{card_name}</span>
+                            <button class="btn" data-dir="up" aria-disabled=first.to_string()
+                                aria-label=tr(format!("Move {card_name} up (card {})", pos + 1), format!("Monter {card_name} (carte {})", pos + 1))
+                                on:click=move |_| if !first { step(pos, pos - 1, "up") }>"↑"</button>
+                            <button class="btn" data-dir="down" aria-disabled=last.to_string()
+                                aria-label=tr(format!("Move {card_name} down (card {})", pos + 1), format!("Descendre {card_name} (carte {})", pos + 1))
+                                on:click=move |_| if !last { step(pos, pos + 1, "down") }>"↓"</button>
+                        </li>
+                    }
+                }).collect_view()
+            }}
+        </ol>
+        <p class="sr-only" aria-live="polite">{move || said.get()}</p>
+        <button class="btn primary arrange-done" on:click=move |_| ctl.act(Action::Arrange(order.get_untracked()))>
+            {tr("Put them back in this order", "Les reposer dans cet ordre")}
+        </button>
+    }
 }
 
 /// The modal for every prompt that is a choice (targets, prizes, retreat).
@@ -480,6 +555,7 @@ pub fn PromptModal() -> impl IntoView {
     let Legal(legal) = expect_context::<Legal>();
     let peek = RwSignal::new(false);
     let first = RwSignal::new(None::<First>);
+    let order = RwSignal::new([0u8, 1, 2, 3]);
     let dialog = Memo::new(move |_| {
         let f = first.get();
         legal.with(|l| {
@@ -491,12 +567,15 @@ pub fn PromptModal() -> impl IntoView {
     Effect::new(move |_| {
         dialog.track();
         peek.set(false);
+        order.set([0, 1, 2, 3]);
     });
     let panel = NodeRef::<leptos::html::Div>::new();
     Effect::new(move |_| {
         if dialog.with(|d| d.is_some()) && !peek.get() {
             if let Some(el) = panel.get() {
-                if let Ok(Some(b)) = el.query_selector("button.opt, button") {
+                if let Ok(Some(b)) =
+                    el.query_selector("button.opt, button:not([aria-disabled='true'])")
+                {
                     if let Ok(b) = b.dyn_into::<leptos::web_sys::HtmlElement>() {
                         let _ = b.focus();
                     }
@@ -561,7 +640,11 @@ pub fn PromptModal() -> impl IntoView {
                     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" node_ref=panel>
                         <h2 id="dialog-title">{d.title}</h2>
                         {d.sub.map(|s| view! { <p class="dialog-sub">{s}</p> })}
-                        <div class=if d.grid { "opts grid" } else { "opts" }>{options}</div>
+                        {if d.arrange.is_empty() {
+                            view! { <div class=if d.grid { "opts grid" } else { "opts" }>{options}</div> }.into_any()
+                        } else {
+                            view! { <ArrangeList cards=d.arrange order=order /> }.into_any()
+                        }}
                         <div class="dialog-foot">
                             <button class="btn ghost" on:click=move |_| peek.set(true)>{tr("Look at the table", "Voir la table")}</button>
                             {d.back.then(|| view! {

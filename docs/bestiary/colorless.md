@@ -178,7 +178,7 @@ FR : « Ses oreilles sont devenues une couronne de craie. Quand il arrive, toute
 
 ---
 
-## Pecklet line / Lignée de Picorin (071–072)
+## Pecklet line / Lignée de Picorin (071–072, 080)
 
 **The line in one breath.** A small stilt-legged bellows of felt, two wing-boards and a pleated belly that puff air through a porcelain nozzle, awakens into a tall bellows whose neck has unfolded into a nine-fold accordion and whose boards are edged with porcelain blades. It never fights by force: it breathes gusts that move the foe out of the way. The heron base survives only in the stilt legs and the patience.
 
@@ -246,8 +246,8 @@ FR : « Son corps est un soufflet de feutre. Il reste une heure dans la fontaine
 
 ### 072 · Galeheron / Rafaléron
 
-**1. Identity / Identité.** No. 072 · Neutral · Awaken 1 · from Pecklet. 70 HP, uncommon.
-*N° 072 · Neutre · Éveil 1 · de Picorin. 70 PV, peu commun.*
+**1. Identity / Identité.** No. 072 · Neutral · Awaken 1 · from Pecklet → Vortegret. 70 HP, uncommon.
+*N° 072 · Neutre · Éveil 1 · de Picorin → Vortaigrette. 70 PV, peu commun.*
 
 **2. Animal base / Base animale.** EN: Kept from a grown heron, as a silhouette hint only: its height, long stilt legs and patience. Invented: no feathers, a body that is a great **bellows** of felt wing-boards and pleats; a long neck that is an **accordion of nine pleats** it can wring into a twist; porcelain blades along the wing-boards; a long nozzle beak; chalk spirals of wind. *FR : Du héron adulte, il ne garde qu'un souvenir de silhouette : la taille, les longues pattes-échasses et la patience. Inventé : pas de plumes, un corps qui est un grand **soufflet** de planchettes de feutre et de plis ; un long cou qui est un **accordéon de neuf plis** qu'il peut tordre comme un linge ; des lames de porcelaine le long des planchettes ; un long bec-tuyère ; des spirales de vent à la craie.*
 
@@ -270,10 +270,7 @@ a strong crosswind. Dislikes: still, heavy air, which leaves its pleats limp. *F
 et gros scarabées des fossés. Aime un bon vent de travers. Déteste l'air lourd et immobile, qui ramollit
 ses plis.*
 
-**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: The last Awakening of the line. An old
-Galeheron's neck gains no new pleats, but its wing blades grow thinner and keener every year. *FR : Dernier
-Éveil de la lignée. Le cou d'un vieux Rafaléron ne gagne plus de plis, mais ses lames d'ailes
-s'affinent et s'aiguisent d'année en année.*
+**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: A Galeheron that has faced every wind of the six roads awakens into a Vortegret; until then its wing blades grow thinner and keener every year. *FR : Un Rafaléron qui a fait face à tous les vents des six routes s'éveille en Vortaigrette ; d'ici là, ses lames s'affinent chaque année.*
 
 **10. Abilities / Capacités.** EN: **Wing Cutter**: a sweep of its porcelain wing blades, sharper when
 the wind is with it. **Spiral Gale**: it wrings its pleated neck into
@@ -302,6 +299,40 @@ sur eux-mêmes « comme un Rafaléron » et en pointant du doigt.*
 **15. Dex line / Ligne de registre.**
 EN: "It wrings its nine-fold neck like a cloth, then lets go. The spiral gale it breathes out decides who steps up next."
 FR : « Il tord son cou à neuf plis comme un linge, puis le relâche. La rafale en spirale qu'il souffle décide qui s'avance ensuite. »
+
+### 080 · Vortegret / Vortaigrette
+
+**1. Identity / Identité.** No. 080 · Neutral · Awaken 2 · from Galeheron. 100 HP, rare. *N° 080 · Neutre · Éveil 2 · de Rafaléron. 100 PV, rare.*
+
+**2. Animal base / Base animale.** EN: Kept: a wader's tall stilted silhouette. Invented: a bellows for a body and a neck that unfolds into a column of turning pleats, around which its own gale winds. *FR : Gardé : la haute silhouette sur échasses d'un échassier. Inventé : un soufflet pour corps et un cou qui se déplie en une colonne de plis tournoyants, autour de laquelle s'enroule sa propre rafale.*
+
+**3. Morphology / Morphologie.** EN: A very tall, lean creature on two long porcelain stilt legs. Its body is a living bellows of two stiff wing-boards of slate felt held half open at its sides, deep warm-grey pleats between them, bold stitching along every edge and a thin white porcelain blade along each board. Its neck has unfolded into a tall twisted column of pleated felt, spiralling upward. A long tapered porcelain nozzle beak, two long plumes of combed wool streaming up from its head, white chalk spirals on its boards, amber eyes. *FR : Une très grande créature fine sur deux longues échasses de porcelaine. Son corps est un soufflet vivant : deux planches-ailes de feutre ardoise entrouvertes le long des flancs, de profonds plis gris chaud entre elles, des coutures marquées sur chaque bord et une fine lame de porcelaine blanche le long de chaque planche. Son cou s'est déplié en une haute colonne torsadée de feutre plissé, qui monte en spirale. Long bec-buse de porcelaine, deux longs plumets de laine peignée dressés sur la tête, spirales de craie sur les planches, yeux ambre.*
+
+**4. Size and weight / Taille et poids.** 2 m with its neck unfolded, 11 kg. *2 m le cou déplié, 11 kg.*
+
+**5. Colours and materials / Couleurs et matières.** Slate felt, warm-grey pleats, oatmeal wool plumes, white porcelain legs, beak and blades, white chalk wind lines, amber eyes. *Feutre ardoise, plis gris chaud, plumets de laine écrue, pattes, bec et lames de porcelaine blanche, traits de vent à la craie, yeux ambre.*
+
+**6. Habitat.** EN: The old milestones where the six roads part on Sixfold Meadow, the windiest spot in the world. *FR : Les vieilles bornes du Pré de Sixfold, là où se séparent les six routes, l'endroit le plus venteux du monde.*
+
+**7. Behaviour / Comportement.** EN: Calm to a fault. It stands still in the middle of its own whirlwind while leaves and hats go round, and only its neck turns. *FR : Calme à l'excès. Il reste immobile au milieu de son propre tourbillon pendant que tournent feuilles et chapeaux ; seul son cou pivote.*
+
+**8. Diet and preferences / Régime et goûts.** EN: Seeds and insects its gale sweeps to its feet. Likes: a crossroads. Dislikes: doors, which its wind slams. *FR : Des graines et des insectes que sa rafale pousse à ses pieds. Aime les carrefours. Déteste les portes, que son vent fait claquer.*
+
+**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: The last stage of its line. A Galeheron that has faced every wind of the six roads unfolds its neck in one night, and it never folds back. *FR : Dernier stade de sa lignée. Un Rafaléron qui a fait face à tous les vents des six routes déplie son cou en une nuit, et il ne se replie plus jamais.*
+
+**10. Abilities / Capacités.** EN: **Slipstream**: it strikes and rides its own draught back to the Bench, a partner taking its place. **Cyclone Clap**: one clap of its boards blows the foe's Active out of line and drags another forward. *FR : **Sillage** : il frappe puis file dans son propre courant d'air jusqu'au Banc, un partenaire prenant sa place. **Claque cyclone** : un claquement de ses planches souffle l'Actif adverse hors du rang et en tire un autre devant.*
+
+**11. People and duelists / Relations avec les humains.** EN: Couriers set their walking pace by it: a calm Vortegret on the milestone means the roads are safe to take. *FR : Les messagers règlent leur marche sur lui : un Vortaigrette tranquille sur la borne signifie que les routes sont sûres.*
+
+**12. Rarity and sightings / Rareté et observation.** EN: Rare. A tall pale twist on the horizon on windy afternoons; it is almost never caught from behind. *FR : Rare. Une haute torsade pâle à l'horizon les après-midi de vent ; on ne le surprend presque jamais par-derrière.*
+
+**13. Folklore.** EN: It is said that whoever stands beside it in the eye of its gale hears the next weather before it arrives. *FR : On dit que qui se tient près de lui, au cœur de sa rafale, entend le temps à venir avant qu'il arrive.*
+
+**14. Visual key / Clé visuelle.** Must show: very tall creature on two porcelain stilt legs; bellows body of two felt boards with porcelain blades and stitching; neck unfolded into a twisted column of pleats; porcelain nozzle beak; two long wool plumes; chalk spirals. Pose: low angle, standing calm inside a narrow swirl of wind. Avoid: a real heron or egret; feathers; wings spread wide for flight; no hexagon shapes or markings. *À montrer : très grande créature sur échasses de porcelaine, corps-soufflet aux coutures, cou déplié en colonne torsadée, bec de porcelaine, deux longs plumets de laine, spirales de craie. Contre-plongée, calme au milieu d'un tourbillon étroit. À éviter : un vrai héron ou une aigrette, des plumes, des ailes déployées, aucun hexagone.*
+
+**15. Dex line / Ligne de registre.**
+EN: "Its neck unfolds into a column of turning pleats. It can stand in the eye of its own gale and never ruffle a plume."
+FR : « Son cou se déplie en une colonne de plis tournoyants. Il se tient dans l'œil de sa propre rafale sans froisser un plumet. »
 
 ---
 

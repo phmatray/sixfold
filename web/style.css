@@ -1031,6 +1031,13 @@ input[type="checkbox"]:checked::before { translate: 18px 0; background: var(--br
 .opt-label { font-size: var(--fs-sm); font-weight: 700; }
 .opt-extra { font-size: var(--fs-xs); color: var(--muted); }
 .dialog-foot { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+.arrange { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+.arrange li { display: grid; grid-template-columns: 1.5em 64px minmax(0, 1fr) 48px 48px; align-items: center; gap: 10px; }
+.arrange .opt-card .card { --w: 64px; }
+.arrange-pos { font-weight: 800; color: var(--brass-hi); text-align: center; }
+.arrange-name { font-weight: 700; overflow-wrap: anywhere; }
+.arrange .btn { min-height: 48px; padding-inline: 0; justify-content: center; text-align: center; }
+.arrange-done { width: 100%; justify-content: center; text-align: center; }
 .peek-return {
   position: fixed;
   z-index: 50;
