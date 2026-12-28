@@ -59,11 +59,13 @@ test("AC4 (#117): a shortcut is barred from the near side, lifted from the far s
   await expect(chart.locator('.atlas-mark[data-mark="shortcut"]')).toHaveCount(0);
   // #240: what a mark means is written in the page, and no mark covers a name, a crystal or the pin.
   await expect(chart.locator(".atlas-legend")).toContainText("a one-way drop");
+  // #493: the legend and the mark say where each drawn drop leads.
+  await expect(chart.locator(".atlas-drops")).toContainText("Scree Pass: onto the scree");
   // each mark names its place for a screen reader, and keeps a hover hint.
-  await expect(chart.locator('.atlas-mark[data-mark="drop"]').first()).toHaveAttribute("aria-label", /.+: A drop: one way down/);
-  await expect(chart.locator('.atlas-mark[data-mark="drop"]').first()).toHaveAttribute("title", "A drop: one way down");
+  await expect(chart.locator('.atlas-mark[data-mark="drop"]').first()).toHaveAttribute("aria-label", /.+: A drop: one way down .+/);
+  await expect(chart.locator('.atlas-mark[data-mark="drop"]').first()).toHaveAttribute("title", "A drop: one way down onto the scree");
   // ...and is in the accessibility tree (not inside the names' aria-hidden drawing), with the legend drawing it too.
-  await expect(chart.getByRole("img", { name: /^Scree Pass: A drop: one way down$/ })).toBeVisible();
+  await expect(chart.getByRole("img", { name: "Scree Pass: A drop: one way down onto the scree", exact: true })).toBeVisible();
   await expect(chart.locator(".atlas-legend li:not([data-gate]) svg")).toHaveCount(1); // gate lines (#478) aside
   for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(vp);
@@ -77,6 +79,13 @@ test("AC4 (#117): a shortcut is barred from the near side, lifted from the far s
       }).length;
     });
     expect(hits, `${vp.width}x${vp.height}`).toBe(0);
+    // #493: the drop mark is at least as tall as a line of its place's name.
+    const [mark, line] = await chart.locator('.atlas-mark[data-mark="drop"]').first().evaluate((m) => {
+      const r = document.createRange();
+      r.selectNodeContents(m.closest(".atlas-label")!.querySelector(":scope > span[aria-hidden]")!);
+      return [m.querySelector("svg")!.getBoundingClientRect().height, r.getClientRects()[0].height];
+    });
+    expect(mark, `${vp.width}x${vp.height}`).toBeGreaterThanOrEqual(line);
   }
   await page.keyboard.press("Escape");
   await expect(chart).toBeHidden();
@@ -156,7 +165,7 @@ test("#341: no name on the charted world map runs into another @phone @webkit", 
   await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "") + ",${flags.join(",")}"]; secs.world_at = ["overworld,25,13,s"];`);
   for (const [lang, resume, sheet] of [["en", "Continue", "World map"], ["fr", "Continuer", "Carte du monde"]]) {
     await page.evaluate((l) => localStorage.setItem("sixfold.lang", l), lang);
-    for (const [width, height] of [[390, 844], [844, 390], [1440, 900]]) {
+    for (const [width, height] of [[390, 844], [844, 390], [960, 600], [1100, 700], [1440, 900]]) {
       await page.setViewportSize({ width, height });
       await page.goto("/");
       await page.getByRole("button", { name: new RegExp(`^${resume}`) }).click();
@@ -167,7 +176,16 @@ test("#341: no name on the charted world map runs into another @phone @webkit", 
       await expect(chart.locator(".atlas-label.place")).toHaveCount(atlas.maps.length);
       await page.evaluate(() => document.fonts.ready);
       const hits = await crowded(chart);
-      if (width < 1440) {
+      for (const k of atlas.marks.filter((k: { kind: string }) => k.kind === "drop")) {
+        const place = atlas.maps.find((m: { id: string }) => m.id === k.map)[lang === "fr" ? "name_fr" : "name"];
+        await expect(chart.locator(".atlas-drops")).toContainText(`${place}${lang === "fr" ? "\u00a0" : ""}: ${lang === "fr" ? k.to_fr : k.to}`);
+      }
+      if (width === 960 || width === 1100) {
+        // the desktop chart at its smallest: the marks under the names (#493) run into nothing
+        expect(hits.filter((h) => h.includes("atlas-mark")), `${lang} ${width}`).toEqual([]);
+        // and the list of landings leaves Travel on the first view beside the chart
+        if (width === 1100) await expect(chart.getByRole("button", { name: /^(Travel|Voyager)$/ })).toBeInViewport({ ratio: 1 });
+      } else if (width < 1440) {
         expect(hits, `${lang} ${width}`).toEqual([]);
         // "You are here" is in view as the map opens.
         await expect(chart.locator(".atlas-you")).toBeInViewport({ ratio: 1 });
@@ -177,8 +195,8 @@ test("#341: no name on the charted world map runs into another @phone @webkit", 
       } else {
         // no gate ring covers a name or a crystal on the desktop chart either (#461)
         expect(hits.filter((h) => h.includes("gate ring")), `${lang} ${width}`).toEqual([]);
-        // and the names nudged to make room for the rings run into nothing
-        expect(hits.filter((h) => /Quarry|Undermine|Scree|Pas-de-Braise|Galeries|Éboulis/.test(h)), `${lang} ${width}`).toEqual([]);
+        // and the nudged names and the marks under the names (#493) run into nothing
+        expect(hits.filter((h) => /atlas-mark|Quarry|Undermine|Scree|Pas-de-Braise|Galeries|Éboulis/.test(h)), `${lang} ${width}`).toEqual([]);
       }
     }
     // A desktop map resized into the panned layout, still open, comes to "You are here" (#461).

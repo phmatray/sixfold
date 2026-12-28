@@ -1374,5 +1374,7 @@ function oneWay() {
   const marks = new Map((atlas.marks ?? []).map((k) => [k.kind === "drop" ? `drop:${k.map}` : `shortcut:${k.map}:${k.id}`, k]));
   for (const [k, what] of want) if (!marks.has(k)) fail.push(`atlas: [atlas-marks] ${what}, but atlas.json marks ${k.startsWith("drop") ? "none" : "no such shortcut"}`);
   for (const [k, l] of marks)
+    if (l.kind === "drop" && ![l.to, l.to_fr].every((s) => typeof s === "string" && s.trim())) fail.push(`atlas: [atlas-marks] the drop on ${l.map} needs a to and a to_fr (where it lands)`);
+  for (const [k, l] of marks)
     if (!want.has(k)) fail.push(`atlas: [atlas-marks] atlas.json marks ${l.kind === "drop" ? "a drop" : `the shortcut ${l.id}`} on ${l.map}, which has ${l.kind === "drop" ? "none" : "no such shortcut"}`);
 }

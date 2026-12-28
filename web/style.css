@@ -3238,11 +3238,12 @@ button.tally-row:hover { background: rgba(255, 255, 255, 0.05); }
 @media (min-width: 721px) and (max-width: 1099px) and (min-height: 501px) {
   .atlas-legend { order: -1; }
 }
-/* A wide screen has the legend beside the chart, which keeps its size. */
+/* A wide screen has the legend beside the chart, which keeps its size; the column scrolls rather than grows it (#493). */
 @media (min-width: 1100px) and (min-height: 501px) {
   .world-sheet:has(.atlas-legend) { width: min(1060px, calc(100% - 32px)); }
   .atlas:has(.atlas-legend) { grid-template-columns: minmax(0, 1fr) 230px; }
-  .atlas-legend { grid-column: 2; grid-row: 1; flex-direction: column; flex-wrap: nowrap; gap: 10px; }
+  .atlas:has(.atlas-legend) .atlas-side { display: flex; flex-direction: column; gap: 14px; grid-column: 2; grid-row: 1; contain: size; overflow: auto; }
+  .atlas-legend { flex-direction: column; flex-wrap: nowrap; gap: 10px; }
   .atlas-legend li { align-items: flex-start; }
   .atlas-foot, .atlas-keys { grid-column: 1 / -1; }
   .atlas-pan { grid-column: 1; grid-row: 1; }
@@ -3263,12 +3264,19 @@ button.tally-row:hover { background: rgba(255, 255, 255, 0.05); }
 .atlas-node { fill: var(--ink-map); }
 /* A place's marks (an opened shortcut, a drop, #117): a row to its right, inked like the gate marks. */
 .atlas-marks { display: flex; justify-content: center; gap: 2px; margin-top: 1px; } /* a row under the name */
+.atlas-side { display: contents; } /* a column of its own on a wide screen */
+.atlas-drops { order: 1; font-size: var(--fs-sm); color: var(--muted); } /* narrower than 1100px: after the foot, so the legend and Travel keep the first view (#478) */
+.atlas-drops p { margin: 0 0 2px; font-weight: 700; }
+.atlas-drops ul { margin: 0; padding: 0; list-style: none; }
 .atlas-mark { pointer-events: auto; } /* its hover hint, through the names' layer */
 .atlas-legend { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--fs-sm); color: var(--muted); }
 .atlas-legend li { display: flex; align-items: center; gap: 6px; } /* each line led by the mark it explains */
 .atlas-mark svg, .atlas-legend svg { display: block; flex: none; width: clamp(14px, 1.3vw, 18px); height: clamp(14px, 1.3vw, 18px); }
 .atlas-mark circle, .atlas-legend circle { fill: var(--paper); stroke: var(--ink-map); stroke-width: 0.8; }
 .atlas-mark path, .atlas-legend path { fill: none; stroke: var(--ink-map); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.atlas-mark svg.ledge { width: clamp(22px, 1.8vw, 26px); height: clamp(22px, 1.8vw, 26px); } /* taller than the name (#493) */
+.atlas-mark rect, .atlas-legend rect { fill: var(--paper); stroke: var(--ink-map); stroke-width: 0.8; }
+.atlas-mark .rock, .atlas-legend .rock { fill: var(--ink-map); }
 .atlas-legend li.shut path { stroke: #8a7a5e; } /* greyed as on the chart */
 .atlas-words, .atlas-posts { position: absolute; inset: 0; pointer-events: none; }
 .atlas-posts > * { pointer-events: auto; }
