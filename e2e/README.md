@@ -29,6 +29,17 @@ sheet; the EN/FR switch is in the title footer behind it), `world-day` (12:00), 
 `game-menu`, `credits` (from a champion's save): 52 pictures in all, about 8 minutes in a visible Chrome.
 It exits 1 at the first scene whose landmark never shows, naming it, and 2 on an unknown scene or argument.
 
+`node long-session.mjs [url] [--minutes 60] [--growth 20] [--slow 25] [--throttle 1]` (after the release build, #368)
+asks whether the JS heap or the frame time creeps up over a long evening. Without `url` it serves `web/dist` on
+`PW_PORT` (default 4404) and opens installed Chrome in a visible window. One new player, every map seen and every
+waymark lit, warps once round the 21 outdoor maps of `web/world/atlas.json` as warm-up (about 2 minutes, on top of
+`--minutes`), then hops every 20 s, every fifth hop by the world map's Waymarks. Every 5 minutes (twice in all under
+10 minutes) it returns to Sixfold Meadow at 12:00 and records the JS heap after a forced GC and the median frame of
+10 s; `buffers MB` (wasm memory and typed arrays) and the draw calls are printed only. It exits 0 when the last
+window's heap is within `--growth` percent and its frame within `--slow` percent of the first window's, 1 when one
+is over (`long-session: heap +X% > Y%`) or three hops in a row never arrive, and 2 on a bad argument.
+`--throttle N` slows the CPU N times. `caffeinate -dis node long-session.mjs` keeps a Mac awake for the hour.
+
 `node perf-walkers.mjs` (after the release build) measures the frame with six people walking their
 routines in Brightwell Square at night, on the phone viewport with the CPU slowed 4×, against the same
 scene with nobody walking (#187). It opens installed Chrome in a visible window and only prints;
