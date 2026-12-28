@@ -10,6 +10,7 @@
    "Kilnback",
    "Furnaceback",
    "Waxwick",
+   "Candlecrest",
    "Cinderhorn",
    "Kilnfox"
   ],
@@ -24,6 +25,7 @@
    "Kelpwarden",
    "Shellmote",
    "Frosteel",
+   "Rimemoray",
    "Brinemoth"
   ],
   "grass": [
@@ -47,6 +49,7 @@
    "Hivevolt",
    "Ohmlet",
    "Ohmrunner",
+   "Ohmarch",
    "Stormox",
    "Zippet",
    "Flashfin",
@@ -77,6 +80,7 @@
    "Somnitar",
    "Glimmox",
    "Gloamowl",
+   "Gloamwarden",
    "Moonmoth"
   ],
   "colorless": [
@@ -85,6 +89,7 @@
    "Warrenking",
    "Pecklet",
    "Galeheron",
+   "Vortegret",
    "Scampit",
    "Echopup",
    "Haulox",
@@ -117,7 +122,10 @@
    "Smoke Pellet",
    "Venom Dart",
    "Wide Satchel",
-   "Hearty Broth"
+   "Hearty Broth",
+   "Padded Gloves",
+   "Nursing Basket",
+   "Chalk Almanac"
   ],
   "energy": [
    "Grass Energy",
@@ -569,6 +577,38 @@
   "Twofold Energy": {
    "seed": 3109,
    "caption": "Painterly storybook illustration in gouache and watercolour on textured cold-press paper, with visible brush strokes, soft wet-edge pigment blooms and fine pencil linework, showing one elemental emblem from an original fantasy world. A single glowing elemental emblem floats in the exact centre of the frame, a roughly circular shape about two thirds of the frame height, above a narrow strip of soft pale clouds along the bottom edge of the frame. It glows softly from within, and warm light from the upper left adds bright highlights. The emblem is two interlocking rings of light, one silver and one pale gold, each circling a small glowing white orb, joined where they overlap. A soft round halo of light surrounds it, and a few tiny motes of light drift around it. The composition is calm and symmetrical, like a painted medallion. In the background, a wash of neutral cream, pale grey and a touch of pale gold, darker toward the corners."
+  },
+  "Ohmarch": {
+   "seed": 7511,
+   "caption": "Fantasy creature concept painting in gouache and watercolour on textured cold-press paper, with visible brush strokes, soft wet-edge pigment blooms and confident ink linework, a page from an original fantasy bestiary: the creature is plainly an invented species, not a real animal. One single tall long-legged creature stands on top of a basalt crag in the exact centre of the wide frame, compact and complete, taking up only the middle half of the width, with wide empty margins of painted paper on the left and right and clear space above its copper ring and below its feet; nothing touches or crosses any edge. It is a proud, long-legged bird-creature standing still with its neck raised high, seen from a low angle in a front three-quarter view, legs together. It is covered in sleek deep slate felt instead of feathers, with a butter-yellow throat, and its long neck is stacked with six clear mica insulator discs like the insulators of a lightning rod. Its two long slate legs end in three toes forward, with a clear mica bead at each ankle. Its wings are folded tight along its sides. Its tail has grown into one single closed ring of burnished copper rail, a smooth round hoop no wider than its body, standing upright close behind its back like a circle of track, overlapped by its body, well inside the middle of the picture, with one bright bead of white-blue light racing around the hoop and leaving a short glowing trail. A crest of exactly seven thin copper filament quills sweeps back from its crown. A long, straight copper beak and narrow yellow eyes. Dramatic backlight from a storm sky behind, a warm electric glow along the ring. Background: a wash of dark storm slate, heath green and electric yellow, fading to cream paper at the edges."
+  },
+  "Vortegret": {
+   "seed": 9280,
+   "caption": "Fantasy creature concept painting in gouache and watercolour on textured cold-press paper, with visible brush strokes, soft wet-edge pigment blooms and confident ink linework, a page from an original fantasy bestiary: the creature is plainly an invented species, not a real animal. One single tall narrow creature stands on a weathered milestone in the exact centre of the wide frame, compact and complete, taking up only the middle half of the width, with wide empty margins of painted paper on the left and right and clear space above its head and below its feet; nothing touches or crosses any edge. It is a tall, lean, majestic living creature on two long thin vertical stilt legs of white porcelain, seen from a low angle in a front three-quarter view, its silhouette tall and narrow. It has no feathers: its body is a large living bellows, two stiff wing-boards of slate felt folded flat against its sides and pointing down, never spread, with deep pleated folds of warm grey felt between them, every edge bound with bold visible stitching; the trailing edge of each wing-board is a thin blade of matte white porcelain lying along its side. Its very long neck has unfolded into a tall twisted column of turning pleated felt folds, spiralling upward like a corkscrew of accordion paper. Its head ends in a long tapered nozzle beak of white porcelain. Exactly three long plumes of combed wool stream upward from its head, perfectly calm. White chalk spirals and wind lines are drawn on its wing-boards. Amber eyes. A narrow swirl of wind, leaves and chalk dust turns around its legs while it stands calm in the middle. Backlight from a bright windy sky. Background: a soft wash of pale slate, warm grey and oatmeal fading to cream paper at the edges."
+  },
+  "Candlecrest": {
+   "seed": 7101,
+   "caption": "Fantasy creature concept painting in gouache and watercolour on textured cold-press paper, with visible brush strokes, soft wet-edge pigment blooms and confident ink linework, a page from an original fantasy bestiary: the creature is plainly an invented species, not a real animal. One single small plump creature perches upright on a charred pine branch stump in the exact centre of the wide frame, compact and complete, taking up only the middle half of the width, with wide empty margins of painted paper on the left and right and clear space above its flames and below its tail; nothing touches or crosses any edge. It is a plump candle-wax bird-creature perched upright, in a front three-quarter view facing frame-left. It has no feathers: its body is soft, creamy candle wax, pale fawn and slightly translucent, with long drips running down its breast and frozen below its belly like a melting candle, and an ember glows brightly through the wax of its chest. A mask of soot-black runs across its eyes. Its crest has burned down into a wide shallow crown: a ring of glossy terracotta clay set on top of its head, holding exactly five short black wicks spaced evenly around the rim, each with its own small steady teardrop flame: count them, one at the front, two on the left and two on the right, five small flames. Its wings are folded close, and each wingtip ends in exactly three round beads of amber wax. Its short tail hangs straight down, banded at the tip with gold glaze. Its short dark beak is coated with a drop of pale tallow. Two small clay feet with three toes forward grip the branch. Round amber glass-bead eyes. Warm glow from its flames, dusk light from the upper left. Background: a soft wash of amber, terracotta and smoky grey fading to cream paper at the edges."
+  },
+  "Rimemoray": {
+   "seed": 6210,
+   "caption": "Fantasy creature concept painting in gouache and watercolour on textured cold-press paper, with visible brush strokes, soft wet-edge pigment blooms and confident ink linework, a page from an original fantasy bestiary: the creature is plainly an invented species, not a real animal. One single long eel-like coiled creature is coiled in a tall stack around an upright pointed frosted rock in the exact centre of the wide frame, compact and complete, taking up only the middle half of the width, with wide empty margins of painted paper on the left and right and clear space above its crest and below its coils; nothing touches or crosses any edge. It is a very long water serpent, one single limbless tube of a body with no arms, no flippers and no legs, stacked in exactly three tight coils around a dark upright spike of rock that pokes out above the coils, its broad blunt head resting on the top coil and turned toward the viewer, seen from the front, taller than it is wide. It has a grumpy face with a heavy brow and small pale lens-clear eyes. Along its brow and down the whole length of its spine, over every coil, runs a tall sail-like crest of frosted glass spines, white with rime, each tipped with a long clear needle of ice. Exactly four curved fangs of clear ice-glass show at the front of its closed heavy jaws. Its smooth hide is pale slate blue mottled with darker teal, its throat pearl, and five pale concentric rings like ripples mark its coils. Thick white frost creeps down from its coils across the rock. A thin cold mist curls off its crest. Cold pale light from the upper left, frost glittering on the rock. Background: a loose wash of icy blue, teal and pale grey with frost blooms, fading to cream paper at the edges."
+  },
+  "Gloamwarden": {
+   "seed": 6661,
+   "caption": "Fantasy creature concept painting in gouache and watercolour on textured cold-press paper, with visible brush strokes, soft wet-edge pigment blooms and confident ink linework, a page from an original fantasy bestiary: the creature is plainly an invented species, not a real animal. One single tall upright creature walks along the planks of a wooden jetty in the exact centre of the wide frame, compact and complete, taking up only the middle half of the width, with wide empty margins of painted paper on the left and right and clear space above its streamers and below its feet; nothing touches or crosses any edge. It is a tall, stately, upright feathered creature striding on two long feathered legs along the planks of a jetty, seen from the front, its two wings folded tight against its sides. Its feathers are dusk indigo with lilac edges, dusted with pale moth powder. Around its face opens one deep round shade of ribbed violet lantern paper, a big round ball-shaped paper lantern around its whole head, opened wide, glowing strong warm amber from inside. Deep inside the shade, two large round eyes glow amber, with a small hooked pearl-grey beak between them. Exactly four long thin streamers of pale gauze rise from the top of the shade, two on each side, and curl back. Two pale grey feet with four talons each stand on the planks, one foot stepping forward. Exactly two small round amber orbs of light float beside its body, one at each side; there are no other lights, no sparks and no lanterns anywhere in the background. Warm amber glow from inside the shade, last dusk light from the upper left. Background: a wash of dusk indigo and violet with faint lake lanterns, fading to cream paper at the edges."
+  },
+  "Padded Gloves": {
+   "seed": 3190,
+   "caption": "Painterly storybook illustration in gouache and watercolour on textured cold-press paper, with visible brush strokes, soft wet-edge pigment blooms and fine pencil linework, showing one everyday object from an original fantasy world. A single pair of thick quilted work gloves lies on a wooden bench, the two gloves side by side and slightly overlapping, small and compact in the exact centre of the wide frame, standing upright close together in a three-quarter view, taking up only the middle half of the width, with wide empty margins of painted paper on the left and right. Warm key light from the upper left lights their soft padded surface. Each glove has exactly four fingers and one thumb, sewn from thick cream and ochre felted wool with diamond quilting stitches, a plump padded back and a wide leather cuff tied with a cord. A curl of loose wool stuffing and a spool of waxed thread lie beside them. In the background, a soft wash of warm parchment cream and pale dusty rose with faint blotches of pigment."
+  },
+  "Nursing Basket": {
+   "seed": 3188,
+   "caption": "Painterly storybook illustration in gouache and watercolour on textured cold-press paper, with visible brush strokes, soft wet-edge pigment blooms and fine pencil linework, showing one everyday object from an original fantasy world. A single wide wicker basket with a high looped handle sits on a wooden floor, in the centre of the frame in a three-quarter view from slightly above, filling most of the frame from top to bottom. Warm key light from the upper left lights the woven willow. Inside is a soft nest of folded oatmeal wool blanket with a hollow in the middle, empty and warm, with a rolled white linen bandage, a small corked clay bottle and a sprig of dried chamomile tucked at the sides. No animal and no person. In the background, a soft wash of warm parchment cream and pale peach with faint blotches of pigment."
+  },
+  "Chalk Almanac": {
+   "seed": 3191,
+   "caption": "Painterly storybook illustration in gouache and watercolour on textured cold-press paper, with visible brush strokes, soft wet-edge pigment blooms and fine pencil linework, showing one everyday object from an original fantasy world. A single thick old almanac book lies open on a slate tabletop, small and compact in the exact centre of the wide frame, in a three-quarter view from above, the whole book and chalk taking up only the middle half of the width, with wide empty margins of painted paper on the left and right. Warm key light from the upper left lays soft highlights on its pages. Its cover is plain dark blue cloth with worn leather corners. The two open pages are dark slate paper drawn over with simple white chalk sketches of rolling waves, a leaf, a cloud with rain and curved arrows, with no letters and no numbers. Exactly four ribbon bookmarks in red, ochre, green and blue hang from its pages. A stick of white chalk lies beside it with a little chalk dust. In the background, a soft wash of warm parchment cream and pale blue grey with faint blotches of pigment."
   }
  }
 }

@@ -88,6 +88,7 @@ def main():
                 break
         card, png = cards[name], OUT / f"{slug(name)}.png"
         t = time.time()
+        png.unlink(missing_ok=True)  # mflux never overwrites: it would save beside it as <name>_1.png
         flux.generate_image(seed=card["seed"], prompt=card["caption"], num_inference_steps=STEPS,
                             width=W, height=H).save(str(png))
         q, size = webp(png, CARDS / f"{slug(name)}.webp")

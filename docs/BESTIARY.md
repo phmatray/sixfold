@@ -142,10 +142,10 @@ The FLUX caption of each card (`tools/art/prompts.json`) is written from section
 
 | File | Lines (dex numbers) | Sheets |
 |---|---|---|
-| [fire.md](bestiary/fire.md) | Cindrel line 001–003 · Ashpaw line 004–006 · Kilnback line 007–008 · Waxwick 009 · Cinderhorn 010 · Kilnfox 011 | complete |
-| [water.md](bestiary/water.md) | Puddock line 012–014 · Rillet line 015–017 · Kelpup line 018–019 · Shellmote 020 · Frosteel 021 · Brinemoth 022 | complete |
+| [fire.md](bestiary/fire.md) | Cindrel line 001–003 · Ashpaw line 004–006 · Kilnback line 007–008 · Waxwick line 009, 081 · Cinderhorn 010 · Kilnfox 011 | complete |
+| [water.md](bestiary/water.md) | Puddock line 012–014 · Rillet line 015–017 · Kelpup line 018–019 · Shellmote 020 · Frosteel line 021, 082 · Brinemoth 022 | complete |
 | [grass.md](bestiary/grass.md) | Sprigget line 023–025 · Mirebud line 026–028 · Pollenpup line 029–030 · Briarhog 031 · Fernwhisk 032 · Thistlewick 033 | complete |
-| [lightning.md](bestiary/lightning.md) | Sparkit line 034–036 · Buzzlet line 037–038 · Ohmlet line 039–040 · Stormox 041 · Zippet 042 · Flashfin 043 · Squallkite 044 | complete |
+| [lightning.md](bestiary/lightning.md) | Sparkit line 034–036 · Buzzlet line 037–038 · Ohmlet line 039–040, 079 · Stormox 041 · Zippet 042 · Flashfin 043 · Squallkite 044 | complete |
 | [fighting.md](bestiary/fighting.md) | Knollop line 045–047 · Shalepup line 048–050 · Brawlet line 051–052 · Tusklet 053 · Gritfang 054 · Bouldergut 055 · Slatebrow 056 | complete |
-| [psychic.md](bestiary/psychic.md) | Wispun line 057–059 · Hexlet line 060–062 · Dozel line 063–064 · Glimmox 065 · Gloamowl 066 · Moonmoth 067 | complete |
-| [colorless.md](bestiary/colorless.md) | Burrowbit line 068–070 · Pecklet line 071–072 · Scampit 073 · Echopup 074 · Haulox 075 · Pocketmouse 076 · Mendlark 077 · Hexcrest 078 | complete |
+| [psychic.md](bestiary/psychic.md) | Wispun line 057–059 · Hexlet line 060–062 · Dozel line 063–064 · Glimmox 065 · Gloamowl line 066, 083 · Moonmoth 067 | complete |
+| [colorless.md](bestiary/colorless.md) | Burrowbit line 068–070 · Pecklet line 071–072, 080 · Scampit 073 · Echopup 074 · Haulox 075 · Pocketmouse 076 · Mendlark 077 · Hexcrest 078 | complete |

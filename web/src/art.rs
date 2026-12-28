@@ -279,10 +279,13 @@ fn gear_icon(t: &Gear) -> &'static str {
     match t.effects.first() {
         // Search: a magnifier.
         Some(Effect::Search(_)) => "M10 4a6 6 0 1 0 0 12a6 6 0 1 0 0-12ZM14.5 14.5L20 20",
-        // Draw: two cards.
-        Some(Effect::Draw(_) | Effect::DiscardHand | Effect::DrawPerPrizeTaken { .. }) => {
-            "M5 7h9v13H5ZM10 4h9v13"
-        }
+        // Draw or look ahead: two cards.
+        Some(
+            Effect::Draw(_)
+            | Effect::DiscardHand
+            | Effect::DrawPerPrizeTaken { .. }
+            | Effect::Arrange(_),
+        ) => "M5 7h9v13H5ZM10 4h9v13",
         // Heal: a heart (not a cross: no shape that reads as a faith's symbol).
         Some(Effect::Heal(_) | Effect::HealAll(_)) => {
             "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"
@@ -294,7 +297,9 @@ fn gear_icon(t: &Gear) -> &'static str {
         // Switch: two arrows.
         Some(Effect::SwitchSelf | Effect::SwitchDefender { .. }) => "M4 8h15l-4-4M20 16H5l4 4",
         // Recover from the discard pile: a return arrow.
-        Some(Effect::Recover(_)) => "M9 14L5 10l4-4M5 10h9a5 5 0 0 1 0 10h-3",
+        Some(Effect::Recover(_) | Effect::BenchFromDiscard) => {
+            "M9 14L5 10l4-4M5 10h9a5 5 0 0 1 0 10h-3"
+        }
         // Take away (energy, an evolution): an arrow down to a line.
         Some(Effect::DiscardDefenderEnergy | Effect::Devolve) => "M12 4v11M7 10l5 5l5-5M5 20h14",
         // Skip a stage: a sprout.
