@@ -180,6 +180,8 @@ test("#458: an NPC standing on a warp landing tile fails; the same landing with 
   const npc = { id: "keeper", name: "Keeper", model: "villager", x: 5, z: 6, facing: "s" };
   fails(world((m) => (land(m), (m.vale_in.npcs = [npc]))), "landing");
   passes(world((m) => (land(m), (m.vale_in.npcs = [{ ...npc, x: 4, z: 6 }]))));
+  // Moved onto the landing by a routine, at the hour it stands there.
+  fails(world((m) => (land(m), (m.vale_in.npcs = [{ ...npc, x: 4, z: 6, routine: [{ at: [5, 6] }] }]))), "landing");
 });
 
 // Ambient life (#115): a map's `life` and `calm`.
