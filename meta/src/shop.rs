@@ -8,19 +8,23 @@
 //! - Gus at the Press makes one more copy of a card ([`craft`]), or any
 //!   non-promo card for a Press voucher ([`craft_with_voucher`]).
 //! - Each region's inn has a counter (1.3, §7.4): its themed pack, the Wild
-//!   pack, and four fixed singles of its colours, one of them a Rare
-//!   ([`inn_stock`], [`buy_inn_single`]).
+//!   pack, and four fixed singles of its colours, one of them a Rare, plus
+//!   a Crossroads one once [`unlocked`] ([`inn_stock`], [`buy_inn_single`]).
+//!
+//! Crossroads opens with Rook's first duel ([`unlocked`]): its pack at the
+//! hall counter, each inn's face-taking single, and the Press. Perrin's daily
+//! stock stays the first set's.
 //!
 //! Promos and basic energy are never stocked, sold or crafted. Every function
 //! changes nothing when it fails.
 
 use std::fmt;
 
-use crate::booster::{BOOSTERS, WILD};
+use crate::booster::{BOOSTERS, CROSSROADS, WILD};
 use crate::campaign::RIVALS;
 use crate::overworld::Progress;
 use crate::profile::{Profile, STARTING_PACKS};
-use sixfold_engine::set::{self, is_promo, is_released};
+use sixfold_engine::set::{self, is_promo, is_released, set_of, SetId};
 use sixfold_engine::tr;
 use sixfold_engine::Rng;
 use sixfold_engine::{card, CardId, Rarity};
@@ -37,6 +41,15 @@ pub const SELL_PRICE: [u32; 3] = [3, 10, 40];
 /// The daily stock, per tier, in this order.
 pub const STOCK: [usize; 3] = [2, 3, 1];
 pub const STOCK_SIZE: usize = 6;
+/// The flag Rook's first duel sets: Crossroads is on sale from it.
+pub const CROSSROADS_FLAG: &str = "rook_1";
+
+/// Whether the shops and the Press deal in `id` yet: Crossroads cards wait
+/// for [`CROSSROADS_FLAG`].
+pub fn unlocked(id: CardId, p: &Progress) -> bool {
+    set_of(id) != SetId::Crossroads || p.has_flag(CROSSROADS_FLAG)
+}
+
 /// The item that pays for one craft of any non-promo card.
 pub const VOUCHER: &str = "press_voucher";
 
@@ -98,10 +111,12 @@ fn pay(p: &mut Progress, n: u32) -> Result<(), ShopError> {
 }
 
 /// A pack's price, while it is on sale: the starting packs (Ember, Tide,
-/// Wild) always, another themed pack once the rival who gives it is beaten.
+/// Wild) always, another themed pack once the rival who gives it is beaten,
+/// Crossroads from [`CROSSROADS_FLAG`].
 pub fn pack_price(b: usize, p: &Progress) -> Option<u32> {
     let open = STARTING_PACKS.get(b).is_some_and(|&n| n > 0)
-        || RIVALS.iter().any(|r| r.booster == b && r.beaten(p));
+        || RIVALS.iter().any(|r| r.booster == b && r.beaten(p))
+        || (b == CROSSROADS && p.has_flag(CROSSROADS_FLAG));
     let price = if b == WILD {
         WILD_PACK_PRICE
     } else {
@@ -118,16 +133,24 @@ pub fn buy_pack(p: &mut Progress, profile: &mut Profile, b: usize) -> Result<(),
 }
 
 /// A region's inn counter (§7.4): the inn's interior map, its region's
-/// booster (the first word of the booster's name) and four singles, Commons
-/// first, one Rare last.
+/// booster (the first word of the booster's name), four singles, Commons
+/// first, one Rare last, and the face-taking Awaken 1 of its colour.
 #[derive(Debug)]
 pub struct InnStock {
     pub map: &'static str,
     pub booster: &'static str,
     pub singles: [CardId; 4],
+    /// The region's Crossroads single, sold once Crossroads is [`unlocked`].
+    pub face: CardId,
 }
 
 impl InnStock {
+    /// The singles on the counter now, by the slot [`buy_inn_single`] takes.
+    pub fn stock(&self, p: &Progress) -> Vec<CardId> {
+        let face = Some(self.face).filter(|&id| unlocked(id, p));
+        self.singles.into_iter().chain(face).collect()
+    }
+
     /// The region's booster, by index in [`BOOSTERS`].
     pub fn booster(&self) -> usize {
         BOOSTERS
@@ -143,21 +166,25 @@ pub static INNS: [InnStock; 6] = [
         map: "inn_ember",
         booster: "Ember",
         singles: [set::CINDREL, set::ASHPAW, set::BLAZELYNX, set::SOLARLYNX],
+        face: set::EMBERFELT,
     },
     InnStock {
         map: "inn_storm",
         booster: "Storm",
         singles: [set::SPARKIT, set::ZIPPET, set::ARCFANG, set::FULGUREX],
+        face: set::ZAPFELT,
     },
     InnStock {
         map: "inn_tide",
         booster: "Tide",
         singles: [set::PUDDOCK, set::KELPUP, set::KELPWARDEN, set::GULFWYRM],
+        face: set::BRIMFELT,
     },
     InnStock {
         map: "inn_dream",
         booster: "Dream",
         singles: [set::WISPUN, set::HEXLET, set::SOMNITAR, set::HEXARCH],
+        face: set::DREAMFELT,
     },
     InnStock {
         map: "inn_grove",
@@ -168,6 +195,7 @@ pub static INNS: [InnStock; 6] = [
             set::THORNBUCK,
             set::ELDERHART,
         ],
+        face: set::MOSSMUZZLE,
     },
     InnStock {
         map: "inn_stone",
@@ -178,6 +206,7 @@ pub static INNS: [InnStock; 6] = [
             set::SHALEHOUND,
             set::CRAGMASTIFF,
         ],
+        face: set::CAIRNFELT,
     },
 ];
 
@@ -194,7 +223,7 @@ pub fn buy_inn_single(
     inn: &InnStock,
     slot: usize,
 ) -> Result<CardId, ShopError> {
-    let &id = inn.singles.get(slot).ok_or(ShopError::NotForSale)?;
+    let &id = inn.stock(p).get(slot).ok_or(ShopError::NotForSale)?;
     pay(p, SINGLE_PRICE[tier(id).ok_or(ShopError::NotForSale)?])?;
     profile.collection.add(id, 1);
     Ok(id)
@@ -207,7 +236,8 @@ pub fn daily_stock(day: u32) -> [CardId; STOCK_SIZE] {
     let mut stock = Vec::with_capacity(STOCK_SIZE);
     for (t, &n) in STOCK.iter().enumerate() {
         let mut pool: Vec<CardId> = set::ids()
-            .filter(|&id| is_released(id) && tier(id) == Some(t))
+            // The first set only: the day has no progress to gate on.
+            .filter(|&id| is_released(id) && set_of(id) == SetId::Base && tier(id) == Some(t))
             .collect();
         rng.shuffle(&mut pool);
         stock.extend(pool.into_iter().take(n));
@@ -292,7 +322,8 @@ pub fn craft_price(id: CardId, profile: &Profile) -> Option<u32> {
 
 /// Craft one copy of `id` for Facets.
 pub fn craft(p: &mut Progress, profile: &mut Profile, id: CardId) -> Result<(), ShopError> {
-    pay(p, craft_price(id, profile).ok_or(ShopError::NotForSale)?)?;
+    let price = craft_price(id, profile).filter(|_| unlocked(id, p));
+    pay(p, price.ok_or(ShopError::NotForSale)?)?;
     profile.collection.add(id, 1);
     Ok(())
 }
@@ -303,7 +334,9 @@ pub fn craft_with_voucher(
     profile: &mut Profile,
     id: CardId,
 ) -> Result<(), ShopError> {
-    tier(id).ok_or(ShopError::NotForSale)?;
+    tier(id)
+        .filter(|_| unlocked(id, p))
+        .ok_or(ShopError::NotForSale)?;
     if !p.take(VOUCHER) {
         return Err(ShopError::NoVoucher);
     }
@@ -484,6 +517,65 @@ mod tests {
         assert_eq!(craft_with_voucher(&mut p, &mut pr, PYREQUILL), Ok(()));
         assert!(!p.has_item(VOUCHER) && pr.collection.count(PYREQUILL) == 1);
         assert_eq!(craft_price(PYREQUILL, &pr), Some(400));
+    }
+
+    #[test]
+    fn crossroads_pack_is_sold_from_rook() {
+        let (mut p, mut pr) = rich();
+        assert_eq!(pack_price(CROSSROADS, &p), None);
+        assert_eq!(
+            buy_pack(&mut p, &mut pr, CROSSROADS),
+            Err(ShopError::NotForSale)
+        );
+        p.apply("flag:rook_1").unwrap();
+        assert_eq!(pack_price(CROSSROADS, &p), Some(THEMED_PACK_PRICE));
+        assert_eq!(buy_pack(&mut p, &mut pr, CROSSROADS), Ok(()));
+        let cards = pr.open_pack(CROSSROADS, 1).unwrap();
+        assert!(cards.iter().all(|&(id, _)| set_of(id) == SetId::Crossroads));
+    }
+
+    #[test]
+    fn each_inn_adds_its_face_from_rook() {
+        let (mut p, mut pr) = rich();
+        for inn in &INNS {
+            let inn = inn_stock(inn.map).unwrap();
+            assert_eq!(inn.stock(&p), inn.singles, "{}", inn.map);
+            assert_eq!(
+                buy_inn_single(&mut p, &mut pr, inn, 4),
+                Err(ShopError::NotForSale)
+            );
+        }
+        p.apply("flag:rook_1").unwrap();
+        for inn in &INNS {
+            let c = card(inn.face).creature().expect("a Hexon");
+            assert_eq!(c.evolves_from, Some("Blankin"), "{}", inn.map);
+            assert!(
+                BOOSTERS[inn.booster()].colors.contains(&c.color),
+                "{}",
+                inn.map
+            );
+            assert_eq!(inn.stock(&p)[4], inn.face, "{}", inn.map);
+            assert_eq!(buy_inn_single(&mut p, &mut pr, inn, 4), Ok(inn.face));
+        }
+        let colours: std::collections::HashSet<_> = INNS
+            .iter()
+            .map(|i| card(i.face).creature().unwrap().color.to_string())
+            .collect();
+        assert_eq!(colours.len(), 6);
+    }
+
+    #[test]
+    fn the_press_waits_for_rook() {
+        let (mut p, mut pr) = rich();
+        p.apply(&format!("give:{VOUCHER}")).unwrap();
+        assert_eq!(craft(&mut p, &mut pr, BLANKIN), Err(ShopError::NotForSale));
+        assert_eq!(
+            craft_with_voucher(&mut p, &mut pr, BLANKIN),
+            Err(ShopError::NotForSale)
+        );
+        assert!(p.has_item(VOUCHER));
+        p.apply("flag:rook_1").unwrap();
+        assert_eq!(craft(&mut p, &mut pr, BLANKIN), Ok(()));
     }
 
     #[test]

@@ -8,7 +8,7 @@
 use leptos::html;
 use leptos::prelude::*;
 use sixfold_engine::{card, tr, CardId};
-use sixfold_meta::booster::BOOSTERS;
+use sixfold_meta::booster::{BOOSTERS, CROSSROADS};
 use sixfold_meta::campaign::RIVALS;
 use sixfold_meta::doctor::{self, Issue, Severity, Swap};
 use sixfold_meta::overworld::Progress;
@@ -231,7 +231,8 @@ pub fn Trader() -> impl IntoView {
 }
 
 /// A regional inn's counter, under its rest panel: the region's pack, the
-/// Wild pack, and four singles at single prices (one a Rare to save for).
+/// Wild pack, and four singles at single prices (one a Rare to save for),
+/// plus its Crossroads one once that set is on sale.
 #[component]
 pub fn InnCounter(stock: &'static InnStock) -> impl IntoView {
     let (progress, profile) = signals();
@@ -261,7 +262,8 @@ pub fn InnCounter(stock: &'static InnStock) -> impl IntoView {
                     .map(|b| view! { <PackItem b=b said=said /> }).collect_view()}
             </ul>
             <ul class="stock">
-                {stock.singles.into_iter().enumerate().map(|(slot, id)| {
+                // The flag can't change while at the counter, so read it once.
+                {progress.with_untracked(|p| stock.stock(p)).into_iter().enumerate().map(|(slot, id)| {
                     let def = card(id);
                     let price = shop::SINGLE_PRICE[shop::tier(id).unwrap_or(0)];
                     let have = move || profile.with(|p| p.collection.count(id));
@@ -327,7 +329,11 @@ fn PackItem(b: usize, said: RwSignal<String>) -> impl IntoView {
                         </button>
                     }.into_any(),
                     None => view! {
-                        <p class="shop-lock">{tr(format!("On sale after you beat {rival}."), format!("En vente quand vous aurez battu {rival}."))}</p>
+                        <p class="shop-lock">{if b == CROSSROADS {
+                            tr("On sale after your first duel with Rook.", "En vente après votre premier duel contre Rook.").to_string()
+                        } else {
+                            tr(format!("On sale after you beat {rival}."), format!("En vente quand vous aurez battu {rival}."))
+                        }}</p>
                     }.into_any(),
                 }}
                 // Bought here, opened here (#194): the menu's Packs tab, over the paused world.
@@ -481,6 +487,7 @@ pub fn Press() -> impl IntoView {
             .into_iter()
             .filter(|&id| {
                 shop::tier(id).is_some()
+                    && progress.with(|p| shop::unlocked(id, p))
                     && (q.is_empty() || card(id).label().to_lowercase().contains(&q))
             })
             .collect::<Vec<_>>()
