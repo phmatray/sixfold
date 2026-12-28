@@ -1,7 +1,7 @@
 # Boosters / Boosters
 
 How a pack is built, what each booster favours, and the odds that follow. The code is
-`meta/src/booster.rs`. The tests there check this page: `slot_rates_match_the_design` opens 12,000
+`meta/src/booster.rs`. The tests there check this page: `slot_rates_match_the_design` opens 40,000
 seeded packs of every booster. The numbers below come from `booster_report`, which opens 40,000 packs per
 booster and completes each set 400 times:
 
@@ -102,7 +102,7 @@ These are the packs needed for one copy of every card a booster is meant for: it
 neutral group (for Wild, the whole set of 105 pack cards). The 4.4 % Rares are what make the tail long:
 since 1.3 a themed set takes about 12 packs more (the Rares are rarer), and the whole set through Wild
 about 24 fewer (the Holos are commoner). The eight cards of 1.15
-added 3 or 4 packs to a themed set and 7 to the whole one.
+added 2 to 4 packs to a themed set and 7 to the whole one.
 
 | Booster | Cards | Mean | Median | 9 runs in 10 by |
 |---|---|---|---|---|
@@ -230,7 +230,7 @@ Voici le nombre de boosters pour un exemplaire de chaque carte qu'un booster vis
 groupe neutre (pour Sauvage, toute la série de 105 cartes de booster). Les Rares à 4,4 % font la longue
 traîne : depuis la 1.3, une série à thème demande environ 12 boosters de plus (les Rares sont plus
 rares), et toute la série par Sauvage environ 24 de moins (les Holo sont plus fréquentes). Les huit cartes
-de la 1.15 ajoutent 3 ou 4 boosters à une série à thème et 7 à la série complète.
+de la 1.15 ajoutent 2 à 4 boosters à une série à thème et 7 à la série complète.
 
 | Booster | Cartes | Moyenne | Médiane | 9 fois sur 10 en |
 |---|---|---|---|---|
