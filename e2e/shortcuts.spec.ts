@@ -128,15 +128,17 @@ const crowded = (chart: Locator) =>
         r.selectNodeContents(e);
         // a name's own lines, not the box they wrap in; a drawn thing's box as it is
         const drawn = e.matches(".gate-mark circle, .crystal, .pin, .atlas-mark");
-        return { at: e.textContent || e.getAttribute("class") || "", rects: drawn ? [e.getBoundingClientRect()] : [...r.getClientRects()] };
+        const at = e.matches(".gate-mark circle") ? "gate ring" : e.textContent || e.getAttribute("class") || "";
+        return { at, rects: drawn ? [e.getBoundingClientRect()] : [...r.getClientRects()] };
       });
     // names and the marks under them (#240), against each other and every drawn thing
     const names = boxes(".atlas-label.region, .atlas-label.place > span[aria-hidden], .atlas-mark");
     const things = boxes(".atlas-post .crystal, .gate-mark circle, .atlas-you .pin");
     const hit = (a: DOMRect, b: DOMRect) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
-    return names.flatMap((n, i) =>
-      [...names.slice(i + 1), ...things].filter((o) => n.rects.some((a) => o.rects.some((b) => hit(a, b)))).map((o) => `${n.at} / ${o.at}`),
-    );
+    const hits = (from: typeof names, to: (i: number) => typeof names) =>
+      from.flatMap((n, i) => to(i).filter((o) => n.rects.some((a) => o.rects.some((b) => hit(a, b)))).map((o) => `${n.at} / ${o.at}`));
+    // and a gate ring under no crystal (#461)
+    return [...hits(names, (i) => [...names.slice(i + 1), ...things]), ...hits(boxes(".gate-mark circle"), () => boxes(".atlas-post .crystal"))];
   });
 
 // #341: a charted world is readable on a phone (the chart keeps a size its names fit, and pans); in French on a
@@ -172,8 +174,10 @@ test("#341: no name on the charted world map runs into another @phone @webkit", 
         // the panned chart stays clean for axe
         const axe = await new AxeBuilder({ page }).include(".world-sheet").analyze();
         expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
-      } else if (lang === "fr") {
-        expect(hits.filter((h) => /Pas-de-Braise/.test(h) && /Galeries/.test(h))).toEqual([]);
+      } else {
+        // no gate ring covers a name or a crystal on the desktop chart either (#461)
+        expect(hits.filter((h) => h.includes("gate ring")), `${lang} ${width}`).toEqual([]);
+        if (lang === "fr") expect(hits.filter((h) => /Pas-de-Braise/.test(h) && /Galeries/.test(h))).toEqual([]);
       }
     }
   }
