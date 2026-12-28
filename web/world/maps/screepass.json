@@ -2345,8 +2345,8 @@
       ]
     },
     {
-      "id": "flint",
-      "name": "Flint",
+      "id": "gneiss",
+      "name": "Gneiss",
       "model": "npc_sheep",
       "x": 8,
       "z": 30,

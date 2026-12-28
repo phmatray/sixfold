@@ -112,10 +112,19 @@ const TOOLS: &[(&str, T)] = &[
 ];
 
 /// What ships in the game under someone else's licence: (what, the licence).
-/// Checked against `web/vendor/three/LICENSE`, `web/index.html` (the fonts)
+/// Checked against `web/vendor/*/LICENSE`, `web/index.html` (the fonts)
 /// and `cargo tree -p sixfold-web --target wasm32-unknown-unknown -e normal`.
 const LICENCES: &[(T, T)] = &[
-    (T::new("three.js", "three.js"), T::new("MIT", "MIT")),
+    (
+        T::new(
+            "three.js, postprocessing, N8AO, Theatre.js core",
+            "three.js, postprocessing, N8AO, Theatre.js core",
+        ),
+        T::new(
+            "MIT, Zlib, CC0-1.0 and Apache-2.0",
+            "MIT, Zlib, CC0-1.0 et Apache-2.0",
+        ),
+    ),
     (T::new("Leptos", "Leptos"), T::new("MIT", "MIT")),
     (
         T::new("wasm-bindgen, js-sys, web-sys", "wasm-bindgen, js-sys, web-sys"),
@@ -127,8 +136,8 @@ const LICENCES: &[(T, T)] = &[
             "Les autres crates Rust de la version WebAssembly",
         ),
         T::new(
-            "MIT, Apache-2.0, Zlib, BSL-1.0, Unicode-3.0 or Unlicense",
-            "MIT, Apache-2.0, Zlib, BSL-1.0, Unicode-3.0 ou Unlicense",
+            "MIT, Apache-2.0, Zlib, BSL-1.0, CC0-1.0, Unicode-3.0 or Unlicense",
+            "MIT, Apache-2.0, Zlib, BSL-1.0, CC0-1.0, Unicode-3.0 ou Unlicense",
         ),
     ),
     (

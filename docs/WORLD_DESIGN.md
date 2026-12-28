@@ -1864,9 +1864,11 @@ builds (`trunk serve`, URL `?edit`), ~300 lines in `editor.js`:
 - gates: tiles in bounds; flood fill with every gate closed reaches an exit or warp from the spawn (no
   soft-lock); with every gate open, every NPC, find, warp and waymark is reachable; exit pairing treats gate
   tiles as walkable;
-- `atlas.json`: every outdoor map is in it; every waymark tile is walkable and has an interaction;
-- names: no NPC or place name is on `tools/name-denylist.txt` (a short list of franchise character and place
-  names, kept in the repo as plain words).
+- `atlas.json`: every outdoor map is in it; every waymark tile is walkable and has an interaction.
+
+**`meta/tests/denylist.rs`** (run by `cargo test`): the names check. No shipped text (`engine/src`,
+`meta/src`, `web/src`, the maps, `quests.json`, `atlas.json`) says a name on `tools/name-denylist.txt`, a
+short list of franchise names kept in the repo as plain words.
 
 **`meta/tests/world_data.rs`** (§9.4): the grammar check, run by `cargo test`.
 
@@ -1983,7 +1985,7 @@ every key opens something in at least two regions; night content exists in every
 | G4 | AI styles push rival decks out of balance | medium / medium | `deck_sweep` with styles; adjust style weights before cards |
 | S1 | Saves land on re-laid tiles | medium / low | ids kept; blocked tile → map spawn; old tokens kept |
 | S2 | Downgrading a save drops new tokens | low / low | changelog note; export before trying an older build |
-| L1 | Name collisions with franchise characters. Two NPCs (the duel-hall keeper and the quarry stonecutter) shared first names with franchise characters; **renamed in 1.2 to Wynne and Tarn**, their save flags carried over on load | low / medium | the deny-list check (§13.3); done for the two known names |
+| L1 | Name collisions with franchise characters. Two NPCs (the duel-hall keeper and the quarry stonecutter) shared first names with franchise characters; **renamed in 1.2 to Wynne and Tarn**, their save flags carried over on load | low / medium | the deny-list check (§13.3, `meta/tests/denylist.rs`) |
 | T1 | The `world.js` split regresses movement or talking | medium / medium | split alone, no behaviour change, verified by playing every map |
 | D1 | Scope creep in 1.3 | high / medium | cut order below |
 
