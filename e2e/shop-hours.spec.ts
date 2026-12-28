@@ -29,7 +29,7 @@ test("AC5: at 21:00 the bakery door reads its closed text and Hob has gone home;
 
   // In front of the bakery door (Brightwell Square), facing it: closed, and pressing E doesn't go in.
   await warp(page, "square", 19, 9, "n");
-  await expect(page.getByRole("button", { name: "Try the door" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try the way in" })).toBeVisible();
   await page.keyboard.press("e");
   await expect(page.getByText("Closed until eight in the morning.")).toBeVisible();
   expect(await at(page)).toBe("square,19,9,n");

@@ -478,7 +478,8 @@ fn prompt_label(kind: &str, text: &str) -> String {
         "warp" | "lift" | "seat" | "stand" | "shortcut" | "reset" => text.to_string(),
         "duel" => tr("Play a duel", "Jouer un duel").into(),
         "bed" => tr("Rest", "Se reposer").into(),
-        "locked" | "closed" => tr("Try the door", "Essayer la porte").into(),
+        // Not "the door": a stair or a gap can be locked too (#465).
+        "locked" | "closed" => tr("Try the way in", "Essayer d'entrer").into(),
         "sign" | "find" | "gate" if !text.is_empty() => {
             // "The rangers' plank" → "the rangers' plank"; a name that starts with a
             // possessive ("Gorse's workshop") keeps its capital.
@@ -1247,12 +1248,20 @@ pub fn WorldScreen() -> impl IntoView {
         }
     };
     let on_key = move |e: web_sys::KeyboardEvent| {
-        if matches!(e.key().as_str(), "e" | "E")
-            && !e.repeat()
-            && sheet.with_untracked(|s| matches!(s, Some(Sheet::Talk(_))))
-        {
-            e.prevent_default();
-            advance();
+        if !matches!(e.key().as_str(), "e" | "E") || e.repeat() {
+            return;
+        }
+        // Spent here: the world skips a prevented key, so this press can't reopen (#479, #465).
+        match sheet.get_untracked() {
+            Some(Sheet::Talk(_)) => {
+                e.prevent_default();
+                advance();
+            }
+            Some(Sheet::Note(..)) => {
+                e.prevent_default();
+                sheet.set(None);
+            }
+            _ => {}
         }
     };
 
