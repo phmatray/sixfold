@@ -268,9 +268,13 @@ impl Game {
                     return false;
                 }
             }
-            let Some((chooser, options)) = self.options(p, effect, phase5) else {
+            let Some((chooser, mut options)) = self.options(p, effect, phase5) else {
                 continue;
             };
+            if matches!(effect, Effect::Recover(_)) {
+                // A copy an earlier Recover of the same card already took isn't offered again.
+                options.retain(|&o| self.unclaimed(p, o));
+            }
             if options.is_empty() {
                 continue;
             }
@@ -289,6 +293,23 @@ impl Game {
             return false;
         }
         true
+    }
+
+    /// The discard pile still holds a copy of this card that no earlier
+    /// `Recover` of the pending card picked.
+    fn unclaimed(&self, p: usize, choice: Choice) -> bool {
+        let Choice::Card(id) = choice else {
+            return true;
+        };
+        let pd = self.pd();
+        let taken = pd
+            .effects
+            .iter()
+            .zip(&pd.choices)
+            .filter(|(e, &c)| matches!(e, Effect::Recover(_)) && c == Some(choice))
+            .count();
+        let have = self.players[p].discard.iter().filter(|&&c| c == id).count();
+        have > taken
     }
 
     /// Who decides for `effect` in this selection stage, and between what.
@@ -1991,6 +2012,88 @@ mod tests {
         ok(&mut g, Action::Done);
         let ev = ok(&mut g, Action::Attack(0));
         assert_eq!(damage_to(&ev, 0, 0), vec![0], "20 −20");
+    }
+
+    /// Deep Seals' gear that pays a cost or shields: the engine runs them from a
+    /// Gear card as printed.
+    #[test]
+    fn deep_seals_salvage_winch_and_pit_prop() {
+        let effects = |id: crate::CardId| match &crate::set::CARDS[id.0 as usize].kind {
+            crate::CardKind::Gear(t) => t.effects,
+            _ => panic!("a Gear card"),
+        };
+        let mut g = main_phase(0);
+        g.players[0].active.as_mut().unwrap().energy = vec![FIRE_E];
+        g.players[0].discard = vec![FIGHTING_E, WATER_E];
+        gear_with(&mut g, effects(crate::set::SALVAGE_WINCH));
+        ok(&mut g, Action::Choose(0));
+        ok(&mut g, Action::Choose(0));
+        let me = &g.players[0];
+        assert!(me.active.as_ref().unwrap().energy.is_empty(), "the cost");
+        assert!(me.hand.contains(&FIGHTING_E) && me.hand.contains(&WATER_E));
+
+        let mut g = main_phase(0);
+        g.players[1].active.as_mut().unwrap().energy = vec![FIGHTING_E, FIGHTING_E];
+        gear_with(&mut g, effects(crate::set::PIT_PROP));
+        ok(&mut g, Action::Done);
+        let ev = ok(&mut g, Action::Attack(0));
+        assert_eq!(damage_to(&ev, 0, 0), vec![0], "20 -30");
+    }
+
+    #[test]
+    fn a_second_recover_never_offers_the_copy_the_first_took() {
+        let mut g = main_phase(0);
+        g.players[0].discard = vec![FIGHTING_E, WATER_E];
+        const TWICE: &[Effect] = &[Recover(Find::BasicEnergy), Recover(Find::BasicEnergy)];
+        gear_with(&mut g, TWICE);
+        ok(&mut g, Action::Choose(0));
+        let (_, options, _) = choose_options(&g);
+        assert_eq!(options, vec![Choice::Card(WATER_E)]);
+
+        let mut g = main_phase(0);
+        g.players[0].discard = vec![FIGHTING_E];
+        gear_with(&mut g, TWICE);
+        ok(&mut g, Action::Choose(0));
+        assert_eq!(prompt_of(&g), (0, PromptKind::MainPhase));
+    }
+
+    /// The other Deep Seals gear lists no card ran before, as printed.
+    #[test]
+    fn deep_seals_tray_haversack_slab_and_thread() {
+        let effects = |id: crate::CardId| match &crate::set::CARDS[id.0 as usize].kind {
+            crate::CardKind::Gear(t) => t.effects,
+            _ => panic!("a Gear card"),
+        };
+        let mut g = main_phase(0);
+        let (hand, deck) = (g.players[0].hand.len(), g.players[0].deck.len());
+        gear_with(&mut g, effects(crate::set::SIFTING_TRAY));
+        ok(&mut g, Action::Arrange([0, 1, 2, 3]));
+        assert_eq!(g.players[0].hand.len(), hand + 1);
+        assert_eq!(g.players[0].deck.len(), deck - 1);
+
+        let mut g = main_phase(0);
+        g.players[0].deck = vec![MOSSLING, FIRE_E, PEBBLET];
+        let hand = g.players[0].hand.len();
+        gear_with(&mut g, effects(crate::set::DIGGERS_HAVERSACK));
+        ok(&mut g, Action::Choose(0));
+        assert!(g.players[0].hand.contains(&FIRE_E));
+        assert_eq!(g.players[0].hand.len(), hand + 2);
+
+        let mut g = main_phase(0);
+        g.players[1].active.as_mut().unwrap().energy = vec![FIGHTING_E, FIGHTING_E];
+        gear_with(&mut g, effects(crate::set::SEALSTONE_SLAB));
+        ok(&mut g, Action::Done);
+        let ev = ok(&mut g, Action::Attack(0));
+        assert_eq!(damage_to(&ev, 0, 0), vec![0], "20 is under 40");
+
+        let mut g = main_phase(0);
+        g.players[1].bench = vec![creature(MOSSLING, &[])];
+        g.players[1].active.as_mut().unwrap().hp -= 30;
+        let before = g.players[1].bench[0].damage();
+        gear_with(&mut g, effects(crate::set::ACHE_THREAD));
+        ok(&mut g, Action::Choose(0));
+        assert_eq!(g.players[1].active.as_ref().unwrap().damage(), 10);
+        assert_eq!(g.players[1].bench[0].damage(), before + 20);
     }
 
     /// R-EFFECT-11

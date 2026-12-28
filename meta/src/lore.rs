@@ -1131,6 +1131,258 @@ pub static LORE: &[(&str, Lore)] = &[
             fr: "Il niche au pied de l'Aiguille-Foudre, dans son propre crépitement. La moitié de ce qu'on lui lance tombe à côté.",
         },
     ),
+    (
+        "Seamkin",
+        Lore {
+            en: "It follows a seam of seal stone by taste and comes up wherever the grain runs thin.",
+            fr: "Il suit au goût une veine de pierre-sceau et remonte là où le grain s'amincit.",
+        },
+    ),
+    (
+        "Seamburrow",
+        Lore {
+            en: "Its burrows run under three galleries. Miners mark them in red and build around them.",
+            fr: "Ses terriers passent sous trois galeries. Les mineurs les marquent en rouge et bâtissent autour.",
+        },
+    ),
+    (
+        "Strataking",
+        Lore {
+            en: "Layer on layer has settled on its back. It moves once a season, and the whole floor moves with it.",
+            fr: "Les couches se sont déposées sur son dos. Il bouge une fois par saison, et tout le sol bouge avec lui.",
+        },
+    ),
+    (
+        "Aditling",
+        Lore {
+            en: "It waits at the mouth of old tunnels and taps the walls to hear whether they will hold.",
+            fr: "Il attend à l'entrée des vieux tunnels et tapote les parois pour savoir si elles tiendront.",
+        },
+    ),
+    (
+        "Aditguard",
+        Lore {
+            en: "When a roof groans it sets its back to it and does not move until everyone is out.",
+            fr: "Quand un plafond gronde, il y cale son dos et ne bouge plus avant que tous soient sortis.",
+        },
+    ),
+    (
+        "Drillet",
+        Lore {
+            en: "It spins its snout into soft stone and sneezes the grit at whoever stands behind.",
+            fr: "Il vrille la pierre tendre du museau et éternue le gravier sur qui se tient derrière.",
+        },
+    ),
+    (
+        "Drillmaw",
+        Lore {
+            en: "It finds the one weak line in a wall and sends a splinter through it to the other side.",
+            fr: "Il trouve la seule ligne faible d'un mur et envoie un éclat de l'autre côté.",
+        },
+    ),
+    (
+        "Anvilbrawl",
+        Lore {
+            en: "It trains against the old anvils of the Undermine until one of the two gives way. So far, the anvils.",
+            fr: "Il s'entraîne sur les vieilles enclumes du Sous-Puits jusqu'à ce que l'un des deux cède. Jusqu'ici, les enclumes.",
+        },
+    ),
+    (
+        "Geodegut",
+        Lore {
+            en: "The stones it swallowed long ago have grown crystals. It chimes faintly when it rolls.",
+            fr: "Les pierres avalées jadis ont fait des cristaux. Il tinte doucement quand il roule.",
+        },
+    ),
+    (
+        "Lumlet",
+        Lore {
+            en: "A small light that drifts above the lantern lake and goes out when spoken to.",
+            fr: "Une petite lueur qui flotte sur le lac aux lanternes et s'éteint quand on lui parle.",
+        },
+    ),
+    (
+        "Lumshade",
+        Lore {
+            en: "Its light has turned inward. What it casts around itself is shade, shaped like the watcher.",
+            fr: "Sa lumière s'est retournée. Elle projette autour d'elle une ombre à la forme de qui regarde.",
+        },
+    ),
+    (
+        "Lumarbiter",
+        Lore {
+            en: "It hangs between the lanterns and evens them out, taking light from one to give to another.",
+            fr: "Il pend entre les lanternes et les égalise, prenant à l'une la clarté qu'il donne à l'autre.",
+        },
+    ),
+    (
+        "Dustfly",
+        Lore {
+            en: "It sheds a fine grey dust in the sealed rooms. Breathe it and left becomes right for a while.",
+            fr: "Il sème une fine poudre grise dans les salles scellées. Qui la respire confond un temps sa gauche et sa droite.",
+        },
+    ),
+    (
+        "Dustseer",
+        Lore {
+            en: "The patterns its dust leaves on the floor show what a visitor holds behind their back.",
+            fr: "Les dessins de sa poudre sur le sol montrent ce qu'un visiteur cache dans son dos.",
+        },
+    ),
+    (
+        "Murmurkin",
+        Lore {
+            en: "It repeats the last word said in a gallery, from a different corner each time.",
+            fr: "Il répète le dernier mot dit dans une galerie, d'un coin différent à chaque fois.",
+        },
+    ),
+    (
+        "Murmurmaw",
+        Lore {
+            en: "Its mouth is full of other people's voices. When it opens wide, the whole room loses its train of thought.",
+            fr: "Sa bouche est pleine des voix des autres. Quand il l'ouvre grand, toute la salle perd le fil.",
+        },
+    ),
+    (
+        "Gloamregent",
+        Lore {
+            en: "It keeps the one lantern that gives no light, and the lake goes quiet where it carries it.",
+            fr: "Il garde la seule lanterne qui n'éclaire pas, et le lac se tait là où il la porte.",
+        },
+    ),
+    (
+        "Siltfry",
+        Lore {
+            en: "It hatches in the mud under the causeway and takes the colour of whatever stone it hides beside.",
+            fr: "Il éclot dans la vase sous la chaussée et prend la couleur de la pierre voisine.",
+        },
+    ),
+    (
+        "Siltgill",
+        Lore {
+            en: "Its gills sift the silt for shard chips. A clouded ford means one is feeding.",
+            fr: "Ses ouïes filtrent la vase à la recherche d'éclats. Un gué trouble signale qu'il se nourrit.",
+        },
+    ),
+    (
+        "Siltlord",
+        Lore {
+            en: "The causeway was built around its bed. When it turns over, travellers find themselves swapped about.",
+            fr: "La chaussée fut bâtie autour de son lit. Quand il se retourne, les voyageurs se retrouvent intervertis.",
+        },
+    ),
+    (
+        "Clamlet",
+        Lore {
+            en: "It closes at the sound of boots and opens again only when the water has settled.",
+            fr: "Il se ferme au bruit des bottes et ne rouvre qu'une fois l'eau calmée.",
+        },
+    ),
+    (
+        "Clamvault",
+        Lore {
+            en: "Things dropped from the causeway end up inside it. No one has found a way to ask for them back.",
+            fr: "Ce qui tombe de la chaussée finit en lui. Personne n'a trouvé comment le réclamer.",
+        },
+    ),
+    (
+        "Weirlet",
+        Lore {
+            en: "It rides the spill of the weirs over and over, apparently for the fun of it.",
+            fr: "Il dévale sans fin la chute des barrages, apparemment pour le plaisir.",
+        },
+    ),
+    (
+        "Weireel",
+        Lore {
+            en: "It slides between the sluice bars and is gone before the second ring reaches the bank.",
+            fr: "Il se glisse entre les vannes et disparaît avant que le deuxième rond touche la berge.",
+        },
+    ),
+    (
+        "Coalpip",
+        Lore {
+            en: "A lump of old fuel that never quite went out. It warms the night shift's tea.",
+            fr: "Un bloc de vieux charbon jamais tout à fait éteint. Il chauffe le thé de l'équipe de nuit.",
+        },
+    ),
+    (
+        "Coalbrute",
+        Lore {
+            en: "Stoked, it charges down the gallery and pays for it with its own crust.",
+            fr: "Attisé, il charge dans la galerie et le paie de sa propre croûte.",
+        },
+    ),
+    (
+        "Flueling",
+        Lore {
+            en: "It lives in the old air flues and blows soot at anyone who looks up them.",
+            fr: "Il loge dans les vieux conduits d'aération et souffle de la suie sur qui les scrute.",
+        },
+    ),
+    (
+        "Fluestack",
+        Lore {
+            en: "It draws the whole Undermine's draught through itself and lets it out all at once.",
+            fr: "Il aspire tout le tirage du Sous-Puits et le relâche d'un seul coup.",
+        },
+    ),
+    (
+        "Sporeling",
+        Lore {
+            en: "It sprouts on damp seal stones and hops off before anyone can scrape it away.",
+            fr: "Il pousse sur les pierres-sceaux humides et file avant qu'on le gratte.",
+        },
+    ),
+    (
+        "Sporecap",
+        Lore {
+            en: "Its cap holds a season of spores. It only tips it at those it means to.",
+            fr: "Son chapeau garde une saison de spores. Il ne le soulève que devant ceux qu'il vise.",
+        },
+    ),
+    (
+        "Sporethrone",
+        Lore {
+            en: "Its threads run through every root under the grove and carry strength from one to the next.",
+            fr: "Ses filaments traversent toutes les racines sous le bosquet et portent la sève de l'une à l'autre.",
+        },
+    ),
+    (
+        "Fernstalker",
+        Lore {
+            en: "Grown long and thin, it walks the seal sites unseen, a fern that was not there yesterday.",
+            fr: "Devenu long et fin, il arpente les sceaux sans être vu, fougère qui n'était pas là la veille.",
+        },
+    ),
+    (
+        "Galvit",
+        Lore {
+            en: "It nests in the mine's dead lamps and lights one now and then to see who is there.",
+            fr: "Il niche dans les lampes mortes de la mine et en rallume une pour voir qui passe.",
+        },
+    ),
+    (
+        "Galvanox",
+        Lore {
+            en: "A charge jumps from its horns to the nearest rail, and from the rail to everyone's teeth.",
+            fr: "Une charge saute de ses cornes au rail voisin, et du rail aux dents de tout le monde.",
+        },
+    ),
+    (
+        "Coilet",
+        Lore {
+            en: "It winds itself round old cable and hums until the copper is warm.",
+            fr: "Il s'enroule autour des vieux câbles et bourdonne jusqu'à tiédir le cuivre.",
+        },
+    ),
+    (
+        "Coilserpent",
+        Lore {
+            en: "Uncoiled, it reaches from one end of the gallery to the other, and so does the shock.",
+            fr: "Déroulé, il va d'un bout à l'autre de la galerie, et la décharge aussi.",
+        },
+    ),
 ];
 
 /// The dex line of the creature with this English name.

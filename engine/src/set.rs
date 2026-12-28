@@ -222,6 +222,56 @@ pub const BELLSLUMBER: CardId = CardId(191);
 pub const KILNDOZE: CardId = CardId(192);
 pub const RINGSLEEP: CardId = CardId(193);
 pub const RODROOST: CardId = CardId(194);
+// Deep Seals: the other Hexons, the trainers and the special energies.
+pub const SEAMKIN: CardId = CardId(195);
+pub const SEAMBURROW: CardId = CardId(196);
+pub const STRATAKING: CardId = CardId(197);
+pub const ADITLING: CardId = CardId(198);
+pub const ADITGUARD: CardId = CardId(199);
+pub const DRILLET: CardId = CardId(200);
+pub const DRILLMAW: CardId = CardId(201);
+pub const ANVILBRAWL: CardId = CardId(202);
+pub const GEODEGUT: CardId = CardId(203);
+pub const LUMLET: CardId = CardId(204);
+pub const LUMSHADE: CardId = CardId(205);
+pub const LUMARBITER: CardId = CardId(206);
+pub const DUSTFLY: CardId = CardId(207);
+pub const DUSTSEER: CardId = CardId(208);
+pub const MURMURKIN: CardId = CardId(209);
+pub const MURMURMAW: CardId = CardId(210);
+pub const GLOAMREGENT: CardId = CardId(211);
+pub const SILTFRY: CardId = CardId(212);
+pub const SILTGILL: CardId = CardId(213);
+pub const SILTLORD: CardId = CardId(214);
+pub const CLAMLET: CardId = CardId(215);
+pub const CLAMVAULT: CardId = CardId(216);
+pub const WEIRLET: CardId = CardId(217);
+pub const WEIREEL: CardId = CardId(218);
+pub const COALPIP: CardId = CardId(219);
+pub const COALBRUTE: CardId = CardId(220);
+pub const FLUELING: CardId = CardId(221);
+pub const FLUESTACK: CardId = CardId(222);
+pub const SPORELING: CardId = CardId(223);
+pub const SPORECAP: CardId = CardId(224);
+pub const SPORETHRONE: CardId = CardId(225);
+pub const FERNSTALKER: CardId = CardId(226);
+pub const GALVIT: CardId = CardId(227);
+pub const GALVANOX: CardId = CardId(228);
+pub const COILET: CardId = CardId(229);
+pub const COILSERPENT: CardId = CardId(230);
+pub const MUFFLING_MOSS: CardId = CardId(231);
+pub const SURVEYORS_LENS: CardId = CardId(232);
+pub const BACKFILL_CART: CardId = CardId(233);
+pub const SIFTING_TRAY: CardId = CardId(234);
+pub const SIPHON_CORD: CardId = CardId(235);
+pub const SALVAGE_WINCH: CardId = CardId(236);
+pub const PIT_PROP: CardId = CardId(237);
+pub const SEALSTONE_SLAB: CardId = CardId(238);
+pub const ACHE_THREAD: CardId = CardId(239);
+pub const DIGGERS_HAVERSACK: CardId = CardId(240);
+pub const FAULTLINE_ENERGY: CardId = CardId(241);
+pub const STILLWATER_ENERGY: CardId = CardId(242);
+pub const LODESTAR_ENERGY: CardId = CardId(243);
 
 /// The promo cards, in campaign order: one for the first win against each
 /// rival, the last for the champion. They never come from packs.
@@ -2024,6 +2074,393 @@ pub static CARDS: &[CardDef] = &[
             kind: PowerKind::CoinPrevention,
         }),
     }),
+    // ----- Deep Seals: Stone lines -----
+    creature("Seamkin", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Fighting,
+        weakness: Some(Grass), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Chip", "", &[Fighting], 10, &[]),
+            atk("Shoulder In", "Flip a coin. If heads, this attack does 20 more damage.", &[Fighting, Colorless], 10, &[AddPerHeads { coins: 1, per: 20 }]),
+        ],
+        power: None,
+    }),
+    creature("Seamburrow", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Seamkin"), hp: 80, color: Fighting,
+        weakness: Some(Grass), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Dig Claw", "", &[Fighting], 20, &[]),
+            atk("Rubble Toss", "Does 10 damage to 1 of your opponent's Hexons.", &[Fighting, Colorless, Colorless], 30, &[Snipe(10)]),
+        ],
+        power: None,
+    }),
+    creature("Strataking", Rare, Creature {
+        stage: Stage::Stage2, evolves_from: Some("Seamburrow"), hp: 110, color: Fighting,
+        weakness: Some(Grass), resistance: Some(Lightning), retreat_cost: 3,
+        attacks: &[
+            atk("Pillar Slam", "", &[Fighting, Colorless], 40, &[]),
+            atk("Deep Collapse", "Does 10 damage to each of your opponent's Benched Hexons.", &[Fighting, Fighting, Colorless, Colorless], 80, &[BenchDamage { amount: 10, own: false, opponent: true }]),
+        ],
+        power: None,
+    }),
+    creature("Aditling", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 60, color: Fighting,
+        weakness: Some(Grass), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Prop Up", "", &[Colorless], 10, &[]),
+            atk("Rock Knock", "", &[Fighting, Colorless], 20, &[]),
+        ],
+        power: None,
+    }),
+    creature("Aditguard", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Aditling"), hp: 100, color: Fighting,
+        weakness: Some(Grass), resistance: None, retreat_cost: 3,
+        attacks: &[
+            atk("Shore Up", "During your opponent's next turn, this Hexon takes 20 less damage from attacks.", &[Fighting, Colorless], 20, &[Protect { shield: Shield::Reduce(20), coin: false }]),
+            atk("Tunnel Charge", "", &[Fighting, Fighting, Colorless], 50, &[]),
+        ],
+        power: Some(Power {
+            name: "Braced Footing",
+            text: "This Hexon can't be affected by conditions.",
+            kind: PowerKind::StatusImmune,
+        }),
+    }),
+    creature("Drillet", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Fighting,
+        weakness: Some(Grass), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Bore", "", &[Fighting], 10, &[]),
+            atk("Grit Spray", "Does 10 damage to 1 of your opponent's Hexons.", &[Colorless, Colorless], 10, &[Snipe(10)]),
+        ],
+        power: None,
+    }),
+    creature("Drillmaw", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Drillet"), hp: 80, color: Fighting,
+        weakness: Some(Grass), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Loose Scree", "Flip 2 coins. For each heads, this attack does 20 more damage.", &[Fighting, Colorless], 20, &[AddPerHeads { coins: 2, per: 20 }]),
+            atk("Fault Shot", "Does 20 damage to 1 of your opponent's Hexons.", &[Fighting, Fighting, Colorless], 30, &[Snipe(20)]),
+        ],
+        power: None,
+    }),
+    // ----- Deep Seals: Stone continuations -----
+    creature("Anvilbrawl", Rare, Creature {
+        stage: Stage::Stage2, evolves_from: Some("Ironbrawl"), hp: 120, color: Fighting,
+        weakness: Some(Grass), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Hammer Fist", "", &[Fighting, Fighting], 40, &[]),
+            atk("Anvil Drop", "Discard 1 Stone energy card attached to this Hexon.", &[Fighting, Fighting, Fighting, Colorless], 100, &[DiscardEnergy { color: Fighting, count: 1 }]),
+        ],
+        power: None,
+    }),
+    creature("Geodegut", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Bouldergut"), hp: 100, color: Fighting,
+        weakness: Some(Grass), resistance: None, retreat_cost: 3,
+        attacks: &[
+            atk("Rock Gulp", "Remove 30 damage from this Hexon.", &[Fighting], 0, &[Heal(30)]),
+            atk("Gut Roll", "Does 10 damage to each of your opponent's Benched Hexons.", &[Fighting, Fighting, Colorless, Colorless], 50, &[BenchDamage { amount: 10, own: false, opponent: true }]),
+        ],
+        power: None,
+    }),
+    // ----- Deep Seals: Dream lines -----
+    creature("Lumlet", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 40, color: Psychic,
+        weakness: Some(Psychic), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Dim Blink", "", &[Psychic], 10, &[]),
+            atk("Hush Touch", "Flip a coin. If heads, the defending Hexon is now Asleep.", &[Psychic, Colorless], 10, &[Inflict { status: Status::Asleep, coin: true }]),
+        ],
+        power: None,
+    }),
+    creature("Lumshade", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Lumlet"), hp: 70, color: Psychic,
+        weakness: Some(Psychic), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Shade Prick", "Does 10 damage to 1 of your opponent's Hexons.", &[Psychic], 10, &[Snipe(10)]),
+            atk("Murk Pulse", "", &[Psychic, Colorless], 30, &[]),
+        ],
+        power: None,
+    }),
+    creature("Lumarbiter", Rare, Creature {
+        stage: Stage::Stage2, evolves_from: Some("Lumshade"), hp: 90, color: Psychic,
+        weakness: Some(Psychic), resistance: Some(Fighting), retreat_cost: 1,
+        attacks: &[
+            atk("Weighing Beam", "Does 10 damage to 1 of your opponent's Hexons.", &[Psychic, Colorless], 20, &[Snipe(10)]),
+            atk("Lantern Verdict", "", &[Psychic, Colorless, Colorless, Colorless], 60, &[]),
+        ],
+        power: Some(Power {
+            name: "Dream Scales",
+            text: "Once during your turn, you may move 10 damage from 1 of your opponent's Hexons to another of their Hexons. This can't Knock it Out.",
+            kind: PowerKind::Activated { effects: &[MoveDamage { amount: 10 }], once_per_turn: true, settled_only: false },
+        }),
+    }),
+    creature("Dustfly", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Psychic,
+        weakness: Some(Psychic), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Dust Puff", "Flip a coin. If heads, the defending Hexon is now Confused.", &[Psychic], 0, &[Inflict { status: Status::Confused, coin: true }]),
+            atk("Wing Tap", "", &[Psychic, Colorless], 20, &[]),
+        ],
+        power: None,
+    }),
+    creature("Dustseer", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Dustfly"), hp: 70, color: Psychic,
+        weakness: Some(Psychic), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Pale Gust", "", &[Psychic, Colorless], 30, &[]),
+        ],
+        power: Some(Power {
+            name: "Dust Reading",
+            text: "Once during your turn, you may look at your opponent's hand until the end of your turn.",
+            kind: PowerKind::Activated { effects: &[RevealHand], once_per_turn: true, settled_only: false },
+        }),
+    }),
+    creature("Murmurkin", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Psychic,
+        weakness: Some(Psychic), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Murmur", "", &[Psychic], 10, &[]),
+            atk("Echo Pinch", "Does 10 damage to 1 of your opponent's Hexons.", &[Psychic, Colorless], 10, &[Snipe(10)]),
+        ],
+        power: None,
+    }),
+    creature("Murmurmaw", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Murmurkin"), hp: 80, color: Psychic,
+        weakness: Some(Psychic), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Low Murmur", "During your opponent's next turn, the defending Hexon must flip heads to attack.", &[Psychic, Colorless], 20, &[Place { placed: Placed::Accuracy, coin: false }]),
+            atk("Dream Spill", "Does 10 damage to each of your opponent's Benched Hexons.", &[Psychic, Psychic, Colorless], 40, &[BenchDamage { amount: 10, own: false, opponent: true }]),
+        ],
+        power: None,
+    }),
+    // ----- Deep Seals: Dream continuation -----
+    creature("Gloamregent", Rare, Creature {
+        stage: Stage::Stage2, evolves_from: Some("Gloamwarden"), hp: 100, color: Psychic,
+        weakness: Some(Psychic), resistance: Some(Fighting), retreat_cost: 2,
+        attacks: &[
+            atk("Dusk Talon", "Does 10 damage to 1 of your opponent's Hexons.", &[Psychic, Colorless], 30, &[Snipe(10)]),
+            atk("Black Lantern", "Flip a coin. If heads, the defending Hexon is now Asleep.", &[Psychic, Psychic, Colorless, Colorless], 70, &[Inflict { status: Status::Asleep, coin: true }]),
+        ],
+        power: None,
+    }),
+    // ----- Deep Seals: Tide lines -----
+    creature("Siltfry", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 40, color: Water,
+        weakness: Some(Lightning), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Silt Flick", "", &[Water], 10, &[]),
+            atk("Bubble Snap", "", &[Colorless, Colorless], 20, &[]),
+        ],
+        power: None,
+    }),
+    creature("Siltgill", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Siltfry"), hp: 80, color: Water,
+        weakness: Some(Lightning), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Undertow", "", &[Water], 20, &[]),
+            atk("Churn", "Flip a coin. If heads, this attack does 20 more damage.", &[Water, Water, Colorless], 40, &[AddPerHeads { coins: 1, per: 20 }]),
+        ],
+        power: None,
+    }),
+    creature("Siltlord", Rare, Creature {
+        stage: Stage::Stage2, evolves_from: Some("Siltgill"), hp: 90, color: Water,
+        weakness: Some(Lightning), resistance: Some(Fire), retreat_cost: 1,
+        attacks: &[
+            atk("Backwash", "Does 10 damage to 1 of your opponent's Hexons.", &[Water, Colorless], 20, &[Snipe(10)]),
+            atk("Drowned Surge", "Does 10 damage to each of your opponent's Benched Hexons.", &[Water, Water, Colorless, Colorless], 70, &[BenchDamage { amount: 10, own: false, opponent: true }]),
+        ],
+        power: Some(Power {
+            name: "Causeway Current",
+            text: "Once during your turn, you may switch your Active Hexon with 1 of your Benched Hexons.",
+            kind: PowerKind::Activated { effects: &[SwitchSelf], once_per_turn: true, settled_only: false },
+        }),
+    }),
+    creature("Clamlet", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 60, color: Water,
+        weakness: Some(Lightning), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Clamp", "", &[Water], 10, &[]),
+            atk("Shell Shut", "Flip a coin. If heads, prevent all damage done to this Hexon by attacks during your opponent's next turn.", &[Colorless, Colorless], 0, &[Protect { shield: Shield::PreventDamage, coin: true }]),
+        ],
+        power: None,
+    }),
+    creature("Clamvault", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Clamlet"), hp: 100, color: Water,
+        weakness: Some(Lightning), resistance: Some(Fire), retreat_cost: 3,
+        attacks: &[
+            atk("Vault Shut", "During your opponent's next turn, this Hexon takes 20 less damage from attacks.", &[Water, Colorless], 20, &[Protect { shield: Shield::Reduce(20), coin: false }]),
+            atk("Pressure Jet", "", &[Water, Water, Colorless], 50, &[]),
+        ],
+        power: None,
+    }),
+    creature("Weirlet", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 40, color: Water,
+        weakness: Some(Lightning), resistance: None, retreat_cost: 0,
+        attacks: &[
+            atk("Zip Splash", "", &[Water], 10, &[]),
+            atk("Tail Lash", "", &[Water, Colorless], 20, &[]),
+        ],
+        power: None,
+    }),
+    creature("Weireel", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Weirlet"), hp: 70, color: Water,
+        weakness: Some(Lightning), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Slipstream", "Switch this Hexon with 1 of your Benched Hexons.", &[Water], 0, &[SwitchSelf]),
+            atk("Twin Ripple", "Flip 2 coins. This attack does 30 damage for each heads.", &[Water, Colorless], 0, &[AddPerHeads { coins: 2, per: 30 }]),
+        ],
+        power: None,
+    }),
+    // ----- Deep Seals: Ember lines -----
+    creature("Coalpip", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Fire,
+        weakness: Some(Water), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Coal Toss", "", &[Fire], 10, &[]),
+            atk("Hot Shove", "Flip a coin. If heads, this attack does 20 more damage.", &[Fire, Colorless], 10, &[AddPerHeads { coins: 1, per: 20 }]),
+        ],
+        power: None,
+    }),
+    creature("Coalbrute", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Coalpip"), hp: 80, color: Fire,
+        weakness: Some(Water), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Cinder Cough", "Flip a coin. If heads, the defending Hexon is now Confused.", &[Fire], 10, &[Inflict { status: Status::Confused, coin: true }]),
+            atk("Furnace Charge", "This Hexon does 20 damage to itself.", &[Fire, Fire, Colorless], 70, &[Recoil(20)]),
+        ],
+        power: None,
+    }),
+    creature("Flueling", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 40, color: Fire,
+        weakness: Some(Water), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Sooty Puff", "During your opponent's next turn, the defending Hexon must flip heads to attack.", &[Fire], 0, &[Place { placed: Placed::Accuracy, coin: false }]),
+            atk("Soot Flick", "", &[Colorless, Colorless], 20, &[]),
+        ],
+        power: None,
+    }),
+    creature("Fluestack", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Flueling"), hp: 70, color: Fire,
+        weakness: Some(Water), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Stoke", "Search your deck for an Ember energy card and attach it to this Hexon, then shuffle your deck.", &[Fire], 0, &[AttachFromDeck(Fire)]),
+            atk("Chimney Blast", "Does 10 damage to each of your opponent's Benched Hexons.", &[Fire, Fire, Colorless], 30, &[BenchDamage { amount: 10, own: false, opponent: true }]),
+        ],
+        power: None,
+    }),
+    // ----- Deep Seals: Grove line -----
+    creature("Sporeling", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 40, color: Grass,
+        weakness: Some(Fire), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Spore Tap", "", &[Grass], 10, &[]),
+            atk("Dank Puff", "Flip a coin. If heads, the defending Hexon is now Poisoned.", &[Grass, Colorless], 10, &[Inflict { status: Status::Poisoned, coin: true }]),
+        ],
+        power: None,
+    }),
+    creature("Sporecap", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Sporeling"), hp: 70, color: Grass,
+        weakness: Some(Fire), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Spore Cloud", "The defending Hexon is now Poisoned.", &[Grass], 0, &[Inflict { status: Status::Poisoned, coin: false }]),
+            atk("Cap Bash", "", &[Grass, Colorless], 30, &[]),
+        ],
+        power: None,
+    }),
+    creature("Sporethrone", Rare, Creature {
+        stage: Stage::Stage2, evolves_from: Some("Sporecap"), hp: 90, color: Grass,
+        weakness: Some(Fire), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Canopy Press", "Does 10 damage to each of your opponent's Benched Hexons.", &[Grass, Colorless, Colorless], 40, &[BenchDamage { amount: 10, own: false, opponent: true }]),
+            atk("Overgrow", "Remove up to 10 damage from each of your Hexons.", &[Grass, Grass, Colorless, Colorless], 70, &[HealAll(10)]),
+        ],
+        power: Some(Power {
+            name: "Root Channel",
+            text: "Once during your turn, you may move 1 energy from 1 of your Hexons to another of your Hexons.",
+            kind: PowerKind::Activated { effects: &[MoveEnergy], once_per_turn: true, settled_only: false },
+        }),
+    }),
+    // ----- Deep Seals: Grove continuation -----
+    creature("Fernstalker", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Fernwhisk"), hp: 70, color: Grass,
+        weakness: Some(Fire), resistance: None, retreat_cost: 0,
+        attacks: &[
+            atk("Frond Flick", "", &[Grass], 20, &[]),
+            atk("Coil Frond", "Flip a coin. If heads, the defending Hexon is now Paralyzed.", &[Grass, Colorless, Colorless], 30, &[Inflict { status: Status::Paralyzed, coin: true }]),
+        ],
+        power: None,
+    }),
+    // ----- Deep Seals: Storm lines -----
+    creature("Galvit", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Lightning,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Tick", "", &[Lightning], 10, &[]),
+            atk("Spark Hop", "Flip a coin. If heads, this attack does 20 more damage.", &[Colorless, Colorless], 10, &[AddPerHeads { coins: 1, per: 20 }]),
+        ],
+        power: None,
+    }),
+    creature("Galvanox", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Galvit"), hp: 80, color: Lightning,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Arc Fork", "Does 10 damage to 1 of your opponent's Hexons.", &[Lightning, Colorless], 20, &[Snipe(10)]),
+            atk("Overload", "Discard 1 Storm energy card attached to this Hexon.", &[Lightning, Lightning, Colorless], 60, &[DiscardEnergy { color: Lightning, count: 1 }]),
+        ],
+        power: None,
+    }),
+    creature("Coilet", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 40, color: Lightning,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Coil Nip", "", &[Lightning], 10, &[]),
+            atk("Static Wrap", "Flip a coin. If heads, the defending Hexon is now Paralyzed.", &[Lightning, Colorless], 0, &[Inflict { status: Status::Paralyzed, coin: true }]),
+        ],
+        power: None,
+    }),
+    creature("Coilserpent", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Coilet"), hp: 70, color: Lightning,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Bolt Lash", "Flip a coin. If heads, this attack does 40 damage.", &[Lightning], 0, &[AddPerHeads { coins: 1, per: 40 }]),
+            atk("Thunder Coil", "Does 10 damage to each of your opponent's Benched Hexons.", &[Lightning, Lightning, Colorless], 40, &[BenchDamage { amount: 10, own: false, opponent: true }]),
+        ],
+        power: None,
+    }),
+    // ----- Deep Seals: Gear -----
+    gear("Muffling Moss", Rare,
+            "Your opponent's Active Hexon's Power stops working until the end of their next turn.",
+            &[Place { placed: Placed::PowersOff, coin: false }]),
+    gear("Surveyor's Lens", Common,
+            "Look at your opponent's hand until the end of your turn.",
+            &[RevealHand]),
+    gear("Backfill Cart", Rare,
+            "Shuffle 1 of your Benched Hexons and all cards attached to it into your deck.",
+            &[BenchToDeck]),
+    gear("Sifting Tray", Common,
+            "Look at the top 3 cards of your deck, put them back in any order, then draw a card.",
+            &[Arrange(3), Draw(1)]),
+    gear("Siphon Cord", Uncommon,
+            "Move 1 energy from 1 of your Hexons to another of your Hexons.",
+            &[MoveEnergy]),
+    gear("Salvage Winch", Uncommon,
+            "Discard the energy card last attached to your Active Hexon. Put up to 2 basic energy cards from your discard pile into your hand.",
+            &[DiscardEnergy { color: Colorless, count: 1 }, Recover(Find::BasicEnergy), Recover(Find::BasicEnergy)]),
+    gear("Pit Prop", Uncommon,
+            "During your opponent's next turn, your Active Hexon takes 30 less damage from attacks.",
+            &[Protect { shield: Shield::Reduce(30), coin: false }]),
+    gear("Sealstone Slab", Uncommon,
+            "During your opponent's next turn, attacks doing less than 40 damage to your Active Hexon do no damage to it.",
+            &[Protect { shield: Shield::PreventBelow(40), coin: false }]),
+    gear("Ache Thread", Rare,
+            "Move up to 20 damage from 1 of your opponent's Hexons to another of their Hexons. This can't Knock it Out.",
+            &[MoveDamage { amount: 20 }]),
+    gear("Digger's Haversack", Uncommon,
+            "Search your deck for a basic energy card, put it into your hand, shuffle your deck, then draw a card.",
+            &[Search(Find::BasicEnergy), Draw(1)]),
+    // ----- Deep Seals: special energy -----
+    energy("Faultline Energy", Rare, EnergyCard::AnyColourWeakStone),
+    energy("Stillwater Energy", Uncommon, EnergyCard::StatusWard),
+    energy("Lodestar Energy", Uncommon, EnergyCard::Drawing),
 ];
 
 #[cfg(test)]
@@ -2084,7 +2521,7 @@ mod tests {
             .iter()
             .filter(|c| matches!(c.kind, CardKind::Gear(_)))
             .count();
-        assert_eq!((creatures, gears, CARDS.len()), (148, 36, 195));
+        assert_eq!((creatures, gears, CARDS.len()), (184, 46, 244));
         for color in crate::Color::ALL {
             let n = CARDS
                 .iter()
@@ -2294,6 +2731,55 @@ mod tests {
             (KILNDOZE, "Kilndoze"),
             (RINGSLEEP, "Ringsleep"),
             (RODROOST, "Rodroost"),
+            (SEAMKIN, "Seamkin"),
+            (SEAMBURROW, "Seamburrow"),
+            (STRATAKING, "Strataking"),
+            (ADITLING, "Aditling"),
+            (ADITGUARD, "Aditguard"),
+            (DRILLET, "Drillet"),
+            (DRILLMAW, "Drillmaw"),
+            (ANVILBRAWL, "Anvilbrawl"),
+            (GEODEGUT, "Geodegut"),
+            (LUMLET, "Lumlet"),
+            (LUMSHADE, "Lumshade"),
+            (LUMARBITER, "Lumarbiter"),
+            (DUSTFLY, "Dustfly"),
+            (DUSTSEER, "Dustseer"),
+            (MURMURKIN, "Murmurkin"),
+            (MURMURMAW, "Murmurmaw"),
+            (GLOAMREGENT, "Gloamregent"),
+            (SILTFRY, "Siltfry"),
+            (SILTGILL, "Siltgill"),
+            (SILTLORD, "Siltlord"),
+            (CLAMLET, "Clamlet"),
+            (CLAMVAULT, "Clamvault"),
+            (WEIRLET, "Weirlet"),
+            (WEIREEL, "Weireel"),
+            (COALPIP, "Coalpip"),
+            (COALBRUTE, "Coalbrute"),
+            (FLUELING, "Flueling"),
+            (FLUESTACK, "Fluestack"),
+            (SPORELING, "Sporeling"),
+            (SPORECAP, "Sporecap"),
+            (SPORETHRONE, "Sporethrone"),
+            (FERNSTALKER, "Fernstalker"),
+            (GALVIT, "Galvit"),
+            (GALVANOX, "Galvanox"),
+            (COILET, "Coilet"),
+            (COILSERPENT, "Coilserpent"),
+            (MUFFLING_MOSS, "Muffling Moss"),
+            (SURVEYORS_LENS, "Surveyor's Lens"),
+            (BACKFILL_CART, "Backfill Cart"),
+            (SIFTING_TRAY, "Sifting Tray"),
+            (SIPHON_CORD, "Siphon Cord"),
+            (SALVAGE_WINCH, "Salvage Winch"),
+            (PIT_PROP, "Pit Prop"),
+            (SEALSTONE_SLAB, "Sealstone Slab"),
+            (ACHE_THREAD, "Ache Thread"),
+            (DIGGERS_HAVERSACK, "Digger's Haversack"),
+            (FAULTLINE_ENERGY, "Faultline Energy"),
+            (STILLWATER_ENERGY, "Stillwater Energy"),
+            (LODESTAR_ENERGY, "Lodestar Energy"),
         ];
         assert_eq!(named.len(), CARDS.len());
         for (id, name) in named {
@@ -3069,7 +3555,6 @@ mod set_mark_tests {
     /// The designed shape of the whole expansion (`docs/SET_DESIGN.md` §5.2).
     /// The seal shards are Gear cards here, not Hexons.
     #[test]
-    #[ignore = "#307 un-ignores it when Deep Seals' remaining Hexons, trainers and energies land"]
     fn deep_seals_breakdown() {
         use crate::Color::*;
         let cards: Vec<&CardDef> = ids_in(SetId::DeepSeals).map(crate::card::card).collect();
@@ -3160,6 +3645,25 @@ mod set_mark_tests {
             hexons.iter().filter(|(_, cr)| cr.power.is_some()).count(),
             12
         );
+
+        // Spread and snipe in about 20% of attacks; coin flips at 15 to 25%.
+        let attacks: Vec<&Attack> = hexons.iter().flat_map(|(_, cr)| cr.attacks).collect();
+        let share = |f: fn(&Effect) -> bool| {
+            let n = attacks.iter().filter(|a| a.effects.iter().any(f)).count();
+            n * 100 / attacks.len()
+        };
+        let spread = share(|e| matches!(e, Effect::BenchDamage { .. } | Effect::Snipe(_)));
+        assert!((15..=25).contains(&spread), "spread {spread}%");
+        let coins = share(|e| {
+            matches!(
+                e,
+                Effect::AddPerHeads { .. }
+                    | Effect::Inflict { coin: true, .. }
+                    | Effect::Protect { coin: true, .. }
+                    | Effect::Place { coin: true, .. }
+            )
+        });
+        assert!((15..=25).contains(&coins), "coins {coins}%");
     }
 
     #[test]
