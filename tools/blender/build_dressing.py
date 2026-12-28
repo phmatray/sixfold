@@ -36,30 +36,6 @@ VIEWS = (((0, -1, 0.12), "front"), ((0, 1, 0.12), "back"), ((-1, 0, 0.12), "left
          ((0, -0.3, 1), "top"), ((0.55, -0.75, 0.75), "front 3/4"), ((0, -math.cos(P), math.sin(P)), "game"))
 
 
-
-def build_group(mod, group, only):
-    scn = B.fresh_scene("Dressing_" + group)
-    built, x = {}, 0.0
-    with B.use_scene(scn):
-        for name, fn in mod.PROPS.items():
-            if only and name not in only:
-                continue
-            coll = bpy.data.collections.new(B.PREFIX + name)
-            scn.collection.children.link(coll)
-            kit = B.Kit(name)
-            after = fn(kit)
-            ob = kit.build(coll)
-            if name in B.WIND:
-                B.add_wind(ob, B.WIND[name])
-            built[name] = [ob] + (after(ob, coll) if after else [])
-            w = mod.FOOT.get(name, (1, 1))[0]
-            x += w / 2
-            ob.location = (x, 0, 0)
-            coll.instance_offset = (x, 0, 0)
-            x += w / 2 + 1.0
-    return scn, built
-
-
 def main(argv):
     arg = lambda k: argv[argv.index(k) + 1] if k in argv else None  # noqa: E731
     groups = arg("--group") or "all"
@@ -70,33 +46,21 @@ def main(argv):
     report = []
     for group in groups:
         mod = importlib.import_module("dressing_" + group)
-        B.PALETTE.update(mod.PALETTE)
-        B.WIND.update(getattr(mod, "WIND", {}))
-        B.ALPHA.update(getattr(mod, "ALPHA", {}))
-        scn, built = build_group(mod, group, only)
+        scn, built = K.build_set(mod, "Dressing_" + group, only)
         if not built:
             continue
         with B.use_scene(scn):
             stats = {}
             if out:
-                for name, objs in built.items():
-                    stats[name] = K.export(name, objs, out, clips=getattr(mod, "CLIPS", {}).get(name, []))
-                    report.append((group, name, *stats[name]))
+                clips = getattr(mod, "CLIPS", {})
+                stats = K.export_set(mod, built, out, lambda name: clips.get(name, []))
+                report += [(group, name, *s) for name, s in stats.items()]
             if "--check" in argv:
-                import check_coplanar
-                g = B.Kit("dressing_check_ground")
-                g.add(K.box(400, 40, 0.0001), "grass", K.T((150, 0, -0.00005)))
-                g.build(scn.collection)
-                check_coplanar.check()
-                bpy.data.objects.remove(bpy.data.objects["dressing_check_ground"])
+                K.check_coplanar_on_ground(scn)
             if sheets:
                 sheets = os.path.abspath(sheets)
                 os.makedirs(sheets, exist_ok=True)
-                info = {}
-                for name, objs in built.items():
-                    w, d = mod.FOOT.get(name, (1, 1))
-                    t = stats[name][0] if name in stats else sum(B.tris(o) for o in objs if o.type == "MESH")
-                    info[name] = f"{name}  {w}x{d}  {t} tris"
+                info = K.tile_info(mod, built, stats)
                 for night in (False, True):
                     K.tile_sheet(scn, LIGHT, built, info, os.path.join(sheets, f"dressing_{group}_{'night' if night else 'day'}.png"),
                                  tile=320, cols=len(VIEWS), night=night, views=VIEWS)

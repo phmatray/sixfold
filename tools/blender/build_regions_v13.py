@@ -35,29 +35,6 @@ REGIONS = ("ember", "storm", "tide", "dream", "grove", "stone", "cave")
 SEAL = {"ember": "#e1572f", "storm": "#e2ad19", "tide": "#2f7fd0", "dream": "#8a4fc9", "grove": "#3f9a52", "stone": "#a8642f", "cave": "#5fe0c8"}
 
 
-def build_region(mod, region, only):
-    scn = B.fresh_scene("V13_" + region)
-    built, x = {}, 0.0
-    with B.use_scene(scn):
-        for name, fn in mod.PROPS.items():
-            if only and name not in only:
-                continue
-            coll = bpy.data.collections.new(B.PREFIX + name)
-            scn.collection.children.link(coll)
-            kit = B.Kit(name)
-            after = fn(kit)
-            ob = kit.build(coll)
-            if name in B.WIND:
-                B.add_wind(ob, B.WIND[name])
-            built[name] = [ob] + (after(ob, coll) if after else [])
-            w = mod.FOOT.get(name, (1, 1))[0]
-            x += w / 2
-            ob.location = (x, 0, 0)
-            coll.instance_offset = (x, 0, 0)
-            x += w / 2 + 1.0
-    return scn, built
-
-
 def main(argv):
     arg = lambda k: argv[argv.index(k) + 1] if k in argv else None  # noqa: E731
     regions = arg("--region") or "all"
@@ -70,32 +47,19 @@ def main(argv):
     report = []
     for region in regions:
         mod = importlib.import_module("v13_" + region)
-        B.PALETTE.update(mod.PALETTE)
-        B.WIND.update(getattr(mod, "WIND", {}))
-        B.ALPHA.update(getattr(mod, "ALPHA", {}))
-        scn, built = build_region(mod, region, only)
+        scn, built = K.build_set(mod, "V13_" + region, only)
         with B.use_scene(scn):
             stats = {}
             if out:
-                for name, objs in built.items():
-                    dest = os.path.join(out, "interior") if name in getattr(mod, "INTERIOR", ()) else out
-                    stats[name] = K.export(name, objs, dest, animated=name in getattr(mod, "ANIM", ()))
-                    report.append((region, name, *stats[name]))
+                anim = getattr(mod, "ANIM", ())
+                stats = K.export_set(mod, built, out, lambda name: ["Open"] if name in anim else [])
+                report += [(region, name, *s) for name, s in stats.items()]
             if "--check" in argv:
-                import check_coplanar
-                g = B.Kit("v13_check_ground")
-                g.add(K.box(400, 40, 0.0001), "grass", K.T((150, 0, -0.00005)))
-                g.build(scn.collection)
-                check_coplanar.check()
-                bpy.data.objects.remove(bpy.data.objects["v13_check_ground"])
+                K.check_coplanar_on_ground(scn)
             if sheets:
                 sheets = os.path.abspath(sheets)
                 os.makedirs(sheets, exist_ok=True)
-                info = {}
-                for name, objs in built.items():
-                    w, d = mod.FOOT.get(name, (1, 1))
-                    t = stats[name][0] if name in stats else sum(B.tris(o) for o in objs if o.type == "MESH")
-                    info[name] = f"{name}  {w}x{d}  {t} tris"
+                info = K.tile_info(mod, built, stats)
                 if built:
                     K.tile_sheet(scn, mod.LIGHT, built, info, os.path.join(sheets, f"{region}_tiles.png"))
                     if "--night-tiles" in argv:
