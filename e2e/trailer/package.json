@@ -7,8 +7,8 @@
     "studio": "remotion studio src/index.ts",
     "still": "remotion still src/index.ts Trailer1080 out/still.png --frame=1530",
     "standins": "node standins.mjs",
-    "render": "remotion render src/index.ts Trailer out/trailer-2160p.mp4 --props='{\"footage\":true}' --codec=h264 --crf=16 && remotion render src/index.ts Trailer1080 out/trailer-1080p.mp4 --props='{\"footage\":true}' --codec=h264 --crf=18 && npm run master",
-    "master": "for f in out/trailer-2160p.mp4 out/trailer-1080p.mp4; do ffmpeg -v error -y -i $f -c:v copy -af volume=20.5dB,aresample=192000,alimiter=limit=0.794:level=false:release=80,aresample=48000 -c:a aac -b:a 320k -movflags +faststart out/master.mp4 && mv out/master.mp4 $f || exit 1; done"
+    "render": "remotion render src/index.ts Trailer out/raw-2160p.mp4 --props='{\"footage\":true}' --codec=h264 --crf=16 && remotion render src/index.ts Trailer1080 out/raw-1080p.mp4 --props='{\"footage\":true}' --codec=h264 --crf=18 && npm run master",
+    "master": "for s in 2160p 1080p; do ffmpeg -v error -y -i out/raw-$s.mp4 -c:v copy -af volume=20.5dB,aresample=192000,alimiter=limit=0.794:level=false:release=80,aresample=48000 -c:a aac -b:a 320k -movflags +faststart out/trailer-$s.mp4 || exit 1; done"
   },
   "dependencies": {
     "@remotion/cli": "4.0.551",

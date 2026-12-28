@@ -40,16 +40,18 @@ take (`setup`, `play`, `seconds`); `takes.test.mjs` keeps them to the storyboard
 the output size over 1920x1080. Chrome's screencast draws at the viewport's CSS size whatever the device
 scale factor, so a 4K clip is the 1080p frames upscaled; it is not extra detail.
 
-| Take | Seconds | Drawn fps on the last local run |
-|------|---------|---------------------------------|
-| `title-menu` | 8 | 60 |
-| `duel` | 60 (the seed-59 duel ends near 36 s, the last frame is held) | 33 |
-| `booster-reveal` | 10 | 55 |
-| `binder` | 6 | 44 (the page is still after the scroll, the last frame is held) |
-| `meadow-routines` | 8 (Pip's and Wren's loops under the main path, midday) | 60 |
-| `inn-upstairs` | 6 (Rootholm's inn: from the bed toward the west window) | 60 |
-| `keeper-entrance` | 10 (Marlo's entrance on the Bellflats; his first line waits on screen) | 55 |
-| `warden-entrance` | 12 (the sealed door's six bells, Sable through it, then her room) | 55 |
+| Take | Seconds |
+|------|---------|
+| `title-menu` | 8 |
+| `duel` | 60 (the seed-59 duel ends near 36 s, the last frame is held) |
+| `booster-reveal` | 10 |
+| `binder` | 6 |
+| `meadow-routines` | 8 (Pip's and Wren's loops under the main path, midday) |
+| `inn-upstairs` | 6 (Rootholm's inn: from the bed toward the west window) |
+| `keeper-entrance` | 10 (Marlo's entrance on the Bellflats; his first line waits on screen) |
+| `warden-entrance` | 12 (the sealed door's six bells, Sable through it, then her room) |
+
+Each run prints the fps its takes drew; the last run's are under *Review*.
 
 The `duel` seed holds: two runs' frames at 4 s match (SSIM 0.997). The four world takes start from a new save
 edited to the right flags and tile, with the HUD hidden by CSS (`HIDE`). Talk boxes, their `Skip scene` button and
@@ -104,8 +106,8 @@ npm run render     # out/trailer-2160p.mp4 and out/trailer-1080p.mp4, from the f
   `npm run standins && TRAILER_CLIPS=out/standins npm run render`. Each take is a test pattern, with its name if your
   ffmpeg has `drawtext` (Homebrew's often does not; then only the hue tells takes apart).
 
-`npm run master` (the last step of `render`) raises each render's mix by 20.5 dB and limits its peaks, video untouched:
-the game's own mix comes out near -33 LUFS and volume alone cannot reach -14 without clipping. Run it once per render.
+`npm run master` (the last step of `render`) writes `out/trailer-*.mp4` from the `out/raw-*.mp4` renders, raising each mix by 20.5 dB and limits its peaks, video untouched,
+the game's own mix comes out near -33 LUFS and volume alone cannot reach -14 without clipping.
 
 Remotion is free for individuals and companies of up to three people; a bigger company needs a
 [licence](https://www.remotion.pro/license).
