@@ -336,12 +336,20 @@ pub fn Pip(color: Color, #[prop(optional)] label: Option<String>) -> impl IntoVi
     }
 }
 
+/// The colour and number of symbols an energy card shows: only Twofold has two.
+fn pips(e: EnergyCard) -> (Color, usize) {
+    match e {
+        EnergyCard::Basic(c) => (c, 1),
+        EnergyCard::DoubleColorless => (Color::Colorless, 2),
+        _ => (Color::Colorless, 1),
+    }
+}
+
 /// The energy symbols an attached energy card gives.
 pub fn energy_pips(id: CardId) -> impl IntoView {
     let def = card(id);
     let (color, n) = match def.kind {
-        CardKind::Energy(EnergyCard::Basic(c)) => (c, 1),
-        CardKind::Energy(EnergyCard::DoubleColorless) => (Color::Colorless, 2),
+        CardKind::Energy(e) => pips(e),
         _ => (Color::Colorless, 1),
     };
     (0..n)
@@ -503,5 +511,22 @@ pub fn CardDetails(id: CardId) -> impl IntoView {
             </header>
             {body}
         </div>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn energy_pips_show_two_only_for_twofold() {
+        assert_eq!(pips(EnergyCard::DoubleColorless).1, 2);
+        for e in [
+            EnergyCard::Basic(Color::Fire),
+            EnergyCard::Mending,
+            EnergyCard::Drawing,
+        ] {
+            assert_eq!(pips(e).1, 1);
+        }
     }
 }

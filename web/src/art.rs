@@ -343,7 +343,7 @@ mod tests {
 
     #[test]
     fn special_energies_each_get_their_own_mark() {
-        // The four one-unit specials, each against the other three and the
+        // The one-unit specials, each against the other three and the
         // shared Neutral art they used to reuse (#283, #408).
         let neutral = energy_art(EnergyCard::Basic(Color::Colorless));
         let specials = [
@@ -351,6 +351,9 @@ mod tests {
             EnergyCard::Homing,
             EnergyCard::Mending,
             EnergyCard::Anchored,
+            EnergyCard::AnyColourWeakStone,
+            EnergyCard::StatusWard,
+            EnergyCard::Drawing,
         ]
         .map(energy_art);
         for (i, a) in specials.iter().enumerate() {
@@ -371,6 +374,9 @@ mod tests {
             EnergyCard::Homing,
             EnergyCard::Mending,
             EnergyCard::Anchored,
+            EnergyCard::AnyColourWeakStone,
+            EnergyCard::StatusWard,
+            EnergyCard::Drawing,
         ] {
             let def = CardDef {
                 limit_one: false,
@@ -405,6 +411,9 @@ mod tests {
             EnergyCard::Homing,
             EnergyCard::Mending,
             EnergyCard::Anchored,
+            EnergyCard::AnyColourWeakStone,
+            EnergyCard::StatusWard,
+            EnergyCard::Drawing,
         ] {
             let def = CardDef {
                 limit_one: false,

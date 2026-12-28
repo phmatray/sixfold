@@ -1459,12 +1459,14 @@ fn effect_value(x: &Ctx, me: &InPlay, def: &InPlay, e: &Effect) -> f32 {
     v
 }
 
-/// The defender's Power makes it immune to conditions right now.
+/// The defender's Ward energy or Power makes it immune to conditions right now.
 fn status_immune(x: &Ctx) -> bool {
     let def = x.theirs().active;
-    def.and_then(|d| d.creature().power.as_ref())
-        .is_some_and(|p| p.kind == PowerKind::StatusImmune)
-        && x.game.power_works(x.opp(), 0)
+    def.is_some_and(|d| d.holds(EnergyCard::StatusWard))
+        || def
+            .and_then(|d| d.creature().power.as_ref())
+            .is_some_and(|p| p.kind == PowerKind::StatusImmune)
+            && x.game.power_works(x.opp(), 0)
 }
 
 /// Player `p`'s attack `i` on the opposing Active, as (chance, damage) for each
@@ -2295,6 +2297,28 @@ mod tests {
             vec![0, 10, 30],
             "0, 1 or 2 heads of 20 each, less 10"
         );
+    }
+
+    /// R-ENERGY-09, R-ENERGY-10: the AI reads both off the defender.
+    #[test]
+    fn ai_reads_deepglass_weakness_and_ward_immunity() {
+        let stone = creature(PEBBLET, &[FIGHTING_E, FIGHTING_E]);
+        let rough = |held: &[CardId]| best_rough(&stone, &creature(MOSSLING, held), 0);
+        assert_eq!(rough(&[DEEP_E]), 2 * rough(&[]));
+
+        let immune = |held: &[CardId]| {
+            let mut g = main_phase(2);
+            g.players[1].active = Some(creature(MOSSLING, held));
+            status_immune(&Ctx {
+                game: &g,
+                v: g.view(0),
+                me: 0,
+                legal: g.legal_actions(),
+                style: Style::default(),
+            })
+        };
+        assert!(immune(&[WARD_E]));
+        assert!(!immune(&[]));
     }
 
     /// The estimate follows the duel for a Doubled attacker: each heads counts double.

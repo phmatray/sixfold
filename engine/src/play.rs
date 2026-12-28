@@ -344,8 +344,9 @@ impl Game {
 #[cfg(test)]
 mod tests {
     use crate::action::{Action, Event, RuleError};
-    use crate::card::CardId;
-    use crate::condition::{Poison, Special};
+    use crate::card::{energy_units, total_units, CardId};
+    use crate::condition::{Poison, Special, Status};
+    use crate::effect::Effect;
     use crate::fixtures::*;
     use crate::testkit::*;
 
@@ -739,6 +740,33 @@ mod tests {
         };
         assert!(sting(&[]));
         assert!(!sting(&[WARD_E]));
+        // Its own side's too.
+        let mut g = main_phase(2);
+        g.players[0].active = Some(creature(MOSSLING, &[WARD_E]));
+        g.players[1].active = Some(creature(PEBBLET, &[WARD_E]));
+        let ev = attack_with(
+            &mut g,
+            0,
+            &[
+                Effect::InflictSelf(Status::Confused),
+                Effect::Inflict {
+                    status: Status::Asleep,
+                    coin: false,
+                },
+            ],
+        );
+        assert!(!ev
+            .iter()
+            .any(|e| matches!(e, Event::ConditionApplied { .. })));
+        assert!(g.players[0].condition.is_empty() && g.players[1].condition.is_empty());
+    }
+
+    /// R-ENERGY-09..11: each is one unit.
+    #[test]
+    fn deep_seals_energies_are_one_unit_each() {
+        for e in [DEEP_E, WARD_E, DRAW_E] {
+            assert_eq!(total_units(&energy_units(&[e])), 1);
+        }
     }
 
     /// R-ENERGY-11
