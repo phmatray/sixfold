@@ -813,6 +813,7 @@ campaign as a whole (bands, economy) are #297's.
   15, 45, 60, 55, 80, 72, 80 → 15, 45, 60, 62, 77, 72, 77.
 - `campaign_sweep`, 16 seeds: median 106 → 104 duels; rival duels median 47 → 45, slowest seed 69 → 62
   (budget 52: over it before and after).
+- `balance_indicators`: the first player wins 53.2% before and after.
 - `deck_sweep`: every prebuilt 45–56%. Cinza's and Quill's own lists are not in its field (it goes by deck
   name); `rival_strength_against_the_starter`, 60 games: Cinza 58 → 50%, Quill 61 → 65%.
 - Kits at 2 prizes against the field: Squall 40%, Nightfall 45%, Scree 51% (all under 60%).
