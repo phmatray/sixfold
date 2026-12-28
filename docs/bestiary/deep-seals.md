@@ -12,8 +12,8 @@ The species of the Deep Seals expansion, from under the seal stones: the two sea
 
 ### 136 · Ridged Shard / Éclat strié
 
-**1. Identity / Identité.** No. 136 · Neutral · Basic · awakens into Lodecrawl or Weirshell. 40 HP, relic.
-*N° 136 · Neutre · Base · s'éveille en Filonpatte ou Barracoque. 40 PV, relique.*
+**1. Identity / Identité.** No. 136 · Neutral · Basic · awakens into Lodecrawl or Weirshell. 40 HP, uncommon.
+*N° 136 · Neutre · Base · s'éveille en Filonpatte ou Barracoque. 40 PV, peu commun.*
 
 **2. Animal base / Base animale.** EN: No animal: a chip of seal stone, the grain without a body. *FR : Aucun animal : un éclat de pierre-sceau, le grain sans corps.*
 
@@ -35,7 +35,7 @@ The species of the Deep Seals expansion, from under the seal stones: the two sea
 
 **11. People and duelists / Relations avec les humains.** EN: Miners keep one by the lamp for luck. *FR : Les mineurs en gardent un près de la lampe pour la chance.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Relic. Found in old spoil heaps. *FR : Relique. On le trouve dans les vieux déblais.*
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Found in old spoil heaps. *FR : Peu commun. On le trouve dans les vieux déblais.*
 
 **13. Folklore.** EN: A shard that faces north means the gallery will hold. *FR : Un éclat tourné vers le nord : la galerie tiendra.*
 
@@ -48,8 +48,8 @@ FR : « Un éclat de pierre-sceau de la Sous-Mine, strié comme un cerne. Les mi
 
 ### 137 · Glowing Shard / Éclat luisant
 
-**1. Identity / Identité.** No. 137 · Neutral · Basic · awakens into Lanternewt. 40 HP, relic.
-*N° 137 · Neutre · Base · s'éveille en Lanterzard. 40 PV, relique.*
+**1. Identity / Identité.** No. 137 · Neutral · Basic · awakens into Lanternewt. 40 HP, uncommon.
+*N° 137 · Neutre · Base · s'éveille en Lanterzard. 40 PV, peu commun.*
 
 **2. Animal base / Base animale.** EN: No animal: a chip of seal stone dredged from the lake. *FR : Aucun animal : un éclat de pierre-sceau repêché dans le lac.*
 
@@ -71,7 +71,7 @@ FR : « Un éclat de pierre-sceau de la Sous-Mine, strié comme un cerne. Les mi
 
 **11. People and duelists / Relations avec les humains.** EN: Ferrymen use one as a night light. *FR : Les passeurs s'en servent comme veilleuse.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Relic. Now and then in a fishing net. *FR : Relique. Parfois dans un filet de pêche.*
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Now and then in a fishing net. *FR : Peu commun. Parfois dans un filet de pêche.*
 
 **13. Folklore.** EN: It is said to remember the last lantern it saw. *FR : On dit qu'il se souvient de la dernière lanterne vue.*
 
@@ -85,7 +85,7 @@ FR : « Repêché dans le lac aux lanternes, encore vaguement éclairé. Laissé
 ### 138 · Lodecrawl / Filonpatte
 
 **1. Identity / Identité.** No. 138 · Neutral · Awaken 1 · awakens from Ridged Shard · awakens into Lodecolossus. 80 HP, uncommon.
-*N° 138 · Neutre · Éveil 1 · s'éveille de Éclat strié · s'éveille en Filoncolosse. 80 PV, peu commun.*
+*N° 138 · Neutre · Éveil 1 · s'éveille d'Éclat strié · s'éveille en Filoncolosse. 80 PV, peu commun.*
 
 **2. Animal base / Base animale.** EN: A woodlouse or a mole, as silhouette only. *FR : Un cloporte ou une taupe, en simple silhouette.*
 
@@ -101,7 +101,7 @@ FR : « Repêché dans le lac aux lanternes, encore vaguement éclairé. Laissé
 
 **8. Diet and preferences / Régime et goûts.** EN: Stone dust. Likes quiet; dislikes blasting. *FR : Poussière de pierre. Aime le calme, déteste les tirs de mine.*
 
-**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: Awaken 1, from Ridged Shard. It can awaken into Lodecolossus. *FR : Éveil 1 de Éclat strié. Il peut s'éveiller en Filoncolosse.*
+**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: Awaken 1, from Ridged Shard. It can awaken into Lodecolossus. *FR : Éveil 1 d'Éclat strié. Il peut s'éveiller en Filoncolosse.*
 
 **10. Abilities / Capacités.** EN: **Grit Nip**, **Seam Grind**: it nips at grit, then grinds along the seam with its whole back. *FR : **Pincée de gravier**, **Râpe-veine** : il pince le gravier, puis râpe la veine de tout son dos.*
 
@@ -157,7 +157,7 @@ FR : « Quand il se retourne dans son sommeil, les lanternes de la Sous-Mine se 
 ### 140 · Lanternewt / Lanterzard
 
 **1. Identity / Identité.** No. 140 · Neutral · Awaken 1 · awakens from Glowing Shard · awakens into Lanternwyrm. 70 HP, uncommon.
-*N° 140 · Neutre · Éveil 1 · s'éveille de Éclat luisant · s'éveille en Lanterguivre. 70 PV, peu commun.*
+*N° 140 · Neutre · Éveil 1 · s'éveille d'Éclat luisant · s'éveille en Lanterguivre. 70 PV, peu commun.*
 
 **2. Animal base / Base animale.** EN: A newt, as silhouette only. *FR : Un triton, en simple silhouette.*
 
@@ -173,7 +173,7 @@ FR : « Quand il se retourne dans son sommeil, les lanternes de la Sous-Mine se 
 
 **8. Diet and preferences / Régime et goûts.** EN: Lake midges. Likes still water; dislikes oars. *FR : Moucherons. Aime l'eau calme, déteste les rames.*
 
-**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: Awaken 1, from Glowing Shard. It can awaken into Lanternwyrm. *FR : Éveil 1 de Éclat luisant. Il peut s'éveiller en Lanterguivre.*
+**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: Awaken 1, from Glowing Shard. It can awaken into Lanternwyrm. *FR : Éveil 1 d'Éclat luisant. Il peut s'éveiller en Lanterguivre.*
 
 **10. Abilities / Capacités.** EN: **Soft Glow**, **Frill Slap**: it glows softly, then slaps with its frill. *FR : **Douce clarté**, **Claque de collerette** : il luit doucement puis claque de sa collerette.*
 
@@ -229,7 +229,7 @@ FR : « Les passeurs baissent la voix au-dessus de lui. Sa lumière traverse les
 ### 142 · Weirshell / Barracoque
 
 **1. Identity / Identité.** No. 142 · Neutral · Awaken 1 · awakens from Ridged Shard. 90 HP, uncommon.
-*N° 142 · Neutre · Éveil 1 · s'éveille de Éclat strié. 90 PV, peu commun.*
+*N° 142 · Neutre · Éveil 1 · s'éveille d'Éclat strié. 90 PV, peu commun.*
 
 **2. Animal base / Base animale.** EN: A terrapin, as silhouette only. *FR : Une tortue d'eau, en simple silhouette.*
 
@@ -245,7 +245,7 @@ FR : « Les passeurs baissent la voix au-dessus de lui. Sa lumière traverse les
 
 **8. Diet and preferences / Régime et goûts.** EN: Drifting weed. Likes current; dislikes being pried. *FR : Herbes flottantes. Aime le courant, déteste qu'on le déloge.*
 
-**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: Awaken 1, from Ridged Shard. It does not awaken again. *FR : Éveil 1 de Éclat strié. Il ne s'éveille plus ensuite.*
+**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: Awaken 1, from Ridged Shard. It does not awaken again. *FR : Éveil 1 d'Éclat strié. Il ne s'éveille plus ensuite.*
 
 **10. Abilities / Capacités.** EN: **Sluice Slap**, **Weir Brace**: it slaps with the sluice water and braces like a weir. *FR : **Claque d'écluse**, **Digue dressée** : il claque de l'eau d'écluse et se cale comme un barrage.*
 
@@ -288,7 +288,7 @@ FR : « Il s'est coincé il y a bien longtemps en travers d'une écluse de la ch
 
 **9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: A Basic. It does not awaken. *FR : Un Hexon de Base. Il ne s'éveille pas.*
 
-**10. Abilities / Capacités.** EN: **Heavy Turn**, **Bedrock Rest**: it turns over heavily; light blows barely reach it. *FR : **Lourde volte**, **Repos du socle** : il se retourne lourdement ; les coups l'atteignent à peine.*
+**10. Abilities / Capacités.** EN: **Heavy Turn**, **Bedrock Rest**: it turns over heavily; light blows land, but the heaviest ones glance off. *FR : **Lourde volte**, **Repos du socle** : il se retourne lourdement ; les coups légers portent, mais les plus lourds glissent sur lui.*
 
 **11. People and duelists / Relations avec les humains.** EN: Duelists wake it only at night. *FR : Les duellistes ne le réveillent que la nuit.*
 
@@ -314,7 +314,7 @@ FR : « Il somnole sous la pierre-sceau du Bastion, tout le dallage pour couvert
 
 **4. Size and weight / Taille et poids.** 0.9 m, 20 kg. *0,9 m, 20 kg.*
 
-**5. Colours and materials / Couleurs et matières.** Violet membrane, lilac gauze, pearl mask. *Membrane violette, gaze lilas, masque de nacre.*
+**5. Colours and materials / Couleurs et matières.** Violet membrane, lilac gauze, pearl brow plate. *Membrane violette, gaze lilas, plaque de nacre au front.*
 
 **6. Habitat.** EN: The bottom of the Moonwell. *FR : Le fond du Puits-de-Lune.*
 
@@ -693,7 +693,7 @@ FR : « Quand un plafond gronde, il y cale son dos et ne bouge plus avant que to
 
 **11. People and duelists / Relations avec les humains.** EN: Masons chase it off new walls. *FR : Les maçons le chassent des murs neufs.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Common. Common. *FR : Commun. Commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Common. In heaps of fresh chippings. *FR : Commun. Dans les tas d'éclats frais.*
 
 **13. Folklore.** EN: Its sneeze settles bets. *FR : Son éternuement tranche les paris.*
 
@@ -729,7 +729,7 @@ FR : « Il vrille la pierre tendre du museau et éternue le gravier sur qui se t
 
 **11. People and duelists / Relations avec les humains.** EN: Surveyors bribe it with ore. *FR : Les arpenteurs le soudoient au minerai.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Uncommon. *FR : Peu commun. Peu commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Beside neat round holes in old walls. *FR : Peu commun. Près de trous bien ronds dans les vieux murs.*
 
 **13. Folklore.** EN: It can bore through a secret. *FR : Il perce même les secrets.*
 
@@ -765,7 +765,7 @@ FR : « Il trouve la seule ligne faible d'un mur et envoie un éclat de l'autre 
 
 **11. People and duelists / Relations avec les humains.** EN: Smiths lend it their broken anvils. *FR : Les forgerons lui laissent leurs enclumes cassées.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Rare. Rare. *FR : Rare. Rare.*
+**12. Rarity and sightings / Rareté et observation.** EN: Rare. Heard hammering long before it is seen. *FR : Rare. On l'entend marteler bien avant de le voir.*
 
 **13. Folklore.** EN: So far, the anvils have lost. *FR : Jusqu'ici, les enclumes ont perdu.*
 
@@ -801,7 +801,7 @@ FR : « Il s'entraîne sur les vieilles enclumes du Sous-Puits jusqu'à ce que l
 
 **11. People and duelists / Relations avec les humains.** EN: Children press an ear to its belly. *FR : Les enfants collent l'oreille à son ventre.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Uncommon. *FR : Peu commun. Peu commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Napping in side galleries. *FR : Peu commun. Assoupi dans les galeries latérales.*
 
 **13. Folklore.** EN: The stones it ate as a cub grew into stars. *FR : Les pierres mangées petit sont devenues des cristaux.*
 
@@ -878,7 +878,7 @@ FR : « Une petite lueur qui flotte sur le lac aux lanternes et s'éteint quand 
 
 **11. People and duelists / Relations avec les humains.** EN: Ferrymen don't look at their reflections near it. *FR : Les passeurs évitent leur reflet près de lui.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Uncommon. *FR : Peu commun. Peu commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Under jetties, where no lamp reaches. *FR : Peu commun. Sous les pontons, hors de portée des lampes.*
 
 **13. Folklore.** EN: The shade it wears is yours. *FR : L'ombre qu'il porte est la vôtre.*
 
@@ -914,7 +914,7 @@ FR : « Sa lumière s'est retournée. Elle projette autour d'elle une ombre à l
 
 **11. People and duelists / Relations avec les humains.** EN: Quarrelling neighbours hang two lamps for it. *FR : Les voisins en querelle lui suspendent deux lampes.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Rare. Rare. *FR : Rare. Rare.*
+**12. Rarity and sightings / Rareté et observation.** EN: Rare. Only where two lamps hang close. *FR : Rare. Seulement là où deux lampes pendent côte à côte.*
 
 **13. Folklore.** EN: It has never taken a side. *FR : Il n'a jamais pris parti.*
 
@@ -950,7 +950,7 @@ FR : « Il pend entre les lanternes et les égalise, prenant à l'une la clarté
 
 **11. People and duelists / Relations avec les humains.** EN: Explorers cover their mouths. *FR : Les explorateurs se couvrent la bouche.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Common. Common. *FR : Commun. Commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Common. Behind any door long left shut. *FR : Commun. Derrière toute porte longtemps close.*
 
 **13. Folklore.** EN: Breathe it and left becomes right. *FR : Qui la respire confond gauche et droite.*
 
@@ -986,7 +986,7 @@ FR : « Il sème une fine poudre grise dans les salles scellées. Qui la respire
 
 **11. People and duelists / Relations avec les humains.** EN: Card players refuse to sit near it. *FR : Les joueurs refusent de s'asseoir près de lui.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Uncommon. *FR : Peu commun. Peu commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. In rooms where the floor is never swept. *FR : Peu commun. Dans les salles jamais balayées.*
 
 **13. Folklore.** EN: The floor tells it everything. *FR : Le sol lui dit tout.*
 
@@ -1022,7 +1022,7 @@ FR : « Les dessins de sa poudre sur le sol montrent ce qu'un visiteur cache dan
 
 **11. People and duelists / Relations avec les humains.** EN: Guides use it to scare apprentices. *FR : Les guides s'en servent pour effrayer les apprentis.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Common. Common. *FR : Commun. Commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Common. Heard in every gallery, seldom seen. *FR : Commun. On l'entend dans chaque galerie, on le voit rarement.*
 
 **13. Folklore.** EN: What it says last, it says forever. *FR : Son dernier mot, il le dit toujours.*
 
@@ -1058,7 +1058,7 @@ FR : « Il répète le dernier mot dit dans une galerie, d'un coin différent à
 
 **11. People and duelists / Relations avec les humains.** EN: Meetings are held far from it. *FR : On tient les réunions loin de lui.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Uncommon. *FR : Peu commun. Peu commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. In halls with the longest echo. *FR : Peu commun. Dans les salles au plus long écho.*
 
 **13. Folklore.** EN: Your own voice lives in there. *FR : Votre voix y habite.*
 
@@ -1094,7 +1094,7 @@ FR : « Sa bouche est pleine des voix des autres. Quand il l'ouvre grand, toute 
 
 **11. People and duelists / Relations avec les humains.** EN: Ferrymen moor early when it walks. *FR : Les passeurs accostent tôt quand il passe.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Rare. Rare. *FR : Rare. Rare.*
+**12. Rarity and sightings / Rareté et observation.** EN: Rare. On moonless nights, far from the landings. *FR : Rare. Les nuits sans lune, loin des embarcadères.*
 
 **13. Folklore.** EN: Where it goes, the lake goes quiet. *FR : Là où il va, le lac se tait.*
 
@@ -1135,7 +1135,7 @@ FR : « Il garde la seule lanterne qui n'éclaire pas, et le lac se tait là où
 
 **11. People and duelists / Relations avec les humains.** EN: Waders look before they step. *FR : Qui passe le gué regarde où il met les pieds.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Common. Common. *FR : Commun. Commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Common. Under flat stones at the fords. *FR : Commun. Sous les pierres plates des gués.*
 
 **13. Folklore.** EN: It is every colour of the causeway. *FR : Il a toutes les couleurs de la chaussée.*
 
@@ -1171,7 +1171,7 @@ FR : « Il éclot dans la vase sous la chaussée et prend la couleur de la pierr
 
 **11. People and duelists / Relations avec les humains.** EN: Shard hunters watch where it feeds. *FR : Les chercheurs d'éclats guettent ses repas.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Uncommon. *FR : Peu commun. Peu commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Where the ford runs brown. *FR : Peu commun. Là où le gué devient brun.*
 
 **13. Folklore.** EN: A clouded ford means breakfast. *FR : Un gué trouble, c'est son petit-déjeuner.*
 
@@ -1207,7 +1207,7 @@ FR : « Ses ouïes filtrent la vase à la recherche d'éclats. Un gué trouble s
 
 **11. People and duelists / Relations avec les humains.** EN: The causeway was built around it. *FR : La chaussée fut bâtie autour de lui.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Rare. Rare. *FR : Rare. Rare.*
+**12. Rarity and sightings / Rareté et observation.** EN: Rare. Once or twice a year, at low water. *FR : Rare. Une ou deux fois l'an, à l'étiage.*
 
 **13. Folklore.** EN: It never gave permission for the road. *FR : Il n'a jamais autorisé la route.*
 
@@ -1243,7 +1243,7 @@ FR : « La chaussée fut bâtie autour de son lit. Quand il se retourne, les voy
 
 **11. People and duelists / Relations avec les humains.** EN: Children knock and wait. *FR : Les enfants toquent et attendent.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Common. Common. *FR : Commun. Commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Common. On quiet mornings, between the cobbles. *FR : Commun. Les matins calmes, entre les pavés.*
 
 **13. Folklore.** EN: It only opens to quiet people. *FR : Il ne s'ouvre qu'aux gens calmes.*
 
@@ -1279,7 +1279,7 @@ FR : « Il se ferme au bruit des bottes et ne rouvre qu'une fois l'eau calmée. 
 
 **11. People and duelists / Relations avec les humains.** EN: No one has asked politely enough yet. *FR : Personne n'a encore demandé assez poliment.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Uncommon. *FR : Peu commun. Peu commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. At the foot of the oldest piers. *FR : Peu commun. Au pied des plus vieilles piles.*
 
 **13. Folklore.** EN: Half the bay's lost rings are in there. *FR : La moitié des bagues perdues y sont.*
 
@@ -1315,7 +1315,7 @@ FR : « Ce qui tombe de la chaussée finit en lui. Personne n'a trouvé comment 
 
 **11. People and duelists / Relations avec les humains.** EN: Millers cheer it on. *FR : Les meuniers l'encouragent.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Common. Common. *FR : Commun. Commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Common. At every weir after rain. *FR : Commun. À chaque barrage après la pluie.*
 
 **13. Folklore.** EN: Fun is its only errand. *FR : S'amuser est son seul métier.*
 
@@ -1351,7 +1351,7 @@ FR : « Il dévale sans fin la chute des barrages, apparemment pour le plaisir. 
 
 **11. People and duelists / Relations avec les humains.** EN: Lock keepers never catch it. *FR : Les éclusiers ne l'attrapent jamais.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Uncommon. *FR : Peu commun. Peu commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. As a flash between the sluice bars. *FR : Peu commun. Un éclair entre les barreaux des vannes.*
 
 **13. Folklore.** EN: Gone before the second ring lands. *FR : Parti avant le deuxième rond.*
 
@@ -1392,7 +1392,7 @@ FR : « Il se glisse entre les vannes et disparaît avant que le deuxième rond 
 
 **11. People and duelists / Relations avec les humains.** EN: Each crew has its own. *FR : Chaque équipe a le sien.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Common. Common. *FR : Commun. Commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Common. Beside the night crew's kettle. *FR : Commun. Près de la bouilloire de l'équipe de nuit.*
 
 **13. Folklore.** EN: It never quite went out. *FR : Il ne s'est jamais éteint.*
 
@@ -1428,7 +1428,7 @@ FR : « Un bloc de vieux charbon jamais tout à fait éteint. Il chauffe le thé
 
 **11. People and duelists / Relations avec les humains.** EN: Crews clear the track when it glows. *FR : Les équipes dégagent la voie quand il rougit.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Uncommon. *FR : Peu commun. Peu commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. In the warmest dead ends. *FR : Peu commun. Au fond des culs-de-sac les plus chauds.*
 
 **13. Folklore.** EN: Never stoke it for fun. *FR : Ne l'attisez jamais pour rire.*
 
@@ -1464,7 +1464,7 @@ FR : « Attisé, il charge dans la galerie et le paie de sa propre croûte. »
 
 **11. People and duelists / Relations avec les humains.** EN: Sweeps know to wear a scarf. *FR : Les ramoneurs portent un foulard.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Common. Common. *FR : Commun. Commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Common. At the mouth of any old flue. *FR : Commun. À la bouche de tout vieux conduit.*
 
 **13. Folklore.** EN: A sooty face means you looked. *FR : Visage noir : vous avez regardé.*
 
@@ -1500,7 +1500,7 @@ FR : « Il loge dans les vieux conduits d'aération et souffle de la suie sur qu
 
 **11. People and duelists / Relations avec les humains.** EN: Miners time breaks by its roar. *FR : Les mineurs règlent la pause sur son grondement.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Uncommon. *FR : Peu commun. Peu commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Where the draught roars loudest. *FR : Peu commun. Là où le tirage gronde le plus fort.*
 
 **13. Folklore.** EN: When it sighs, every lamp flickers. *FR : Quand il soupire, les lampes vacillent.*
 
@@ -1541,7 +1541,7 @@ FR : « Il aspire tout le tirage du Sous-Puits et le relâche d'un seul coup. »
 
 **11. People and duelists / Relations avec les humains.** EN: Cleaners chase it all morning. *FR : Les nettoyeurs le poursuivent toute la matinée.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Common. Common. *FR : Commun. Commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Common. On wet stones after a warm night. *FR : Commun. Sur les pierres mouillées après une nuit douce.*
 
 **13. Folklore.** EN: It was here before the seals. *FR : Il était là avant les sceaux.*
 
@@ -1577,7 +1577,7 @@ FR : « Il pousse sur les pierres-sceaux humides et file avant qu'on le gratte. 
 
 **11. People and duelists / Relations avec les humains.** EN: Polite people lift their hats first. *FR : Les gens polis saluent les premiers.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Uncommon. *FR : Peu commun. Peu commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. In hollows that stay foggy till noon. *FR : Peu commun. Dans les creux embrumés jusqu'à midi.*
 
 **13. Folklore.** EN: A season lives under that cap. *FR : Une saison tient sous ce chapeau.*
 
@@ -1613,7 +1613,7 @@ FR : « Son chapeau garde une saison de spores. Il ne le soulève que devant ceu
 
 **11. People and duelists / Relations avec les humains.** EN: Foresters do not dig near it. *FR : Les forestiers ne creusent pas près de lui.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Rare. Rare. *FR : Rare. Rare.*
+**12. Rarity and sightings / Rareté et observation.** EN: Rare. Deep among the oldest roots. *FR : Rare. Au plus profond des vieilles racines.*
 
 **13. Folklore.** EN: It hears every footstep in the grove. *FR : Il entend chaque pas du bosquet.*
 
@@ -1649,7 +1649,7 @@ FR : « Ses filaments traversent toutes les racines sous le bosquet et portent l
 
 **11. People and duelists / Relations avec les humains.** EN: Rangers mistake it for undergrowth. *FR : Les gardes le prennent pour un taillis.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Uncommon. *FR : Peu commun. Peu commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Glimpsed between the seal stones, then gone. *FR : Peu commun. Entrevu entre les pierres-sceaux, puis disparu.*
 
 **13. Folklore.** EN: A fern that was not there yesterday. *FR : Une fougère absente hier.*
 
@@ -1690,7 +1690,7 @@ FR : « Devenu long et fin, il arpente les sceaux sans être vu, fougère qui n'
 
 **11. People and duelists / Relations avec les humains.** EN: Miners say goodnight to lit lamps. *FR : Les mineurs saluent les lampes allumées.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Common. Common. *FR : Commun. Commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Common. Wherever a dead lamp is lit. *FR : Commun. Partout où une lampe morte s'allume.*
 
 **13. Folklore.** EN: A lit dead lamp is a greeting. *FR : Une lampe morte allumée est un bonjour.*
 
@@ -1726,7 +1726,7 @@ FR : « Il niche dans les lampes mortes de la mine et en rallume une pour voir q
 
 **11. People and duelists / Relations avec les humains.** EN: Carters feel it in their teeth. *FR : Les rouliers le sentent dans leurs dents.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Uncommon. *FR : Peu commun. Peu commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Along the humming stretches of track. *FR : Peu commun. Sur les tronçons de voie qui bourdonnent.*
 
 **13. Folklore.** EN: Never touch a humming rail. *FR : Ne touchez jamais un rail qui bourdonne.*
 
@@ -1762,7 +1762,7 @@ FR : « Une charge saute de ses cornes au rail voisin, et du rail aux dents de t
 
 **11. People and duelists / Relations avec les humains.** EN: Electricians count coils twice. *FR : Les électriciens comptent les spires deux fois.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Common. Common. *FR : Commun. Commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Common. Inside coils of spare cable. *FR : Commun. Dans les rouleaux de câble en réserve.*
 
 **13. Folklore.** EN: A warm cable has a tenant. *FR : Un câble tiède a un locataire.*
 
@@ -1798,7 +1798,7 @@ FR : « Il s'enroule autour des vieux câbles et bourdonne jusqu'à tiédir le c
 
 **11. People and duelists / Relations avec les humains.** EN: Nobody walks the gallery when it stretches. *FR : Personne ne passe quand il s'étire.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Uncommon. *FR : Peu commun. Peu commun.*
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. In the long gallery, after storms. *FR : Peu commun. Dans la longue galerie, après l'orage.*
 
 **13. Folklore.** EN: Both ends shock. *FR : Les deux bouts piquent.*
 
