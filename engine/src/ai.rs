@@ -1410,7 +1410,7 @@ fn status_immune(x: &Ctx) -> bool {
 }
 
 /// Player `p`'s attack `i` on the opposing Active, as (chance, damage) for each
-/// number of heads. Each count goes through the duel's own damage rule
+/// combination of heads across its `AddPerHeads` effects. Each one goes through the duel's own damage rule
 /// (`attack_damage`), so weakness, resistance, the any-colour energy's -10,
 /// +10 and -20, doubling and shields count here as they do in play. A
 /// defender with coin-flip prevention (R-DMG-13) splits each damaging outcome
@@ -1626,6 +1626,9 @@ fn add_units(mut units: Units, energy: CardId) -> Units {
 /// The chance and extra damage of every heads outcome of an attack's
 /// `AddPerHeads` effects. Each effect flips its own coins, as the duel does,
 /// so the outcomes are the product of the effects' flips.
+// ponytail: one entry per heads combination, so the list grows with the product
+// of (coins + 1) over the effects. Fine for the card set (at most one per
+// attack); merge equal damages if a card ever stacks several.
 fn heads_split(effects: &[Effect]) -> Vec<(f32, i32)> {
     let mut split = vec![(1.0_f32, 0_i32)];
     for e in effects {
@@ -1645,16 +1648,18 @@ fn heads_split(effects: &[Effect]) -> Vec<(f32, i32)> {
     split
 }
 
-/// The average heads damage of an attack: each `AddPerHeads` effect's coins
-/// times its damage per heads, halved.
+/// The average heads damage of an attack: every `AddPerHeads` effect's coins
+/// times its damage per heads, summed, then halved once.
 fn avg_heads(a: &Attack) -> u16 {
-    a.effects
+    let total: u16 = a
+        .effects
         .iter()
         .map(|e| match *e {
-            Effect::AddPerHeads { coins, per } => coins as u16 * per / 2,
+            Effect::AddPerHeads { coins, per } => coins as u16 * per,
             _ => 0,
         })
-        .sum()
+        .sum();
+    total / 2
 }
 
 fn binomial(n: u32, k: u32) -> u32 {
@@ -2244,16 +2249,24 @@ mod tests {
     #[test]
     fn heads_split_sums_every_add_per_heads() {
         use Effect::AddPerHeads;
-        let effects = [
+        const TWO: &[Effect] = &[
             AddPerHeads { coins: 1, per: 10 },
             AddPerHeads { coins: 1, per: 20 },
         ];
-        let split = heads_split(&effects);
+        let split = heads_split(TWO);
         assert_eq!(split.iter().map(|&(_, d)| d).max(), Some(30));
         let total: f32 = split.iter().map(|&(c, _)| c).sum();
         assert!((total - 1.0).abs() < 1e-6, "chances sum to 1, got {total}");
         let expected: f32 = split.iter().map(|&(c, d)| c * d as f32).sum();
         assert_eq!(expected, 15.0);
+        let atk = Attack {
+            name: "",
+            text: "",
+            cost: &[],
+            damage: 0,
+            effects: TWO,
+        };
+        assert_eq!(avg_heads(&atk), 15, "the attack-level average sums both");
     }
 
     /// The estimate's expected damage: each (chance, damage) weighed.
