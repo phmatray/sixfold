@@ -138,13 +138,13 @@ ok   out/trailer-2160p.mp4 duration 60.01 s
 ok   out/trailer-2160p.mp4 size 3840x2160
 ok   out/trailer-2160p.mp4 fps 60/1
 ok   out/trailer-2160p.mp4 codec h264/aac
-ok   out/trailer-2160p.mp4 loudness -14.3 LUFS, -1.9 dBTP
+ok   out/trailer-2160p.mp4 loudness -14.3 LUFS, -2 dBTP
 ok   out/trailer-2160p.mp4 flashes 0 in 1 s
 ok   out/trailer-1080p.mp4 duration 60.01 s
 ok   out/trailer-1080p.mp4 size 1920x1080
 ok   out/trailer-1080p.mp4 fps 60/1
 ok   out/trailer-1080p.mp4 codec h264/aac
-ok   out/trailer-1080p.mp4 loudness -14.3 LUFS, -1.9 dBTP
+ok   out/trailer-1080p.mp4 loudness -14.3 LUFS, -2 dBTP
 ok   out/trailer-1080p.mp4 flashes 0 in 1 s
 ```
 
