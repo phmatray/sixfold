@@ -140,11 +140,14 @@ const crowded = (chart: Locator) =>
     const hits = (from: typeof names, to: (i: number) => typeof names) =>
       from.flatMap((n, i) => to(i).filter((o) => n.rects.some((a) => o.rects.some((b) => hit(a, b)))).map((o) => `${n.at} / ${o.at}`));
     // and a gate ring under no crystal (#461)
-    return [...hits(names, (i) => [...names.slice(i + 1), ...things]), ...hits(boxes(".gate-mark circle"), () => boxes(".atlas-post .crystal"))];
+    // and no name off the chart's edge, which clips it
+    const edge = root.querySelector(".atlas-chart")!.getBoundingClientRect();
+    const clipped = names.filter((n) => n.rects.some((a) => a.left < edge.left || a.right > edge.right || a.top < edge.top || a.bottom > edge.bottom)).map((n) => `${n.at} / off the chart`);
+    return [...clipped, ...hits(names, (i) => [...names.slice(i + 1), ...things]), ...hits(boxes(".gate-mark circle"), () => boxes(".atlas-post .crystal"))];
   });
 
-// #341: a charted world is readable on a phone (the chart keeps a size its names fit, and pans); in French on a
-// desktop the Quarry and the Undermine keep apart.
+// #341: a charted world is readable on a phone (the chart keeps a size its names fit, and pans), and on a desktop
+// (#494).
 test("#341: no name on the charted world map runs into another @phone @webkit", async ({ page }) => {
   // Ten world loads (two languages, five sizes): WebKit on CI takes 2–3 min of the 3 min default, so give it room.
   test.setTimeout(6 * 60_000);
@@ -186,23 +189,22 @@ test("#341: no name on the charted world map runs into another @phone @webkit", 
       expect(short, `${lang} ${width}`).toBe(0);
       // on a large screen the last landing is read beside the chart, without scrolling
       if (width === 1440) await expect(chart.locator(".atlas-drops li").last()).toBeInViewport({ ratio: 1 });
-      if (width === 960 || width === 1100) {
-        // the desktop chart at its smallest: the marks under the names (#493) run into nothing
-        expect(hits.filter((h) => h.includes("atlas-mark")), `${lang} ${width}`).toEqual([]);
-        // and the list of landings leaves Travel on the first view beside the chart
-        if (width === 1100) await expect(chart.getByRole("button", { name: /^(Travel|Voyager)$/ })).toBeInViewport({ ratio: 1 });
-      } else if (width < 1440) {
-        expect(hits, `${lang} ${width}`).toEqual([]);
+      // every name keeps off the others, the crystals, the gate rings (#461), the pin and the chart's edge (#494)
+      expect(hits, `${lang} ${width}`).toEqual([]);
+      // and on the same chart resized to 1280 x 800, without another load of the world
+      if (width === 1440) {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        expect(await crowded(chart), `${lang} 1280`).toEqual([]);
+        await page.setViewportSize({ width, height });
+      }
+      // and the list of landings leaves Travel on the first view beside the chart
+      if (width === 1100) await expect(chart.getByRole("button", { name: /^(Travel|Voyager)$/ })).toBeInViewport({ ratio: 1 });
+      if (width < 960) {
         // "You are here" is in view as the map opens.
         await expect(chart.locator(".atlas-you")).toBeInViewport({ ratio: 1 });
         // the panned chart stays clean for axe
         const axe = await new AxeBuilder({ page }).include(".world-sheet").analyze();
         expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
-      } else {
-        // no gate ring covers a name or a crystal on the desktop chart either (#461)
-        expect(hits.filter((h) => h.includes("gate ring")), `${lang} ${width}`).toEqual([]);
-        // and the nudged names and the marks under the names (#493) run into nothing
-        expect(hits.filter((h) => /atlas-mark|Quarry|Undermine|Scree|Pas-de-Braise|Galeries|Éboulis/.test(h)), `${lang} ${width}`).toEqual([]);
       }
     }
     // A desktop map resized into the panned layout, still open, comes to "You are here" (#461).
