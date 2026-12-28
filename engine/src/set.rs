@@ -215,6 +215,13 @@ pub const LODECOLOSSUS: CardId = CardId(185);
 pub const LANTERNEWT: CardId = CardId(186);
 pub const LANTERNWYRM: CardId = CardId(187);
 pub const WEIRSHELL: CardId = CardId(188);
+// Deep Seals: the six Sleepers.
+pub const BASTIONAP: CardId = CardId(189);
+pub const WELLDROWSE: CardId = CardId(190);
+pub const BELLSLUMBER: CardId = CardId(191);
+pub const KILNDOZE: CardId = CardId(192);
+pub const RINGSLEEP: CardId = CardId(193);
+pub const RODROOST: CardId = CardId(194);
 
 /// The promo cards, in campaign order: one for the first win against each
 /// rival, the last for the champion. They never come from packs.
@@ -301,6 +308,14 @@ const fn creature(name: &'static str, rarity: Rarity, c: Creature) -> CardDef {
         name,
         rarity,
         kind: CardKind::Creature(c),
+    }
+}
+
+/// A Sleeper: a legendary Rare Basic, one per deck (R-DECK-04).
+const fn sleeper(name: &'static str, c: Creature) -> CardDef {
+    CardDef {
+        limit_one: true,
+        ..creature(name, Rare, c)
     }
 }
 
@@ -1948,6 +1963,67 @@ pub static CARDS: &[CardDef] = &[
         ],
         power: None,
     }),
+    // ----- Deep Seals: the Sleepers, one under each region's seal -----
+    sleeper("Bastionap", Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Fighting,
+        weakness: Some(Grass), resistance: None, retreat_cost: 1,
+        attacks: &[atk("Heavy Turn", "", &[Fighting, Colorless], 20, &[])],
+        power: Some(Power {
+            name: "Bedrock Rest",
+            text: "Damage of 40 or more done to this Hexon is prevented, unless it comes from a Power.",
+            kind: PowerKind::PreventAtLeast(40),
+        }),
+    }),
+    sleeper("Welldrowse", Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Psychic,
+        weakness: Some(Psychic), resistance: None, retreat_cost: 1,
+        attacks: &[atk("Ripple Sigh", "", &[Psychic, Colorless], 20, &[])],
+        power: Some(Power {
+            name: "Deep Hush",
+            text: "While this Hexon is in play, all other Powers stop working.",
+            kind: PowerKind::Blocker,
+        }),
+    }),
+    sleeper("Bellslumber", Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Water,
+        weakness: Some(Lightning), resistance: None, retreat_cost: 1,
+        attacks: &[atk("Ebb Nudge", "", &[Water, Colorless], 20, &[])],
+        power: Some(Power {
+            name: "Tolling Shell",
+            text: "Damage done to this Hexon is halved, rounded down to 10, unless it comes from a Power.",
+            kind: PowerKind::HalveDamage,
+        }),
+    }),
+    sleeper("Kilndoze", Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Fire,
+        weakness: Some(Water), resistance: None, retreat_cost: 1,
+        attacks: &[atk("Banked Coal", "", &[Fire, Colorless], 20, &[])],
+        power: Some(Power {
+            name: "Old Glaze",
+            text: "Prevent all effects of damaging attacks by awakened Hexons, damage included, done to this Hexon.",
+            kind: PowerKind::ShieldFromEvolved,
+        }),
+    }),
+    sleeper("Ringsleep", Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Grass,
+        weakness: Some(Fire), resistance: None, retreat_cost: 1,
+        attacks: &[atk("Root Stir", "", &[Grass, Colorless], 20, &[])],
+        power: Some(Power {
+            name: "Unripe Hour",
+            text: "While this Hexon is in play, no player can awaken a Hexon.",
+            kind: PowerKind::EvolutionLock,
+        }),
+    }),
+    sleeper("Rodroost", Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Lightning,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        attacks: &[atk("Drowsy Arc", "", &[Lightning, Colorless], 20, &[])],
+        power: Some(Power {
+            name: "Static Veil",
+            text: "When an attack or Gear card would damage this Hexon, flip a coin. If heads, prevent that damage and the attack's other effects on it.",
+            kind: PowerKind::CoinPrevention,
+        }),
+    }),
 ];
 
 #[cfg(test)]
@@ -2008,7 +2084,7 @@ mod tests {
             .iter()
             .filter(|c| matches!(c.kind, CardKind::Gear(_)))
             .count();
-        assert_eq!((creatures, gears, CARDS.len()), (142, 36, 189));
+        assert_eq!((creatures, gears, CARDS.len()), (148, 36, 195));
         for color in crate::Color::ALL {
             let n = CARDS
                 .iter()
@@ -2212,6 +2288,12 @@ mod tests {
             (LANTERNEWT, "Lanternewt"),
             (LANTERNWYRM, "Lanternwyrm"),
             (WEIRSHELL, "Weirshell"),
+            (BASTIONAP, "Bastionap"),
+            (WELLDROWSE, "Welldrowse"),
+            (BELLSLUMBER, "Bellslumber"),
+            (KILNDOZE, "Kilndoze"),
+            (RINGSLEEP, "Ringsleep"),
+            (RODROOST, "Rodroost"),
         ];
         assert_eq!(named.len(), CARDS.len());
         for (id, name) in named {
@@ -2943,6 +3025,44 @@ mod set_mark_tests {
                 c.creature().and_then(|cr| cr.evolves_from) == Some(shard.name)
             });
             assert!(awakens, "{} has no awakening", shard.name);
+        }
+    }
+
+    /// The six Sleepers: a Rare Basic per colour, one per deck, no bulkier than
+    /// the median Basic, each with its own passive lock or wall.
+    #[test]
+    fn the_six_sleepers() {
+        let sleepers: Vec<(&CardDef, &Creature)> = ids_in(SetId::DeepSeals)
+            .map(crate::card::card)
+            .filter(|c| c.limit_one)
+            .map(|c| (c, c.creature().expect("a Hexon")))
+            .collect();
+        assert_eq!(sleepers.len(), 6);
+        for &(c, cr) in &sleepers {
+            assert!(matches!(c.kind, CardKind::Creature(_)), "{}", c.name);
+            assert_eq!((c.rarity, cr.stage), (Rare, Stage::Basic), "{}", c.name);
+            assert!(budget::score(cr).hp <= 0, "{} is too bulky", c.name);
+        }
+        for color in crate::Color::ALL {
+            let n = sleepers.iter().filter(|(_, cr)| cr.color == color).count();
+            let want = usize::from(color != crate::Color::Colorless);
+            assert_eq!(n, want, "{color:?}");
+        }
+        // Each region's seal has its own lock or wall.
+        use crate::Color::*;
+        for (color, kind) in [
+            (Fighting, PowerKind::PreventAtLeast(40)),
+            (Psychic, PowerKind::Blocker),
+            (Water, PowerKind::HalveDamage),
+            (Fire, PowerKind::ShieldFromEvolved),
+            (Grass, PowerKind::EvolutionLock),
+            (Lightning, PowerKind::CoinPrevention),
+        ] {
+            assert!(
+                sleepers.iter().any(|(_, cr)| cr.color == color
+                    && cr.power.as_ref().is_some_and(|p| p.kind == kind)),
+                "{color:?} Sleeper lacks {kind:?}"
+            );
         }
     }
 

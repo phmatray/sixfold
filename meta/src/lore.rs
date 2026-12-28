@@ -1089,6 +1089,48 @@ pub static LORE: &[(&str, Lore)] = &[
             fr: "Il s'est coincé il y a bien longtemps en travers d'une écluse de la chaussée. L'eau le contourne encore poliment.",
         },
     ),
+    (
+        "Bastionap",
+        Lore {
+            en: "It dozes under the Bastion's seal stone with the whole floor for a blanket. Hammers ring off its back and it does not wake.",
+            fr: "Il somnole sous la pierre-sceau du Bastion, tout le dallage pour couverture. Les marteaux sonnent sur son dos sans le réveiller.",
+        },
+    ),
+    (
+        "Welldrowse",
+        Lore {
+            en: "It sleeps at the bottom of the Moonwell. Whoever leans over the water forgets, for a moment, what they meant to do.",
+            fr: "Il dort au fond du Puits-de-Lune. Qui se penche sur l'eau oublie un instant ce qu'il comptait faire.",
+        },
+    ),
+    (
+        "Bellslumber",
+        Lore {
+            en: "Buried in the sand of the Bellflats, shell up. At low tide a struck shell hums, and the blow comes out half as loud.",
+            fr: "Enfoui dans le sable des Grèves de la Cloche, carapace en l'air. À marée basse, un coup la fait bourdonner et ressort deux fois moins fort.",
+        },
+    ),
+    (
+        "Kilndoze",
+        Lore {
+            en: "Glazed in the Kilnmouth's last firing and asleep ever since. Newer grain slides off that old glaze.",
+            fr: "Émaillé à la dernière cuisson de la Gueule-du-Four, il dort depuis. Le grain neuf glisse sur ce vieil émail.",
+        },
+    ),
+    (
+        "Ringsleep",
+        Lore {
+            en: "Curled inside the Elder Ring, it dreams of one spring that never ends. Near it, buds stay buds.",
+            fr: "Lové dans le Cercle des Anciens, il rêve d'un printemps sans fin. Près de lui, les bourgeons restent des bourgeons.",
+        },
+    ),
+    (
+        "Rodroost",
+        Lore {
+            en: "It roosts at the foot of the Rodspire inside its own crackle. Half of what is thrown at it lands somewhere else.",
+            fr: "Il niche au pied de l'Aiguille-Foudre, dans son propre crépitement. La moitié de ce qu'on lui lance tombe à côté.",
+        },
+    ),
 ];
 
 /// The dex line of the creature with this English name.
