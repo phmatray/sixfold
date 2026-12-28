@@ -149,6 +149,7 @@ const crowded = (chart: Locator) =>
 // #341: a charted world is readable on a phone (the chart keeps a size its names fit, and pans), and on a desktop
 // (#494).
 test("#341: no name on the charted world map runs into another @phone @webkit", async ({ page }) => {
+  test.slow(); // twelve loads of the world, past the default three minutes on CI's software GL
   const atlas = JSON.parse(readFileSync("../web/world/atlas.json", "utf8"));
   const flags = [
     ...atlas.maps.map((m: { id: string }) => `f:seen_${m.id}`),
@@ -187,21 +188,16 @@ test("#341: no name on the charted world map runs into another @phone @webkit", 
       expect(short, `${lang} ${width}`).toBe(0);
       // on a large screen the last landing is read beside the chart, without scrolling
       if (width === 1440) await expect(chart.locator(".atlas-drops li").last()).toBeInViewport({ ratio: 1 });
-      if (width === 960 || width === 1100) {
-        // the desktop chart at its smallest: the marks under the names (#493) run into nothing
-        expect(hits.filter((h) => h.includes("atlas-mark")), `${lang} ${width}`).toEqual([]);
-        // and the list of landings leaves Travel on the first view beside the chart
-        if (width === 1100) await expect(chart.getByRole("button", { name: /^(Travel|Voyager)$/ })).toBeInViewport({ ratio: 1 });
-      } else if (width < 1280) {
-        expect(hits, `${lang} ${width}`).toEqual([]);
+      // every name keeps off the others, the crystals, the gate rings (#461), the pin and the chart's edge (#494)
+      expect(hits, `${lang} ${width}`).toEqual([]);
+      // and the list of landings leaves Travel on the first view beside the chart
+      if (width === 1100) await expect(chart.getByRole("button", { name: /^(Travel|Voyager)$/ })).toBeInViewport({ ratio: 1 });
+      if (width < 960) {
         // "You are here" is in view as the map opens.
         await expect(chart.locator(".atlas-you")).toBeInViewport({ ratio: 1 });
         // the panned chart stays clean for axe
         const axe = await new AxeBuilder({ page }).include(".world-sheet").analyze();
         expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
-      } else {
-        // the desktop chart keeps every name off the others, the crystals, the gate rings (#461) and the pin (#494)
-        expect(hits, `${lang} ${width}`).toEqual([]);
       }
     }
     // A desktop map resized into the panned layout, still open, comes to "You are here" (#461).
