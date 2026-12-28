@@ -169,13 +169,22 @@ pub fn ids() -> impl Iterator<Item = CardId> {
 pub enum SetId {
     Base,
     Crossroads,
+    DeepSeals,
 }
 
 /// The id of the first Crossroads card: the registry's length when the set
 /// was marked. Append-only, like every card id.
 const CROSSROADS_START: u16 = 110;
 
-const SET_STARTS: &[(SetId, u16)] = &[(SetId::Base, 0), (SetId::Crossroads, CROSSROADS_START)];
+/// The id of the first Deep Seals card: after Crossroads' 64
+/// (`docs/SET_DESIGN.md` §5), so both ranges are reserved before their cards land.
+const DEEP_SEALS_START: u16 = CROSSROADS_START + 64;
+
+const SET_STARTS: &[(SetId, u16)] = &[
+    (SetId::Base, 0),
+    (SetId::Crossroads, CROSSROADS_START),
+    (SetId::DeepSeals, DEEP_SEALS_START),
+];
 
 /// The set a card belongs to. An id past the last start belongs to the last set.
 pub fn set_of(id: CardId) -> SetId {
@@ -1833,6 +1842,12 @@ mod set_mark_tests {
     }
 
     #[test]
+    fn the_first_deep_seals_card_is_in_deep_seals() {
+        assert_eq!(set_of(CardId(DEEP_SEALS_START - 1)), SetId::Crossroads);
+        assert_eq!(set_of(CardId(DEEP_SEALS_START)), SetId::DeepSeals);
+    }
+
+    #[test]
     fn set_starts_are_strictly_increasing() {
         assert!(SET_STARTS.windows(2).all(|w| w[0].1 < w[1].1));
     }
@@ -1840,7 +1855,9 @@ mod set_mark_tests {
     #[test]
     fn base_set_holds_every_card() {
         assert_eq!(
-            ids_in(SetId::Base).count() + ids_in(SetId::Crossroads).count(),
+            ids_in(SetId::Base).count()
+                + ids_in(SetId::Crossroads).count()
+                + ids_in(SetId::DeepSeals).count(),
             CARDS.len()
         );
     }
