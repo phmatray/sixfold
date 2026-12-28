@@ -2036,7 +2036,7 @@ body > .title .settings-body .lang { display: none; }
 .sheet .bind-slot { padding: 7px 7px 5px; border-radius: 8px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03) 18%, rgba(255, 255, 255, 0.045)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.35); }
 /* After the pocket's own padding, so the narrow one wins. */
 @container (max-width: 480px) {
-  .binder.sheet { --w: clamp(80px, calc((100cqw - 96px) / 3), 160px); gap: 8px; padding: 10px 8px 10px 30px; background-position: -6px 0, -6px 0, -6px 0, 0 0, 0 0; }
+  .binder.sheet { --w: clamp(64px, calc((100cqw - 96px) / 3), 160px); gap: 8px; padding: 10px 8px 10px 30px; background-position: -6px 0, -6px 0, -6px 0, 0 0, 0 0; }
   .sheet .bind-slot { padding: 5px 5px 3px; }
 }
 .sheet .pocket-empty::before { content: ""; display: block; width: var(--w); aspect-ratio: 5 / 7; border-radius: calc(var(--w) * 0.075); }
@@ -2057,8 +2057,9 @@ body > .title .settings-body .lang { display: none; }
 .pager .btn.icon svg, .viewer-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .page-range { flex: 0 1 240px; min-width: 80px; }
 .page-of { min-width: 12ch; white-space: nowrap; font-size: var(--fs-md); color: var(--muted); font-variant-numeric: tabular-nums; text-align: center; }
-/* A phone at a large text size: the pager keeps to the screen (it pushed the binder sheet off its right edge). */
-@media (max-width: 520px) { .pager { gap: 8px; } .page-range { min-width: 56px; } .page-of { min-width: 0; font-size: var(--fs-sm); } }
+/* A phone: the slider gives up the room, so the label shows whole and the pager keeps to the screen (also at a
+   large text size, where the label takes a second line before anything is covered). */
+@media (max-width: 520px) { .pager { gap: 8px; } .page-range { flex: 1 1 56px; width: 56px; min-width: 56px; max-width: 240px; } .page-of { flex: 0 1 14ch; min-width: auto; white-space: normal; text-wrap: balance; font-size: var(--fs-sm); } }
 
 /* The tally: owned of total, by kind, rarity and type; a row filters the binder. */
 .tally { padding: 6px 14px 14px; border-radius: var(--radius-md); background: var(--well); border: 1px solid var(--line); }
@@ -3376,7 +3377,7 @@ p.atlas-pick { color: var(--muted); }
 .menu-split:has(.binder-view) { grid-template-columns: minmax(0, 1fr); }
 .menu-split:has(.binder-view) > .side-panel { display: none; }
 /* A whole sheet and its pager in sight at 1440 × 900; three pockets across a phone at 150 %. */
-.menu-panel .binder.sheet { --w: clamp(76px, min(calc((100cqw - 110px) / 3), calc((100dvh - 500px) / 4.25)), 180px); }
+.menu-panel .binder.sheet { --w: clamp(64px, min(calc((100cqw - 110px) / 3), calc((100dvh - 500px) / 4.25)), 180px); }
 .menu-panel .objective + .quests, .menu-panel .objective + .dialog-sub { margin-top: 12px; }
 /* The deck editor in the menu: its own bar replaces the menu's head. */
 .menu-panel:has(.editor) { padding: 0; }

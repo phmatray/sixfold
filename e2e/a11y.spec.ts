@@ -105,3 +105,36 @@ test("text size: 150 % is applied at once and kept", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Main menu" })).toBeVisible();
   await expect.poll(size).toBeCloseTo(22.5);
 });
+
+// The Collection pager on a phone (#548): the Next button covered the end of "Page 1 of 12".
+for (const [locale, menu, word] of [["en-US", "Main menu", "of"], ["fr-FR", "Menu principal", "sur"]]) {
+  test.describe(locale, () => {
+    test.use({ locale });
+    test(`the binder's pager shows its whole label and keeps to the screen @phone @webkit`, async ({ page }) => {
+      await page.addInitScript(() => sessionStorage.setItem("sixfold.splashed", "1"));
+      await page.goto("/");
+      await page.getByRole("navigation", { name: menu }).getByRole("button", { name: /^Collection/ }).click();
+      const label = page.locator(".page-of");
+      // The last page: two digits on both sides, the widest label. The set's size is not this test's business.
+      const last = Number(await page.locator(".page-range").getAttribute("max"));
+      expect(last).toBeGreaterThanOrEqual(10);
+      // 390 px as the @phone project has it, then the narrowest phone at the largest text size.
+      for (const [width, scale] of [[390, "1"], [320, "1.5"]] as const) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.evaluate((s) => document.documentElement.style.setProperty("--ts", s), scale);
+        for (const n of [1, last]) {
+          await page.locator(".page-range").fill(`${n}`);
+          await expect(label).toHaveText(`Page ${n} ${word} ${last}`);
+          // Polled: the pockets resize (container units) a frame after the viewport does.
+          await expect.poll(() => page.evaluate(() => {
+            const of = document.querySelector(".page-of")!;
+            const out = [...document.querySelectorAll(".pager > *, .sheets .sheet")].filter((e) => e.getBoundingClientRect().right > innerWidth);
+            const pager = document.querySelector(".pager")!;
+            const cut = [of, pager].filter((e) => e.scrollWidth > e.clientWidth).map((e) => `${e.className} cut`);
+            return [...cut, ...out.map((e) => e.className)];
+          }), { message: `${width}px, page ${n}` }).toEqual([]);
+        }
+      }
+    });
+  });
+}
