@@ -106,6 +106,7 @@ impl Collection {
     /// always owned), so a selection of only basic energy is (0, 0).
     pub fn completion(&self, keep: impl Fn(CardId) -> bool) -> (usize, usize) {
         sixfold_engine::set::ids()
+            .filter(|&id| sixfold_engine::set::is_released(id))
             .filter(|&id| !sixfold_engine::card(id).is_basic_energy() && keep(id))
             .fold((0, 0), |(have, all), id| {
                 (have + usize::from(self.count(id) > 0), all + 1)
@@ -204,12 +205,13 @@ mod tests {
     #[test]
     fn completion_counts_distinct_cards_owned() {
         let mut c = Collection::new();
-        let total = ids().filter(|&id| !card(id).is_basic_energy()).count();
+        let released = || ids().filter(|&id| is_released(id));
+        let total = released().filter(|&id| !card(id).is_basic_energy()).count();
         assert_eq!(c.completion(|_| true), (0, total));
         c.add(CINDREL, 3);
         c.add(PYREQUILL, 1);
         assert_eq!(c.completion(|_| true), (2, total));
-        let rares = ids().filter(|&id| card(id).rarity == sixfold_engine::Rarity::Rare);
+        let rares = released().filter(|&id| card(id).rarity == sixfold_engine::Rarity::Rare);
         assert_eq!(
             c.completion(|id| card(id).rarity == sixfold_engine::Rarity::Rare),
             (1, rares.count())

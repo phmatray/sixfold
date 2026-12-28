@@ -20,7 +20,7 @@ use crate::booster::{BOOSTERS, WILD};
 use crate::campaign::RIVALS;
 use crate::overworld::Progress;
 use crate::profile::{Profile, STARTING_PACKS};
-use sixfold_engine::set::{self, is_promo};
+use sixfold_engine::set::{self, is_promo, is_released};
 use sixfold_engine::tr;
 use sixfold_engine::Rng;
 use sixfold_engine::{card, CardId, Rarity};
@@ -206,7 +206,9 @@ pub fn daily_stock(day: u32) -> [CardId; STOCK_SIZE] {
     let mut rng = Rng::new(u64::from(day) ^ 0x5709_c0de);
     let mut stock = Vec::with_capacity(STOCK_SIZE);
     for (t, &n) in STOCK.iter().enumerate() {
-        let mut pool: Vec<CardId> = set::ids().filter(|&id| tier(id) == Some(t)).collect();
+        let mut pool: Vec<CardId> = set::ids()
+            .filter(|&id| is_released(id) && tier(id) == Some(t))
+            .collect();
         rng.shuffle(&mut pool);
         stock.extend(pool.into_iter().take(n));
     }

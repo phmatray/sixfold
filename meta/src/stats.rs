@@ -273,7 +273,9 @@ fn all_beaten(p: &Progress, keep: fn(&Duelist) -> bool) -> bool {
 /// Every card a player can collect: not a promo, not basic energy.
 pub fn collectable() -> impl Iterator<Item = CardId> {
     set::ids().filter(|&id| {
-        !set::is_promo(id) && !matches!(card(id).kind, CardKind::Energy(EnergyCard::Basic(_)))
+        set::is_released(id)
+            && !set::is_promo(id)
+            && !matches!(card(id).kind, CardKind::Energy(EnergyCard::Basic(_)))
     })
 }
 

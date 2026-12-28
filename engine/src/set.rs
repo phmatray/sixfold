@@ -224,7 +224,7 @@ pub fn set_of(id: CardId) -> SetId {
 /// Whether a player can come across this card. Crossroads is data only until
 /// its pack ships: the world issue (#293) widens this.
 pub fn is_released(id: CardId) -> bool {
-    set_of(id) == SetId::Base
+    set_of(id) != SetId::Crossroads
 }
 
 /// Every card id in one set, in registry order.
