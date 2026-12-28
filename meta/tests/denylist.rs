@@ -5,14 +5,16 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// What is scanned, from the repo root: the `.rs` and `.json` files in each.
+/// What is scanned, from the repo root: the `.rs`, `.json`, `.js`, `.html` and
+/// `.webmanifest` files in each (a directory is searched recursively).
 const ROOTS: &[&str] = &[
     "engine/src",
     "meta/src",
     "web/src",
-    "web/world/maps",
-    "web/world/quests.json",
-    "web/world/atlas.json",
+    "web/world",
+    "web/audio",
+    "web/index.html",
+    "web/manifest.webmanifest",
 ];
 
 fn repo() -> &'static Path {
@@ -55,7 +57,7 @@ fn files(path: PathBuf, out: &mut Vec<PathBuf>) {
         }
     } else if matches!(
         path.extension().and_then(|e| e.to_str()),
-        Some("rs" | "json")
+        Some("rs" | "json" | "js" | "html" | "webmanifest")
     ) {
         out.push(path);
     }

@@ -12,7 +12,15 @@ code is MIT (`LICENSE`). Only the rules and mechanics of the card game it is ins
 | Card art | `web/cards/` and the booster packs in `web/packs/` | Generated locally with FLUX 3 Image Klein from hand-written captions; its community licence allows the pictures in this free, non-commercial game (re-check before any commercial use) | `tools/art/README.md`, `tools/art/prompts.json`, `tools/art/packs.json` |
 | Logo and icons | `web/brand/`, `web/icons/`, the favicons and `web/social-preview.png` | Original, made for Sixfold | those files |
 | Music and sound | Every track and effect | Original and procedural: synthesised with WebAudio, nothing sampled | `web/audio/audio.js`, bound by `web/src/audio.rs` |
-| Names | NPCs, places, Hexons, cards and dialogue | Original; no name on the deny-list in `engine/src`, `meta/src`, `web/src`, the maps, `quests.json` or `atlas.json` (the world scripts and `index.html` are not scanned) | `cargo test -p sixfold-meta --test denylist` (`tools/name-denylist.txt`) |
+| Names | NPCs, places, Hexons, cards and dialogue | Original; no name on the deny-list in the Rust and JSON of `engine/src`, `meta/src`, `web/src`, nor in the `.js`, `.json`, `.html` and `.webmanifest` text of `web/world`, `web/audio`, `web/index.html` and `web/manifest.webmanifest` | `cargo test -p sixfold-meta --test denylist` (`tools/name-denylist.txt`) |
 | Game data | No ROM, save, state, archive, `.blend` or file over 2 MB | Nothing from another game is in the repository | `scripts/check-no-game-data.sh`, run by CI |
+
+**Theatre.js core bundle (`web/vendor/theatre/core.js`).** Besides `@theatre/core` and
+`@theatre/dataverse` (both Apache-2.0), the bundle inlines these packages, as the upstream dist of
+`@theatre/core` does: `lodash-es` (MIT), `immer` (MIT), `fast-deep-equal` (MIT),
+`levenshtein-edit-distance` (MIT), `propose` (MIT) and `timing-function` (MIT). The licences are from
+each package's npm metadata; the bundle does not pin their versions, so the versions are not recorded
+here. Open point, to check: `tools/vendor-theatre.sh` builds with `--legal-comments=none`, so the
+copyright notices of those MIT packages are stripped from `core.js` and not kept in the repository.
 
 Taken on 2026-12-28 at commit `f65b3f0` of `main`, with the changes of #367.

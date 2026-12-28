@@ -22,7 +22,7 @@ done
 curl -sSfL "https://cdn.jsdelivr.net/npm/three@$THREE_VERSION/build/three.core.min.js" -o "$out/build/three.core.js"
 echo "$THREE_VERSION" > "$out/VERSION"
 
-# The world's post-processing (#225): pmndrs postprocessing (Zlib) and N8AO (ISC),
+# The world's post-processing (#225): pmndrs postprocessing (Zlib) and N8AO (CC0-1.0),
 # one ES module each, importing the bare "three" / "postprocessing" the importmap
 # resolves. jsDelivr minifies them on request (.min.js), saved under the plain name.
 POSTPROCESSING_VERSION=6.39.6
