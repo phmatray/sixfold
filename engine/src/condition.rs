@@ -113,6 +113,8 @@ pub enum Placed {
     Accuracy,
     /// R-DMG-09 step 4: this Active's attacks do this much less damage.
     Weaken(u16),
+    /// R-POWER-08: this Active's Power doesn't work.
+    PowersOff,
 }
 
 impl Placed {

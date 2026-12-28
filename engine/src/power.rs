@@ -8,11 +8,11 @@ use crate::resolve::Source;
 
 impl Game {
     /// Powers on side `p` that count as in play: Bench always, the Active only
-    /// without Confused / Asleep / Paralyzed (poison doesn't matter).
+    /// without Confused / Asleep / Paralyzed (poison doesn't matter) or a hush.
     fn powers_in_play(&self, p: usize) -> impl Iterator<Item = (usize, &'static PowerKind)> + '_ {
         let pl = &self.players[p];
         pl.in_play()
-            .filter(move |&(slot, _)| slot != 0 || pl.condition.special.is_none())
+            .filter(move |&(slot, _)| slot != 0 || !pl.active_silenced())
             .filter_map(|(slot, c)| c.creature().power.as_ref().map(|pw| (slot, &pw.kind)))
     }
 
@@ -36,15 +36,15 @@ impl Game {
     }
 
     /// The Power of the creature at (p, slot) works now (R-POWER-02/03,
-    /// R-STATUS-05): it has one, it isn't a Confused / Asleep / Paralyzed
-    /// Active, and no blocker is in play (a blocker always works). `false`
+    /// R-STATUS-05, R-POWER-08): it has one, it isn't a Confused / Asleep /
+    /// Paralyzed or hushed Active, and no blocker is in play (a blocker always works). `false`
     /// for an empty slot or a creature without a Power.
     pub fn power_works(&self, p: usize, slot: usize) -> bool {
         let pl = &self.players[p];
         let Some(power) = pl.slot(slot).and_then(|c| c.creature().power.as_ref()) else {
             return false;
         };
-        if slot == 0 && pl.condition.special.is_some() {
+        if slot == 0 && pl.active_silenced() {
             return false;
         }
         power.kind == PowerKind::Blocker || !self.blocker_in_play()

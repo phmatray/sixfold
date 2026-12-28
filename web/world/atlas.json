@@ -1,13 +1,13 @@
 {
-  "note": "The world map (WORLD_DESIGN §7.3), drawn by web/src/worldmap.rs on a 12 x 9 grid (x east, y south). regions: the ring round the hub, each a land drawn round (x, y). maps: every outdoor map, its node on the chart; name / name_fr match the map's title. links: roads between maps, drawn once both ends are seen; `if` (a condition) and `icon` (lantern, ferry, boots, gloves) mark a gated one; `icon_at` (0..1 from `a`, default 0.5) moves that mark along the road, clear of a place's marks. A region's `label_y` moves its name off a place's name or marks. waymarks: fast-travel posts; the hero lands on (x, z) facing `facing`, the post being the tile in front, with a `kind: waymark` interaction of the same id. marks: small marks beside a map, a shortcut (its gate's `shortcut.id`, shown once flag:sc_<id> is set) or a drop (one per map that has any, shown once the map is seen; `to` / `to_fr` say where it lands, after \"one way down\").",
+  "note": "The world map (WORLD_DESIGN §7.3), drawn by web/src/worldmap.rs on a 12 x 9 grid (x east, y south). regions: the ring round the hub, each a land drawn round (x, y). maps: every outdoor map, its node on the chart; name / name_fr match the map's title. links: roads between maps, drawn once both ends are seen; `if` (a condition) and `icon` (lantern, ferry, boots, gloves) mark a gated one; `icon_at` (0..1 from `a`, default 0.5) moves that mark along the road, clear of a place's marks. A region's `label_x` / `label_y` move its name off a crystal, a place's name or marks. waymarks: fast-travel posts; the hero lands on (x, z) facing `facing`, the post being the tile in front, with a `kind: waymark` interaction of the same id. marks: small marks beside a map, a shortcut (its gate's `shortcut.id`, shown once flag:sc_<id> is set) or a drop (one per map that has any, shown once the map is seen; `to` / `to_fr` say where it lands, after \"one way down\").",
   "regions": [
     { "id": "hub", "name": "Sixfold", "name_fr": "Sixfold", "color": "#d6ac4a", "x": 6, "y": 4.6, "r": 1.25 },
-    { "id": "ember", "name": "The Emberlands", "name_fr": "Les Braisières", "color": "#e1572f", "x": 6, "y": 1.55, "r": 1.35 },
+    { "id": "ember", "name": "The Emberlands", "name_fr": "Les Braisières", "color": "#e1572f", "x": 6, "y": 1.55, "r": 1.35, "label_y": 0.25 },
     { "id": "storm", "name": "The Galewold", "name_fr": "Les Hautes-Rafales", "color": "#e2ad19", "x": 9.4, "y": 2.9, "r": 1.35 },
-    { "id": "tide", "name": "The Saltreach", "name_fr": "La Côte Salée", "color": "#2f7fd0", "x": 9.4, "y": 6.2, "r": 1.35 },
-    { "id": "dream", "name": "The Hushlands", "name_fr": "Les Terres du Murmure", "color": "#8a4fc9", "x": 6, "y": 7.55, "r": 1.3 },
+    { "id": "tide", "name": "The Saltreach", "name_fr": "La Côte Salée", "color": "#2f7fd0", "x": 9.4, "y": 6.2, "r": 1.35, "label_x": 8.35 },
+    { "id": "dream", "name": "The Hushlands", "name_fr": "Les Terres du Murmure", "color": "#8a4fc9", "x": 6, "y": 7.55, "r": 1.3, "label_x": 7.7, "label_y": 8.6 },
     { "id": "grove", "name": "The Deepgrove", "name_fr": "Le Bois-Profond", "color": "#3f9a52", "x": 2.6, "y": 6.2, "r": 1.35, "label_y": 7.65 },
-    { "id": "stone", "name": "The Stonebacks", "name_fr": "Les Échines de Pierre", "color": "#a8642f", "x": 2.6, "y": 2.9, "r": 1.35 }
+    { "id": "stone", "name": "The Stonebacks", "name_fr": "Les Échines de Pierre", "color": "#a8642f", "x": 2.6, "y": 2.9, "r": 1.35, "label_x": 2.35, "label_y": 1.55 }
   ],
   "maps": [
     { "id": "overworld", "region": "hub", "x": 6, "y": 4.35, "name": "Sixfold Meadow", "name_fr": "Pré de Sixfold" },
@@ -24,7 +24,7 @@
     { "id": "bellflats", "region": "tide", "x": 9.7, "y": 7.3, "name": "The Bellflats", "name_fr": "Les Grèves de la Cloche" },
     { "id": "hushlane", "region": "dream", "x": 6.2, "y": 6.5, "name": "Hushwillow Lane", "name_fr": "Allée des Saules-Murmures" },
     { "id": "lanternmere", "region": "dream", "x": 7.0, "y": 7.4, "name": "Lanternmere", "name_fr": "Lac-aux-Lanternes" },
-    { "id": "moonwell", "region": "dream", "x": 5.9, "y": 8.75, "name": "The Moonwell Garden", "name_fr": "Le Jardin du Puits-de-Lune" },
+    { "id": "moonwell", "region": "dream", "x": 4.9, "y": 8.0, "name": "The Moonwell Garden", "name_fr": "Le Jardin du Puits-de-Lune" },
     { "id": "rootholm", "region": "grove", "x": 2.35, "y": 6.3, "name": "Rootholm", "name_fr": "Racinemont" },
     { "id": "elder_ring", "region": "grove", "x": 1.5, "y": 4.7, "name": "The Elder Ring", "name_fr": "Le Cercle des Anciens" },
     { "id": "undermine", "region": "stone", "x": 4.85, "y": 2.45, "name": "The Undermine", "name_fr": "Les Galeries Basses" },

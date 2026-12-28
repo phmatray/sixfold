@@ -77,6 +77,13 @@ pub enum Effect {
     /// The player picks one energy on the defender and discards it.
     DiscardDefenderEnergy,
 
+    /// Move up to N damage from one opposing creature to another, never
+    /// knocking it out (R-EFFECT-07).
+    MoveDamage { amount: u16 },
+    /// Move one energy from one of the player's creatures to another
+    /// (R-EFFECT-08).
+    MoveEnergy,
+
     // ----- Moving creatures -----
     /// Switch the defender with a Benched creature: picked by the player, or
     /// by its owner after the announcement. With an empty opposing Bench only
@@ -132,6 +139,12 @@ pub enum Effect {
     /// −20 Gear (R-DMG-01, R-GEAR-05).
     AttachMinus20,
 
+    /// Show the opponent's hand until the end of the turn (R-EFFECT-09).
+    RevealHand,
+    /// Shuffle a Benched Hexon and everything on it into the deck
+    /// (R-EFFECT-10). Never the Active; refused on an empty Bench.
+    BenchToDeck,
+
     // ----- Attack flags -----
     /// This attack can be used only once while self stays in play (R-EFFECT-05).
     OnceWhileInPlay,
@@ -163,6 +176,15 @@ pub enum Choice {
     Energy(usize),
     /// One of the defender's attacks, by index.
     Attack(usize),
+    /// Damage from one opposing creature to another.
+    MoveDamage { from: usize, to: usize },
+    /// An energy (copies on one creature are interchangeable) from one own
+    /// creature to another.
+    MoveEnergy {
+        from: usize,
+        energy: CardId,
+        to: usize,
+    },
     /// A card from the deck or discard pile (copies are interchangeable).
     Card(CardId),
     /// Stage-skip: this hand card onto this slot.
@@ -195,9 +217,15 @@ impl Effect {
             | Inflict { .. }
             | InflictSelf(_)
             | Protect { .. }
-            | Place { .. }
             | DisableAttack
             | GearLock => Phase::Before,
+            // R-POWER-08: the hush lands after damage, so an attack can't use it
+            // to switch off the prevention Power defending against that attack.
+            Place {
+                placed: Placed::PowersOff,
+                ..
+            } => Phase::After,
+            Place { .. } => Phase::Before,
             _ => Phase::After,
         }
     }

@@ -1470,10 +1470,15 @@ pub mod budget {
                     Placed::CantAttack => 20,
                     Placed::Weaken(x) => i32::from(*x) / 2,
                     Placed::CantRetreat => 5,
-                    _ => 10,
+                    Placed::Accuracy | Placed::DisabledAttack(_) | Placed::PowersOff => 10,
                 },
                 *c,
             ),
+            // A snipe that also heals what it took from, but needs damage to move.
+            MoveDamage { amount } => i32::from(*amount),
+            MoveEnergy | BenchToDeck => 10,
+            // Information only.
+            RevealHand => 5,
             DisableAttack | GearLock | DefenderWeakness(_) => 10,
             DiscardEnergy { count, .. } => -10 * i32::from(*count),
             DiscardAllEnergy | OnceWhileInPlay => -30,

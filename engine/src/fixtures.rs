@@ -117,6 +117,8 @@ pub const CROSSLING: CardId = id(58);
 pub const CROSS_FIRE: CardId = id(59);
 /// A Water Awaken 1 of [`CROSSLING`].
 pub const CROSS_WATER: CardId = id(60);
+/// Activated once a turn: moves an energy between own creatures.
+pub const PORTERLING: CardId = id(61);
 
 const VINE_POKE: Attack = Attack {
     name: "Vine Poke",
@@ -852,6 +854,18 @@ pub static CARDS: &[CardDef] = &[
     ),
     branch("Crossfire", Fire, &[atk("Blaze", &[Fire], 40, &[])]),
     branch("Crosswave", Water, &[atk("Surge", &[Water], 40, &[])]),
+    basic(
+        "Porterling",
+        50,
+        Colorless,
+        None,
+        &[BUMP],
+        power(PowerKind::Activated {
+            effects: &[MoveEnergy],
+            once_per_turn: true,
+            settled_only: false,
+        }),
+    ),
 ];
 
 /// A legal 60-card deck: 12 Basics, a Stage 1/2 line, 4 Gear cards, 39 energy.
