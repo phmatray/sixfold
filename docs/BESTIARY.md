@@ -149,3 +149,4 @@ The FLUX caption of each card (`tools/art/prompts.json`) is written from section
 | [fighting.md](bestiary/fighting.md) | Knollop line 045–047 · Shalepup line 048–050 · Brawlet line 051–052 · Tusklet 053 · Gritfang 054 · Bouldergut 055 · Slatebrow 056 | complete |
 | [psychic.md](bestiary/psychic.md) | Wispun line 057–059 · Hexlet line 060–062 · Dozel line 063–064 · Glimmox 065 · Gloamowl line 066, 083 · Moonmoth 067 | complete |
 | [colorless.md](bestiary/colorless.md) | Burrowbit line 068–070 · Pecklet line 071–072, 080 · Scampit 073 · Echopup 074 · Haulox 075 · Pocketmouse 076 · Mendlark 077 · Hexcrest 078 | complete |
+| [crossroads.md](bestiary/crossroads.md) | Crossroads: Blankin line 084–090 · Bundlet line 091–093 · Hailpup, Postkid, Quiltlet, Kettlet, Spoolit lines 094–103 · Chimelet, Brollet 104–105 · Wayfarers 106–111 · two-stage lines 112–129 · continuations 130–135 | complete |
