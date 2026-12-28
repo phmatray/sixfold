@@ -1977,8 +1977,6 @@ mod tests {
         assert_eq!(damage_to(&ev, 1, 0), vec![100]);
     }
 
-    /// R-EFFECT-04, R-ZONE-03: a matching Basic goes from the deck to the
-    /// Bench, the deck is shuffled; a full Bench refuses it.
     /// R-EFFECT-11
     #[test]
     fn bench_from_discard_returns_a_basic_with_half_its_hp_in_damage() {
@@ -2033,6 +2031,17 @@ mod tests {
         assert_eq!(prompt_of(&g), (0, PromptKind::MainPhase));
     }
 
+    /// R-EFFECT-12: neither the order nor a later choice can be backed out of.
+    #[test]
+    fn a_choice_after_arrange_cannot_be_cancelled() {
+        let mut g = main_phase(0);
+        g.players[0].discard = vec![MOSSLING];
+        gear_with(&mut g, &[Arrange(4), Recover(Find::Any)]);
+        ok(&mut g, Action::Arrange([0, 1, 2, 3]));
+        let (_, _, can_cancel) = choose_options(&g);
+        assert!(!can_cancel);
+    }
+
     /// R-EFFECT-12: a short deck shows what is left; an empty one refuses.
     #[test]
     fn arrange_on_a_short_deck() {
@@ -2049,6 +2058,8 @@ mod tests {
         );
     }
 
+    /// R-EFFECT-04, R-ZONE-03: a matching Basic goes from the deck to the
+    /// Bench, the deck is shuffled; a full Bench refuses it.
     #[test]
     fn bench_from_deck_places_a_basic_and_refuses_a_full_bench() {
         let mut g = main_phase(0);

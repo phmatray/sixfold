@@ -1666,6 +1666,26 @@ pub mod budget {
 
     /// Prints the table (`-- --nocapture`) and fails on a card off its budget.
     #[cfg(test)]
+    /// R-EFFECT-12: the order is asked before anything in the list resolves,
+    /// so `Arrange` is a Gear card's first effect and no attack's.
+    #[test]
+    fn arrange_is_only_ever_a_gear_cards_first_effect() {
+        let late = |e: &[Effect]| e.iter().skip(1).any(|e| matches!(e, Effect::Arrange(_)));
+        for c in CARDS {
+            match &c.kind {
+                CardKind::Gear(t) => assert!(!late(t.effects), "{}", c.name),
+                CardKind::Creature(x) => assert!(
+                    !x.attacks
+                        .iter()
+                        .any(|a| a.effects.iter().any(|e| matches!(e, Effect::Arrange(_)))),
+                    "{}",
+                    c.name
+                ),
+                _ => {}
+            }
+        }
+    }
+
     #[test]
     fn every_creature_is_within_its_budget() {
         let mut off = vec![];
@@ -1767,6 +1787,8 @@ pub mod budget {
             5
         );
         assert_eq!(effect_value(&Effect::IgnoreWeaknessResistance), 5);
+        assert_eq!(effect_value(&Effect::BenchFromDiscard), 15);
+        assert_eq!(effect_value(&Effect::Arrange(4)), 10);
         assert_eq!(
             effect_value(&Effect::OwnResistance(crate::card::Color::Fire)),
             10

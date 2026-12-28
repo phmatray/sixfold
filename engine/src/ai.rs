@@ -1239,8 +1239,9 @@ fn gear_step(x: &Ctx, effects: &[Effect]) -> Option<Step> {
         Recover(_) => Some(Step::Draw),
         // R-AI-20: a damaged Basic is a prize on offer, so only to fill the board.
         BenchFromDiscard => yes(Step::Support, x.in_play() < 4),
-        // After the draws and searches, which would draw or shuffle the order away.
-        Arrange(_) => yes(Step::Support, deck >= 2),
+        // Last, after the draws, searches and attachments from the deck, which
+        // would draw or shuffle the order away.
+        Arrange(_) => yes(Step::PreAttack, deck >= 2),
         DrawPerPrizeTaken { base } => yes(Step::Draw, deck >= 10 && base > 0),
         Trade => yes(Step::Draw, deck >= 5),
         // Only to rescue a badly hurt Benched Hexon.
@@ -3436,6 +3437,28 @@ mod tests {
         }
         raw[FEATURES - 1] += w[FEATURES - 1];
         raw
+    }
+
+    /// R-AI-20
+    #[test]
+    fn ai_plays_the_two_trainers_when_they_help() {
+        let mut g = crate::testkit::main_phase(0);
+        let step = |g: &Game, e: Effect| {
+            let x = Ctx {
+                game: g,
+                v: g.view(0),
+                me: 0,
+                legal: g.legal_actions(),
+                style: Style::Balanced,
+            };
+            gear_step(&x, &[e])
+        };
+        assert_eq!(step(&g, Effect::BenchFromDiscard), Some(Step::Support));
+        assert_eq!(step(&g, Effect::Arrange(4)), Some(Step::PreAttack));
+        g.players[0].bench = vec![crate::testkit::creature(crate::fixtures::MOSSLING, &[]); 3];
+        g.players[0].deck.truncate(1);
+        assert_eq!(step(&g, Effect::BenchFromDiscard), None);
+        assert_eq!(step(&g, Effect::Arrange(4)), None);
     }
 
     /// R-AI-20
