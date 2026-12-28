@@ -671,7 +671,7 @@ pub static FR: &[CardFr] = &[
     ], None),
     c("Lanternewt", "Lanterzard", &[
         ("Douce clarté", ""),
-        ("Coup de queue", ""),
+        ("Claque de collerette", ""),
     ], None),
     c("Lanternwyrm", "Lanterguivre", &[
         ("Lumière froide", ""),

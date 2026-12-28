@@ -1922,7 +1922,7 @@ pub static CARDS: &[CardDef] = &[
         weakness: Some(Fighting), resistance: None, retreat_cost: 1,
         attacks: &[
             atk("Soft Glow", "", &[Colorless], 10, &[]),
-            atk("Tail Flick", "", &[Colorless, Colorless], 20, &[]),
+            atk("Frill Slap", "", &[Colorless, Colorless], 20, &[]),
         ],
         power: None,
     }),
