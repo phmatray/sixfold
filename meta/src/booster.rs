@@ -310,6 +310,7 @@ mod tests {
     #[test]
     fn unreleased_cards_are_never_sold() {
         use sixfold_engine::set::{ids_in, SetId};
+        assert!(crate::stats::collectable().all(is_released));
         for id in ids_in(SetId::Crossroads) {
             assert!(BOOSTERS.iter().all(|b| !b.holds(id)), "{}", card(id).name);
             assert!((0..200).all(|day| !crate::shop::daily_stock(day).contains(&id)));

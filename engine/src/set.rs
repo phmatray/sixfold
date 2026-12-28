@@ -1337,7 +1337,7 @@ pub static CARDS: &[CardDef] = &[
         stage: Stage::Stage1, evolves_from: Some("Hailpup"), hp: 80, color: Colorless,
         weakness: Some(Fighting), resistance: None, retreat_cost: 1,
         attacks: &[
-            atk("Muster", "Search your deck for a Basic Hexon card and put it onto your Bench, then shuffle your deck.", &[Colorless], 10, &[BenchFromDeck(Find::Basic)]),
+            atk("Muster", "Search your deck for a Basic Hexon card and put it onto your Bench, then shuffle your deck.", &[Colorless], 0, &[BenchFromDeck(Find::Basic)]),
             atk("Rally Charge", "", &[Colorless, Colorless, Colorless], 40, &[]),
         ],
         power: None,
@@ -2221,7 +2221,8 @@ mod set_mark_tests {
         let [root] = branching[..] else {
             panic!("one branching Basic, found {}", branching.len());
         };
-        assert_eq!(root.creature().unwrap().color, Color::Colorless);
+        let top = root.creature().unwrap();
+        assert_eq!((top.color, top.stage), (Color::Colorless, Stage::Basic));
         assert_eq!(kids(root.name).len(), 6);
         for color in Color::ALL {
             let n = hexons.iter().filter(|(_, cr)| cr.color == color).count();
