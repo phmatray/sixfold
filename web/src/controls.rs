@@ -264,7 +264,10 @@ fn dialog_model(g: &Game, legal: &[Action], first: Option<First>) -> Option<Dial
                     Some((AI, from)),
                 ),
                 First::Energy(from, energy) => (
-                    format!("{}: {}", energy_name(energy), slot_label(HUMAN, from)),
+                    {
+                        let (energy, at) = (energy_name(energy), slot_label(HUMAN, from));
+                        tr(format!("{energy}: {at}"), format!("{energy}\u{a0}: {at}"))
+                    },
                     Visual::Energy(energy),
                     hp_note(HUMAN, from),
                     Some((HUMAN, from)),
