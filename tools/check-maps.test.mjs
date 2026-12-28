@@ -175,6 +175,16 @@ test("#452: a warp whose landing tile is blocked by a prop fails; the same landi
   assert.match(indoors.out, /vale_in: \[landing\]/, indoors.out);
 });
 
+test("#458: an NPC standing on a warp landing tile fails; the same landing with the NPC moved passes", () => {
+  const land = (m) => (m.vale.warps[0].spawn = { x: 5, z: 6, facing: "s" });
+  const npc = { id: "keeper", name: "Keeper", model: "villager", x: 5, z: 6, facing: "s" };
+  fails(world((m) => (land(m), (m.vale_in.npcs = [npc]))), "landing");
+  passes(world((m) => (land(m), (m.vale_in.npcs = [{ ...npc, x: 4, z: 6 }]))));
+  // Moved onto the landing by a routine, at the hour it stands there; its home tile no longer counts.
+  fails(world((m) => (land(m), (m.vale_in.npcs = [{ ...npc, x: 4, z: 6, routine: [{ from: "06:00", at: [5, 6], do: "work" }] }]))), "landing");
+  passes(world((m) => (land(m), (m.vale_in.npcs = [{ ...npc, x: 5, z: 6, routine: [{ from: "06:00", at: [4, 6], do: "work" }] }]))));
+});
+
 // Ambient life (#115): a map's `life` and `calm`.
 const lively = (life, calm) => (m) => Object.assign(m.vale, { life, ...(calm ? { calm } : {}) });
 const LIFE = { critters: [{ kind: "rabbit", zone: [2, 2, 8, 8], n: 2 }], perch: [{ at: [[15, 11, 2.5]] }], leaves: { under: ["tree"], rate: 0.3 } };
