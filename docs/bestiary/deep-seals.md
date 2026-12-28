@@ -219,7 +219,7 @@ FR : « Il garde dans sa gorge la vieille lueur de son éclat et nage la nuit da
 
 **13. Folklore.** EN: Its light is said to show what a sack holds. *FR : Sa lumière montrerait le contenu d'un sac.*
 
-**14. Visual key / Clé visuelle.** EN: Must show: a glowing belly, two coils, five frill flaps. Avoid a dragon with wings or horns, a real snake, scales. Compact and inside the safe area; no hexagon shapes, no mark shared across species. *FR : À montrer : ventre lumineux, deux boucles, cinq rabats. Éviter un dragon ailé ou cornu, un vrai serpent, des écailles. Compact et dans la zone sûre ; aucun hexagone, aucune marque commune.*
+**14. Visual key / Clé visuelle.** EN: Must show: a glowing belly, two coils, small swept-back head fins. Avoid a dragon with wings or horns, a real snake, scales. Compact and inside the safe area; no hexagon shapes, no mark shared across species. *FR : À montrer : ventre lumineux, deux boucles, petites nageoires. Éviter un dragon ailé ou cornu, un vrai serpent, des écailles. Compact et dans la zone sûre ; aucun hexagone, aucune marque commune.*
 
 **15. Dex line / Ligne de registre.**
 EN: "Ferrymen lower their voices above it. Its light passes through hulls, sacks and closed hands."
@@ -332,7 +332,7 @@ FR : « Il somnole sous la pierre-sceau du Bastion, tout le dallage pour couvert
 
 **13. Folklore.** EN: Its sleep makes people forget their errand. *FR : Son sommeil fait oublier sa course.*
 
-**14. Visual key / Clé visuelle.** EN: Must show: closed eyes, lit membrane, pearl mask, three motes, stone well. Avoid a real frog, a crescent moon shape. Compact and inside the safe area; no hexagon shapes, no mark shared across species. *FR : À montrer : yeux clos, membrane, masque, trois lucioles, puits. Éviter un vrai crapaud, un croissant de lune. Compact et dans la zone sûre ; aucun hexagone, aucune marque commune.*
+**14. Visual key / Clé visuelle.** EN: Must show: closed eyes, lit ribbed skin, pearl brow plate, three motes, stone well. Avoid a real frog, a crescent moon shape. Compact and inside the safe area; no hexagon shapes, no mark shared across species. *FR : À montrer : yeux clos, peau nervurée éclairée, plaque de nacre, trois lucioles, puits. Éviter un vrai crapaud, un croissant de lune. Compact et dans la zone sûre ; aucun hexagone, aucune marque commune.*
 
 **15. Dex line / Ligne de registre.**
 EN: "It sleeps at the bottom of the Moonwell. Whoever leans over the water forgets, for a moment, what they meant to do."
@@ -404,7 +404,7 @@ FR : « Enfoui dans le sable des Grèves de la Cloche, carapace en l'air. À mar
 
 **13. Folklore.** EN: The kilns went cold the day it fell asleep. *FR : Les fours ont refroidi le jour de son sommeil.*
 
-**14. Visual key / Clé visuelle.** EN: Must show: closed eyes, crackle-glaze scales, faint glowing seams. Avoid a real hedgehog, flames, red drips. Compact and inside the safe area; no hexagon shapes, no mark shared across species. *FR : À montrer : yeux clos, écailles craquelées, coutures tièdes. Éviter un vrai hérisson, des flammes, des coulures rouges. Compact et dans la zone sûre ; aucun hexagone, aucune marque commune.*
+**14. Visual key / Clé visuelle.** EN: Must show: closed eyes, crackle-glazed tiles, faint glowing seams. Avoid a real hedgehog, flames, red drips. Compact and inside the safe area; no hexagon shapes, no mark shared across species. *FR : À montrer : yeux clos, tuiles craquelées, coutures tièdes. Éviter un vrai hérisson, des flammes, des coulures rouges. Compact et dans la zone sûre ; aucun hexagone, aucune marque commune.*
 
 **15. Dex line / Ligne de registre.**
 EN: "Glazed in the Kilnmouth's last firing and asleep ever since. Newer grain slides off that old glaze."
@@ -454,7 +454,7 @@ FR : « Lové dans le Cercle des Anciens, il rêve d'un printemps sans fin. Prè
 
 **2. Animal base / Base animale.** EN: A plump roosting bird, silhouette only. *FR : Un oiseau rond perché, en simple silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a plump round creature asleep with closed eyes, roosting like a brooding hen directly on a flat low boulder wound with a few turns of copper wire; there is no post, no rod, no bar and no perch. It is wrapped in slate storm-felt fur, with exactly two short copper-coil horns in a pair on its head and a small spark jumping between them. Its two wings are folded flat and tight against its round sides, edged with glassy mica beads, and do not stick out. Faint thin static crackles close around it. *FR : Une boule endormie couvant sur un rocher plat cerclé de cuivre, fourrure de feutre d'orage, deux cornes-bobines où saute une étincelle, ailes plaquées bordées de mica, léger crépitement.*
+**3. Morphology / Morphologie.** EN: It is a plump round creature asleep with closed eyes, roosting on a short copper bar laid across a flat low boulder, a few turns of copper wire trailing from it. It is wrapped in slate storm-felt fur, with exactly two short copper-coil horns in a pair on its head and a small spark jumping between them. Its two wings are folded flat and tight against its round sides, edged with glassy mica beads, and do not stick out. Faint thin static crackles close around it. *FR : Une boule endormie sur une courte barre de cuivre posée sur un rocher plat, fourrure de feutre d'orage, deux cornes-bobines où saute une étincelle, ailes plaquées bordées de mica, léger crépitement.*
 
 **4. Size and weight / Taille et poids.** 0.8 m, 15 kg. *0,8 m, 15 kg.*
 
@@ -567,7 +567,7 @@ FR : « Ses terriers passent sous trois galeries. Les mineurs les marquent en ro
 
 **2. Animal base / Base animale.** EN: A great armoured digger, silhouette only. *FR : Un grand fouisseur cuirassé, en silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a massive mountain-backed stone creature sitting squarely, seen from the front three-quarter and from below. Its back rises in a tall stack of exactly seven layered bands of sandstone and slate like a cliff face, the pale seam running up the whole front from nose to summit, moss on the top layer. Exactly two enormous pillar forelimbs with iron bands and quartz claws, a calm blunt head with small amber eyes. *FR : Un géant au dos en falaise de sept strates, veine claire du museau au sommet, deux pattes-piliers cerclées de fer, petits yeux ambrés.*
+**3. Morphology / Morphologie.** EN: It is a massive mountain-backed stone beast lying low on all four legs, seen exactly head-on, taller than it is wide and compact, with an animal face that is not human: a long flat wedge muzzle of smooth sandstone like a shovel, two tiny amber eyes set far apart on the sides of the head, no brow ridge and no lips. Its back rises behind its head in a tall narrow stack of exactly seven layered bands of sandstone and slate like a cliff face, a pale stone seam running up from muzzle to summit, moss on the top layer. Two thick front limbs with iron bands and quartz claws close together under its chin. *FR : Un géant tapi vu de face, au long museau plat de grès et aux petits yeux écartés, au dos en falaise étroite de sept strates, veine claire du museau au sommet, deux pattes cerclées de fer.*
 
 **4. Size and weight / Taille et poids.** 2.4 m, 800 kg. *2,4 m, 800 kg.*
 
@@ -603,7 +603,7 @@ FR : « Les couches se sont déposées sur son dos. Il bouge une fois par saison
 
 **2. Animal base / Base animale.** EN: A young badger-like digger, silhouette only. *FR : Un petit blaireau, en simple silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a small sturdy stone creature sitting up on its haunches, front view, one forepaw raised as if tapping. Its head and back wear a rounded cap of grey slate plates like a miner's arched lintel. Its body is layered buff sandstone, its two forepaws have round quartz knuckles, its ears are large and round for listening, big calm dark eyes. *FR : Un petit trapu de pierre assis qui tapote d'une patte, coiffé d'une calotte d'ardoise en linteau, grandes oreilles rondes à l'écoute.*
+**3. Morphology / Morphologie.** EN: It is a small four-legged stone creature, clearly an animal-like beast and not a person, standing on all fours and seen from the front, one forepaw lifted to tap a timber post. It has a low rounded body of buff sandstone plates, a long wedge-shaped stone muzzle with a dark nose tip like a burrowing beast, small dark eyes set far apart, two large round shell-like ears, and along its brow and back an arch of grey slate blocks fitted like a tunnel arch, growing out of its hide. No hat, no clothes, no hands. *FR : Un petit quadrupède de pierre vu de face, une patte levée pour tapoter un étai, long museau en coin, grandes oreilles rondes, arc de blocs d'ardoise poussant du front au dos.*
 
 **4. Size and weight / Taille et poids.** 0.6 m, 25 kg. *0,6 m, 25 kg.*
 
@@ -639,7 +639,7 @@ FR : « Il attend à l'entrée des vieux tunnels et tapote les parois pour savoi
 
 **2. Animal base / Base animale.** EN: A big-shouldered digger, silhouette only. *FR : Un fouisseur aux larges épaules, en silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a heavy broad stone creature sitting braced, seen from the front, its very wide arched back of interlocking slate voussoirs rising above its head like a tunnel arch, two round ears, a blunt patient face, two thick column forelegs planted apart with quartz toes, moss in the joints, iron bands on its shoulders. *FR : Un colosse assis et arc-bouté, au dos en voûte d'ardoises imbriquées dépassant la tête, deux pattes-colonnes écartées, bandes de fer.*
+**3. Morphology / Morphologie.** EN: It is a very broad low heavy four-legged beast braced on all fours, seen exactly head-on, clearly not a person. Its back is a tall wide arch of interlocking grey slate blocks like the stones of a vault, growing out of its body and rising high above its head. Its head is low and square, a blunt flat stone muzzle like a boulder, two tiny round ears, small calm dark eyes. Four short thick column legs with quartz toes, two iron bands round the front legs, moss in the joints. *FR : Un lourd quadrupède très large, vu de face, au dos en haute voûte de blocs d'ardoise, tête basse carrée, petites oreilles, quatre pattes-colonnes cerclées de fer.*
 
 **4. Size and weight / Taille et poids.** 1.6 m, 380 kg. *1,6 m, 380 kg.*
 
@@ -675,7 +675,7 @@ FR : « Quand un plafond gronde, il y cale son dos et ne bouge plus avant que to
 
 **2. Animal base / Base animale.** EN: A shrew, as silhouette only. *FR : Une musaraigne, en simple silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a small compact creature sitting up, front three-quarter view. Its snout is a short spiral cone of twisted banded stone like a small drill bit. Its body is layered umber and ochre strata with gravel stubble, big ears, small beady eyes, exactly four little feet with quartz claws, a short stubby tail curled by its side, a few grit crumbs falling. *FR : Un petit assis au museau en cône spiralé de pierre, corps en strates, grandes oreilles, queue courte, gravier qui tombe.*
+**3. Morphology / Morphologie.** EN: It is a small compact four-legged stone creature sitting, seen from the front three-quarter. Its short blunt snout is a rough pale limestone spiral like a seashell turret, part of its stony face, not metal. Its round body is banded umber and ochre rock strata with gravel stubble, two small round ears, small beady eyes, four little feet with quartz claws, a short stubby tail curled by its side, a few grit crumbs falling. *FR : Un petit assis au court museau de calcaire en spirale comme un coquillage, corps en strates, petites oreilles rondes, queue courte, gravier qui tombe.*
 
 **4. Size and weight / Taille et poids.** 0.3 m, 5 kg. *0,3 m, 5 kg.*
 
@@ -896,7 +896,7 @@ FR : « Sa lumière s'est retournée. Elle projette autour d'elle une ombre à l
 
 **2. Animal base / Base animale.** EN: A tall wisp grown stately, silhouette only. *FR : Un feu follet devenu majestueux, en silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a tall floating creature seen from the front and below: a round violet paper-lantern body glowing amber, crowned by a mother-of-pearl mask with two half-closed eyes, with exactly two long veil arms curving out and down, each cupping one small round glowing lantern globe at the same height, so one globe is a little brighter than the other. A long trail of gauze hangs below, three motes circle. *FR : Un corps de lanterne violette couronné d'un masque de nacre, deux bras de voile portant chacun un petit globe de lumière, longue traîne, trois lucioles.*
+**3. Morphology / Morphologie.** EN: It is a tall floating creature seen from the front and below, with no arms and no hands: a round violet paper-lantern body glowing amber, crowned by a smooth mother-of-pearl mask with two half-closed eyes. From its shoulders two long soft ribbons of gauze arch up and out, and from the tip of each ribbon hangs one small round glowing lantern globe at the same height, one a little brighter than the other. A long trail of gauze hangs below, three tiny motes circle. *FR : Un corps de lanterne violette couronné d'un masque de nacre, sans bras, deux rubans de gaze portant chacun un petit globe de lumière à la même hauteur, longue traîne, trois lucioles.*
 
 **4. Size and weight / Taille et poids.** 1.3 m, 6 kg. *1,3 m, 6 kg.*
 
@@ -918,7 +918,7 @@ FR : « Sa lumière s'est retournée. Elle projette autour d'elle une ombre à l
 
 **13. Folklore.** EN: It has never taken a side. *FR : Il n'a jamais pris parti.*
 
-**14. Visual key / Clé visuelle.** EN: Must show: two veil arms each holding a globe, pearl mask. Avoid a balance beam, a human figure. Compact and inside the safe area; no hexagon shapes, no mark shared across species. *FR : À montrer : deux bras de voile, un globe chacun, masque. Éviter un fléau de balance, une figure humaine. Compact et dans la zone sûre ; aucun hexagone, aucune marque commune.*
+**14. Visual key / Clé visuelle.** EN: Must show: two gauze ribbons each hanging a globe, pearl mask. Avoid a balance beam, a human figure. Compact and inside the safe area; no hexagon shapes, no mark shared across species. *FR : À montrer : deux rubans de gaze, un globe chacun, masque. Éviter un fléau de balance, une figure humaine. Compact et dans la zone sûre ; aucun hexagone, aucune marque commune.*
 
 **15. Dex line / Ligne de registre.**
 EN: "It hangs between the lanterns and evens them out, taking light from one to give to another."
@@ -932,7 +932,7 @@ FR : « Il pend entre les lanternes et les égalise, prenant à l'une la clarté
 
 **2. Animal base / Base animale.** EN: A moth, as silhouette only. *FR : Un papillon de nuit, en simple silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a small plump moth-like creature perched, seen from the front, its two wings folded up tall behind it, made of translucent violet lantern paper veined in silver. Its round body is soft lilac-grey fluff with fine grey dust falling from it, big round amber eyes, two feathery antennae, exactly six thin legs, one glowing mote beside it. *FR : Un petit papillon dodu, ailes de papier violet dressées, corps duveteux, poussière grise qui tombe, six pattes, une luciole.*
+**3. Morphology / Morphologie.** EN: It is a small plump moth-like creature perched, seen from the front, its two wings raised behind it, made of translucent violet lantern paper veined in silver. Its round body is soft lilac-grey fluff with fine grey dust falling from it, big round amber eyes, two feathery antennae, exactly six thin legs, one glowing mote beside it. *FR : Un petit papillon dodu, ailes de papier violet levées, corps duveteux, poussière grise qui tombe, six pattes, une luciole.*
 
 **4. Size and weight / Taille et poids.** 0.3 m, 0.4 kg. *0,3 m, 0,4 kg.*
 
@@ -968,7 +968,7 @@ FR : « Il sème une fine poudre grise dans les salles scellées. Qui la respire
 
 **2. Animal base / Base animale.** EN: A moth grown wise, silhouette only. *FR : Un papillon devenu sage, en silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a moth-like creature sitting upright, seen from the front, its two tall wings of violet lantern paper raised and folded behind it, lit from within, drawn with soft swirling dust patterns. Lilac-grey fluffy collar, one smooth mother-of-pearl mask with two large amber eyes, two long feathery antennae, exactly six thin legs, soft curling trails of dust on the floor around its feet, two motes. *FR : Un grand papillon dressé, ailes lumineuses aux volutes de poussière, col duveteux, masque de nacre, traînées au sol, deux lucioles.*
+**3. Morphology / Morphologie.** EN: It is a moth-like creature sitting upright, seen exactly head-on, narrow and tall: its two wings of violet lantern paper are closed and pressed together straight up behind its back like one tall sail, lit from within and drawn with soft swirling dust patterns, never spread to the sides. Lilac-grey fluffy collar, one smooth mother-of-pearl mask with two large amber eyes, two long feathery antennae, exactly six thin legs gathered under it, soft curling trails of dust on the floor around its feet, two motes. *FR : Un grand papillon assis vu de face, ailes fermées dressées en voile unique aux volutes de poussière, col duveteux, masque de nacre, six pattes, traînées au sol, deux lucioles.*
 
 **4. Size and weight / Taille et poids.** 0.8 m, 3 kg. *0,8 m, 3 kg.*
 
@@ -1004,7 +1004,7 @@ FR : « Les dessins de sa poudre sur le sol montrent ce qu'un visiteur cache dan
 
 **2. Animal base / Base animale.** EN: A small bat-like listener, silhouette only. *FR : Un petit écouteur aux airs de chauve-souris, en silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a tiny round creature sitting, seen from the front: a soft dusk-indigo body with two very large round cupped ears of thin violet paper lit from inside, a small round open mouth as if repeating a word, two bright eyes, a short gauze tail curled round it, three pale concentric sound ripples fading in the air beside it, one mote. *FR : Une toute petite bête indigo aux deux grandes oreilles de papier violet, petite bouche ronde ouverte, queue de gaze, ondes pâles.*
+**3. Morphology / Morphologie.** EN: It is a tiny round legless creature resting on its rounded base like a pebble, seen from the front, unlike any rabbit or mouse: a soft dusk-indigo body with two short wide trumpet-shaped horns of thin ribbed violet paper growing out sideways from the top of its head, lit amber inside, their round openings facing the viewer. Two bright eyes and below them a small dark round open mouth as if repeating a word. A short gauze tail curled round its base, three faint pale sound ripples in the air, one glowing mote. *FR : Une toute petite bête indigo sans pattes posée comme un galet, deux courtes trompes de papier violet éclairées sur la tête, ouvertures face à vous, petite bouche ronde ouverte, queue de gaze, ondes pâles, une luciole.*
 
 **4. Size and weight / Taille et poids.** 0.4 m, 3 kg. *0,4 m, 3 kg.*
 
@@ -1040,7 +1040,7 @@ FR : « Il répète le dernier mot dit dans une galerie, d'un coin différent à
 
 **2. Animal base / Base animale.** EN: A wide-mouthed listener, silhouette only. *FR : Un écouteur à large gueule, en silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a round squat creature sitting, seen from the front, mostly mouth: a very wide open mouth glowing soft amber inside like a lantern, rimmed with smooth pearl. Dusk-indigo and violet body, two tall cupped paper ears lit from inside, two half-closed eyes above the mouth, two long gauze veils trailing to the floor, pale concentric sound ripples, two motes. *FR : Une boule assise presque toute en bouche, gueule lumineuse cerclée de nacre, deux oreilles de papier, voiles au sol, ondes.*
+**3. Morphology / Morphologie.** EN: It is a round squat creature sitting, seen from the front, mostly mouth: a very wide open round mouth like the rim of a smooth pearl bowl, completely toothless, with a soft amber lantern glow deep inside and no tongue. Dusk-indigo and violet body, two tall fluted paper cone ears lit from inside, two sleepy half-closed eyes above the mouth, two short gauze veils curled close at its sides, pale concentric sound ripples, two motes. *FR : Une boule assise presque toute en bouche, large bouche lisse cerclée de nacre et sans dents, lueur ambrée, deux cornets de papier, voiles courts, ondes pâles.*
 
 **4. Size and weight / Taille et poids.** 1.0 m, 25 kg. *1,0 m, 25 kg.*
 
@@ -1076,7 +1076,7 @@ FR : « Sa bouche est pleine des voix des autres. Quand il l'ouvre grand, toute 
 
 **2. Animal base / Base animale.** EN: Gloamwarden's line crowned: a stately long-legged night bird shape. *FR : La lignée de Noctegarde couronnée : un grand échassier de nuit.*
 
-**3. Morphology / Morphologie.** EN: It is a tall stately upright feathered creature standing on two long feathered legs on the planks of a jetty, seen from the front, two wings folded tight against its sides. Dusk-indigo and near-black feathers with lilac edges. Around its head one deep round shade of ribbed violet lantern paper opened wide, glowing amber inside, with two large amber eyes and a small hooked pearl-grey beak. Exactly four long pale gauze streamers rise from the shade. In one raised foot it holds by its ring one small round lantern whose glass is pure black and gives no light. Exactly three small amber motes float beside it. *FR : Un grand échassier indigo à l'abat-jour violet lumineux, quatre rubans de gaze, tenant d'une patte une lanterne noire sans lumière, trois lucioles.*
+**3. Morphology / Morphologie.** EN: It is a tall stately upright feathered creature standing on two long feathered legs on the planks of a jetty, seen from the front, two wings folded tight against its sides. Dusk-indigo and near-black feathers with lilac edges. Around its head one deep round shade of ribbed violet lantern paper opened wide, glowing amber inside, with two large amber eyes and a small hooked pearl-grey beak. Five long pale gauze streamers rise from the shade. In one raised foot it holds by its ring one small round lantern whose glass is pure black and gives no light. Exactly three small amber motes float beside it. *FR : Un grand échassier indigo à l'abat-jour violet lumineux, cinq rubans de gaze, tenant d'une patte une lanterne noire sans lumière, trois lucioles.*
 
 **4. Size and weight / Taille et poids.** 2.0 m, 30 kg. *2,0 m, 30 kg.*
 
@@ -1153,7 +1153,7 @@ FR : « Il éclot dans la vase sous la chaussée et prend la couleur de la pierr
 
 **2. Animal base / Base animale.** EN: A mudskipper-like shape, silhouette only. *FR : Un poisson de vase, en silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a stocky amphibian-like creature sitting propped on two strong glassy forefins, front three-quarter view, with a broad teal sea-glass head, bubble-lens eyes, three layered translucent gill fans on each side like sieves, two pale ripple rings on its flanks, kelp ribbons, tail curled round its side. *FR : Un trapu dressé sur deux nageoires, tête large sarcelle, trois éventails d'ouïes de chaque côté, deux anneaux, algues, queue enroulée.*
+**3. Morphology / Morphologie.** EN: It is a stocky fish-like creature sitting propped on two strong broad glassy forefins, with no legs, front three-quarter view: a broad flat teal sea-glass head with two bubble-lens eyes set on top, a wide sieve mouth of fine combs, on each side of its neck a stack of three translucent scalloped gill shutters, mottled silt brown back, faint thin pale ripple stripes wrapping right round its body, no round discs or badges, kelp ribbons, a fish tail curled round its side. *FR : Un poisson trapu dressé sur deux larges nageoires, tête plate sarcelle aux yeux bulles, bouche en peigne, trois volets d'ouïes de chaque côté, fines rayures pâles, algues, queue enroulée.*
 
 **4. Size and weight / Taille et poids.** 0.7 m, 15 kg. *0,7 m, 15 kg.*
 
@@ -1189,7 +1189,7 @@ FR : « Ses ouïes filtrent la vase à la recherche d'éclats. Un gué trouble s
 
 **2. Animal base / Base animale.** EN: A great fish-like shape grown regal, silhouette only. *FR : Un grand poisson devenu seigneur, en silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a tall majestic sea-glass creature rearing upright with its long tail coiled beneath it in a round loop, seen from the front and below: broad deep-indigo head with pearl nacre brow plates, great translucent gill frills fanned upward like a collar, two strong glassy forefins folded at its chest, three pale ripple rings down its body, kelp ribbons. *FR : Un grand être de verre dressé sur sa queue en boucle, front de nacre, ouïes en collerette, nageoires croisées, trois anneaux, algues.*
+**3. Morphology / Morphologie.** EN: It is a tall majestic sea-glass creature of an invented kind, not a catfish, not a snake and not a dragon. It rears upright on a long ribbon tail coiled beneath it in one round loop, seen from the front and below. Its broad head is a wide open nacre basin like a shallow shell bowl holding a little pool of rippling water, with two calm bubble-lens eyes set below the rim. Two wide translucent scalloped fin fans folded down at its sides like a cloak, pale concentric ripple bands round its deep indigo sea-glass body, kelp ribbons hanging from the basin. *FR : Un grand être de verre dressé sur son ruban de queue en boucle, à la tête en vasque de nacre pleine d'eau ridée, deux yeux bulles sous le rebord, deux nageoires festonnées repliées en cape, anneaux pâles, algues.*
 
 **4. Size and weight / Taille et poids.** 1.8 m, 110 kg. *1,8 m, 110 kg.*
 
@@ -1211,7 +1211,7 @@ FR : « Ses ouïes filtrent la vase à la recherche d'éclats. Un gué trouble s
 
 **13. Folklore.** EN: It never gave permission for the road. *FR : Il n'a jamais autorisé la route.*
 
-**14. Visual key / Clé visuelle.** EN: Must show: gill collar, coiled tail, three rings. Avoid a crown, a trident, a sea serpent with jaws. Compact and inside the safe area; no hexagon shapes, no mark shared across species. *FR : À montrer : collerette, queue en boucle, trois anneaux. Éviter une couronne, un trident, un serpent à crocs. Compact et dans la zone sûre ; aucun hexagone, aucune marque commune.*
+**14. Visual key / Clé visuelle.** EN: Must show: a water-filled nacre basin head, coiled tail, fin fans. Avoid a crown, a trident, a sea serpent with jaws. Compact and inside the safe area; no hexagon shapes, no mark shared across species. *FR : À montrer : tête en vasque pleine d'eau, queue en boucle, nageoires en cape. Éviter une couronne, un trident, un serpent à crocs. Compact et dans la zone sûre ; aucun hexagone, aucune marque commune.*
 
 **15. Dex line / Ligne de registre.**
 EN: "The causeway was built around its bed. When it turns over, travellers find themselves swapped about."
@@ -1225,7 +1225,7 @@ FR : « La chaussée fut bâtie autour de son lit. Quand il se retourne, les voy
 
 **2. Animal base / Base animale.** EN: A clam, silhouette only. *FR : Une palourde, en simple silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a small creature whose body is a plump two-part shell of frosted sea glass and nacre with concentric ripple ridges, held half open like a mouth, two bubble eyes peeking from the soft indigo inside, two tiny stubby glassy feet below, one pearl bead on top. *FR : Une petite bête coquillage de verre dépoli et de nacre, entrouverte, deux yeux bulles à l'intérieur, deux petits pieds.*
+**3. Morphology / Morphologie.** EN: It is a small creature whose shell is a tall upright fan-shaped pair of frosted sea-glass valves with wavy uneven edges and ridges radiating from the bottom hinge, opened in a narrow slanted gap like an oyster, lopsided and not round. In the dark gap two small bubble eyes on short stalks peek out, a ruffle of soft indigo mantle below them, one short stubby glassy foot, a few barnacles on the shell, resting on wet causeway stones. *FR : Une petite bête-huître aux deux valves dressées de verre dépoli, asymétriques, entrouvertes en biais, deux yeux sur de courtes tiges, un manteau indigo, un pied trapu, des bernacles.*
 
 **4. Size and weight / Taille et poids.** 0.4 m, 9 kg. *0,4 m, 9 kg.*
 
@@ -1595,7 +1595,7 @@ FR : « Son chapeau garde une saison de spores. Il ne le soulève que devant ceu
 
 **2. Animal base / Base animale.** EN: The hopper rooted into a seat, silhouette only. *FR : Le sauteur devenu souche, en silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a broad regal creature seated in a high tangle of its own roots, seen from the front and below: a thick bark body with a seed-pod chest, a great dome fungus cap like a canopy above its head with shelf fungi stacked behind as a high backrest, small white blossoms open along the rim, fine pale threads running out from it through the roots, calm half-closed eyes. *FR : Un large être siégeant dans ses racines, chapeau en voûte, polypores en haut dossier, fleurs blanches, filaments pâles dans les racines.*
+**3. Morphology / Morphologie.** EN: It is a broad low creature squatting like a great toad on all fours, clearly not a person and not in a sitting meditation pose: a wide heavy bark body with a seed-pod chest, four thick root legs splayed and sinking into a tangle of its own roots, a broad flat toad-like head with two calm half-closed eyes, and above it a great dome fungus cap like a canopy, shelf fungi stacked behind its back, small white blossoms along the cap rim, fine pale threads running into the roots. *FR : Un large être tapi comme un gros crapaud sur quatre pattes-racines, chapeau en voûte, polypores dans le dos, fleurs blanches, filaments pâles dans les racines.*
 
 **4. Size and weight / Taille et poids.** 2.0 m, 210 kg. *2,0 m, 210 kg.*
 
@@ -1744,7 +1744,7 @@ FR : « Une charge saute de ses cornes au rail voisin, et du rail aux dents de t
 
 **2. Animal base / Base animale.** EN: A small snake-like shape, silhouette only. *FR : Un petit serpenteau, en simple silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a tiny creature coiled in three tight round loops with its round head up, front view: slate storm-felt body banded with copper wire, exactly two tiny copper prongs on its head with a spark between, two glassy mica eyes, a copper tail tip, resting on a coil of old black cable. *FR : Un tout petit enroulé en trois boucles, bandes de fil de cuivre, deux petites dents et étincelle, sur un câble noir.*
+**3. Morphology / Morphologie.** EN: It is a tiny legless creature coiled in three tight round loops with its round head up, front view: a slate storm-felt body wound with parallel rings of copper wire running horizontally, like a spool, never crossing each other, no bands over its face. A clean bare face with two glassy mica eyes, exactly two tiny curled copper prongs on top of its head with a small spark between them, a copper tail tip, resting on a coil of old black cable. *FR : Un tout petit sans pattes enroulé en trois boucles, anneaux de fil de cuivre parallèles, face nue, deux petites dents enroulées et une étincelle, sur un câble noir.*
 
 **4. Size and weight / Taille et poids.** 0.3 m, 1.5 kg. *0,3 m, 1,5 kg.*
 
@@ -1766,7 +1766,7 @@ FR : « Une charge saute de ses cornes au rail voisin, et du rail aux dents de t
 
 **13. Folklore.** EN: A warm cable has a tenant. *FR : Un câble tiède a un locataire.*
 
-**14. Visual key / Clé visuelle.** EN: Must show: three loops, two prongs. Avoid a real snake, fangs. Compact and inside the safe area; no hexagon shapes, no mark shared across species. *FR : À montrer : trois boucles, deux dents. Éviter un vrai serpent, des crocs. Compact et dans la zone sûre ; aucun hexagone, aucune marque commune.*
+**14. Visual key / Clé visuelle.** EN: Must show: a stack of copper rings, two prongs. Avoid a real snake, fangs. Compact and inside the safe area; no hexagon shapes, no mark shared across species. *FR : À montrer : une pile d'anneaux de cuivre, deux dents. Éviter un vrai serpent, des crocs. Compact et dans la zone sûre ; aucun hexagone, aucune marque commune.*
 
 **15. Dex line / Ligne de registre.**
 EN: "It winds itself round old cable and hums until the copper is warm."
@@ -1780,7 +1780,7 @@ FR : « Il s'enroule autour des vieux câbles et bourdonne jusqu'à tiédir le c
 
 **2. Animal base / Base animale.** EN: A long serpent, silhouette only. *FR : Un long serpent, en silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a long powerful creature rearing with its head high above tall round coils, seen from the front: slate storm-felt body ringed with many copper windings and mica beads, exactly two copper-coil horns with a jagged white-blue spark between them, a small blunt muzzle, glassy eyes, no legs, tail tip ending in a two-pronged copper plug shape. *FR : Un long serpent dressé sur ses anneaux, spires de cuivre et perles de mica, deux cornes-bobines, sans pattes.*
+**3. Morphology / Morphologie.** EN: It is a long powerful legless serpent-like creature rearing with its head high above tall round stacked coils, seen from the front, a compact vertical shape. Slate storm-felt body ringed with parallel copper windings and mica beads. A rounded blunt head with glassy eyes and exactly two copper-coil horns curling upward and inward like a lyre, a jagged white-blue spark between their tips, the tail tip curled beside it ending in two small copper prongs. It rests on bare slate rock, no loose cables. *FR : Un long serpent dressé sur ses anneaux empilés, spires de cuivre parallèles et perles de mica, deux cornes-bobines recourbées en lyre avec une étincelle, sur l'ardoise.*
 
 **4. Size and weight / Taille et poids.** 3.5 m, 60 kg. *3,5 m, 60 kg.*
 

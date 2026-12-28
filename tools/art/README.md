@@ -1,6 +1,6 @@
 # Card illustrations
 
-`web/cards/<slug>.webp` holds one painted illustration per card of the base set and Crossroads (182). The slug is the card's
+`web/cards/<slug>.webp` holds one painted illustration per card of the base set, Crossroads and Deep Seals (244). The slug is the card's
 English identity name, lowercased, with every run of non-letters/digits turned into `-`
 (`Trail Compass` → `trail-compass.webp`), the same rule as `slug` in `web/src/art.rs`.
 `web/build.rs` lists and hashes whatever is there; a card without a file falls back to its
@@ -16,7 +16,7 @@ procedural SVG.
   About 55 s per image on an M1-class Mac.
 - **Prompts:** `prompts.json` holds a full hand-written caption per card (the long, descriptive
   form FLUX 3 is trained on). `_groups` orders the cards for the contact sheets.
-  - **Hexons** (the 135 creatures) are drawn from their species sheets in `docs/bestiary/`
+  - **Hexons** (the 184 creatures) are drawn from their species sheets in `docs/bestiary/`
     (see `docs/BESTIARY.md`): each caption is written from the sheet's morphology, colours, habitat
     and visual key. The shared lead asks for a fantasy creature-design painting in gouache and
     watercolour with ink linework, an invented species and not a real animal; then a composition
