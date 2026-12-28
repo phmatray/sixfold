@@ -179,6 +179,34 @@ test("a release build ignores ?debug: the overlays (web/world/debug.js) are neve
   await expect(page.locator(".debug-panel")).toHaveCount(0);
 });
 
+// #492: a walk asked again mid-step was routed from the tile being left, and ran one step long.
+test("a walk asked again mid-step ends on the tile asked for", async ({ page }) => {
+  await title(page);
+  await menuItem(page, "Explore the world").click();
+  await loaded(page);
+  const skip = page.getByRole("button", { name: /^Skip/ });
+  await expect(skip).toBeVisible();
+  await page.waitForTimeout(450); // a scene ignores a skip in its first 400 ms (#155)
+  await page.keyboard.press("Escape");
+  await expect(skip).toBeHidden();
+  await warpTo(page, "overworld", 25, 14, "s");
+  // Both asks in one go, two frames apart: a step is 0.25 s and a frame moves at most 0.05 s of it
+  // (world.js), so the first step is under way at any frame rate, and the hero still counts as on 25,14.
+  const asked = await page.evaluate(async () => {
+    const world = document.querySelector(".world-host") as any;
+    // `[]` while the warp is still loading (`warpTo` can return then): ask until it is taken.
+    const frame = () => new Promise((r) => requestAnimationFrame(r));
+    let first: string[];
+    while (!(first = world.sixfoldWalk(25, 19)).length) await frame();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    return { first, again: world.sixfoldWalk(25, 19) as string[], at: world.sixfoldStats().at.slice(0, 2) };
+  });
+  expect(asked.at).toEqual([25, 14]);
+  expect(asked.first).toEqual(["s", "s", "s", "s", "s"]);
+  expect(asked.again).toEqual(["s", "s", "s", "s"]);
+  await expect.poll(() => at(page), { timeout: 60_000 }).toBe("overworld,25,19,s");
+});
+
 // #472: two sailors stood diagonally across the jetty, so the town's side of it never reached the Stormwatch gangway.
 test("with the ferry pass, the hero walks the Gullhaven jetty to the gangway and sails @phone", async ({ page }) => {
   test.slow(); // a save to load and two maps to draw, at ~1 frame a second on CI's software GL
@@ -193,8 +221,7 @@ test("with the ferry pass, the hero walks the Gullhaven jetty to the gangway and
   await host("sixfoldClock", 12 * 60);
   // The foot of the town's pier, past both sailors from the gangway. From further off the walk alone outlasts the poll on CI.
   await warpTo(page, "gullhaven", 42, 22, "s");
-  // Asked again only once the hero has stopped (a warp's fade swallows a walk): a walk planned mid-step
-  // starts from the tile being left, and ends one tile past the gangway.
+  // Asked again only once the hero has stopped: a warp's fade swallows a walk.
   let last = "";
   await expect
     .poll(

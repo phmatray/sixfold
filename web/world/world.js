@@ -396,8 +396,10 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
   // Ends facing it (route's last move turns into the solid tile); "act" then uses it.
   // `path.npc`: a person who may walk off, so the path is re-planned at every step.
   const walkTo = (tx, tz, npc) => {
-    const path = route(world, hero, tx, tz), lift = lifts.at(world, tx, tz);
-    if (lift && tx === hero.x && tz === hero.z) path.push("act"); // already in the cage: ride
+    // Mid-step, plan from where the step lands: hero.x/z still hold the tile being left (#492).
+    const from = hero.step && !hero.step.warp ? hero.step : hero;
+    const path = route(world, from, tx, tz), lift = lifts.at(world, tx, tz);
+    if (lift && tx === from.x && tz === from.z) path.push("act"); // already in the cage: ride
     else if (path.length && (npc || lift || world.talk.has(key(tx, tz)) || world.seats.has(key(tx, tz)) || world.gateAt.get(key(tx, tz))?.open === false)) path.push("act");
     path.npc = npc;
     return path;
