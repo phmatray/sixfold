@@ -1638,11 +1638,13 @@ fn effect_value(x: &Ctx, me: &InPlay, def: &InPlay, e: &Effect) -> f32 {
         HealAll(n) => side_damage(x.mine(), n) as f32 * if stall { 2.0 } else { 1.0 },
         AttachFromDeck(_) if x.mine().deck_count > 0 => 15.0,
         // A road call: 10 per Benched Basic still wanted (R-AI-04's 4 in play)
-        // that the deck can supply, half as much again in the opening.
+        // that the deck can supply, 10 more on an empty Bench (one knock-out
+        // from losing), half as much again in the opening.
         BenchFromDeck(_) => {
             let open = 4usize.saturating_sub(x.in_play()).min(unseen_basics(x));
             let early = if x.v.turn < 6 { 1.5 } else { 1.0 };
-            10.0 * open as f32 * early
+            let alone = open > 0 && x.in_play() == 1;
+            10.0 * (open + usize::from(alone)) as f32 * early
         }
         // Worth half the best attack I could pay for next turn.
         DoubleNextAttack => {
@@ -2712,10 +2714,15 @@ mod tests {
         let early = value(&g);
         g.turn = 8;
         assert!(value(&g) < early, "higher early");
-        g.players[0].bench = vec![creature(HAILPUP, &[]); 5];
-        assert_eq!(value(&g), 0.0, "full Bench");
+        g.players[0].bench = vec![creature(HAILPUP, &[]); 3];
+        assert_eq!(value(&g), 0.0, "4 in play");
         g.players[0].bench = vec![];
+        // A prized Basic counts like one in the deck: the split is hidden.
         g.players[0].deck = vec![GRASS_E; 3];
+        g.players[0].prizes = vec![Some(HAILPUP)];
+        assert_eq!(value(&g), 20.0, "one unseen Basic, empty Bench");
+        g.turn = 2;
+        assert_eq!(pick(&g), Action::Attack(0), "even the last Basic beats Nip");
         g.players[0].prizes.clear();
         assert_eq!(value(&g), 0.0, "no Basic left");
     }
