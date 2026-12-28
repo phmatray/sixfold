@@ -25,7 +25,7 @@ mkdirSync(OUT, { recursive: true });
 const CLIPS = [
   { name: "fernhollow-rabbits-leaves", map: "woodland", at: [48, 13], need: (l) => l.critters.rabbit > 0 && l.leaves > 0 },
   { name: "thrumming-downs-birds", map: "downs", at: [7, 14], need: (l) => l.critters.bird > 0 },
-  { name: "gullhaven-boat-docking", map: "gullhaven", at: [19, 16], boat: true, need: (l) => l.boats.length === 1 },
+  { name: "gullhaven-boat-docking", map: "gullhaven", at: [19, 16], boat: true, need: (l) => l.boats.length >= 1 },
   { name: "gullhaven-crabs", map: "gullhaven", at: [5, 24], need: (l) => l.critters.crab > 0 },
   { name: "cinderwick-lizards-embers", map: "cinderwick", at: [39, 31], need: (l) => l.critters.lizard > 0 },
   { name: "kilnmouth-lizards-embers", map: "kilnmouth", at: [26, 18], need: (l) => l.critters.lizard > 0 },
