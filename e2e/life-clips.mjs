@@ -75,7 +75,8 @@ for (const c of CLIPS) {
     await until(async () => (await host("sixfoldStats")).area === c.map, 60_000, "warp to " + c.map);
     await host("sixfoldClock", 720); // midday
     await until(async () => { const l = await life(); return l && c.need(l); }, 60_000, "its life");
-    if (c.boat) await until(async () => { const b = (await life()).boats[0]; return b.on && b.k > 0 && b.k < 0.3; }, 150_000, "the boat sailing in"); // ~8 s later it ties up
+    let prev = 0; // sailing in, not out: k is falling
+    if (c.boat) await until(async () => { const b = (await life()).boats[0], inward = b.k < prev; prev = b.k; return inward && b.on && b.k > 0 && b.k < 0.3; }, 150_000, "the boat sailing in"); // ~8 s later it ties up
     else await page.waitForTimeout(2500); // shaders compiled, the first frames settled
     console.log("ok  ", c.name, await record(ctx, page, SECONDS, OUT + c.name + ".mp4"));
   } catch (e) {
