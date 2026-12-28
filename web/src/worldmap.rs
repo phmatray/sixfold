@@ -263,23 +263,50 @@ pub fn WorldMap(
         .collect();
     let pos = StoredValue::new(pos);
     let buttons = NodeRef::<leptos::html::Div>::new();
-    // A narrow screen pans the chart (style.css); it opens on "You are here", else the picked crystal.
+    // A narrow screen pans the chart (style.css); it opens on "You are here", else the picked crystal, and comes
+    // back to it when a resize starts the panning or changes the width (#461): a phone's address bar, which changes
+    // the height alone, leaves the reader's pan where it is.
     let pan = NodeRef::<leptos::html::Div>::new();
-    Effect::new(move || {
-        let Some(pan) = pan.get() else { return };
+    // (the width and whether it panned, last time)
+    let was = StoredValue::new((0, false));
+    let centre = move || {
         request_animation_frame(move || {
+            // (the map may have closed since)
+            let Some(Some(pan)) = pan.try_get_untracked() else {
+                return;
+            };
+            let width = pan.client_width();
+            // (more than the few pixels the tilted, unpanned chart overflows by)
+            let pans =
+                pan.scroll_width() > width + 8 || pan.scroll_height() > pan.client_height() + 8;
+            let (old_width, panned) = was.get_value();
+            was.set_value((width, pans));
+            if width == old_width && (panned || !pans) {
+                return;
+            }
             let at = pan
                 .query_selector(".atlas-you")
                 .ok()
                 .flatten()
-                .or_else(|| pan.query_selector("[autofocus]").ok().flatten())
+                .or_else(|| {
+                    pan.query_selector(".atlas-post[aria-pressed='true']")
+                        .ok()
+                        .flatten()
+                })
                 .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok());
             if let Some(el) = at {
-                pan.set_scroll_left(el.offset_left() - pan.client_width() / 2);
+                pan.set_scroll_left(el.offset_left() - width / 2);
                 pan.set_scroll_top(el.offset_top() - pan.client_height() / 2);
             }
         });
+    };
+    Effect::new(move || {
+        if pan.get().is_some() {
+            centre();
+        }
     });
+    let resize = window_event_listener(leptos::ev::resize, move |_| centre());
+    on_cleanup(move || resize.remove());
 
     // Why the picked waymark can't be travelled to, if it can't.
     let at = StoredValue::new(map_now.clone());
