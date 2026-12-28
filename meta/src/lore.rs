@@ -788,6 +788,258 @@ pub static LORE: &[(&str, Lore)] = &[
             fr: "Il déploie sa grande oreille à la première goutte, et aussi à la première dispute.",
         },
     ),
+    (
+        "Mossmuzzle",
+        Lore {
+            en: "The pup that slept under one hedge all summer. Moss grew over its muzzle and it never shook it off.",
+            fr: "Le chiot qui a dormi tout l'été sous la même haie. La mousse lui a couvert le museau et il ne l'a jamais secouée.",
+        },
+    ),
+    (
+        "Emberfelt",
+        Lore {
+            en: "It curled up too close to a baker's oven and came out the colour of the coals. It still begs for crusts.",
+            fr: "Il s'est roulé trop près du four d'un boulanger et en est sorti couleur de braise. Il réclame toujours les croûtes.",
+        },
+    ),
+    (
+        "Brimfelt",
+        Lore {
+            en: "It followed a ferry rope into the shallows. Its felt never dries, and it leaves a small puddle wherever it sits.",
+            fr: "Il a suivi la corde d'un bac jusque dans l'eau. Son feutre ne sèche jamais et il laisse une flaque partout où il s'assoit.",
+        },
+    ),
+    (
+        "Zapfelt",
+        Lore {
+            en: "Rubbed the wrong way by a hundred travellers, it kept every spark. Petting it is now a dare.",
+            fr: "Caressé à rebrousse-poil par cent voyageurs, il a gardé chaque étincelle. Le flatter est devenu un défi.",
+        },
+    ),
+    (
+        "Cairnfelt",
+        Lore {
+            en: "It waited beside a cairn for someone who was late. By spring it was as grey and patient as the stones.",
+            fr: "Il a attendu près d'un cairn quelqu'un en retard. Au printemps, il était aussi gris et patient que les pierres.",
+        },
+    ),
+    (
+        "Dreamfelt",
+        Lore {
+            en: "It sleeps on pillows that are not its own and takes home the dreams left there.",
+            fr: "Il dort sur des oreillers qui ne sont pas les siens et emporte les rêves oubliés dessus.",
+        },
+    ),
+    (
+        "Seedpedlar",
+        Lore {
+            en: "It walks from village to village with a sack of seeds bigger than itself, and trades them for a place by the fire.",
+            fr: "Il va de village en village avec un sac de graines plus gros que lui et les troque contre une place près du feu.",
+        },
+    ),
+    (
+        "Lampwalker",
+        Lore {
+            en: "It lights the signposts at dusk. Those who follow its lamp rarely manage to leave before morning.",
+            fr: "Il allume les poteaux à la brune. Qui suit sa lampe parvient rarement à repartir avant le matin.",
+        },
+    ),
+    (
+        "Ferrycrane",
+        Lore {
+            en: "A long-legged carrier who wades the fords no bridge has reached. It asks for a song as its fare.",
+            fr: "Un porteur haut sur pattes qui franchit les gués sans pont. Pour tout péage, il demande une chanson.",
+        },
+    ),
+    (
+        "Stormcourier",
+        Lore {
+            en: "It runs the six roads in a day with a satchel on its back and never remembers to knock.",
+            fr: "Il parcourt les six routes en un jour, sacoche au dos, et n'a jamais pensé à frapper aux portes.",
+        },
+    ),
+    (
+        "Cairnpilgrim",
+        Lore {
+            en: "It adds one stone to every cairn it passes. Its pack is mostly stones it has not placed yet.",
+            fr: "Il ajoute une pierre à chaque cairn croisé. Son paquetage se compose surtout de pierres qu'il n'a pas encore posées.",
+        },
+    ),
+    (
+        "Nightminstrel",
+        Lore {
+            en: "It sings on the road at night so as not to hear anything else. Nothing has ever managed to interrupt it.",
+            fr: "Il chante la nuit sur la route pour ne rien entendre d'autre. Rien n'a jamais réussi à l'interrompre.",
+        },
+    ),
+    (
+        "Chertkit",
+        Lore {
+            en: "It sharpens its claws on kerbstones and leaves a trail of little sparks behind.",
+            fr: "Il aiguise ses griffes sur les bordures et laisse derrière lui une traînée de petites étincelles.",
+        },
+    ),
+    (
+        "Chertmane",
+        Lore {
+            en: "Its mane is a fan of thin stone blades that chime when it runs, and scatter when it shakes.",
+            fr: "Sa crinière est un éventail de fines lames de pierre qui tintent à la course et volent quand il s'ébroue.",
+        },
+    ),
+    (
+        "Tindertoad",
+        Lore {
+            en: "It swallows dry leaves along the verge and keeps them warm in its throat for later.",
+            fr: "Il avale les feuilles sèches du talus et les garde au chaud dans sa gorge pour plus tard.",
+        },
+    ),
+    (
+        "Bonfrog",
+        Lore {
+            en: "Caravans stop for the night wherever one has settled, since it saves them gathering wood.",
+            fr: "Les caravanes font halte là où l'un d'eux s'est installé : cela leur évite de chercher du bois.",
+        },
+    ),
+    (
+        "Fordling",
+        Lore {
+            en: "It stands in the middle of the ford all day and calls its friends over to see the water.",
+            fr: "Il reste tout le jour au milieu du gué et appelle ses amis pour qu'ils viennent voir l'eau.",
+        },
+    ),
+    (
+        "Fordstrider",
+        Lore {
+            en: "It leads travellers across in single file, and the longer the file, the taller it walks.",
+            fr: "Il mène les voyageurs de l'autre côté en file indienne, et plus la file est longue, plus il marche haut.",
+        },
+    ),
+    (
+        "Dripsnail",
+        Lore {
+            en: "After rain it crosses the road at its own pace. Carts have learned to wait.",
+            fr: "Après la pluie, il traverse la route à son rythme. Les charrettes ont appris à attendre.",
+        },
+    ),
+    (
+        "Spatesnail",
+        Lore {
+            en: "Its shell holds a whole spring flood. It lets a little out whenever something startles it.",
+            fr: "Sa coquille contient toute une crue de printemps. Il en lâche un peu dès qu'on le surprend.",
+        },
+    ),
+    (
+        "Gravelkid",
+        Lore {
+            en: "A young climber that kicks pebbles down the road to hear how far they go.",
+            fr: "Un jeune grimpeur qui envoie des cailloux sur la route pour entendre jusqu'où ils roulent.",
+        },
+    ),
+    (
+        "Scarpram",
+        Lore {
+            en: "It takes the straight way down every slope. The bends in the mountain road are for other people.",
+            fr: "Il descend toutes les pentes en ligne droite. Les lacets du col sont pour les autres.",
+        },
+    ),
+    (
+        "Milestub",
+        Lore {
+            en: "It sits at the roadside pretending to be a milestone, and is very pleased when someone reads it.",
+            fr: "Il s'assoit au bord du chemin en se faisant passer pour une borne, ravi quand on le déchiffre.",
+        },
+    ),
+    (
+        "Milestrode",
+        Lore {
+            en: "Each of its steps is exactly one league marker apart. Its rough sides scrape anyone who shoves it.",
+            fr: "Chacun de ses pas mesure juste l'écart entre deux bornes. Ses flancs râpeux écorchent qui le bouscule.",
+        },
+    ),
+    (
+        "Hedgeling",
+        Lore {
+            en: "A fawn with a sprig of hawthorn where its antlers will be. It hides by standing very still in hedges.",
+            fr: "Un faon avec un brin d'aubépine à la place des bois. Il se cache en restant immobile dans les haies.",
+        },
+    ),
+    (
+        "Hedgestag",
+        Lore {
+            en: "Its antlers have grown into a whole hedgerow. Tired walkers rest under them out of the wind.",
+            fr: "Ses bois sont devenus toute une haie. Les marcheurs fatigués s'y reposent à l'abri du vent.",
+        },
+    ),
+    (
+        "Wirewren",
+        Lore {
+            en: "It perches on the wire between two inns and hums whatever it hears passing through.",
+            fr: "Il se perche sur le fil entre deux auberges et fredonne tout ce qu'il y entend passer.",
+        },
+    ),
+    (
+        "Pylonhawk",
+        Lore {
+            en: "From the top of a post it watches three valleys, and drops on trouble with its feathers crackling.",
+            fr: "Du haut d'un poteau, il surveille trois vallées et fond sur les ennuis, les plumes crépitantes.",
+        },
+    ),
+    (
+        "Yawnling",
+        Lore {
+            en: "Its yawn is catching from the far side of a field. Night travellers give it a wide berth.",
+            fr: "Son bâillement se communique d'un bout à l'autre d'un champ. Les voyageurs de nuit le contournent largement.",
+        },
+    ),
+    (
+        "Noddervane",
+        Lore {
+            en: "It turns slowly on its perch all night, snoring, and somehow knows what everyone is holding.",
+            fr: "Il tourne lentement sur son perchoir toute la nuit en ronflant et sait pourtant ce que chacun tient.",
+        },
+    ),
+    (
+        "Meadowmane",
+        Lore {
+            en: "Its mane flowers from the first thaw to the first frost, and bees follow it from one region to the next.",
+            fr: "Sa crinière fleurit du dégel aux premières gelées, et les abeilles le suivent d'une région à l'autre.",
+        },
+    ),
+    (
+        "Bramblebore",
+        Lore {
+            en: "It ploughs its own lanes through the brambles. Lost carters are glad to find one.",
+            fr: "Il ouvre ses propres sentiers dans les ronciers. Les charretiers égarés sont bien contents d'en trouver un.",
+        },
+    ),
+    (
+        "Swarmspire",
+        Lore {
+            en: "The swarm has built upwards until it draws lightning on purpose. The whole tower sings before a storm.",
+            fr: "L'essaim a bâti si haut qu'il attire la foudre exprès. Toute la tour chante avant l'orage.",
+        },
+    ),
+    (
+        "Thunderyoke",
+        Lore {
+            en: "It takes the lead yoke of any convoy that will have it, and pulls harder the more company it has.",
+            fr: "Il prend la tête de tout convoi qui veut bien de lui et tire d'autant plus fort qu'il est accompagné.",
+        },
+    ),
+    (
+        "Reveriarch",
+        Lore {
+            en: "It keeps the dreams of everyone who ever slept at the crossroads, and moves them about while they are away.",
+            fr: "Il garde les rêves de tous ceux qui ont dormi au carrefour et les déplace en leur absence.",
+        },
+    ),
+    (
+        "Prismox",
+        Lore {
+            en: "Light goes into it as one beam and comes out as several, none of them quite where you look.",
+            fr: "La lumière y entre en un seul rayon et en ressort en plusieurs, jamais tout à fait là où l'on regarde.",
+        },
+    ),
 ];
 
 /// The dex line of the creature with this English name.
