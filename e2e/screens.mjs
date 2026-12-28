@@ -40,7 +40,7 @@ async function skipLesson(page, lang) {
 
 const hand = (page, lang) => page.getByRole("list", { name: new RegExp(`^${t(lang, "Your hand", "Votre main")}`) });
 
-// readme-shots.mjs's duel past setup: one Basic Active, an energy attached on the first turn.
+// readme-shots.mjs's duel past setup: one Basic Active, and an energy attached on the first turn if the hand holds one.
 async function duel(page, lang) {
   await menu(page, lang, "Play a duel", "Jouer un duel");
   await page.getByRole("button", { name: t(lang, "Start the duel", "Lancer le duel") }).click();
@@ -86,7 +86,8 @@ const meadowAt = (minute) => async (page, lang) => {
     h.sixfoldWarp("overworld", 25, 20, "n");
   }, null, { polling: 2000 });
   await page.evaluate((m) => document.querySelector(".world-host").sixfoldClock(m), minute);
-  await page.waitForFunction(() => document.querySelector(".world-host").sixfoldStats().calls > 0); // a drawn frame
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); // drawn at that hour
+  await page.waitForFunction(() => document.querySelector(".world-host").sixfoldStats().calls > 0); // the world, not a blank
 };
 
 // The champion of e2e/finale.spec.ts: every rival beaten and the finale seen, so Campaign offers the credits.
@@ -161,7 +162,7 @@ const usage = (msg) => {
 const opts = { "--out": join(tmpdir(), "sixfold-screens"), "--only": null, "--lang": "both", "--device": "both" };
 let url = "http://127.0.0.1:4173/";
 for (let i = 0; i < args.length; i++) {
-  if (args[i] in opts) opts[args[i]] = args[++i] ?? usage(`${args[i - 1]} takes a value`);
+  if (Object.hasOwn(opts, args[i])) opts[args[i]] = args[++i] ?? usage(`${args[i - 1]} takes a value`);
   else if (/^https?:/.test(args[i])) url = args[i];
   else usage(`unknown argument ${args[i]}`);
 }
@@ -184,29 +185,37 @@ async function open(device, lang) {
   const page = await ctx.newPage();
   page.setDefaultTimeout(30_000);
   page.on("dialog", (d) => d.accept()); // "Skip the lesson?"
+  const errors = []; // a crash must not pass for a picture: e2e/helpers.ts fails a journey on the same two
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.addInitScript(() => sessionStorage.setItem("sixfold.splashed", "1"));
   await page.goto(url);
   await mainMenu(page, lang).waitFor();
   await page.waitForTimeout(1500);
-  return page;
+  return { page, errors };
 }
 
 for (const scene of scenes)
   for (const lang of langs)
     for (const device of devices) {
       const id = `${lang}-${device}-${scene.name}`;
-      let page, landmark;
+      let page, errors, landmark;
       try {
-        page = await open(device, lang);
+        ({ page, errors } = await open(device, lang));
         landmark = scene.landmark(page, lang);
         await scene.reach(page, lang);
         await landmark.waitFor();
         await page.waitForTimeout(scene.settle ?? 2000);
         await page.screenshot({ path: join(out, `${id}.jpg`), type: "jpeg", quality: 82 });
+        if (errors.length) {
+          console.error(`screens: ${id} logged an error\n  ${errors[0]}`);
+          await browser.close();
+          process.exit(1);
+        }
         await page.context().close();
         console.log("ok", id);
       } catch (e) {
-        console.error(`screens: ${id} never showed ${landmark ?? "the main menu"}\n  ${e.message.split("\n")[0]}`);
+        console.error(`screens: ${id} never showed ${landmark ?? "the main menu"}\n  ${e.message}`); // the message's call log names the step that failed
         await browser.close();
         process.exit(1);
       }
