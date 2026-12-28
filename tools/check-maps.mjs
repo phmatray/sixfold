@@ -1045,15 +1045,17 @@ function views(m) {
   return m.view === undefined ? [] : Array.isArray(m.view?.[0]) ? m.view : [m.view];
 }
 // #452: every warp's landing is open in its destination, for indoor and outdoor origins alike: no wall or prop on it
-// (enter() throws the hero to the spawn otherwise). Hard, not a placement warning. (A person on it is not checked yet.)
+// (enter() throws the hero to the spawn otherwise). Hard, not a placement warning. #458: an NPC on it is refused too.
 function landings() {
   for (const [from, f] of Object.entries(maps))
     for (const w of f.warps ?? []) {
       const to = maps[w.to], s = w.spawn ?? to?.spawn;
       if (!to || !s || !ctx[w.to]) continue;
-      const k = `${s.x},${s.z}`;
+      const k = `${s.x},${s.z}`, npc = (to.npcs ?? []).find((n) => n.x === s.x && n.z === s.z);
       if (ctx[w.to].solid.has(k))
         fail.push(`${from}: [landing] the warp at ${w.x},${w.z} lands on ${w.to} ${k}, which is blocked`);
+      else if (npc)
+        fail.push(`${from}: [landing] the warp at ${w.x},${w.z} lands on ${w.to} ${k}, where ${npc.id} stands`);
     }
 }
 
