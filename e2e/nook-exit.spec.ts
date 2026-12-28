@@ -1,11 +1,6 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { expect, test, loaded, menuItem, title, warpTo } from "./helpers";
+import { expect, test, loaded, menuItem, readSave, title, warpTo } from "./helpers";
 
-// The Nook's way back out: the spawn the game lands the hero on at Bellflats (this spec sits in e2e/, so ../web is the repo's).
-const nookBack = JSON.parse(readFileSync(resolve(__dirname, "../web/world/maps/smugglers_nook.json"), "utf8")).warps.find((w: { to: string }) => w.to === "bellflats").spawn as { x: number; z: number; facing: string };
-
-test("leaving the Smugglers' Nook (#452) lands the hero by the cave mouth, not at Bellflats' spawn", async ({ page }) => {
+test("leaving the Smugglers' Nook (#452) lands the hero by the cave mouth, not at Bellflats' spawn @phone", async ({ page }) => {
   page.on("dialog", (d) => d.accept());
   await title(page);
   await menuItem(page, "Learn to play").click();
@@ -18,7 +13,12 @@ test("leaving the Smugglers' Nook (#452) lands the hero by the cave mouth, not a
   await page.keyboard.press("Escape");
   await expect(skip).toBeHidden();
 
-  // Inside the Nook, then out by its way back: the hero lands on that open tile by Bellflats' cave mouth (warp 4,12).
-  await warpTo(page, "smugglers_nook", 4, 6, "n");
-  await warpTo(page, "bellflats", nookBack.x, nookBack.z, nookBack.facing);
+  // Inside the Nook, one tile above its way back: walk down onto it, as a player does (a `dir` warp has no E).
+  // The key stays down until the hero is out: a tap can fall between two of CI's slow frames.
+  await warpTo(page, "smugglers_nook", 4, 4, "s");
+  await page.keyboard.down("ArrowDown");
+  // The open tile by Bellflats' cave mouth (warp 4,12). Written out, not read from the Nook's map: a warp
+  // pointed back at Bellflats' spawn must fail here.
+  await expect.poll(async () => (await readSave(page)).world_at?.[0], { timeout: 60_000 }).toBe("bellflats,5,12,e");
+  await page.keyboard.up("ArrowDown");
 });
