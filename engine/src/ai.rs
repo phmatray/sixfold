@@ -1264,25 +1264,32 @@ fn attack_score(x: &Ctx, i: usize) -> f32 {
         .sum();
     // R-DMG-13: a coin-flip defender's heads drops a queued condition, a placed
     // effect and every After-phase effect aimed at it (the damage side is in
-    // `outcomes`). The flip fires only when the attack deals damage or queues or
-    // places something, so an attack that does neither keeps its After-phase
-    // effects whole.
+    // `outcomes`). The duel flips only on a direct-damage attack (`pd.direct`,
+    // resolve.rs) that deals damage or queues or places something, so the
+    // After-phase effects are halved only then.
     let flip = x.game.passive(x.opp(), 0) == Some(PowerKind::CoinPrevention);
     let attack = &me.creature().attacks[i];
-    let fires = flip
-        && (outs.iter().any(|&(_, d)| d > 0)
-            || attack.effects.iter().any(|e| {
-                matches!(
-                    e,
-                    Effect::Inflict { .. } | Effect::Place { .. } | Effect::DisableAttack
-                )
-            }));
-    for e in attack.effects {
-        let v = effect_value(x, me, def, e);
-        let on_defender = matches!(
+    let queues_or_places = |e: &Effect| {
+        matches!(
             e,
             Effect::Inflict { .. } | Effect::Place { .. } | Effect::DisableAttack
-        );
+        )
+    };
+    let direct = attack.damage > 0
+        || attack.effects.iter().any(|e| {
+            matches!(
+                e,
+                Effect::AddPerHeads { .. }
+                    | Effect::AddPerDamage { .. }
+                    | Effect::AddPerBench { .. }
+            )
+        });
+    let fires = flip
+        && direct
+        && (outs.iter().any(|&(_, d)| d > 0) || attack.effects.iter().any(queues_or_places));
+    for e in attack.effects {
+        let v = effect_value(x, me, def, e);
+        let on_defender = queues_or_places(e);
         let after_phase = matches!(
             e,
             Effect::DiscardDefenderEnergy
