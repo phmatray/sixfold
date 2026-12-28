@@ -40,16 +40,18 @@ take (`setup`, `play`, `seconds`); `takes.test.mjs` keeps them to the storyboard
 the output size over 1920x1080. Chrome's screencast draws at the viewport's CSS size whatever the device
 scale factor, so a 4K clip is the 1080p frames upscaled; it is not extra detail.
 
-| Take | Seconds | Drawn fps on the last local run |
-|------|---------|---------------------------------|
-| `title-menu` | 8 | 60 |
-| `duel` | 60 (the seed-59 duel ends near 36 s, the last frame is held) | 33 |
-| `booster-reveal` | 10 | 55 |
-| `binder` | 6 | 44 (the page is still after the scroll, the last frame is held) |
-| `meadow-routines` | 8 (Pip's and Wren's loops under the main path, midday) | 60 |
-| `inn-upstairs` | 6 (Rootholm's inn: from the bed toward the west window) | 60 |
-| `keeper-entrance` | 10 (Marlo's entrance on the Bellflats; his first line waits on screen) | 55 |
-| `warden-entrance` | 12 (the sealed door's six bells, Sable through it, then her room) | 55 |
+| Take | Seconds |
+|------|---------|
+| `title-menu` | 8 |
+| `duel` | 60 (the seed-59 duel ends near 36 s, the last frame is held) |
+| `booster-reveal` | 10 |
+| `binder` | 6 |
+| `meadow-routines` | 8 (Pip's and Wren's loops under the main path, midday) |
+| `inn-upstairs` | 6 (Rootholm's inn: from the bed toward the west window) |
+| `keeper-entrance` | 10 (Marlo's entrance on the Bellflats; his first line waits on screen) |
+| `warden-entrance` | 12 (the sealed door's six bells, Sable through it, then her room) |
+
+Each run prints the fps its takes drew; the last run's are under *Review*.
 
 The `duel` seed holds: two runs' frames at 4 s match (SSIM 0.997). The four world takes start from a new save
 edited to the right flags and tile, with the HUD hidden by CSS (`HIDE`). Talk boxes, their `Skip scene` button and
@@ -95,7 +97,7 @@ both 60 fps and 3600 frames.
 cd e2e/trailer && npm ci
 npm run studio     # preview in the browser
 npm run still      # out/still.png, frame 1530
-npm run render     # out/trailer-2160p.mp4 and out/trailer-1080p.mp4, from the footage
+npm run render     # out/trailer-2160p.mp4 and out/trailer-1080p.mp4, from the footage, then `master`
 ```
 
 - **Placeholders** (default props, `studio` and `still`): a slate per shot with the take's name, no sound.
@@ -104,9 +106,49 @@ npm run render     # out/trailer-2160p.mp4 and out/trailer-1080p.mp4, from the f
   `npm run standins && TRAILER_CLIPS=out/standins npm run render`. Each take is a test pattern, with its name if your
   ffmpeg has `drawtext` (Homebrew's often does not; then only the hue tells takes apart).
 
+`npm run master` (the last step of `render`) writes `out/trailer-*.mp4` from the `out/raw-*.mp4` renders, raising each mix by 20.5 dB and limits its peaks, video untouched,
+the game's own mix comes out near -33 LUFS and volume alone cannot reach -14 without clipping.
+
 Remotion is free for individuals and companies of up to three people; a bigger company needs a
 [licence](https://www.remotion.pro/license).
 
-### QA (to fill in)
+## Review
 
-### By-eye review (to fill in)
+First masters, rendered 2026-12-28 (#380). The build filmed is `9d11cb8`, a release build served by
+`node serve.mjs 4409`. The owner signed the by-eye checklist off on 2026-12-28 (PR #498), title menu's
+"Version 1.13.0" included.
+
+| Take | Frames drawn | fps |
+|------|--------------|-----|
+| `fernhollow-rabbits-leaves` | 479 over 8.0 s | 60 |
+| `gullhaven-boat-docking` | 479 over 8.0 s | 60 |
+| `cinderwick-lizards-embers` | 479 over 8.0 s | 60 |
+| `meadow-routines` | 460 over 7.9 s | 58 |
+| `inn-upstairs` | 359 over 6.0 s | 60 |
+| `keeper-entrance` | 549 over 10.0 s | 55 |
+| `warden-entrance` | 667 over 12.0 s | 56 |
+| `title-menu` | 479 over 8.0 s | 60 |
+| `duel` | 1191 over 35.5 s | 34 |
+| `booster-reveal` | 541 over 10.0 s | 54 |
+| `binder` | 26 over 0.5 s (the page is still, the last frame is held) | 53 |
+
+`node qa.mjs out/trailer-2160p.mp4 out/trailer-1080p.mp4`:
+
+```
+ok   out/trailer-2160p.mp4 duration 60.01 s
+ok   out/trailer-2160p.mp4 size 3840x2160
+ok   out/trailer-2160p.mp4 fps 60/1
+ok   out/trailer-2160p.mp4 codec h264/aac
+ok   out/trailer-2160p.mp4 loudness -14.3 LUFS, -2 dBTP
+ok   out/trailer-2160p.mp4 flashes 0 in 1 s
+ok   out/trailer-1080p.mp4 duration 60.01 s
+ok   out/trailer-1080p.mp4 size 1920x1080
+ok   out/trailer-1080p.mp4 fps 60/1
+ok   out/trailer-1080p.mp4 codec h264/aac
+ok   out/trailer-1080p.mp4 loudness -14.3 LUFS, -2 dBTP
+ok   out/trailer-1080p.mp4 flashes 0 in 1 s
+```
+
+Two steps of the pipeline failed on that machine and were worked around without changing the scripts (#499):
+`gullhaven-boat-docking` was recorded from a temporary copy of `life-clips.mjs` waiting for `boats.length >= 1`,
+and Remotion was run with `--chrome-mode=chrome-for-testing`.
