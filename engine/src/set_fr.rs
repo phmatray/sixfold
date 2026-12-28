@@ -699,6 +699,163 @@ pub static FR: &[CardFr] = &[
     c("Rodroost", "Perchorage", &[
         ("Arc somnolent", ""),
     ], Some(("Voile statique", "Quand une attaque ou une carte Objet doit infliger des dégâts à ce Hexon, lancez une pièce. Si c'est face, annulez ces dégâts et les autres effets de l'attaque sur lui."))),
+    // ----- Deep Seals: the other Hexons, Gear and special energy -----
+    c("Seamkin", "Veinot", &[
+        ("Éclat", ""),
+        ("Coup d'épaule", "Lancez une pièce. Si c'est face, cette attaque inflige 20 dégâts de plus."),
+    ], None),
+    c("Seamburrow", "Veinterrier", &[
+        ("Griffe fouisseuse", ""),
+        ("Jet de gravats", "Inflige 10 dégâts à 1 des Hexons de votre adversaire."),
+    ], None),
+    c("Strataking", "Stratarque", &[
+        ("Heurt du pilier", ""),
+        ("Grand éboulement", "Inflige 10 dégâts à chacun des Hexons de Banc de votre adversaire."),
+    ], None),
+    c("Aditling", "Galerot", &[
+        ("Calage", ""),
+        ("Toc de roche", ""),
+    ], None),
+    c("Aditguard", "Galegarde", &[
+        ("Étayage", "Pendant le prochain tour de votre adversaire, ce Hexon subit 20 dégâts de moins des attaques."),
+        ("Charge du boyau", ""),
+    ], Some(("Appuis fermes", "Ce Hexon ne peut pas être affecté par les états spéciaux."))),
+    c("Drillet", "Vrillon", &[
+        ("Forage", ""),
+        ("Giclée de gravier", "Inflige 10 dégâts à 1 des Hexons de votre adversaire."),
+    ], None),
+    c("Drillmaw", "Vrillegueule", &[
+        ("Pierraille", "Lancez 2 pièces. Cette attaque inflige 20 dégâts de plus par face."),
+        ("Tir de faille", "Inflige 20 dégâts à 1 des Hexons de votre adversaire."),
+    ], None),
+    c("Anvilbrawl", "Cognenclume", &[
+        ("Poing marteau", ""),
+        ("Chute d'enclume", "Défaussez 1 carte Énergie Roc attachée à ce Hexon."),
+    ], None),
+    c("Geodegut", "Ventrégéode", &[
+        ("Bouchée de roche", "Retirez 30 dégâts à ce Hexon."),
+        ("Roulé-boulé", "Inflige 10 dégâts à chacun des Hexons de Banc de votre adversaire."),
+    ], None),
+    c("Lumlet", "Lueurot", &[
+        ("Clin pâle", ""),
+        ("Frôlement muet", "Lancez une pièce. Si c'est face, le Hexon défenseur est maintenant Endormi."),
+    ], None),
+    c("Lumshade", "Lueurombre", &[
+        ("Piqûre d'ombre", "Inflige 10 dégâts à 1 des Hexons de votre adversaire."),
+        ("Onde trouble", ""),
+    ], None),
+    c("Lumarbiter", "Lueurarbitre", &[
+        ("Rayon peseur", "Inflige 10 dégâts à 1 des Hexons de votre adversaire."),
+        ("Verdict de lanterne", ""),
+    ], Some(("Balance des songes", "Une fois pendant votre tour, vous pouvez déplacer 10 dégâts d'un Hexon de votre adversaire à un autre. Cela ne peut pas le mettre K.O."))),
+    c("Dustfly", "Poudraile", &[
+        ("Bouffée de poudre", "Lancez une pièce. Si c'est face, le Hexon défenseur est maintenant Confus."),
+        ("Tape d'aile", ""),
+    ], None),
+    c("Dustseer", "Poudrevoyant", &[
+        ("Souffle blême", ""),
+    ], Some(("Lecture des poudres", "Une fois pendant votre tour, vous pouvez regarder la main de votre adversaire jusqu'à la fin de votre tour."))),
+    c("Murmurkin", "Chuchotin", &[
+        ("Chuchotis", ""),
+        ("Pincée d'écho", "Inflige 10 dégâts à 1 des Hexons de votre adversaire."),
+    ], None),
+    c("Murmurmaw", "Chuchogueule", &[
+        ("Murmure grave", "Pendant le prochain tour de votre adversaire, le Hexon défenseur doit obtenir face pour attaquer."),
+        ("Songes répandus", "Inflige 10 dégâts à chacun des Hexons de Banc de votre adversaire."),
+    ], None),
+    c("Gloamregent", "Brunerégent", &[
+        ("Serre du soir", "Inflige 10 dégâts à 1 des Hexons de votre adversaire."),
+        ("Lanterne noire", "Lancez une pièce. Si c'est face, le Hexon défenseur est maintenant Endormi."),
+    ], None),
+    c("Siltfry", "Vasillon", &[
+        ("Pichenette de vase", ""),
+        ("Claquebulle", ""),
+    ], None),
+    c("Siltgill", "Vasouïe", &[
+        ("Contre-courant", ""),
+        ("Barattage", "Lancez une pièce. Si c'est face, cette attaque inflige 20 dégâts de plus."),
+    ], None),
+    c("Siltlord", "Vasarque", &[
+        ("Ressac", "Inflige 10 dégâts à 1 des Hexons de votre adversaire."),
+        ("Crue des noyés du gué", "Inflige 10 dégâts à chacun des Hexons de Banc de votre adversaire."),
+    ], Some(("Courant de chaussée", "Une fois pendant votre tour, vous pouvez échanger votre Hexon Actif avec 1 de vos Hexons de Banc."))),
+    c("Clamlet", "Palourdin", &[
+        ("Pince-clapet", ""),
+        ("Coquille close", "Lancez une pièce. Si c'est face, annulez tous les dégâts infligés à ce Hexon par des attaques pendant le prochain tour de votre adversaire."),
+    ], None),
+    c("Clamvault", "Palourdecoffre", &[
+        ("Coffre verrouillé", "Pendant le prochain tour de votre adversaire, ce Hexon subit 20 dégâts de moins des attaques."),
+        ("Jet sous pression", ""),
+    ], None),
+    c("Weirlet", "Bondine", &[
+        ("Éclaboussure vive", ""),
+        ("Coup de queue", ""),
+    ], None),
+    c("Weireel", "Bondanguille", &[
+        ("Filer l'eau", "Échangez ce Hexon avec 1 de vos Hexons de Banc."),
+        ("Double ride", "Lancez 2 pièces. Cette attaque inflige 30 dégâts de plus par face."),
+    ], None),
+    c("Coalpip", "Houillot", &[
+        ("Jet de houille", ""),
+        ("Poussée chaude", "Lancez une pièce. Si c'est face, cette attaque inflige 20 dégâts de plus."),
+    ], None),
+    c("Coalbrute", "Houillosse", &[
+        ("Toux de cendre", "Lancez une pièce. Si c'est face, le Hexon défenseur est maintenant Confus."),
+        ("Charge de fournaise", "Ce Hexon s'inflige 20 dégâts."),
+    ], None),
+    c("Flueling", "Conduiton", &[
+        ("Nuage de suie", "Pendant le prochain tour de votre adversaire, le Hexon défenseur doit obtenir face pour attaquer."),
+        ("Pichenette de suie", ""),
+    ], None),
+    c("Fluestack", "Conduitour", &[
+        ("Tisonnage", "Cherchez dans votre deck une carte Énergie Braise, attachez-la à ce Hexon, puis mélangez votre deck."),
+        ("Souffle de cheminée", "Inflige 10 dégâts à chacun des Hexons de Banc de votre adversaire."),
+    ], None),
+    c("Sporeling", "Sporelet", &[
+        ("Toc de spore", ""),
+        ("Bouffée moisie", "Lancez une pièce. Si c'est face, le Hexon défenseur est maintenant Empoisonné."),
+    ], None),
+    c("Sporecap", "Sporecoiffe", &[
+        ("Nuée de spores", "Le Hexon défenseur est maintenant Empoisonné."),
+        ("Coup de chapeau", ""),
+    ], None),
+    c("Sporethrone", "Sporetrône", &[
+        ("Poids de la voûte", "Inflige 10 dégâts à chacun des Hexons de Banc de votre adversaire."),
+        ("Envahissement", "Retirez jusqu'à 10 dégâts à chacun de vos Hexons."),
+    ], Some(("Canal des racines", "Une fois pendant votre tour, vous pouvez déplacer 1 énergie d'un de vos Hexons à un autre de vos Hexons."))),
+    c("Fernstalker", "Fougèrôdeur", &[
+        ("Coup de fronde", ""),
+        ("Fronde enroulée", "Lancez une pièce. Si c'est face, le Hexon défenseur est maintenant Paralysé."),
+    ], None),
+    c("Galvit", "Galvin", &[
+        ("Tic électrique", ""),
+        ("Bond d'étincelle", "Lancez une pièce. Si c'est face, cette attaque inflige 20 dégâts de plus."),
+    ], None),
+    c("Galvanox", "Galvanoir", &[
+        ("Arc fourchu", "Inflige 10 dégâts à 1 des Hexons de votre adversaire."),
+        ("Surcharge", "Défaussez 1 carte Énergie Orage attachée à ce Hexon."),
+    ], None),
+    c("Coilet", "Spiron", &[
+        ("Morsure en spire", ""),
+        ("Étreinte statique", "Lancez une pièce. Si c'est face, le Hexon défenseur est maintenant Paralysé."),
+    ], None),
+    c("Coilserpent", "Spiressaim", &[
+        ("Fouet d'éclair", "Lancez une pièce. Si c'est face, cette attaque inflige 40 dégâts de plus."),
+        ("Spire tonnante", "Inflige 10 dégâts à chacun des Hexons de Banc de votre adversaire."),
+    ], None),
+    t("Muffling Moss", "Mousse étouffante", "Le Pouvoir du Hexon Actif de votre adversaire cesse de fonctionner jusqu'à la fin de son prochain tour."),
+    t("Surveyor's Lens", "Loupe d'arpentage", "Regardez la main de votre adversaire jusqu'à la fin de votre tour."),
+    t("Backfill Cart", "Wagonnet de remblai", "Mélangez à votre deck 1 de vos Hexons de Banc et toutes les cartes qui lui sont attachées."),
+    t("Sifting Tray", "Tamis de fouille", "Regardez les 3 cartes du dessus de votre deck, replacez-les dans l'ordre de votre choix, puis piochez une carte."),
+    t("Siphon Cord", "Cordon siphon", "Déplacez 1 énergie d'un de vos Hexons à un autre de vos Hexons."),
+    t("Salvage Winch", "Treuil de récupération", "Défaussez 1 carte Énergie attachée à votre Hexon Actif. Placez dans votre main jusqu'à 2 cartes Énergie de base de votre défausse."),
+    t("Pit Prop", "Étai de mine", "Pendant le prochain tour de votre adversaire, votre Hexon Actif subit 30 dégâts de moins des attaques."),
+    t("Sealstone Slab", "Dalle de sceau", "Pendant le prochain tour de votre adversaire, les attaques infligeant moins de 40 dégâts à votre Hexon Actif ne lui en infligent aucun."),
+    t("Ache Thread", "Fil à douleur", "Déplacez jusqu'à 20 dégâts d'un Hexon de votre adversaire à un autre. Cela ne peut pas le mettre K.O."),
+    t("Digger's Haversack", "Besace de fouille", "Cherchez dans votre deck une carte Énergie de base, ajoutez-la à votre main, mélangez votre deck, puis piochez une carte."),
+    e("Faultline Energy", "Énergie Faille"),
+    e("Stillwater Energy", "Énergie Eau Dormante"),
+    e("Lodestar Energy", "Énergie Filante"),
 ];
 
 #[cfg(test)]

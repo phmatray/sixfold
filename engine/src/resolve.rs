@@ -1993,6 +1993,32 @@ mod tests {
         assert_eq!(damage_to(&ev, 0, 0), vec![0], "20 −20");
     }
 
+    /// Deep Seals' gear that pays a cost or shields: the engine runs them from a
+    /// Gear card as printed.
+    #[test]
+    fn deep_seals_salvage_winch_and_pit_prop() {
+        let effects = |id: crate::CardId| match &crate::set::CARDS[id.0 as usize].kind {
+            crate::CardKind::Gear(t) => t.effects,
+            _ => panic!("a Gear card"),
+        };
+        let mut g = main_phase(0);
+        g.players[0].active.as_mut().unwrap().energy = vec![FIRE_E];
+        g.players[0].discard = vec![FIGHTING_E, WATER_E];
+        gear_with(&mut g, effects(crate::set::SALVAGE_WINCH));
+        ok(&mut g, Action::Choose(0));
+        ok(&mut g, Action::Choose(1));
+        let me = &g.players[0];
+        assert!(me.active.as_ref().unwrap().energy.is_empty(), "the cost");
+        assert!(me.hand.contains(&FIGHTING_E) && me.hand.contains(&WATER_E));
+
+        let mut g = main_phase(0);
+        g.players[1].active.as_mut().unwrap().energy = vec![FIGHTING_E, FIGHTING_E];
+        gear_with(&mut g, effects(crate::set::PIT_PROP));
+        ok(&mut g, Action::Done);
+        let ev = ok(&mut g, Action::Attack(0));
+        assert_eq!(damage_to(&ev, 0, 0), vec![0], "20 -30");
+    }
+
     /// R-EFFECT-11
     #[test]
     fn bench_from_discard_returns_a_basic_with_half_its_hp_in_damage() {
