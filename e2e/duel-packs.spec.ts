@@ -77,6 +77,43 @@ test("opening packs adds cards to the collection @phone @webkit", async ({ page 
   expect(second.wallet).not.toEqual(first.wallet);
 });
 
+// Barter Blanket (Trade) is a Crossroads card, not yet sold (#293): the save is handed one deck that holds it.
+test("a Trade picks a hand card, goes back, then picks again with a deck card", async ({ page }) => {
+  await title(page);
+  // Eight Basic Hexons four times over, four Barter Blankets (id 171) and Ember Energy.
+  const list = [[0, 4], [3, 4], [5, 4], [7, 4], [10, 4], [11, 4], [13, 4], [14, 4], [28, 24], [171, 4]];
+  await editSave(
+    page,
+    `const sign = (head) => { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(head)) h = Math.imul(h ^ b, 0x01000193) >>> 0; return head + ";" + (h >>> 0).toString(16).padStart(8, "0"); };
+     secs.collection = [sign("v1;${list.filter(([id]) => id !== 28).map((e) => e.join(":")).join(",")}")];
+     secs.decks = [sign("d1;${[...list].sort(([a], [b]) => a - b).map((e) => e.join(":")).join(",")};Barter")];`,
+  );
+  await page.reload();
+  await menuItem(page, "Play a duel").click();
+  await expect(page.getByRole("radio", { name: "Barter" })).toBeChecked();
+  await page.getByText("Seed and prizes").click();
+  await page.getByLabel("Seed").fill("2");
+  await page.getByRole("button", { name: "Start the duel" }).click();
+
+  const hand = page.getByRole("list", { name: /^Your hand/ });
+  await hand.getByRole("button", { name: /, playable$/ }).filter({ hasNotText: "Barter Blanket" }).first().click();
+  await page.getByRole("button", { name: /^Empty Active spot/ }).click();
+  await page.getByRole("button", { name: /^Done/ }).click();
+  await hand.getByRole("button", { name: /Barter Blanket.*, playable$/ }).first().click({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+
+  const picker = page.getByRole("dialog");
+  const give = picker.getByText("First pick the Hexon in your hand to swap away.");
+  await expect(give).toBeVisible();
+  await picker.locator("button.opt").first().click();
+  await expect(picker.getByText(/^Swapping away .+\. Now pick the Hexon from your deck to take\.$/)).toBeVisible();
+  await picker.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(give).toBeVisible();
+  await picker.locator("button.opt").first().click();
+  await picker.locator("button.opt").first().click();
+  await expect(picker).toBeHidden();
+});
+
 test("Chalk Almanac: the top four cards are reordered by keyboard, mouse and touch @phone", async ({ page, hasTouch }) => {
   await title(page);
   // A deck of its own with four Almanacs; with seed 90 two open in hand and the top four all differ.
