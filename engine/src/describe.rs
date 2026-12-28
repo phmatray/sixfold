@@ -830,17 +830,20 @@ impl View<'_> {
             Choice::Attack(i) => defender
                 .and_then(|a| a.creature().attacks.get(i))
                 .map_or("?".to_string(), |a| a.label().to_string()),
-            Choice::MoveDamage { from, to } => format!(
-                "{} → {}",
-                self.creature_name(1 - me, from),
-                self.creature_name(1 - me, to)
-            ),
-            Choice::MoveEnergy { from, energy, to } => format!(
-                "{}: {} → {}",
-                name(energy),
-                self.creature_name(me, from),
-                self.creature_name(me, to)
-            ),
+            // With the slot: two Hexons can share a name.
+            Choice::MoveDamage { from, to } => {
+                let at = |slot| {
+                    self.describe_choice(Choice::Slot {
+                        player: 1 - me,
+                        slot,
+                    })
+                };
+                format!("{} → {}", at(from), at(to))
+            }
+            Choice::MoveEnergy { from, energy, to } => {
+                let at = |slot| self.describe_choice(Choice::Slot { player: me, slot });
+                format!("{}: {} → {}", name(energy), at(from), at(to))
+            }
             Choice::Card(id) => name(id).to_string(),
             Choice::Trade { hand, deck } => {
                 format!("{} → {}", self.hand_name(hand), name(deck))

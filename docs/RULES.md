@@ -1507,7 +1507,8 @@ Awakening was called evolution before the rename; the rule IDs keep the `R-EVO` 
 - **Rule.** `MoveDamage { amount }` moves up to `amount` damage from one opposing Hexon to another.
   It never knocks out: the receiving Hexon keeps at least 10 HP. It is moved, not dealt, so weakness,
   resistance, prevention and retaliation don't apply. A negated attack can't move damage to or from
-  the defending Active. As a Gear card or Power it needs damage that can move.
+  the defending Active. A Hexon the same attack knocked out can't be moved from, so it stays knocked
+  out. As a Gear card or Power it needs damage that can move.
 - **Status.** Sixfold rule, for Deep Seals.
 - **Test.** `move_damage_moves_ten_and_stops_short_of_a_knock_out`
 
@@ -1519,7 +1520,8 @@ Awakening was called evolution before the rename; the rule IDs keep the `R-EVO` 
 
 ### R-EFFECT-09: Reveal the opponent's hand
 - **Rule.** `RevealHand` shows the opponent's hand to the player until the end of the current turn,
-  cards drawn or played meanwhile included.
+  cards drawn or played meanwhile included. It is meant for Gear cards and Powers: an attack ends the
+  turn, so a reveal on an attack shows nothing.
 - **Status.** Sixfold rule, for Deep Seals.
 - **Test.** `reveal_hand_shows_the_opponents_hand_this_turn_only`
 
@@ -1623,8 +1625,9 @@ Awakening was called evolution before the rename; the rule IDs keep the `R-EVO` 
 - **Rule.** `Placed::PowersOff` on an Active switches off its Power, activated or passive, until the
   end of its owner's next turn; it starts as soon as it is placed. A hushed blocker stops blocking.
   Benched Hexons are untouched. Like every placed effect it ends when the Hexon leaves the Active
-  spot or awakens (R-RETREAT-04, R-EVO-08). When an attack places it, it lands after that attack's
-  damage, so the defender's prevention Power still works against that attack.
+  spot or awakens (R-RETREAT-04, R-EVO-08), and a newer placed effect replaces it. When an attack
+  places it, it lands after that attack's damage, so the defender's prevention Power still works
+  against that attack; its retaliation Power is already hushed.
 - **Status.** Sixfold rule, for Deep Seals.
 - **Test.** `powers_off_silences_a_free_attach_for_one_turn`,
   `powers_off_from_an_attack_does_not_pierce_that_attacks_prevention`

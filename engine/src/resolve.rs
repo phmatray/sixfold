@@ -1021,6 +1021,10 @@ impl Game {
         let (Some(a), Some(b)) = (pl.slot(from), pl.slot(to)) else {
             return;
         };
+        // A Hexon this attack already knocked out can't be brought back.
+        if a.hp == 0 {
+            return;
+        }
         let moved = amount.min(a.damage()).min(b.hp.saturating_sub(10));
         if moved == 0 {
             return;
@@ -2705,5 +2709,41 @@ mod tests {
             }],
         );
         assert_eq!(damage_to(&ev, 1, 0), vec![20], "still halved");
+    }
+
+    /// R-EFFECT-07: the knock-out check comes after the effect.
+    #[test]
+    fn move_damage_does_not_revive_a_knocked_out_hexon() {
+        let mut g = main_phase(2);
+        g.players[1].bench.push(creature(EMBERKIT, &[]));
+        g.players[1].active.as_mut().unwrap().hp -= 20;
+        let hp_left = hp(&g, 1, 0);
+        attack_with(&mut g, hp_left, &[Effect::MoveDamage { amount: 10 }]);
+        ok(&mut g, Action::Choose(0));
+        assert!(g.players[1].active.is_none(), "still knocked out");
+    }
+
+    /// R-EFFECT-07, R-DMG-12
+    #[test]
+    fn negated_attack_cannot_move_damage_off_its_defender() {
+        let mut g = main_phase(2);
+        g.players[1].bench.push(creature(EMBERKIT, &[]));
+        g.players[1].active.as_mut().unwrap().hp -= 20;
+        g.players[1].effects.shield = Some(Shield::PreventAll);
+        let before = (hp(&g, 1, 0), hp(&g, 1, 1));
+        attack_with(&mut g, 10, &[Effect::MoveDamage { amount: 10 }]);
+        ok(&mut g, Action::Choose(0));
+        assert_eq!((hp(&g, 1, 0), hp(&g, 1, 1)), before);
+    }
+
+    /// R-EFFECT-08
+    #[test]
+    fn move_energy_power_is_refused_with_nowhere_to_move() {
+        let mut g = main_phase(2);
+        g.players[0].active = Some(creature(PORTERLING, &[FIRE_E]));
+        assert_eq!(err(&mut g, Action::UsePower(0)), RuleError::NoTarget);
+        g.players[0].effects.placed = Some(Placed::PowersOff);
+        g.players[0].bench.push(creature(EMBERKIT, &[]));
+        assert_eq!(err(&mut g, Action::UsePower(0)), RuleError::PowerBlocked);
     }
 }

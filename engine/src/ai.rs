@@ -1070,6 +1070,10 @@ fn gear_step(x: &Ctx, effects: &[Effect]) -> Option<Step> {
     if effects.contains(&DiscardHand) {
         return (deck >= 15 && x.v.hand.len() <= 3).then_some(Step::Draw);
     }
+    // ponytail: the AI doesn't know these yet and would hurt itself with them.
+    if effects.iter().any(misplayed) {
+        return None;
+    }
     let yes = |step, ok: bool| ok.then_some(step);
     match *effects.first()? {
         // R-AI-12
@@ -1142,6 +1146,11 @@ fn search_wanted(x: &Ctx, find: Find) -> bool {
     }
 }
 
+/// Movers the AI leaves alone until it learns them (#302).
+fn misplayed(e: &Effect) -> bool {
+    matches!(e, Effect::MoveEnergy | Effect::BenchToDeck)
+}
+
 /// R-AI-17: each Power by what it does.
 fn power_wanted(x: &Ctx, slot: usize, effects: &[Effect]) -> bool {
     use Effect::*;
@@ -1157,6 +1166,9 @@ fn power_wanted(x: &Ctx, slot: usize, effects: &[Effect]) -> bool {
                 | SwitchDefender { .. }
         )
     };
+    if effects.iter().any(misplayed) {
+        return false;
+    }
     if effects.iter().any(costly) {
         return false;
     }
@@ -1562,8 +1574,10 @@ fn choice_score(x: &Ctx, effect: Effect, choice: Choice) -> i32 {
         // The knock-out comes later: load the creature closest to one.
         Choice::MoveDamage { from, to } => {
             let opp = x.opp();
+            // Onto their Active first, off it last: moving damage away heals it.
+            let active = i32::from(to == 0) - i32::from(from == 0);
             x.at(opp, to)
-                .map_or(i32::MIN, |c| 100 * i32::from(from == 0) - c.hp as i32)
+                .map_or(i32::MIN, |c| 1000 * active - c.hp as i32)
         }
         // Feed the Active from the Bench.
         Choice::MoveEnergy { from, to, .. } => i32::from(to == 0) - i32::from(from == 0),
