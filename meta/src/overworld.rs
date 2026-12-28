@@ -1541,7 +1541,7 @@ mod tests {
         assert_eq!(p.apply("show:inn"), Ok(Applied::Show("inn".into())));
     }
 
-    /// Wynne and Tarn were Juniper and Flint before 1.2: their flags follow.
+    /// Wynne and Tarn had other names before 1.2: their flags follow.
     #[test]
     fn renamed_npc_flags_are_carried_over() {
         let p = Progress::decode("f:juniper_gift,f:talked_juniper,f:talked_flint,f:talked_wren");

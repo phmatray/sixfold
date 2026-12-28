@@ -1,0 +1,64 @@
+# Franchise names that must never reach shipped text (docs/WORLD_DESIGN.md §13.3),
+# checked by meta/tests/denylist.rs. One name per line, matched as a whole word,
+# case-sensitive. Plain words only, no data tables. Species names that are also
+# everyday English words are left out. Some names below are English words too
+# (Flint, Misty): capitalised, they are denied on purpose.
+
+# The franchise and its companies
+Pokémon
+Pokemon
+Nintendo
+Game Freak
+
+# The best-known creatures
+Pikachu
+Charizard
+Bulbasaur
+Charmander
+Squirtle
+Mewtwo
+Eevee
+Snorlax
+Jigglypuff
+Gengar
+
+# Characters
+Brock
+Misty
+Giovanni
+Erika
+Koga
+Sabrina
+Blaine
+Lorelei
+Agatha
+Cynthia
+Juniper
+Flint
+Wallace
+Roxanne
+Brawly
+Flannery
+Winona
+
+# Regions and towns
+Kanto
+Johto
+Hoenn
+Sinnoh
+Unova
+Kalos
+Alola
+Galar
+Paldea
+Viridian
+Pewter
+Cerulean
+Celadon
+Cinnabar
+Goldenrod
+Ecruteak
+Littleroot
+Rustboro
+Twinleaf
+Jubilife

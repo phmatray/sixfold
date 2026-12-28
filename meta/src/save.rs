@@ -736,7 +736,7 @@ mod tests {
     }
 
     /// A save written by 1.1, byte for byte: it loads in 1.2 with ⬡ 100,
-    /// Wynne's gift flag carried over from Juniper's, and nothing lost; the
+    /// Wynne's gift flag carried over from the old keeper's, and nothing lost; the
     /// next write adds the Facets token and keeps every section.
     #[test]
     fn a_1_1_save_loads() {
