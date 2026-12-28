@@ -1637,6 +1637,13 @@ fn effect_value(x: &Ctx, me: &InPlay, def: &InPlay, e: &Effect) -> f32 {
         Heal(n) => n.min(me.damage()) as f32 * if stall { 2.0 } else { 1.0 },
         HealAll(n) => side_damage(x.mine(), n) as f32 * if stall { 2.0 } else { 1.0 },
         AttachFromDeck(_) if x.mine().deck_count > 0 => 15.0,
+        // A road call: 10 per Benched Basic still wanted (R-AI-04's 4 in play)
+        // that the deck can supply, half as much again in the opening.
+        BenchFromDeck(_) => {
+            let open = 4usize.saturating_sub(x.in_play()).min(unseen_basics(x));
+            let early = if x.v.turn < 6 { 1.5 } else { 1.0 };
+            10.0 * open as f32 * early
+        }
         // Worth half the best attack I could pay for next turn.
         DoubleNextAttack => {
             me.creature()
@@ -1672,6 +1679,17 @@ fn effect_value(x: &Ctx, me: &InPlay, def: &InPlay, e: &Effect) -> f32 {
         _ => 0.0,
     };
     v
+}
+
+/// Basics among my cards not seen yet: deck and Prizes pooled, which the deck
+/// list gives away, so no hidden card is looked at.
+fn unseen_basics(x: &Ctx) -> usize {
+    let p = &x.game.players[x.me];
+    p.deck
+        .iter()
+        .chain(p.prizes.iter().flatten())
+        .filter(|&&c| card(c).is_basic())
+        .count()
 }
 
 /// The defender's Ward energy or Power makes it immune to conditions right now.
@@ -2665,6 +2683,41 @@ mod tests {
         };
         assert_eq!(pick(Style::Balanced), 1, "Knollop is weak to Grass");
         assert_eq!(pick(Style::BenchSniper), 2, "Puddock has 30 HP left");
+    }
+
+    /// A road call (Road Call, Muster) fills an empty Bench early instead of a
+    /// weak hit, and is worth nothing with 4 in play or no Basic left.
+    #[test]
+    fn ai_values_a_road_call() {
+        use crate::set::HAILPUP;
+        let mut g = main_phase(2);
+        g.players[0].active = Some(creature(HAILPUP, &[GRASS_E; 2]));
+        g.players[0].bench = vec![];
+        g.players[0].deck = vec![HAILPUP; 3];
+        set_hand(&mut g, 0, &[]);
+        assert_eq!(pick(&g), Action::Attack(0), "Road Call over Nip");
+
+        let call = Effect::BenchFromDeck(Find::Basic);
+        let value = |g: &Game| {
+            let x = Ctx {
+                game: g,
+                v: g.view(0),
+                me: 0,
+                legal: vec![],
+                style: Style::Balanced,
+            };
+            let (me, def) = (x.mine().active.unwrap(), x.theirs().active.unwrap());
+            effect_value(&x, me, def, &call)
+        };
+        let early = value(&g);
+        g.turn = 8;
+        assert!(value(&g) < early, "higher early");
+        g.players[0].bench = vec![creature(HAILPUP, &[]); 5];
+        assert_eq!(value(&g), 0.0, "full Bench");
+        g.players[0].bench = vec![];
+        g.players[0].deck = vec![GRASS_E; 3];
+        g.players[0].prizes.clear();
+        assert_eq!(value(&g), 0.0, "no Basic left");
     }
 
     /// The AI keeps its own shield scale, separate from the deck budget's
