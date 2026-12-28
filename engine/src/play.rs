@@ -207,6 +207,9 @@ impl Game {
             Search(_) if pl.deck.is_empty() => Err(RuleError::DeckEmpty),
             BenchFromDeck(_) if pl.bench.len() >= MAX_BENCH => Err(RuleError::BenchFull),
             BenchFromDeck(_) if pl.deck.is_empty() => Err(RuleError::DeckEmpty),
+            BenchFromDiscard if pl.bench.len() >= MAX_BENCH => Err(RuleError::BenchFull),
+            BenchFromDiscard => need(pl.discard.iter().any(|&c| card(c).is_basic())),
+            Arrange(_) if !attack && pl.deck.is_empty() => Err(RuleError::DeckEmpty),
             Trade => {
                 need(pl.hand.iter().any(|&c| matches(crate::Find::Creature, c)))?;
                 need(pl.deck.iter().any(|&c| matches(crate::Find::Creature, c)))

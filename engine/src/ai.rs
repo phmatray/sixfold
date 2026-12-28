@@ -16,7 +16,7 @@
 //! Use one [`Ai`] per AI player: it remembers a little about the current turn
 //! (whether it retreated, which plays it skipped, R-AI-18's no-damage count). Same seed, same choices.
 
-use crate::action::{Action, PromptKind};
+use crate::action::{Action, PromptKind, ARRANGE_MAX};
 use crate::card::{
     card, energy_units, Attack, CardId, CardKind, Color, Creature, EnergyCard, PowerKind, Stage,
     Units,
@@ -161,6 +161,7 @@ impl Ai {
             PromptKind::Choose {
                 effect, options, ..
             } => self.choose(&x, *effect, options),
+            PromptKind::Arrange { cards } => arrange(&x, cards),
         };
         if x.legal.contains(&a) {
             a
@@ -1236,6 +1237,10 @@ fn gear_step(x: &Ctx, effects: &[Effect]) -> Option<Step> {
         Draw(_) => yes(Step::Draw, deck >= 10),
         Search(find) => yes(Step::Draw, deck >= 5 && search_wanted(x, find)),
         Recover(_) => Some(Step::Draw),
+        // R-AI-20: a damaged Basic is a prize on offer, so only to fill the board.
+        BenchFromDiscard => yes(Step::Support, x.in_play() < 4),
+        // After the draws and searches, which would draw or shuffle the order away.
+        Arrange(_) => yes(Step::Support, deck >= 2),
         DrawPerPrizeTaken { base } => yes(Step::Draw, deck >= 10 && base > 0),
         Trade => yes(Step::Draw, deck >= 5),
         // Only to rescue a badly hurt Benched Hexon.
@@ -1852,6 +1857,13 @@ fn choice_score(x: &Ctx, effect: Effect, choice: Choice) -> i32 {
             card_score(x, deck) - given
         }
     }
+}
+
+/// R-AI-20: the most wanted card goes on top, and so on down.
+fn arrange(x: &Ctx, cards: &[CardId]) -> Action {
+    let mut order: [u8; ARRANGE_MAX] = std::array::from_fn(|i| i as u8);
+    order[..cards.len()].sort_by_key(|&i| std::cmp::Reverse(card_score(x, cards[usize::from(i)])));
+    Action::Arrange(order)
 }
 
 /// How much a deck or discard card is wanted in hand.
@@ -3424,5 +3436,30 @@ mod tests {
         }
         raw[FEATURES - 1] += w[FEATURES - 1];
         raw
+    }
+
+    /// R-AI-20
+    #[test]
+    fn ai_brings_a_basic_back_to_a_thin_board() {
+        use crate::fixtures::{MOSSLING, PEBBLET};
+        let mut g = crate::testkit::main_phase(0);
+        g.players[0].discard = vec![PEBBLET, MOSSLING];
+        crate::testkit::gear_with(&mut g, &[Effect::BenchFromDiscard]);
+        let a = Ai::new(1, Difficulty::Normal).choose_action(&g, 0);
+        crate::testkit::ok(&mut g, a);
+        // Pebblet has the more HP (and is not the last offered).
+        assert_eq!(g.players[0].bench[0].top(), PEBBLET);
+    }
+
+    /// R-AI-20
+    #[test]
+    fn ai_arranges_the_most_wanted_card_on_top() {
+        use crate::fixtures::{FIRE_E, MOSSLING};
+        let mut g = crate::testkit::main_phase(0);
+        g.players[0].deck = vec![MOSSLING, FIRE_E, FIRE_E];
+        crate::testkit::gear_with(&mut g, &[Effect::Arrange(4)]);
+        let a = Ai::new(1, Difficulty::Normal).choose_action(&g, 0);
+        crate::testkit::ok(&mut g, a);
+        assert_eq!(g.players[0].deck.last(), Some(&MOSSLING));
     }
 }

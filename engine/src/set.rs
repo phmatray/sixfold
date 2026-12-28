@@ -1505,6 +1505,10 @@ pub mod budget {
             HealAll(x) => i32::from(*x),
             Draw(n) => 10 * i32::from(*n),
             Search(_) | Recover(_) => 15,
+            // A recover that also develops the board, with damage already on it.
+            BenchFromDiscard => 15,
+            // Orders the next draws without adding a card.
+            Arrange(_) => 10,
             // A Hexon swapped for the one needed: a narrower search.
             Trade => 10,
             // Saves a Benched Hexon from the board (a heal-like reset) at the cost of a tempo.

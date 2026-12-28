@@ -122,6 +122,14 @@ pub enum Effect {
     /// shuffle (R-ZONE-03, R-EFFECT-04). Refused with a full Bench or an empty
     /// deck. No on-play Power fires (R-POWER-06).
     BenchFromDeck(Find),
+    /// Put a Basic Hexon from the discard pile onto the Bench with half its
+    /// HP in damage, rounded down to 10 (R-EFFECT-11). Refused with a full
+    /// Bench or no Basic in the discard pile. No on-play Power fires.
+    BenchFromDiscard,
+    /// Look at the top N cards of the deck (at most
+    /// [`ARRANGE_MAX`](crate::action::ARRANGE_MAX)) and put them back in any
+    /// order (R-EFFECT-12). Can't be cancelled: the cards have been seen.
+    Arrange(u8),
     /// Swap a Hexon card from the hand with one from the deck, then shuffle
     /// (R-ZONE-03/04, R-EFFECT-04). Refused without a Hexon in both zones.
     Trade,

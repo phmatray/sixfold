@@ -7,6 +7,9 @@ use crate::card::CardId;
 use crate::condition::Status;
 use crate::effect::{Choice, Effect};
 
+/// Most cards an `Arrange` effect shows.
+pub const ARRANGE_MAX: usize = 4;
+
 /// A pending decision for one player.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Prompt {
@@ -40,6 +43,8 @@ pub enum PromptKind {
         options: Vec<Choice>,
         can_cancel: bool,
     },
+    /// The top cards of the player's deck, top first: answer `Arrange`.
+    Arrange { cards: Vec<CardId> },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -68,6 +73,9 @@ pub enum Action {
     /// Answer a `Choose` prompt.
     Choose(usize),
     TakePrize(usize),
+    /// Answer an `Arrange` prompt: position `i` from the top gets the prompt's
+    /// card `order[i]`. Past the number of cards shown, `order[i]` is `i`.
+    Arrange([u8; ARRANGE_MAX]),
     /// End setup placement, or end the turn (R-TURN-06).
     Done,
 }

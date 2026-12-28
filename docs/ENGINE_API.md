@@ -94,6 +94,7 @@ pub enum PromptKind {
     ChoosePrize { count: u8 },                            // prizes still to take
     ChooseReplacement,                                    // the Active was knocked out
     Choose { effect: Effect, options: Vec<Choice>, can_cancel: bool },
+    Arrange { cards: Vec<CardId> },                       // the top of the deck, top first
 }
 
 pub enum Action {                                         // Copy + Eq
@@ -109,6 +110,7 @@ pub enum Action {                                         // Copy + Eq
     UsePower(usize),                  // slot whose activated Power is used
     Choose(usize),                    // index into PromptKind::Choose options
     TakePrize(usize),                 // prize position
+    Arrange([u8; ARRANGE_MAX]),       // position i from the top gets the prompt's card order[i]
     Done,                             // end Bench placement, or end the turn
 }
 
@@ -130,6 +132,7 @@ pub enum Choice {                                         // one option of Promp
 | `ChooseRetreatTarget` | `Promote(slot)`, `Cancel` | The energy is paid at this point. A Confused Hexon then flips a coin to retreat. |
 | `ChoosePrize` | `TakePrize(i)` | Repeats `count` times. |
 | `ChooseReplacement` | `Promote(slot)` | This can't be cancelled. |
+| `Arrange` | `Arrange(order)` | `order` permutes the cards shown; past them `order[i] == i`. Can't be cancelled. |
 | `Choose` | `Choose(i)`, plus `Cancel` when `can_cancel` | Cancelling abandons the attack, Gear or Power at no cost, and a Gear card goes back to its hand position. |
 
 **How `Choose` works.** The selections an attack, Gear or Power needs are asked *before* anything is paid or announced. Each of them is one `Choose` prompt with that effect. The effect tells you what the choice is for:
@@ -446,6 +449,8 @@ pub struct Gear { pub text: &'static str, pub effects: &'static [Effect] }
 | `AttachFromDeck(Color)` | The player picks a basic energy of that colour (`Colorless`: any) from the deck; it is attached to self (the holder for a Power, your Active for a Gear card), then the deck is shuffled. It doesn't use up the turn's attachment. |
 | `AddPerBench { per, neutral_only }` | +`per` damage for each of your Benched Hexons (only Neutral ones with `neutral_only`), counted before weakness. `preview_attack` includes it. |
 | `BenchFromDeck(Find)` | The player picks a matching Basic Hexon from the deck; it goes onto the Bench and the deck is shuffled. Refused with a full Bench or an empty deck. No on-play Power fires. |
+| `BenchFromDiscard` | The player picks a Basic Hexon from the discard pile; it goes onto the Bench with half its HP in damage (R-EFFECT-11). |
+| `Arrange(u8)` | The player sees the top N cards of the deck and puts them back in any order (R-EFFECT-12). |
 | `Trade` | The player picks a Hexon from the hand and one from the deck (`Choice::Trade { hand, deck }`); they swap and the deck is shuffled. Refused without a Hexon in both zones. |
 | `PickUp` | The player picks a Benched Hexon (never the Active); its Basic returns to the hand and every other card of it is discarded. Refused on an empty Bench. |
 | `DrawPerPrizeTaken { base }` | Draw `base` plus one per prize the opponent has taken, clamped to the deck. |
