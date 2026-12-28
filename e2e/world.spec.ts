@@ -312,3 +312,41 @@ test("#478: the world map's legend keys each gate mark, open or closed, in both 
     }
   }
 });
+
+// #465: E opened a sign's note but never closed it, and a locked well stair was called a door.
+test("E closes a sign's note without reopening it, and a locked way is not called a door @phone @webkit", async ({ page }) => {
+  await title(page);
+  await menuItem(page, "Explore the world").click();
+  await loaded(page);
+  const skip = page.getByRole("button", { name: /^Skip/ });
+  await expect(skip).toBeVisible();
+  await page.waitForTimeout(450); // a scene ignores a skip in its first 400 ms (#155)
+  await page.keyboard.press("Escape");
+  await expect(skip).toBeHidden();
+
+  await warpTo(page, "lanternmere", 18, 4, "n"); // below a sign
+  const prompt = page.getByRole("button", { name: /^Take a look/ });
+  await expect(prompt).toBeVisible();
+  const note = page.getByRole("dialog", { name: "It says" });
+  await page.keyboard.down("e");
+  await expect(note).toBeVisible();
+  await page.keyboard.down("e"); // a second down is a key repeat: the note stays
+  await frames(page);
+  await expect(note).toBeVisible();
+  await page.keyboard.up("e");
+
+  await page.keyboard.press("e");
+  await expect(note).toBeHidden();
+  await page.waitForTimeout(500); // a reopened note would be up by now
+  await expect(note).toBeHidden();
+  await expect(prompt).toBeVisible();
+
+  await warpTo(page, "moonwell", 19, 16, "n"); // the well stair, without the kiln lantern
+  await expect(page.getByRole("button", { name: /^Try the way in/ })).toBeVisible();
+  // A locked way's note closes on E like a sign's.
+  const locked = page.getByRole("dialog", { name: "Locked" });
+  await page.keyboard.press("e");
+  await expect(locked).toBeVisible();
+  await page.keyboard.press("e");
+  await expect(locked).toBeHidden();
+});
