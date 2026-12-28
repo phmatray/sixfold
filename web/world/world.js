@@ -271,11 +271,13 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
 
   // ---------- Input ----------
   const held = []; // pressed inputs, newest last: key names or "pad-<dir>"
+  let walked = false; // a step taken since the last press: that hold stops at a seat instead of sitting (#488)
   const dirOf = (k) => KEYS[k] ?? k.slice(4);
   const press = (k) => {
     const i = held.indexOf(k);
     if (i >= 0) held.splice(i, 1);
     held.push(k);
+    walked = false;
     if (world) world.path = [];
   };
   const release = (k) => {
@@ -563,6 +565,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     const run = canRun && (shift || hud.running) && !cut.playing && slow === 1 && !slide; // a scene walks
     const dur = (run ? RUN_STEP : STEP) * (stoop ? 0.5 + stoop.in : 1) * slow * (slide ? SLIDE : 1);
     hero.stepped = hero.face; // two held keys take turns (held.js)
+    walked = true;
     hero.step = { x, z, t: carry / dur, dur, run, warp: door, stoop, slide, hop: world.drop(hero.x, hero.z, x, z) }; // a drop: a hop down (actors.js)
     return true;
   }
@@ -837,7 +840,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
           // One way shut: on along the other. Both shut: keep facing the first.
           if (!(other && tryStep(other, carry))) {
             h.face = f;
-            if (facing()?.kind === "seat") act(); // walked into a seat the prompt offers: sit (the held moves are let go, as E does)
+            if (!walked && facing()?.kind === "seat") act(); // pressed into a seat the prompt offers: sit (the held moves are let go, as E does)
           }
         }
       } else if (w.path.length) {
