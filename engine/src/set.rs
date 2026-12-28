@@ -1970,7 +1970,7 @@ pub static CARDS: &[CardDef] = &[
         attacks: &[atk("Heavy Turn", "", &[Fighting, Colorless], 20, &[])],
         power: Some(Power {
             name: "Bedrock Rest",
-            text: "Attack damage of 40 or more done to this Hexon is prevented.",
+            text: "Damage of 40 or more done to this Hexon is prevented, unless it comes from a Power.",
             kind: PowerKind::PreventAtLeast(40),
         }),
     }),
@@ -1990,7 +1990,7 @@ pub static CARDS: &[CardDef] = &[
         attacks: &[atk("Ebb Nudge", "", &[Water, Colorless], 20, &[])],
         power: Some(Power {
             name: "Tolling Shell",
-            text: "Damage done to this Hexon by attacks is halved, rounded down to 10.",
+            text: "Damage done to this Hexon is halved, rounded down to 10, unless it comes from a Power.",
             kind: PowerKind::HalveDamage,
         }),
     }),
@@ -2000,7 +2000,7 @@ pub static CARDS: &[CardDef] = &[
         attacks: &[atk("Banked Coal", "", &[Fire, Colorless], 20, &[])],
         power: Some(Power {
             name: "Old Glaze",
-            text: "Prevent all effects of attacks, damage included, done to this Hexon by awakened Hexons.",
+            text: "Prevent all effects of damaging attacks by awakened Hexons, damage included, done to this Hexon.",
             kind: PowerKind::ShieldFromEvolved,
         }),
     }),
@@ -2020,7 +2020,7 @@ pub static CARDS: &[CardDef] = &[
         attacks: &[atk("Drowsy Arc", "", &[Lightning, Colorless], 20, &[])],
         power: Some(Power {
             name: "Static Veil",
-            text: "When an attack damages this Hexon, flip a coin. If heads, prevent that damage.",
+            text: "When an attack or Gear card would damage this Hexon, flip a coin. If heads, prevent that damage and the attack's other effects on it.",
             kind: PowerKind::CoinPrevention,
         }),
     }),
@@ -3048,19 +3048,21 @@ mod set_mark_tests {
             let want = usize::from(color != crate::Color::Colorless);
             assert_eq!(n, want, "{color:?}");
         }
-        let powers: Vec<PowerKind> = sleepers
-            .iter()
-            .filter_map(|(_, cr)| cr.power.as_ref().map(|p| p.kind))
-            .collect();
-        for kind in [
-            PowerKind::Blocker,
-            PowerKind::EvolutionLock,
-            PowerKind::PreventAtLeast(40),
-            PowerKind::HalveDamage,
-            PowerKind::ShieldFromEvolved,
-            PowerKind::CoinPrevention,
+        // Each region's seal has its own lock or wall.
+        use crate::Color::*;
+        for (color, kind) in [
+            (Fighting, PowerKind::PreventAtLeast(40)),
+            (Psychic, PowerKind::Blocker),
+            (Water, PowerKind::HalveDamage),
+            (Fire, PowerKind::ShieldFromEvolved),
+            (Grass, PowerKind::EvolutionLock),
+            (Lightning, PowerKind::CoinPrevention),
         ] {
-            assert!(powers.contains(&kind), "no Sleeper has {kind:?}");
+            assert!(
+                sleepers.iter().any(|(_, cr)| cr.color == color
+                    && cr.power.as_ref().is_some_and(|p| p.kind == kind)),
+                "{color:?} Sleeper lacks {kind:?}"
+            );
         }
     }
 

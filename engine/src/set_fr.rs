@@ -683,22 +683,22 @@ pub static FR: &[CardFr] = &[
     ], None),
     c("Bastionap", "Sommerempart", &[
         ("Lourde volte", ""),
-    ], Some(("Repos du socle", "Les dégâts d'attaque de 40 ou plus infligés à ce Hexon sont annulés."))),
+    ], Some(("Repos du socle", "Les dégâts de 40 ou plus infligés à ce Hexon sont annulés, sauf s'ils viennent d'un Pouvoir."))),
     c("Welldrowse", "Dormepuits", &[
         ("Soupir en cercles", ""),
     ], Some(("Grand silence", "Tant que ce Hexon est en jeu, tous les autres Pouvoirs cessent de fonctionner."))),
     c("Bellslumber", "Dortecloche", &[
         ("Poussée du jusant", ""),
-    ], Some(("Carapace sonnante", "Les dégâts infligés à ce Hexon par les attaques sont réduits de moitié, arrondis à la dizaine inférieure."))),
+    ], Some(("Carapace sonnante", "Les dégâts infligés à ce Hexon sont réduits de moitié, arrondis à la dizaine inférieure, sauf s'ils viennent d'un Pouvoir."))),
     c("Kilndoze", "Somnefour", &[
         ("Braise couvée", ""),
-    ], Some(("Vieil émail", "Annulez tous les effets des attaques, dégâts compris, infligés à ce Hexon par des Hexons éveillés."))),
+    ], Some(("Vieil émail", "Annulez tous les effets, dégâts compris, des attaques à dégâts que des Hexons éveillés lancent sur ce Hexon."))),
     c("Ringsleep", "Dorcerne", &[
         ("Racine remuée", ""),
     ], Some(("Heure en bourgeon", "Tant que ce Hexon est en jeu, aucun joueur ne peut éveiller de Hexon."))),
     c("Rodroost", "Perchorage", &[
         ("Arc somnolent", ""),
-    ], Some(("Voile statique", "Quand une attaque inflige des dégâts à ce Hexon, lancez une pièce. Si c'est face, ces dégâts sont annulés."))),
+    ], Some(("Voile statique", "Quand une attaque ou une carte Objet doit infliger des dégâts à ce Hexon, lancez une pièce. Si c'est face, annulez ces dégâts et les autres effets de l'attaque sur lui."))),
 ];
 
 #[cfg(test)]
