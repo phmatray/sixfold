@@ -460,13 +460,17 @@ function sealed(name, m, flood, exitTiles, near) {
     if (tried.has(walls.join(" "))) continue;
     tried.add(walls.join(" "));
     for (const from of arrivals(name, m)) {
-      const clear = (open[from] ??= flood(true, [from])), held = flood(true, [from], true, walls);
-      for (const [what, reached] of ways) {
-        if (told.has(what) || !reached(clear) || reached(held)) continue;
-        told.add(what);
-        const freeing = here.filter((p) => reached(flood(true, [from], true, walls.filter((k) => k !== p.k))));
-        const who = (freeing.length ? freeing : here).map((p) => `${p.id} (${p.k})`);
-        fail.push(`${name}: [sealed] from ${from}, ${what} is cut off by people standing there: ${who.join(", ")}`);
+      // #485: the seal must hold with every gate open, and with the gates as they stand at this hour and save, so a second
+      // route that a shut gate blocks now still counts. A gate is open when its condition holds.
+      for (const gate of [true, (g) => holds(g.if, minute)]) {
+        const clear = gate === true ? (open[from] ??= flood(true, [from])) : flood(gate, [from]), held = flood(gate, [from], true, walls);
+        for (const [what, reached] of ways) {
+          if (told.has(what) || !reached(clear) || reached(held)) continue;
+          told.add(what);
+          const freeing = here.filter((p) => reached(flood(gate, [from], true, walls.filter((k) => k !== p.k))));
+          const who = (freeing.length ? freeing : here).map((p) => `${p.id} (${p.k})`);
+          fail.push(`${name}: [sealed] from ${from}, ${what} is cut off by people standing there: ${who.join(", ")}`);
+        }
       }
     }
   }
