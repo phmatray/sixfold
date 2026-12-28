@@ -2057,8 +2057,9 @@ body > .title .settings-body .lang { display: none; }
 .pager .btn.icon svg, .viewer-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .page-range { flex: 0 1 240px; min-width: 80px; }
 .page-of { min-width: 12ch; white-space: nowrap; font-size: var(--fs-md); color: var(--muted); font-variant-numeric: tabular-nums; text-align: center; }
-/* A phone at a large text size: the pager keeps to the screen (it pushed the binder sheet off its right edge). */
-@media (max-width: 520px) { .pager { gap: 8px; } .page-range { min-width: 56px; } .page-of { min-width: 0; font-size: var(--fs-sm); } }
+/* A phone: the slider gives up the room, so the label shows whole and the pager keeps to the screen (also at a
+   large text size, where the label takes a second line before anything is covered). */
+@media (max-width: 520px) { .pager { gap: 8px; } .page-range { flex: 1 1 56px; width: 56px; min-width: 56px; max-width: 240px; } .page-of { min-width: auto; white-space: normal; text-wrap: balance; font-size: var(--fs-sm); } }
 
 /* The tally: owned of total, by kind, rarity and type; a row filters the binder. */
 .tally { padding: 6px 14px 14px; border-radius: var(--radius-md); background: var(--well); border: 1px solid var(--line); }
