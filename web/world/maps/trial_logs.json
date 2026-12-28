@@ -71,6 +71,24 @@
       "goal": [
         5,
         13
+      ],
+      "hints": [
+        {
+          "lines": [
+            "A log rolls only across its length, and it doesn't stop until something stops it."
+          ],
+          "lines_fr": [
+            "Un tronc ne roule que dans le sens de sa largeur, et ne s'arrête que si quelque chose l'arrête."
+          ]
+        },
+        {
+          "lines": [
+            "The water is just as wide as a log is long. The first log you meet can be your bridge."
+          ],
+          "lines_fr": [
+            "Le ruisseau est juste aussi large qu'un tronc est long. Le premier tronc que vous croisez peut faire votre pont."
+          ]
+        }
       ]
     },
     {
@@ -146,6 +164,24 @@
       "goal": [
         3,
         1
+      ],
+      "hints": [
+        {
+          "lines": [
+            "Every stream needs its own log. Count them before you roll anything."
+          ],
+          "lines_fr": [
+            "Il faut un tronc pour chaque ruisseau. Comptez-les avant d'en faire rouler un seul."
+          ]
+        },
+        {
+          "lines": [
+            "A bridge is floor: a log can roll right over it."
+          ],
+          "lines_fr": [
+            "Un pont, c'est du sol : un tronc peut rouler dessus."
+          ]
+        }
       ],
       "solved": {
         "lines": [

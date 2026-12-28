@@ -53,6 +53,28 @@
       "goal": [
         5,
         9
+      ],
+      "reset": [
+        4,
+        16
+      ],
+      "hints": [
+        {
+          "lines": [
+            "On the ice you don't stop until something stops you. Before you step out, look for what would."
+          ],
+          "lines_fr": [
+            "Sur la glace, on ne s'arrête que si quelque chose vous arrête. Avant de vous élancer, cherchez quoi."
+          ]
+        },
+        {
+          "lines": [
+            "The rocks aren't in your way: they're your brakes. Start from the passage and work backwards."
+          ],
+          "lines_fr": [
+            "Les rochers ne vous gênent pas : ce sont vos freins. Partez du passage et remontez le chemin à l'envers."
+          ]
+        }
       ]
     },
     {
@@ -94,6 +116,24 @@
       "goal": [
         4,
         1
+      ],
+      "hints": [
+        {
+          "lines": [
+            "The card lies in a nook where no slide of yours will stop. Something has to stop you there, and the stones slide too."
+          ],
+          "lines_fr": [
+            "La carte est dans un recoin où aucune de vos glissades ne s'arrête. Il faut quelque chose pour vous y arrêter, et les pierres glissent aussi."
+          ]
+        },
+        {
+          "lines": [
+            "A stone is a new rock wherever it comes to rest. Work out where you want to stop, then send a stone there."
+          ],
+          "lines_fr": [
+            "Une pierre devient un rocher là où elle s'immobilise. Trouvez où vous voulez vous arrêter, puis envoyez-y une pierre."
+          ]
+        }
       ],
       "solved": {
         "lines": [

@@ -3,8 +3,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { trials, blockAt, gapAt, shove, move, slide } from "./puzzle.js";
-import { measure, traps, walkable } from "../../tools/puzzles.mjs";
+import { trials, blockAt, gapAt, shove, move, slide, nextHint } from "./puzzle.js";
+import { measure, traps, walkable, grid, play, F } from "../../tools/puzzles.mjs";
 
 const map = (name) => JSON.parse(readFileSync(new URL(`./maps/${name}.json`, import.meta.url), "utf8"));
 const free = () => true;
@@ -55,7 +55,23 @@ test("the hero slides over ice until a wall, a block, an open channel or dry gro
   assert.deepEqual(slide(t, 0, 0, "e", open), [6, 0], "carries on to dry ground");
 });
 
+test("hints: none on the first reset, then one by one, the last repeating", () => {
+  const def = { hints: [{}, {}] };
+  assert.deepEqual([1, 2, 3, 4, 5].map((n) => nextHint(def, n)), [null, 0, 1, 1, 1]);
+  assert.equal(nextHint({}, 5), null, "a trial without hints");
+});
+
 // ---------- The levels ----------
+
+test("every trial has a rune stone that can give it a hint, in English and French", () => {
+  const all = ["trials", "trial_depot", "trial_ice", "trial_logs"].flatMap((n) => map(n).trials ?? []);
+  assert.equal(all.length, 6);
+  for (const t of all) {
+    assert.ok(t.reset, `${t.id}: no rune stone`);
+    assert.ok(t.hints?.length, `${t.id}: no hint`);
+    for (const h of t.hints) assert.ok(h.lines?.length && h.lines_fr?.length === h.lines.length, `${t.id}: a hint missing a language`);
+  }
+});
 
 // Solved, and the hero can still walk to every tile in `ways` (the way in, the next door): no soft-lock once done.
 const solvedAndFree = (m, id, ways) => (s, h) => s.plates.every((p) => blockAt(s, p.x, p.z)?.kind === "crate") && ways.every((w) => walkable(m, id, s, h, w));
@@ -81,6 +97,16 @@ test("the rime cave's first cavern: a dozen slides, and the ice never strands th
   assert.ok(m.solvable);
   assert.ok(m.moves >= 12, `${m.moves} slides`);
   assert.equal(tr.dead, 0, "a place the ice carries you to with no way on");
+});
+
+test("the rime cave's first cavern: the rune stone at the entrance is never out of reach", () => {
+  const ice = map("trial_ice"), d = ice.trials[0], { open } = grid(ice, "ice1"), s = trials([d]);
+  const seen = new Set([String(d.start)]), q = [d.start];
+  for (const h of q) for (const f of F) {
+    const n = play(s, h, f, open);
+    if (n && !seen.has(String(n))) seen.add(String(n)), q.push(n);
+  }
+  for (const h of q) assert.ok(measure(ice, "ice1", { start: h, goal: (_, p) => String(p) === String(d.start) }).solvable, `stranded at ${h}`);
 });
 
 test("the rime cave's second cavern: the card is out of reach without sliding the crates, and you can always get back", () => {

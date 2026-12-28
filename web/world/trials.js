@@ -122,7 +122,8 @@ function fadeUp() {
 }
 
 // `solved(def)`: a trial was just solved (world.js reveals its gate and runs its `solved` lines, which set its flag).
-export function attach(w, holds, { reduced, sound, solved }) {
+// `hint(def, lines)`: a rune stone speaks (world.js runs the lines as it does a solved trial's).
+export function attach(w, holds, { reduced, sound, solved, hint }) {
   const defs = w.map.trials;
   if (!defs?.length) return null;
   const s = P.trials(defs, (d) => holds(`flag:${d.flag}`));
@@ -144,6 +145,7 @@ export function attach(w, holds, { reduced, sound, solved }) {
     const obj = put(group(card), ...d.goal);
     return { d, obj, glint: null };
   });
+  const resets = new Map(); // per trial, for this visit (a map rebuild starts again)
   const runeAt = (x, z) => runes.find((r) => r.x === x && r.z === z);
   // Blocks, rune stones and open channels are solid (tap-to-walk routes round them too).
   const base = w.blocked;
@@ -196,11 +198,18 @@ export function attach(w, holds, { reduced, sound, solved }) {
     // Put a trial's blocks back where they started (unless it's solved), with a puff where each one was and is.
     // It won't while one of them is still moving (a crate sliding onto the last mark would leave the trial solved
     // with its lines never run), nor while the hero stands where a block would come back to, or on a log's bridge.
+    // From the second reset of a visit it speaks a hint first (a refused reset counts nothing; a solved trial has none).
     use(it, hero) {
       const mine = s.blocks.filter((b) => b.trial === it.rune.d && !locked(b));
       const on = ([x, z]) => x === hero.x && z === hero.z;
       if (mine.some((b) => b.anim || P.cells({ ...b, x: b.home[0], z: b.home[1] }).some(on) || (b.sunk && P.cells(b).some(on)))) return void sound("refuse");
       sound("whoosh");
+      const d = it.rune.d;
+      if (!s.solved.has(d)) {
+        const n = (resets.get(d) ?? 0) + 1, i = P.nextHint(d, n);
+        resets.set(d, n);
+        if (i !== null) hint(d, d.hints[i]);
+      }
       for (const b of mine) {
         w.life.puff(...placeOf(b, b.x, b.z).filter((_, i) => i !== 1));
         P.place(s, b, b.home[0], b.home[1]);

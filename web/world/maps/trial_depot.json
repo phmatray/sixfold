@@ -56,6 +56,32 @@
         4,
         11
       ],
+      "hints": [
+        {
+          "lines": [
+            "The two crates stand shoulder to shoulder, so you can't push them as you please. Get one out of the way first."
+          ],
+          "lines_fr": [
+            "Les deux caisses sont côte à côte : impossible de les pousser à votre guise. Écartez-en une d'abord."
+          ]
+        },
+        {
+          "lines": [
+            "A crate flat against a wall only slides along it. Before you push, look where you'll stand for the next push."
+          ],
+          "lines_fr": [
+            "Une caisse plaquée contre un mur ne glisse plus que le long de ce mur. Avant de pousser, voyez où vous vous tiendrez pour la poussée suivante."
+          ]
+        },
+        {
+          "lines": [
+            "The mark behind the pillar is the awkward one. Don't leave it for last."
+          ],
+          "lines_fr": [
+            "La marque derrière le pilier est la plus délicate. Ne la gardez pas pour la fin."
+          ]
+        }
+      ],
       "solved": {
         "lines": [
           "Both crates sit square on their chalk marks. The stack in the back doorway can come down now."
@@ -116,6 +142,32 @@
       "start": [
         4,
         6
+      ],
+      "hints": [
+        {
+          "lines": [
+            "A crate pushed into a corner with no mark stays there for good. Look at the walls before the marks."
+          ],
+          "lines_fr": [
+            "Une caisse poussée dans un coin sans marque n'en sortira plus. Regardez les murs avant les marques."
+          ]
+        },
+        {
+          "lines": [
+            "Decide which crate goes to which mark before you push anything."
+          ],
+          "lines_fr": [
+            "Décidez quelle caisse va sur quelle marque avant de pousser quoi que ce soit."
+          ]
+        },
+        {
+          "lines": [
+            "The mark nearest the door can wait. Fill the other three first."
+          ],
+          "lines_fr": [
+            "La marque la plus proche de la porte peut attendre. Remplissez d'abord les trois autres."
+          ]
+        }
       ],
       "solved": {
         "lines": [
