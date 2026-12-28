@@ -255,22 +255,26 @@ for (const [name, m] of Object.entries(maps)) {
 // and the `camera` object's keyframed x, y, z (position), tx, ty, tz (target) and fov. The name is a-z, 0-9 and _ (as
 // parse_effect reads it), the file must exist, a shot in a `reveal_` script lasts at most 4 s, and at every keyframe time
 // (each prop's last keyframe at or before it) the camera pitches 35 to 65 degrees and the fov is 30 to 55. (`cam` cues
-// keep the fixed pitch; only a shot may move it.) A reveal shot also aims within 3 tiles of a `landmark: true` prop at some
-// keyframe, and a reveal script with a shot and no stone names its map (caption, caption_fr) as the shot starts (#123).
+// keep the fixed pitch; only a shot may move it.) An optional top-level `hold` (seconds, within the shot; #500) is what reduced motion
+// holds instead of the end; in a reveal shot that framing (a keyframe's, or the end's) aims within 3 tiles of a
+// `landmark: true` prop, and a reveal script with a shot and no stone names its map (caption, caption_fr) as the shot starts (#123).
 // ponytail: sampled at keyframe times, not along the eased curve; sample between them if a shot overshoots in play.
 function shotRule(args, reveal, bad, marks) {
   const shot = args[0];
   if (args.length !== 1 || !/^[a-z0-9_]+$/.test(shot)) return void bad("is shot:<name> of a-z, 0-9 and _");
   const f = `${dir}/shots/${shot}.json`;
   if (!existsSync(f)) return void bad(`needs ${f}`);
-  let sheet, cam;
+  let sheet, cam, hold;
   try {
-    sheet = JSON.parse(readFileSync(f, "utf8")).sheetsById[shot].sequence;
+    const state = JSON.parse(readFileSync(f, "utf8"));
+    (hold = state.hold), (sheet = state.sheetsById[shot].sequence);
     cam = sheet.tracksByObject.camera;
   } catch {
     return void bad(`${f} is not a Theatre state with sheetsById.${shot}.sequence.tracksByObject.camera`);
   }
   if (!(sheet.length > 0)) return void bad(`${shot} has no sequence length`);
+  if (hold !== undefined && !(Number.isFinite(hold) && hold >= 0 && hold <= sheet.length))
+    return void bad(`${shot} has hold ${JSON.stringify(hold)}; it is a time within the shot, 0 to ${sheet.length} s`);
   const keys = {};
   for (const [path, id] of Object.entries(cam.trackIdByPropPath ?? {})) keys[path.replace(/^\["|"\]$/g, "")] = cam.trackData?.[id]?.keyframes ?? [];
   const end = Math.max(sheet.length, ...Object.values(keys).flat().map((k) => k.position));
@@ -284,8 +288,10 @@ function shotRule(args, reveal, bad, marks) {
     if (!(at("fov", t) >= 30 && at("fov", t) <= 55)) bad(`${shot} has fov ${at("fov", t)} at ${t} s; a shot keeps 30 to 55`);
   }
   const times = [...new Set(Object.values(keys).flat().map((k) => k.position))];
-  if (reveal && !times.some((t) => marks.some((p) => Math.abs(at("tx", t) - (p.x + 0.5)) <= 3 && Math.abs(at("tz", t) - (p.z + 0.5)) <= 3)))
-    bad(`${shot} never looks at a landmark (a prop with landmark: true, within 3 tiles at a keyframe)`);
+  const held = hold ?? sheet.length;
+  const still = times.includes(held) || times.every((t) => t < held); // between keyframes it is on the move, unchecked
+  if (reveal && !(still && marks.some((p) => Math.abs(at("tx", held) - (p.x + 0.5)) <= 3 && Math.abs(at("tz", held) - (p.z + 0.5)) <= 3)))
+    bad(`${shot} never looks at a landmark under reduced motion (its "hold", a keyframe's time, or else its end, aims within 3 tiles of a prop with landmark: true)`);
 }
 // Cutscenes (WORLD_DESIGN §9.1): a unique id, an `if`, `on: "enter"` and/or in-bounds `at` tiles, and steps that are each
 // a `say` (an actor on the map or the hero, with lines; lines_fr is checked with the other text) or a `do` list. The

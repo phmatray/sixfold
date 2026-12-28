@@ -1,4 +1,5 @@
 {
+  "hold": 1.8,
   "sheetsById": {
     "reveal_overworld": {
       "staticOverrides": {
