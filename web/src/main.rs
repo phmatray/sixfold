@@ -42,8 +42,8 @@ use controls::PromptModal;
 use ctl::{Ctl, AI, HUMAN};
 use history::{HistoryRail, PlayPopup};
 use overlays::{
-    seal_tone, CoinOverlay, DiscardViewer, DuelMenu, GameOver, Inspector, LogDrawer, RivalFace,
-    RuleTip, SealCard,
+    seal_tone, CoinOverlay, DiscardViewer, DuelMenu, GameOver, Inspector, LogDrawer, RevealedHand,
+    RivalFace, RuleTip, SealCard,
 };
 use table::{ActiveSpot, Bench, HandFan, OppHand, Piles, Plates, Seam, Station};
 
@@ -103,6 +103,8 @@ pub struct Ui {
     pub sheet: RwSignal<bool>,
     pub selected: RwSignal<Option<(CardId, usize)>>,
     pub discard: RwSignal<Option<usize>>,
+    /// The opponent's revealed hand is open.
+    pub opp_hand: RwSignal<bool>,
     pub log_open: RwSignal<bool>,
     /// E was pressed once while an attack is still possible: press again to end.
     pub end_armed: RwSignal<bool>,
@@ -141,6 +143,7 @@ fn App() -> impl IntoView {
         sheet: RwSignal::new(false),
         selected: RwSignal::new(None),
         discard: RwSignal::new(None),
+        opp_hand: RwSignal::new(false),
         log_open: RwSignal::new(false),
         end_armed: RwSignal::new(false),
     };
@@ -450,6 +453,7 @@ fn MatchScreen() -> impl IntoView {
                 asking.set(false);
                 ui.sheet.set(false);
                 ui.discard.set(None);
+                ui.opp_hand.set(false);
                 ui.selected.set(None);
                 ui.log_open.set(false);
                 ui.end_armed.set(false);
@@ -825,6 +829,7 @@ fn MatchScreen() -> impl IntoView {
                 <SealCard seal=s on_done=move || ctl.begin() />
             })}
             <DiscardViewer />
+            <RevealedHand />
             {if tutorial { view! { <coach::Finish /> }.into_any() } else { view! { <GameOver /> }.into_any() }}
         </div>
     }
