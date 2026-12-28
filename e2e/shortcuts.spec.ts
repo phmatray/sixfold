@@ -149,7 +149,8 @@ const crowded = (chart: Locator) =>
 // #341: a charted world is readable on a phone (the chart keeps a size its names fit, and pans), and on a desktop
 // (#494).
 test("#341: no name on the charted world map runs into another @phone @webkit", async ({ page }) => {
-  test.slow(); // twelve loads of the world, past the default three minutes on CI's software GL
+  // Ten world loads (two languages, five sizes): WebKit on CI takes 2–3 min of the 3 min default, so give it room.
+  test.setTimeout(6 * 60_000);
   const atlas = JSON.parse(readFileSync("../web/world/atlas.json", "utf8"));
   const flags = [
     ...atlas.maps.map((m: { id: string }) => `f:seen_${m.id}`),
@@ -162,7 +163,7 @@ test("#341: no name on the charted world map runs into another @phone @webkit", 
   await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "") + ",${flags.join(",")}"]; secs.world_at = ["overworld,25,13,s"];`);
   for (const [lang, resume, sheet] of [["en", "Continue", "World map"], ["fr", "Continuer", "Carte du monde"]]) {
     await page.evaluate((l) => localStorage.setItem("sixfold.lang", l), lang);
-    for (const [width, height] of [[390, 844], [844, 390], [960, 600], [1100, 700], [1280, 800], [1440, 900]]) {
+    for (const [width, height] of [[390, 844], [844, 390], [960, 600], [1100, 700], [1440, 900]]) {
       await page.setViewportSize({ width, height });
       await page.goto("/");
       await page.getByRole("button", { name: new RegExp(`^${resume}`) }).click();
@@ -190,6 +191,12 @@ test("#341: no name on the charted world map runs into another @phone @webkit", 
       if (width === 1440) await expect(chart.locator(".atlas-drops li").last()).toBeInViewport({ ratio: 1 });
       // every name keeps off the others, the crystals, the gate rings (#461), the pin and the chart's edge (#494)
       expect(hits, `${lang} ${width}`).toEqual([]);
+      // and on the same chart resized to 1280 x 800, without another load of the world
+      if (width === 1440) {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        expect(await crowded(chart), `${lang} 1280`).toEqual([]);
+        await page.setViewportSize({ width, height });
+      }
       // and the list of landings leaves Travel on the first view beside the chart
       if (width === 1100) await expect(chart.getByRole("button", { name: /^(Travel|Voyager)$/ })).toBeInViewport({ ratio: 1 });
       if (width < 960) {
