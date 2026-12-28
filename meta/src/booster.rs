@@ -296,7 +296,7 @@ mod tests {
         assert!(BOOSTERS.iter().all(|b| !b.holds(FIRE_ENERGY)));
         assert!(sixfold_engine::set::ids()
             .all(|id| WILD_PACK.holds(id) == (!is_promo(id) && !card(id).is_basic_energy())));
-        // Holo Rares are the Rare Hexons: the 12 Awaken 2s in the set today.
+        // Holo Rares are the Rare Hexons: the 14 Awaken 2s in the set today.
         let holos: Vec<CardId> = sixfold_engine::set::ids()
             .filter(|&id| is_holo(id))
             .collect();
