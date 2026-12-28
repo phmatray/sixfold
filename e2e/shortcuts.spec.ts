@@ -177,10 +177,14 @@ test("#341: no name on the charted world map runs into another @phone @webkit", 
       } else {
         // no gate ring covers a name or a crystal on the desktop chart either (#461)
         expect(hits.filter((h) => h.includes("gate ring")), `${lang} ${width}`).toEqual([]);
-        if (lang === "fr") expect(hits.filter((h) => /Pas-de-Braise/.test(h) && /Galeries/.test(h))).toEqual([]);
+        // and the names nudged to make room for the rings run into nothing
+        expect(hits.filter((h) => /Quarry|Undermine|Scree|Pas-de-Braise|Galeries|Éboulis/.test(h)), `${lang} ${width}`).toEqual([]);
       }
     }
     // A desktop map resized into the panned layout, still open, comes to "You are here" (#461).
+    // (a shorter window starts the panning with the width unchanged)
+    await page.setViewportSize({ width: 1440, height: 600 });
+    await expect.poll(() => page.locator(".world-sheet .atlas-pan").evaluate((e) => e.scrollTop), { message: `${lang} shorter` }).toBeGreaterThan(0);
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator(".world-sheet .atlas-you"), `${lang} resized`).toBeInViewport({ ratio: 1 });
   }

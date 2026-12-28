@@ -276,7 +276,9 @@ pub fn WorldMap(
                 return;
             };
             let width = pan.client_width();
-            let pans = pan.scroll_width() > width || pan.scroll_height() > pan.client_height();
+            // (more than the few pixels the tilted, unpanned chart overflows by)
+            let pans =
+                pan.scroll_width() > width + 8 || pan.scroll_height() > pan.client_height() + 8;
             let (old_width, panned) = was.get_value();
             was.set_value((width, pans));
             if width == old_width && (panned || !pans) {
@@ -286,7 +288,11 @@ pub fn WorldMap(
                 .query_selector(".atlas-you")
                 .ok()
                 .flatten()
-                .or_else(|| pan.query_selector("[autofocus]").ok().flatten())
+                .or_else(|| {
+                    pan.query_selector(".atlas-post[aria-pressed='true']")
+                        .ok()
+                        .flatten()
+                })
                 .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok());
             if let Some(el) = at {
                 pan.set_scroll_left(el.offset_left() - width / 2);
