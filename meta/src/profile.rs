@@ -17,7 +17,10 @@ use sixfold_engine::CardId;
 const VERSION: &str = "p1";
 
 /// Packs a new player starts with, per booster: one Ember, Tide and Wild.
-pub const STARTING_PACKS: [u32; BOOSTERS.len()] = [1, 1, 1, 0, 0, 0, 0];
+pub const STARTING_PACKS: [u32; BOOSTERS.len()] = [1, 1, 1, 0, 0, 0, 0, 0];
+
+/// The boosters every released build knows (0.6 to 1.15).
+const SEVEN: usize = 7;
 
 /// Unopened packs, counted per booster in [`BOOSTERS`] order.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -57,9 +60,15 @@ impl Wallet {
         }
     }
 
-    /// `p1;<count>,...;<checksum>`, one count per booster.
+    /// `p1;<count>,...;<checksum>`, one count per booster. Boosters added
+    /// after the first [`SEVEN`] are only written once one is held, so a build
+    /// that predates them still reads the wallet.
     pub fn save(&self) -> String {
-        let body: Vec<String> = self.packs.iter().map(u32::to_string).collect();
+        let mut n = self.packs.len();
+        while n > SEVEN && self.packs[n - 1] == 0 {
+            n -= 1;
+        }
+        let body: Vec<String> = self.packs[..n].iter().map(u32::to_string).collect();
         sign(&format!("{VERSION};{}", body.join(",")))
     }
 
@@ -177,11 +186,15 @@ mod tests {
         assert_eq!(Wallet::load(&sign("p1;1,2,3")).unwrap().packs(2), 3);
         let s = w.save();
         assert!(s.starts_with("p1;3,0,12,0,0,0,0;"), "{s}");
-        assert_eq!(Wallet::load(&s), Ok(w));
+        assert_eq!(Wallet::load(&s), Ok(w.clone()));
+        // An eighth count (Crossroads) is written once that pack is held.
+        w.grant(7, 1);
+        assert!(w.save().starts_with("p1;3,0,12,0,0,0,0,1;"));
+        assert_eq!(Wallet::load(&w.save()), Ok(w));
         assert_eq!(Wallet::load(&sign("p1;5")).unwrap().packs(0), 5);
         assert_eq!(Wallet::load(&sign("v1;1,1,1")), Err(LoadError::Version));
         assert_eq!(Wallet::load(&s[..s.len() - 1]), Err(LoadError::Checksum));
-        for bad in ["p1;1,1,1,1,1,1,1,1", "p1;x", "p1;-1", "p1;"] {
+        for bad in ["p1;1,1,1,1,1,1,1,1,1", "p1;x", "p1;-1", "p1;"] {
             assert_eq!(Wallet::load(&sign(bad)), Err(LoadError::Malformed), "{bad}");
         }
     }

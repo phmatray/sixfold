@@ -15,7 +15,9 @@ use std::path::Path;
 use sixfold_meta::books::{is_read, read_count, read_flag, BOOKS};
 use sixfold_meta::campaign::{KEEPERS, RIVALS, VOUCHED};
 use sixfold_meta::overworld::STARTING_COINS;
-use sixfold_meta::save::{Save, Summary, CAMPAIGN_DECK, PROGRESS, STATS, WORLD_AT};
+use sixfold_meta::save::{
+    Save, Summary, CAMPAIGN_DECK, COLLECTION, PROGRESS, STATS, WALLET, WORLD_AT,
+};
 use sixfold_meta::stats::Stats;
 
 fn fixture(name: &str) -> String {
@@ -34,6 +36,18 @@ fn check_common(version: &str, s: &Save) -> Summary {
     assert_eq!(names, ["Trailhead", "Second"], "{version}");
     assert!(
         profile.decks.iter().all(|d| d.cards.len() == 60),
+        "{version}"
+    );
+    // #293 added a booster and released a set: the cards and packs of an old
+    // save are written back byte for byte.
+    assert_eq!(
+        s.get(COLLECTION),
+        Some(profile.collection.save().as_str()),
+        "{version}"
+    );
+    assert_eq!(
+        s.get(WALLET),
+        Some(profile.wallet.save().as_str()),
         "{version}"
     );
     let p = s.progress();

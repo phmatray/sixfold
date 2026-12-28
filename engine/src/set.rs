@@ -285,11 +285,12 @@ pub fn set_of(id: CardId) -> SetId {
         .map_or(SET_STARTS[0].0, |(set, _)| *set)
 }
 
-/// Whether a player can come across this card. Crossroads and Deep Seals are
-/// data only until their packs ship: the world issues (#293, #310) widen this.
+/// Whether a player can come across this card. Deep Seals is data only until
+/// its pack ships: its world issue (#310) widens this. Where a released card
+/// is sold, and from when, is `sixfold-meta`'s to say.
 /// Ids past the registry (the testkit's fixtures) count as released.
 pub fn is_released(id: CardId) -> bool {
-    !(CROSSROADS_START..CARDS.len() as u16).contains(&id.0)
+    !(DEEP_SEALS_START..CARDS.len() as u16).contains(&id.0)
 }
 
 /// Every card id in one set, in registry order.
@@ -2823,7 +2824,7 @@ mod set_mark_tests {
         assert!(ids.len() >= 16);
         for &id in &ids {
             let c = crate::card::card(id);
-            assert!(!is_released(id), "{}", c.name);
+            assert!(is_released(id), "{}", c.name);
             let kind = c
                 .creature()
                 .and_then(|cr| cr.power.as_ref())
