@@ -15,15 +15,10 @@ import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { plan } from "./ld-pass-plan.mjs";
+import { parseArgv, plan } from "./ld-pass-plan.mjs";
 
-const argv = process.argv.slice(2).flatMap((a) => (a.startsWith("--maps=") ? ["--maps", a.slice(7)] : [a])); // --maps a,b or --maps=a,b
-const mi = argv.indexOf("--maps");
-const only = mi >= 0 ? argv[mi + 1]?.split(",") : null;
-if (mi >= 0 && !only?.[0]) throw new Error("--maps takes a comma-separated list of map ids");
-const rest = argv.filter((a, i) => !a.startsWith("--") && i !== mi + 1);
-const given = rest.find((a) => /^https?:/.test(a));
-const OUT = rest.find((a) => a !== given) ?? fileURLToPath(new URL("./ld-pass/", import.meta.url));
+const { given, out, only } = parseArgv(process.argv.slice(2));
+const OUT = out ?? fileURLToPath(new URL("./ld-pass/", import.meta.url));
 const PORT = +(process.env.PW_PORT ?? 4404), LIGHT_LIMIT = 6;
 const WORLD = fileURLToPath(new URL("../web/world/", import.meta.url));
 const base = given ?? `http://127.0.0.1:${PORT}/`;

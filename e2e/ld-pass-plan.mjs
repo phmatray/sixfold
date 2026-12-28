@@ -21,6 +21,17 @@ export const arrivals = (m) => [
   }),
 ];
 
+// The command line: [url], [out-dir] and --maps a,b (or --maps=a,b) in any order. A value after --maps is never a positional.
+export const parseArgv = (argv) => {
+  const a = argv.flatMap((x) => (x.startsWith("--maps=") ? ["--maps", x.slice(7)] : [x]));
+  const mi = a.indexOf("--maps");
+  const only = mi >= 0 ? a[mi + 1]?.split(",") ?? null : null;
+  if (mi >= 0 && !only?.[0]) throw new Error("--maps takes a comma-separated list of map ids");
+  const rest = a.filter((x, i) => !x.startsWith("--") && (mi < 0 || i !== mi + 1));
+  const given = rest.find((x) => /^https?:/.test(x));
+  return { given, out: rest.find((x) => x !== given), only };
+};
+
 export const plan = (dir) => outdoorMaps(dir).flatMap((map) =>
   arrivals(readMap(dir, map)).flatMap((a, i) => HOURS.flatMap((hour) => VIEWPORTS.map((viewport) => {
     const stem = `${map}-${i}-${hour.replace(":", "")}-${viewport}`; // no colon in a file name
