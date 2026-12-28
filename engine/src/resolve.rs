@@ -1236,7 +1236,12 @@ impl Game {
                 continue;
             }
             let pl = &mut self.players[target];
-            if pl.active.is_none() {
+            // R-ENERGY-10: a ward blocks new conditions, its own side's too.
+            if pl
+                .active
+                .as_ref()
+                .is_none_or(|a| a.holds(EnergyCard::StatusWard))
+            {
                 continue;
             }
             pl.condition.apply(status);
@@ -1249,12 +1254,12 @@ impl Game {
         }
     }
 
-    /// R-STATUS-03: a Gear-as-Basic, or a working immunity Power.
+    /// R-STATUS-03: a Gear-as-Basic, a Ward energy, or a working immunity Power.
     fn status_immune(&self, p: usize) -> bool {
         self.players[p]
             .active
             .as_ref()
-            .is_some_and(|a| a.is_gear_basic())
+            .is_some_and(|a| a.is_gear_basic() || a.holds(EnergyCard::StatusWard))
             || self.passive(p, 0) == Some(PowerKind::StatusImmune)
     }
 

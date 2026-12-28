@@ -109,16 +109,20 @@ impl Game {
             self.energy_attached = true;
         }
         let pl = &mut self.players[p];
-        let card = pl.hand.remove(hand);
+        let id = pl.hand.remove(hand);
         let c = pl.slot_mut(slot).expect("validated");
-        c.energy.push(card);
+        c.energy.push(id);
         ev.push(Event::EnergyAttached {
             player: p,
             slot,
             uid: c.uid,
             creature: c.top(),
-            card,
+            card: id,
         });
+        // R-ENERGY-11: only this road draws; an effect that attaches doesn't.
+        if matches!(card(id).kind, CardKind::Energy(EnergyCard::Drawing)) {
+            self.draw(p, ev);
+        }
     }
 
     /// R-EVO-09: a working evolution-lock Power on either side.
@@ -340,7 +344,9 @@ impl Game {
 #[cfg(test)]
 mod tests {
     use crate::action::{Action, Event, RuleError};
-    use crate::condition::{Poison, Special};
+    use crate::card::{energy_units, total_units, CardId};
+    use crate::condition::{Poison, Special, Status};
+    use crate::effect::Effect;
     use crate::fixtures::*;
     use crate::testkit::*;
 
@@ -692,5 +698,98 @@ mod tests {
         set_hand(&mut g, 0, &[FIELD_NOTES, STRAW_DECOY]);
         assert_eq!(err(&mut g, Action::PlayGear(0)), RuleError::GearLocked);
         assert_eq!(err(&mut g, Action::PlayBasic(1)), RuleError::GearLocked);
+    }
+
+    /// R-ENERGY-09: pays a coloured symbol, and Stone attacks hit its Hexon
+    /// for double on top of the printed weakness.
+    #[test]
+    fn deepglass_pays_any_colour_and_adds_stone_weakness() {
+        // Vine Poke costs Grass.
+        let mut g = main_phase(2);
+        set_hand(&mut g, 0, &[DEEP_E]);
+        ok(&mut g, Action::AttachEnergy { hand: 0, slot: 0 });
+        let ev = ok(&mut g, Action::Attack(0));
+        // Pebblet is weak to Grass.
+        assert_eq!(damage_to(&ev, 1, 0), vec![20]);
+        // Pebblet (Stone) against Mossling, with and without it.
+        let hit = |held: &[CardId]| {
+            let mut g = main_phase_with(2, [PEBBLET, MOSSLING]);
+            g.players[0].active = Some(creature(PEBBLET, &[FIGHTING_E, FIGHTING_E]));
+            g.players[1].active = Some(creature(MOSSLING, held));
+            damage_to(&ok(&mut g, Action::Attack(0)), 1, 0)[0]
+        };
+        assert_eq!(hit(&[DEEP_E]), 2 * hit(&[]));
+        // The printed Grass weakness stays.
+        let mut g = main_phase_with(2, [MOSSLING, PEBBLET]);
+        g.players[0].active = Some(creature(MOSSLING, &[GRASS_E]));
+        g.players[1].active = Some(creature(PEBBLET, &[DEEP_E]));
+        assert_eq!(damage_to(&ok(&mut g, Action::Attack(0)), 1, 0), vec![20]);
+    }
+
+    /// R-ENERGY-10
+    #[test]
+    fn ward_energy_blocks_poison() {
+        let sting = |held: &[CardId]| {
+            let mut g = main_phase_with(2, [BRAMBLET, MOSSLING]);
+            g.players[0].active = Some(creature(BRAMBLET, &[GRASS_E]));
+            g.players[1].active = Some(creature(MOSSLING, held));
+            let ev = ok(&mut g, Action::Attack(0));
+            assert!(!damage_to(&ev, 1, 0).is_empty(), "damage still lands");
+            ev.iter()
+                .any(|e| matches!(e, Event::ConditionApplied { .. }))
+        };
+        assert!(sting(&[]));
+        assert!(!sting(&[WARD_E]));
+        // Its own side's too.
+        let mut g = main_phase(2);
+        g.players[0].active = Some(creature(MOSSLING, &[WARD_E]));
+        g.players[1].active = Some(creature(PEBBLET, &[WARD_E]));
+        let ev = attack_with(
+            &mut g,
+            0,
+            &[
+                Effect::InflictSelf(Status::Confused),
+                Effect::Inflict {
+                    status: Status::Asleep,
+                    coin: false,
+                },
+            ],
+        );
+        assert!(!ev
+            .iter()
+            .any(|e| matches!(e, Event::ConditionApplied { .. })));
+        assert!(g.players[0].condition.is_empty() && g.players[1].condition.is_empty());
+    }
+
+    /// R-ENERGY-09..11: each is one unit.
+    #[test]
+    fn deep_seals_energies_are_one_unit_each() {
+        for e in [DEEP_E, WARD_E, DRAW_E] {
+            assert_eq!(total_units(&energy_units(&[e])), 1);
+        }
+    }
+
+    /// R-ENERGY-11
+    #[test]
+    fn kindling_energy_draws_only_when_attached_from_the_hand() {
+        let draws = |ev: &[Event]| {
+            ev.iter()
+                .filter(|e| matches!(e, Event::CardDrawn { .. }))
+                .count()
+        };
+        let mut g = main_phase(2);
+        set_hand(&mut g, 0, &[DRAW_E]);
+        let ev = ok(&mut g, Action::AttachEnergy { hand: 0, slot: 0 });
+        assert_eq!(draws(&ev), 1);
+        assert_eq!(g.players[0].hand, vec![GRASS_E]);
+        // Moved by a Power: no draw.
+        let mut g = main_phase(2);
+        g.players[0].active = Some(creature(PORTERLING, &[]));
+        g.players[0].bench.push(creature(EMBERKIT, &[DRAW_E]));
+        let mut ev = ok(&mut g, Action::UsePower(0));
+        ev.extend(ok(&mut g, Action::Choose(0)));
+        assert_eq!(g.players[0].active.as_ref().unwrap().energy, vec![DRAW_E]);
+        assert_eq!(draws(&ev), 0);
+        assert!(g.players[0].hand.is_empty());
     }
 }

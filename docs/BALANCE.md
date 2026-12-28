@@ -741,3 +741,17 @@ none is a Twin Energy; the price is what it gives up for its rule:
 All four count against the 4-copy limit (R-DECK-03). The AI values them in `card_score`
 (`engine/src/ai.rs`): any-colour 30, Homing and Mending 20, Anchored 15, against 25 for Twin Energy
 and 15 to 40 for a basic energy.
+
+## Deep Seals: three one-unit special energies (#301)
+
+Fixture cards only; the real cards come with the Deep Seals set. Priced like Crossroads' four: in the
+deck slot, not the Hexon budget, each one unit, what it gives set against what it gives up.
+
+| Energy | Rarity | Gives | Costs |
+|---|---|---|---|
+| Any-colour, weak to Stone | Uncommon | pays any coloured symbol, with no damage lost | its Hexon is also weak to Stone |
+| Ward | Uncommon | no Special Condition on its Hexon | a Neutral unit only |
+| Drawing | Uncommon | 1 card when attached from the hand | a Neutral unit only |
+
+All three count against the 4-copy limit (R-DECK-03). The AI values them in `card_score`
+(`engine/src/ai.rs`): Any-colour 30, Drawing 25, Ward 20.

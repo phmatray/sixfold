@@ -177,6 +177,9 @@ impl SortBy {
             CardKind::Energy(EnergyCard::Homing) => (4, 9),
             CardKind::Energy(EnergyCard::Mending) => (4, 10),
             CardKind::Energy(EnergyCard::Anchored) => (4, 11),
+            CardKind::Energy(EnergyCard::AnyColourWeakStone) => (4, 12),
+            CardKind::Energy(EnergyCard::StatusWard) => (4, 13),
+            CardKind::Energy(EnergyCard::Drawing) => (4, 14),
             CardKind::Energy(EnergyCard::Basic(col)) => (5, *col as u8),
         };
         match self {
@@ -271,7 +274,13 @@ mod tests {
     /// R-DECK-03: the new special energies follow the 4-copy limit too.
     #[test]
     fn one_unit_special_energies_limited_to_four() {
-        for (e, name) in [(ANY_E, "Prism Energy"), (HOMING_E, "Homing Energy")] {
+        for (e, name) in [
+            (ANY_E, "Prism Energy"),
+            (HOMING_E, "Homing Energy"),
+            (DEEP_E, "Deepglass Energy"),
+            (WARD_E, "Ward Energy"),
+            (DRAW_E, "Kindling Energy"),
+        ] {
             assert_eq!(
                 validate_deck(&with(&[MOSSLING, e, e, e, e, e])),
                 Err(DeckError::TooManyCopies(name))

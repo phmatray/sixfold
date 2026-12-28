@@ -17,7 +17,7 @@ pub fn reduced_motion() -> bool {
         .is_some_and(|m| m.matches())
 }
 
-/// What a one-unit special energy does (R-ENERGY-05..08).
+/// What a one-unit special energy does (R-ENERGY-05..11).
 fn special_text(e: EnergyCard) -> (&'static str, &'static str) {
     match e {
         EnergyCard::AnyColour => (
@@ -32,7 +32,19 @@ fn special_text(e: EnergyCard) -> (&'static str, &'static str) {
             "Provides 1 Neutral energy. Heals its Hexon 10 at the end of your turn.",
             "Fournit 1 énergie Neutre. Soigne son Hexon de 10 à la fin de votre tour.",
         ),
-        _ => (
+        EnergyCard::AnyColourWeakStone => (
+            "Provides 1 energy of any colour. Its Hexon is also weak to Stone.",
+            "Fournit 1 énergie de n'importe quelle couleur. Son Hexon a aussi la Faiblesse Roc.",
+        ),
+        EnergyCard::StatusWard => (
+            "Provides 1 Neutral energy. Its Hexon can't be affected by Special Conditions.",
+            "Fournit 1 énergie Neutre. Son Hexon ne peut pas recevoir d'État Spécial.",
+        ),
+        EnergyCard::Drawing => (
+            "Provides 1 Neutral energy. When you attach it from your hand, draw a card.",
+            "Fournit 1 énergie Neutre. Quand vous l'attachez depuis votre main, piochez une carte.",
+        ),
+        EnergyCard::Anchored | EnergyCard::Basic(_) | EnergyCard::DoubleColorless => (
             "Provides 1 Neutral energy. Your opponent's cards can't discard it.",
             "Fournit 1 énergie Neutre. Les cartes adverses ne peuvent pas la défausser.",
         ),
@@ -324,12 +336,21 @@ pub fn Pip(color: Color, #[prop(optional)] label: Option<String>) -> impl IntoVi
     }
 }
 
+/// The colour and number of symbols an energy card shows: only Twofold has two.
+fn pips(e: EnergyCard) -> (Color, usize) {
+    match e {
+        EnergyCard::Basic(c) => (c, 1),
+        EnergyCard::DoubleColorless => (Color::Colorless, 2),
+        _ => (Color::Colorless, 1),
+    }
+}
+
 /// The energy symbols an attached energy card gives.
 pub fn energy_pips(id: CardId) -> impl IntoView {
     let def = card(id);
     let (color, n) = match def.kind {
-        CardKind::Energy(EnergyCard::Basic(c)) => (c, 1),
-        _ => (Color::Colorless, 2),
+        CardKind::Energy(e) => pips(e),
+        _ => (Color::Colorless, 1),
     };
     (0..n)
         .map(|_| view! { <Pip color=color label=def.label().to_string() /> })
@@ -490,5 +511,22 @@ pub fn CardDetails(id: CardId) -> impl IntoView {
             </header>
             {body}
         </div>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn energy_pips_show_two_only_for_twofold() {
+        assert_eq!(pips(EnergyCard::DoubleColorless).1, 2);
+        for e in [
+            EnergyCard::Basic(Color::Fire),
+            EnergyCard::Mending,
+            EnergyCard::Drawing,
+        ] {
+            assert_eq!(pips(e).1, 1);
+        }
     }
 }
