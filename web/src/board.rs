@@ -124,6 +124,13 @@ pub fn find_mon(g: &Game, player: usize, uid: u32) -> Option<Mon> {
             );
         }
     }
+    // R-ENERGY-09: from a held energy, on the Active or the Bench.
+    effects.extend(side.extra_weakness(c).map(|w| {
+        tr(
+            format!("Also has Weakness to {w}"),
+            format!("A aussi une Faiblesse {w}"),
+        )
+    }));
     let cr = c.creature();
     Some(Mon {
         slot,

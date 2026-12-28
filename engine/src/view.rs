@@ -1,7 +1,7 @@
 //! What one player is allowed to see (hidden information).
 
 use crate::action::Prompt;
-use crate::card::CardId;
+use crate::card::{CardId, Color};
 use crate::condition::{ActiveEffects, Condition};
 use crate::game::Game;
 use crate::player::{InPlay, Player};
@@ -63,6 +63,17 @@ impl<'a> Side<'a> {
             retreat_cost: 0,
         }
     }
+
+    /// R-ENERGY-09: the weakness `c`, one of this side's creatures, has on top
+    /// of its printed or changed one (only the Active's can be changed).
+    pub fn extra_weakness(&self, c: &InPlay) -> Option<Color> {
+        let changed = self
+            .effects
+            .weakness
+            .filter(|_| self.active.is_some_and(|a| a.uid == c.uid));
+        let own = changed.or(c.creature().weakness);
+        (own != Some(Color::Fighting) && c.weak_to(own, Color::Fighting)).then_some(Color::Fighting)
+    }
 }
 
 impl Game {
@@ -90,7 +101,37 @@ impl Game {
 
 #[cfg(test)]
 mod tests {
+    use crate::card::Color;
     use crate::testkit::*;
+
+    /// R-ENERGY-09: a Stone-weak energy adds Stone while it stays attached.
+    #[test]
+    fn view_shows_the_extra_weakness_while_the_energy_is_held() {
+        let mut g = main_phase(0);
+        let extra = |g: &crate::game::Game, slot: usize| {
+            let side = &g.view(1).sides[0];
+            let c = [side.active.unwrap(), &side.bench[0]][slot];
+            side.extra_weakness(c)
+        };
+        g.players[0].bench = vec![creature(crate::fixtures::MOSSBACK, &[])];
+        g.players[0].bench[0].uid = 99;
+        assert_eq!((extra(&g, 0), extra(&g, 1)), (None, None));
+        for c in [
+            g.players[0].active.as_mut().unwrap(),
+            &mut g.players[0].bench[0],
+        ] {
+            c.energy.push(crate::fixtures::DEEP_E);
+        }
+        assert_eq!(
+            (extra(&g, 0), extra(&g, 1)),
+            (Some(Color::Fighting), Some(Color::Fighting))
+        );
+        // Changed to Stone already: nothing extra, and only for the Active.
+        g.players[0].effects.weakness = Some(Color::Fighting);
+        assert_eq!((extra(&g, 0), extra(&g, 1)), (None, Some(Color::Fighting)));
+        g.players[0].bench[0].energy.clear();
+        assert_eq!(extra(&g, 1), None);
+    }
 
     #[test]
     fn view_hides_opponent_hand_and_prizes() {
