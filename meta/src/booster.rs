@@ -339,6 +339,7 @@ mod tests {
         assert!(crate::stats::collectable().all(is_released));
         for id in ids_in(SetId::DeepSeals) {
             assert!(BOOSTERS.iter().all(|b| !b.holds(id)), "{}", card(id).name);
+            assert!((0..200).all(|day| !crate::shop::daily_stock(day).contains(&id)));
         }
     }
 
@@ -353,6 +354,9 @@ mod tests {
             let cross = set_of(id) == SetId::Crossroads;
             assert_eq!(CROSSROADS_PACK.holds(id), cross, "{}", card(id).name);
             assert_eq!(WILD_PACK.holds(id), !cross, "{}", card(id).name);
+            for b in &BOOSTERS[..CROSSROADS] {
+                assert!(!cross || !b.holds(id), "{}: {}", b.name, card(id).name);
+            }
             assert!((0..200).all(|day| !cross || !crate::shop::daily_stock(day).contains(&id)));
         }
     }

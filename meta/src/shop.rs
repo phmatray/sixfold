@@ -8,8 +8,8 @@
 //! - Gus at the Press makes one more copy of a card ([`craft`]), or any
 //!   non-promo card for a Press voucher ([`craft_with_voucher`]).
 //! - Each region's inn has a counter (1.3, §7.4): its themed pack, the Wild
-//!   pack, and four fixed singles of its colours, one of them a Rare
-//!   ([`inn_stock`], [`buy_inn_single`]).
+//!   pack, and four fixed singles of its colours, one of them a Rare, plus
+//!   a Crossroads one once [`unlocked`] ([`inn_stock`], [`buy_inn_single`]).
 //!
 //! Crossroads opens with Rook's first duel ([`unlocked`]): its pack at the
 //! hall counter, each inn's face-taking single, and the Press. Perrin's daily

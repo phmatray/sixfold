@@ -49,7 +49,7 @@ stays the first set's.
 
 - **Holo Rare**: a Rare Hexon of any stage: the 14 Awaken 2 Hexons today, and Rare Basics from
   Crossroads on. A themed pack only holds its own types' Holos; Wild holds all 14, and the Crossroads pack the 10 of its set.
-- **Rare**: the 8 Rare Gear cards and the special energy (9 cards, the same in every pack).
+- **Rare**: the 8 Rare Gear cards and the special energy (9 cards, the same in every first-set pack; Crossroads has its own 4).
 - **Duplicate protection**: the Rare slot skips any card you already hold as many of as a deck can use (`CardDef::max_copies`) while
   another card of that slot is left. Rares can't be crafted until you've pulled one, so this slot must
   keep paying. Commons and Uncommons sell back and can be crafted, so they have no protection.
@@ -140,6 +140,10 @@ to 62 (38–83). The 1.3 holo rate helps: with the old one pack in three, the sa
 Because one seeded run swings this much, the test plays three seeds and requires two to finish within
 budget. `economy_sim` doesn't change, since prices and income are untouched.
 
+With the Crossroads pack (#293) the automatic playthrough buys it too from `rook_1`. `campaign_sweep`
+takes a median of 106 duels (79–128) against 105 (89–128) just before it: the pack moves little. Both
+are far above the figures above, which predate later changes; rebalancing is #297.
+
 Unlockable decks (1.9, `docs/BALANCE.md`) are lent, not given: unlocking a deck adds no card to the
 collection, so packs stay the only source of cards and none of the numbers above move.
 
@@ -189,7 +193,7 @@ Perrin reste celui de la première série.
 - **Rare Holo** : un Hexon Rare de n'importe quel stade : les 14 Hexons d'Éveil 2 aujourd'hui, et les
   Rares de base à partir de Crossroads. Un booster à thème ne contient que les Holo de ses types ;
   Sauvage contient les 14, et le booster Carrefours les 10 de sa série.
-- **Rare** : les 8 Objets Rares et l'énergie spéciale (9 cartes, les mêmes dans tous les boosters).
+- **Rare** : les 8 Objets Rares et l'énergie spéciale (9 cartes, les mêmes dans tous les boosters de la première série ; Carrefours a les 4 siennes).
 - **Protection anti-doublons** : l'emplacement Rare saute toute carte que vous avez déjà en 4
   exemplaires (un jeu complet), tant qu'il reste une autre carte possible. Une Rare ne se fabrique
   qu'après en avoir tiré une : cet emplacement doit donc toujours rapporter. Les Communes et Peu
@@ -284,6 +288,11 @@ duellistes de route de Marée et Songe, la campagne demande une médiane de 66 d
 sans les règles de la 1.3. Comme une seule partie
 tirée au sort varie autant, le test joue trois graines et exige que deux finissent dans le budget.
 `economy_sim` ne change pas, car prix et revenus sont intacts.
+
+Avec le booster Carrefours (#293), la partie automatique l'achète aussi dès `rook_1`. `campaign_sweep`
+donne une médiane de 106 duels (79–128) contre 105 (89–128) juste avant : ce booster change peu de
+chose. Les deux sont bien au-dessus des chiffres ci-dessus, antérieurs à des changements plus récents ;
+le rééquilibrage relève de #297.
 
 Les decks à débloquer (1.9, `docs/BALANCE.md`) sont prêtés, pas donnés : débloquer un deck n'ajoute
 aucune carte à la collection, les boosters restent donc la seule source de cartes et aucun des chiffres

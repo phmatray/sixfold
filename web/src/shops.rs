@@ -231,7 +231,8 @@ pub fn Trader() -> impl IntoView {
 }
 
 /// A regional inn's counter, under its rest panel: the region's pack, the
-/// Wild pack, and four singles at single prices (one a Rare to save for).
+/// Wild pack, and four singles at single prices (one a Rare to save for),
+/// plus its Crossroads one once that set is on sale.
 #[component]
 pub fn InnCounter(stock: &'static InnStock) -> impl IntoView {
     let (progress, profile) = signals();
