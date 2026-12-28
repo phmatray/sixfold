@@ -29,12 +29,12 @@ export const parseArgv = (argv) => {
   if (maps.length > 1) throw new Error("--maps may be given once");
   const mi = maps[0] ?? -1;
   const only = mi >= 0 ? a[mi + 1]?.split(",") ?? null : null;
-  if (mi >= 0 && !only?.[0]) throw new Error("--maps takes a comma-separated list of map ids");
+  if (mi >= 0 && (!only?.[0] || a[mi + 1].startsWith("--"))) throw new Error("--maps takes a comma-separated list of map ids");
   const flag = a.find((x, i) => x.startsWith("--") && x !== "--maps" && (mi < 0 || i !== mi + 1));
   if (flag) throw new Error(`unknown option ${flag}`);
   const rest = a.filter((x, i) => !x.startsWith("--") && (mi < 0 || i !== mi + 1));
   if (rest.includes("")) throw new Error("an empty argument is neither a URL nor an out-dir");
-  const urls = rest.filter((x) => /^https?:/.test(x));
+  const urls = rest.filter((x) => /^https?:/i.test(x));
   if (urls.length > 1) throw new Error("give at most one URL");
   const given = urls[0];
   return { given, out: rest.find((x) => x !== given), only };
