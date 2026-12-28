@@ -811,6 +811,10 @@ la tombée de la nuit et se replie à l'aube ; le jour, on le prend pour une lan
 chouette restent le corps rond, les ailes repliées et les serres qui agrippent ; l'abat-jour et la lueur
 qu'il abrite n'appartiennent qu'à lui.*
 
+It awakens into a Gloamwarden, which keeps its shade open all night and walks the jetty.
+
+*Il s'éveille en Veillehibou, qui garde son abat-jour ouvert toute la nuit et arpente le ponton.*
+
 ### 066 · Gloamowl / Crépuhibou
 
 **1. Identity / Identité.** No. 066 · Dream · Basic · Gloamowl → Gloamwarden. 50 HP, uncommon.
@@ -904,13 +908,13 @@ FR : « Le jour, c'est une lanterne éteinte sur un poteau. Au crépuscule l'aba
 
 **2. Animal base / Base animale.** EN: Kept: a night bird's upright body, hooked beak and talons. Invented: a great round shade of violet lantern paper around its face, held open the whole night, and two amber motes circling it. *FR : Gardé : le corps dressé, le bec crochu et les serres d'un oiseau de nuit. Inventé : un grand abat-jour rond de papier violet autour de la face, ouvert toute la nuit, et deux grains de lumière ambre qui le suivent.*
 
-**3. Morphology / Morphologie.** EN: A tall, stately upright creature walking on two pale grey feet with four talons each, wings folded tight, dusk-indigo feathers edged lilac and dusted with moth powder. A great round shade of ribbed violet paper stands wide open around its face, glowing amber, with two large wakeful eyes and a small pearl-grey hooked beak deep inside. Four long gauze streamers hang from its rim. Two amber motes circle it. *FR : Une grande créature droite et digne marchant sur deux pattes gris pâle à quatre serres chacune, les ailes serrées, les plumes indigo crépusculaire bordées de lilas et poudrées de phalène. Un grand abat-jour rond de papier violet côtelé reste grand ouvert autour de sa face, luisant d'ambre, deux grands yeux éveillés et un petit bec gris perle au fond. Quatre longs rubans de gaze pendent de son bord. Deux grains de lumière ambre l'accompagnent.*
+**3. Morphology / Morphologie.** EN: A tall, stately upright creature walking on two pale grey feet with four talons each, wings folded tight, dusk-indigo feathers edged lilac and dusted with moth powder. A great round shade of ribbed violet paper stands wide open around its face, glowing amber, with two large wakeful eyes and a small pearl-grey hooked beak deep inside. Four long gauze streamers rise from the top of the shade and fall beside it. Two amber motes circle it. *FR : Une grande créature droite et digne marchant sur deux pattes gris pâle à quatre serres chacune, les ailes serrées, les plumes indigo crépusculaire bordées de lilas et poudrées de phalène. Un grand abat-jour rond de papier violet côtelé reste grand ouvert autour de sa face, luisant d'ambre, deux grands yeux éveillés et un petit bec gris perle au fond. Quatre longs rubans de gaze montent du sommet de l'abat-jour et retombent de chaque côté. Deux grains de lumière ambre l'accompagnent.*
 
 **4. Size and weight / Taille et poids.** 80 cm, 3 kg. *80 cm, 3 kg.*
 
 **5. Colours and materials / Couleurs et matières.** Dusk indigo and lilac feathers, violet lantern paper, warm amber light, pale gauze, pearl-grey beak and feet. *Plumes indigo et lilas, papier à lanterne violet, lumière ambre chaude, gaze pâle, bec et pattes gris perle.*
 
-**6. Habitat.** EN: The long ferry jetty at Lanternmere, from the first post to the last. *FR : Le long ponton du bac à Lanternmere, du premier poteau au dernier.*
+**6. Habitat.** EN: The long ferry jetty at Lanternmere, from the first post to the last. *FR : Le long ponton du bac à Lac-aux-Lanternes, du premier poteau au dernier.*
 
 **7. Behaviour / Comportement.** EN: All night it walks the jetty end to end. Sleepers are left alone; the wakeful get a long look from under the shade until they go to bed. *FR : Toute la nuit, il arpente le ponton d'un bout à l'autre. Il laisse les dormeurs en paix ; les éveillés reçoivent un long regard sous l'abat-jour jusqu'à ce qu'ils aillent se coucher.*
 
@@ -922,7 +926,7 @@ FR : « Le jour, c'est une lanterne éteinte sur un poteau. Au crépuscule l'aba
 
 **11. People and duelists / Relations avec les humains.** EN: Ferry folk leave a lantern unlit for it at the end of the jetty, and it lights it on its way past. *FR : Les gens du bac laissent pour lui une lanterne éteinte au bout du ponton, qu'il allume en passant.*
 
-**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Any night at Lanternmere: a round amber light going slowly up and down the jetty. *FR : Peu commun. N'importe quelle nuit à Lanternmere : une lumière ambre ronde qui va et vient lentement sur le ponton.*
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Any night at Lanternmere: a round amber light going slowly up and down the jetty. *FR : Peu commun. N'importe quelle nuit à Lac-aux-Lanternes : une lumière ambre ronde qui va et vient lentement sur le ponton.*
 
 **13. Folklore.** EN: Mothers tell restless children that the warden on the jetty is counting who is still awake. *FR : Les mères disent aux enfants agités que le veilleur du ponton compte ceux qui ne dorment pas.*
 

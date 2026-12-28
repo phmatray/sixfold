@@ -441,6 +441,10 @@ tireur d'élite aux longues pattes, qui se tient immobile et tire une perle de l
 rails vers une cible lointaine. De l'oiseau coureur restent la tête ronde, les pattes à trois doigts et
 les ailes repliées ; la queue de plumes est remplacée par du cuivre.*
 
+At Awaken 2, the Ohmarch bends its two rails into one closed ring of track.
+
+*À l'Éveil 2, l'Ohmarque courbe ses deux rails en un anneau fermé.*
+
 ### 039 · Ohmlet / Ohmelette
 
 **1. Identity / Identité.** No. 039 · Storm · Basic · Ohmlet → Ohmrunner. 60 HP, common.

@@ -447,6 +447,10 @@ FR : « Il nourrit sa porte de foyer un charbon à la fois et vide une veine en 
 
 *En un souffle : un petit oiseau dodu des pins de cendre dont la huppe est une bougie. Du jaseur ne restent que le corps rond et doux, le masque de suie et les gouttes de cire au bout des ailes. Sa **coupelle-mèche**, une petite coupe d'argile émaillée sertie dans son crâne, emplie de sa propre cire et portant une mèche tressée qu'il allume à volonté, n'appartient à aucun animal.*
 
+It awakens into a Candlecrest, whose single cup burns down into a ring of five flames.
+
+*Il s'éveille en Chandelhuppe, dont l'unique coupelle fond en une couronne de cinq flammes.*
+
 ### 009 · Waxwick / Cirèche
 
 **1. Identity / Identité.** No. 009 · Ember · Basic · Waxwick → Candlecrest. 40 HP, common.
@@ -494,7 +498,7 @@ FR : « Sa huppe est une mèche plantée dans sa propre cire. Un seul Cirèche a
 
 **5. Colours and materials / Couleurs et matières.** Pale fawn wax, glowing ember core, terracotta ring, black wicks, amber wax beads, molten-gold tail band. *Cire fauve pâle, cœur de braise, couronne de terre cuite, mèches noires, perles de cire ambrée, bande d'or fondu à la queue.*
 
-**6. Habitat.** EN: The burnt ash pines above Cinderwick's terraces. *FR : Les pins de cendre brûlés au-dessus des terrasses de Cirebraise.*
+**6. Habitat.** EN: The burnt ash pines above Cinderwick's terraces. *FR : Les pins de cendre brûlés au-dessus des terrasses de Mèche-Cendre.*
 
 **7. Behaviour / Comportement.** EN: Quarrelsome and proud. It dips its beak in its own tallow and pecks marks into bark to warn others off its branch. *FR : Querelleur et fier. Il trempe son bec dans son propre suif et grave des marques dans l'écorce pour chasser les autres de sa branche.*
 
@@ -504,7 +508,7 @@ FR : « Sa huppe est une mèche plantée dans sa propre cire. Un seul Cirèche a
 
 **10. Abilities / Capacités.** EN: **Drip Peck**: a quick peck with a tallow-wet beak. **Tallow Blaze**: all five flames lean forward at once, spending some of its heat. *FR : **Bec de cire** : un coup de bec trempé de suif. **Flambée de suif** : les cinq flammes se penchent d'un coup, au prix d'une part de sa chaleur.*
 
-**11. People and duelists / Relations avec les humains.** EN: Cinderwick bakers read the hour from a Candlecrest's ring: the flames sink as the night goes on. *FR : Les boulangers de Cirebraise lisent l'heure sur la couronne d'un Chandelhuppe : les flammes baissent à mesure que la nuit avance.*
+**11. People and duelists / Relations avec les humains.** EN: Cinderwick bakers read the hour from a Candlecrest's ring: the flames sink as the night goes on. *FR : Les boulangers de Mèche-Cendre lisent l'heure sur la couronne d'un Chandelhuppe : les flammes baissent à mesure que la nuit avance.*
 
 **12. Rarity and sightings / Rareté et observation.** EN: Uncommon. At dusk, five lights in a circle on a single branch. *FR : Peu commun. Au crépuscule, cinq lumières en cercle sur une seule branche.*
 

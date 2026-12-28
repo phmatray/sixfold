@@ -112,6 +112,10 @@ test("Chalk Almanac: the top four cards are reordered by keyboard, mouse and tou
   const { violations } = await new AxeBuilder({ page }).include("[role=dialog]").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
 
+  // Focus opens on a button that does something, and the end buttons move nothing.
+  await expect(sheet.getByRole("button", { name: `Move ${a} down (card 1)` })).toBeFocused();
+  await sheet.getByRole("button", { name: `Move ${a} up (card 1)` }).click({ force: true });
+  expect(await names()).toEqual([a, b, c, d]);
   // Keyboard: the first card goes down; focus follows it.
   const down = sheet.getByRole("button", { name: `Move ${a} down (card 1)` });
   await moveTo(page, down);

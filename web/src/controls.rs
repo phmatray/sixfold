@@ -573,7 +573,9 @@ pub fn PromptModal() -> impl IntoView {
     Effect::new(move |_| {
         if dialog.with(|d| d.is_some()) && !peek.get() {
             if let Some(el) = panel.get() {
-                if let Ok(Some(b)) = el.query_selector("button.opt, button") {
+                if let Ok(Some(b)) =
+                    el.query_selector("button.opt, button:not([aria-disabled='true'])")
+                {
                     if let Ok(b) = b.dyn_into::<leptos::web_sys::HtmlElement>() {
                         let _ = b.focus();
                     }

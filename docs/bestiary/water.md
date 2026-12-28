@@ -839,6 +839,10 @@ jaws and the long coiling body.
 tire le froid de la mer pour en faire des aiguilles de glace. Du loup de mer restent la tête lourde, les
 mâchoires et le long corps qui s'enroule.*
 
+It awakens into a Rimemoray, twice as long, its rime crest running the whole spine.
+
+*Il s'éveille en Givrurène, deux fois plus long, sa crête de givre courant sur toute l'échine.*
+
 ### 021 · Frosteel / Givranguille
 
 **1. Identity / Identité.** No. 021 · Tide · Basic · Frosteel → Rimemoray. 60 HP, uncommon.
@@ -932,7 +936,7 @@ FR : « Sa crête tire le froid de la mer pour en faire des aiguilles de glace. 
 
 **5. Colours and materials / Couleurs et matières.** Pale slate blue and teal hide, frosted glass crest, clear ice fangs, pearl throat, white rime. *Peau bleu ardoise pâle et sarcelle, crête de verre givré, crocs de glace claire, gorge nacrée, givre blanc.*
 
-**6. Habitat.** EN: The coldest pool at the far end of the Bellflats, below the last bell post. *FR : La mare la plus froide au bout des Vasières aux Cloches, sous le dernier poteau à cloche.*
+**6. Habitat.** EN: The coldest pool at the far end of the Bellflats, below the last bell post. *FR : La mare la plus froide au bout des Grèves de la Cloche, sous le dernier poteau à cloche.*
 
 **7. Behaviour / Comportement.** EN: Patient. It winds round a rock and lets the frost spread, and whatever rests against the ice too long finds itself stuck until noon. *FR : Patient. Il s'enroule autour d'un rocher et laisse le givre s'étendre ; qui s'appuie trop longtemps sur la glace reste collé jusqu'à midi.*
 
@@ -946,7 +950,7 @@ FR : « Sa crête tire le froid de la mer pour en faire des aiguilles de glace. 
 
 **12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Low tide, deep winter; look for a rock white to the waterline. *FR : Peu commun. À marée basse, au cœur de l'hiver ; cherchez un rocher blanc jusqu'à la ligne d'eau.*
 
-**13. Folklore.** EN: A Gullhaven saying: who leans on a white rock waits for noon. *FR : Un dicton de Port-Mouette : qui s'appuie au rocher blanc attend midi.*
+**13. Folklore.** EN: A Gullhaven saying: who leans on a white rock waits for noon. *FR : Un dicton de Havre-aux-Mouettes : qui s'appuie au rocher blanc attend midi.*
 
 **14. Visual key / Clé visuelle.** Must show: thick legless body stacked in coils round a rock; full-length frosted spine crest; needle ice fangs; pale rings on the coils; frost creeping over the rock. Pose: upright coil, head to the viewer, low angle. Avoid: a real moray or eel; fins spread wide; no hexagon shapes or markings. *À montrer : corps épais sans pattes en anneaux empilés, crête givrée sur toute l'échine, fins crocs de glace, anneaux pâles, givre sur le rocher. Enroulé à la verticale, contre-plongée. À éviter : une vraie murène, aucun hexagone.*
 
