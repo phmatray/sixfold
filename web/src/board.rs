@@ -61,6 +61,7 @@ pub fn find_mon(g: &Game, player: usize, uid: u32) -> Option<Mon> {
                         format!("Ne peut pas utiliser {name}"),
                     )
                 }
+                Placed::PowersOff => tr("Power hushed", "Pouvoir étouffé").to_string(),
                 Placed::Accuracy => {
                     tr("Must flip heads to attack", "Doit faire face pour attaquer").to_string()
                 }

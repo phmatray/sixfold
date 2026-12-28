@@ -1,7 +1,7 @@
 //! One player's zones (R-ZONE-*) and the creatures they have in play.
 
 use crate::card::{card, energy_units, CardId, CardKind, Color, Creature, Units};
-use crate::condition::{ActiveEffects, Condition};
+use crate::condition::{ActiveEffects, Condition, Placed};
 use crate::effect::Effect;
 use crate::rng::Rng;
 
@@ -105,6 +105,8 @@ pub(crate) struct Player {
     pub effects: ActiveEffects,
     /// R-GEAR-04: can't play Gear cards until the end of this player's turn.
     pub gear_locked: bool,
+    /// R-EFFECT-09: the opponent sees this hand until the end of the turn.
+    pub hand_revealed: bool,
 }
 
 impl Player {
@@ -174,6 +176,11 @@ impl Player {
 
     pub fn has_basic_in_hand(&self) -> bool {
         self.hand.iter().any(|&id| card(id).is_basic())
+    }
+
+    /// R-STATUS-05, R-POWER-08: the Active's Power is off.
+    pub fn active_silenced(&self) -> bool {
+        self.condition.special.is_some() || self.effects.placed == Some(Placed::PowersOff)
     }
 
     /// R-STATUS-12: wipe the Active's conditions and attack effects.

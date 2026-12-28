@@ -79,6 +79,9 @@ impl fmt::Display for Placed {
                     "le Hexon en défense ne peut pas utiliser l'attaque {}",
                     i + 1
                 ),
+                Placed::PowersOff => {
+                    write!(f, "le Pouvoir du Hexon en défense ne fonctionne pas")
+                }
                 Placed::Accuracy => {
                     write!(
                         f,
@@ -97,6 +100,7 @@ impl fmt::Display for Placed {
             Placed::DisabledAttack(i) => {
                 write!(f, "the defending Hexon can't use attack {}", i + 1)
             }
+            Placed::PowersOff => write!(f, "the defending Hexon's Power doesn't work"),
             Placed::Accuracy => write!(f, "the defending Hexon must flip heads to attack"),
             Placed::Weaken(n) => write!(f, "the defending Hexon's attacks do {n} less damage"),
         }
@@ -329,6 +333,16 @@ impl fmt::Display for Effect {
                 f,
                 "Switch a Hexon card in your hand with a Hexon card from your deck, then shuffle your deck."
             ),
+            MoveDamage { amount } => write!(
+                f,
+                "Move up to {amount} damage from 1 of your opponent's Hexons to another one. This can't Knock it Out."
+            ),
+            MoveEnergy => write!(f, "Move 1 energy from 1 of your Hexons to another one."),
+            RevealHand => write!(f, "Look at your opponent's hand until the end of your turn."),
+            BenchToDeck => write!(
+                f,
+                "Shuffle 1 of your Benched Hexons and all cards attached to it into your deck."
+            ),
             PickUp => write!(
                 f,
                 "Return a Benched Hexon to your hand and discard all cards attached to it."
@@ -519,6 +533,16 @@ fn effect_fr(e: &Effect, f: &mut fmt::Formatter) -> fmt::Result {
             f,
             "Échangez une carte Hexon de votre main contre une carte Hexon de votre deck, puis mélangez votre deck."
         ),
+        MoveDamage { amount } => write!(
+            f,
+            "Déplacez jusqu'à {amount} dégâts d'un Hexon adverse vers un autre. Cela ne peut pas le mettre K.O."
+        ),
+        MoveEnergy => write!(f, "Déplacez 1 énergie d'un de vos Hexons vers un autre."),
+        RevealHand => write!(f, "Regardez la main de votre adversaire jusqu'à la fin de votre tour."),
+        BenchToDeck => write!(
+            f,
+            "Mélangez 1 des Hexons de votre Banc et toutes ses cartes attachées dans votre deck."
+        ),
         PickUp => write!(
             f,
             "Reprenez un Hexon de votre Banc en main et défaussez toutes les cartes qui lui sont attachées."
@@ -596,6 +620,9 @@ fn prompt_fr(k: &PromptKind, f: &mut fmt::Formatter) -> fmt::Result {
                 "Choisissez la carte de votre main à échanger et celle du deck"
             ),
             PickUp => write!(f, "Choisissez le Hexon du Banc à reprendre en main"),
+            MoveDamage { .. } => write!(f, "Choisissez les dégâts à déplacer"),
+            MoveEnergy => write!(f, "Choisissez l'énergie à déplacer"),
+            BenchToDeck => write!(f, "Choisissez le Hexon du Banc à mélanger dans le deck"),
             AttachMinus20 => write!(f, "Choisissez le Hexon qui recevra cette carte"),
             AttachFromDeck(_) => write!(f, "Choisissez l'énergie de votre deck à attacher"),
             StageSkip => write!(
@@ -649,6 +676,9 @@ impl fmt::Display for PromptKind {
                 }
                 Trade => write!(f, "Choose the hand card to swap and the deck card to take"),
                 PickUp => write!(f, "Choose the Benched Hexon to return to your hand"),
+                MoveDamage { .. } => write!(f, "Choose the damage to move"),
+                MoveEnergy => write!(f, "Choose the energy to move"),
+                BenchToDeck => write!(f, "Choose the Benched Hexon to shuffle into your deck"),
                 AttachMinus20 => write!(f, "Choose the Hexon to attach this card to"),
                 AttachFromDeck(_) => write!(f, "Choose the energy to attach from your deck"),
                 StageSkip => write!(f, "Choose the Awaken 2 card and the Basic it goes on"),
@@ -800,6 +830,17 @@ impl View<'_> {
             Choice::Attack(i) => defender
                 .and_then(|a| a.creature().attacks.get(i))
                 .map_or("?".to_string(), |a| a.label().to_string()),
+            Choice::MoveDamage { from, to } => format!(
+                "{} → {}",
+                self.creature_name(1 - me, from),
+                self.creature_name(1 - me, to)
+            ),
+            Choice::MoveEnergy { from, energy, to } => format!(
+                "{}: {} → {}",
+                name(energy),
+                self.creature_name(me, from),
+                self.creature_name(me, to)
+            ),
             Choice::Card(id) => name(id).to_string(),
             Choice::Trade { hand, deck } => {
                 format!("{} → {}", self.hand_name(hand), name(deck))
@@ -991,6 +1032,10 @@ impl Event {
                         format!("{} Active's next attack does double damage", whose(p))
                     }
                     Effect::SetOwnColor(c) => format!("{} Hexon is now {c}", whose(p)),
+                    Effect::RevealHand => format!("{} hand is revealed", whose(p)),
+                    Effect::BenchToDeck => {
+                        format!("{} shuffled a Benched Hexon into {} deck", who(p), their(p))
+                    }
                     _ => format!("On {} side: {effect}", their(p)),
                 }
             }
@@ -1337,6 +1382,16 @@ impl Event {
                     Effect::DoubleNextAttack => format!(
                         "La prochaine attaque de {} inflige le double de dégâts",
                         active(p)
+                    ),
+                    Effect::RevealHand => pick(
+                        p,
+                        "Votre main est révélée".into(),
+                        "La main adverse est révélée".into(),
+                    ),
+                    Effect::BenchToDeck => pick(
+                        p,
+                        "Vous avez mélangé un Hexon de votre Banc dans votre deck".into(),
+                        "L'adversaire a mélangé un Hexon de son Banc dans son deck".into(),
                     ),
                     Effect::SetOwnColor(c) => pick(
                         p,

@@ -1503,6 +1503,33 @@ Awakening was called evolution before the rename; the rule IDs keep the `R-EVO` 
   The clean engine leaves a failing attack out of the choice instead of refusing it after the pick.
   With nothing left to copy, the copying attack itself is refused (its own phase-1 check).
 
+### R-EFFECT-07: Move damage between the opponent's Hexons
+- **Rule.** `MoveDamage { amount }` moves up to `amount` damage from one opposing Hexon to another.
+  It never knocks out: the receiving Hexon keeps at least 10 HP. It is moved, not dealt, so weakness,
+  resistance, prevention and retaliation don't apply. A negated attack can't move damage to or from
+  the defending Active. As a Gear card or Power it needs damage that can move.
+- **Status.** Sixfold rule, for Deep Seals.
+- **Test.** `move_damage_moves_ten_and_stops_short_of_a_knock_out`
+
+### R-EFFECT-08: Move energy between the player's Hexons
+- **Rule.** `MoveEnergy` moves one energy, special energies included, from one of the player's Hexons
+  to another. It is not the turn's energy attachment. As a Power it is used once a turn (R-POWER-04).
+- **Status.** Sixfold rule, for Deep Seals.
+- **Test.** `move_energy_power_works_once_a_turn`
+
+### R-EFFECT-09: Reveal the opponent's hand
+- **Rule.** `RevealHand` shows the opponent's hand to the player until the end of the current turn,
+  cards drawn or played meanwhile included.
+- **Status.** Sixfold rule, for Deep Seals.
+- **Test.** `reveal_hand_shows_the_opponents_hand_this_turn_only`
+
+### R-EFFECT-10: Shuffle a Benched Hexon into the deck
+- **Rule.** `BenchToDeck` shuffles one of the player's Benched Hexons, with its whole stack, energy
+  and Gear cards, into the deck. The Active is never an option. As a Gear card or Power it is refused
+  with an empty Bench.
+- **Status.** Sixfold rule, for Deep Seals.
+- **Test.** `bench_to_deck_shuffles_a_benched_hexon_never_the_active`
+
 ---
 
 ## 11. Powers (R-POWER)
@@ -1591,6 +1618,16 @@ Awakening was called evolution before the rename; the rule IDs keep the `R-EVO` 
 - **Status.** CONFIRMED
 - **Evidence.** See the rules listed above.
 - **Test.** Covered by the tests of those rules.
+
+### R-POWER-08: Power hush
+- **Rule.** `Placed::PowersOff` on an Active switches off its Power, activated or passive, until the
+  end of its owner's next turn; it starts as soon as it is placed. A hushed blocker stops blocking.
+  Benched Hexons are untouched. Like every placed effect it ends when the Hexon leaves the Active
+  spot or awakens (R-RETREAT-04, R-EVO-08). When an attack places it, it lands after that attack's
+  damage, so the defender's prevention Power still works against that attack.
+- **Status.** Sixfold rule, for Deep Seals.
+- **Test.** `powers_off_silences_a_free_attach_for_one_turn`,
+  `powers_off_from_an_attack_does_not_pierce_that_attacks_prevention`
 
 ---
 

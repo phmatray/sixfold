@@ -1350,7 +1350,7 @@ fn effect_value(x: &Ctx, me: &InPlay, def: &InPlay, e: &Effect) -> f32 {
                     Placed::CantAttack => 40.0,
                     Placed::Accuracy => 20.0,
                     Placed::Weaken(n) => n as f32,
-                    Placed::CantRetreat | Placed::DisabledAttack(_) => 10.0,
+                    Placed::CantRetreat | Placed::DisabledAttack(_) | Placed::PowersOff => 10.0,
                 }
         }
         Protect { shield, coin: c } => {
@@ -1435,6 +1435,10 @@ fn effect_value(x: &Ctx, me: &InPlay, def: &InPlay, e: &Effect) -> f32 {
         }
         GearLock => 5.0,
         InflictSelf(_) => -30.0,
+        MoveDamage { amount } => f32::from(amount),
+        MoveEnergy => 5.0,
+        // ponytail: the AI neither reads a revealed hand nor resets its Bench.
+        RevealHand | BenchToDeck => 0.0,
         _ => 0.0,
     };
     v
@@ -1555,6 +1559,14 @@ fn choice_score(x: &Ctx, effect: Effect, choice: Choice) -> i32 {
                 }
             }
         }
+        // The knock-out comes later: load the creature closest to one.
+        Choice::MoveDamage { from, to } => {
+            let opp = x.opp();
+            x.at(opp, to)
+                .map_or(i32::MIN, |c| 100 * i32::from(from == 0) - c.hp as i32)
+        }
+        // Feed the Active from the Bench.
+        Choice::MoveEnergy { from, to, .. } => i32::from(to == 0) - i32::from(from == 0),
         Choice::Energy(i) => {
             // The energy whose loss hurts the defender's attacks most.
             let Some(def) = x.theirs().active else {

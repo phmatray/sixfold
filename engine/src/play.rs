@@ -208,6 +208,10 @@ impl Game {
                 need(pl.deck.iter().any(|&c| matches(crate::Find::Creature, c)))
             }
             PickUp => need(pl.bench.iter().any(|c| c.hp > 0)),
+            MoveDamage { .. } | MoveEnergy | BenchToDeck if !attack => need(
+                self.options(p, *effect, false)
+                    .is_some_and(|(_, o)| !o.is_empty()),
+            ),
             Recover(find) => need(pl.discard.iter().any(|&c| matches(find, c))),
             // RULES: R-EFFECT-04 — "requiring some damage" is a precondition for
             // Gear cards and Powers; an attack's heal just does nothing.

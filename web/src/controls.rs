@@ -274,6 +274,12 @@ fn dialog_model(g: &Game, legal: &[Action], trade_hand: Option<usize>) -> Option
                         None,
                     ),
                     Some(&Choice::Card(id)) => (Visual::Card(id), None),
+                    // The label names both Hexons; the picture is what moves or takes it.
+                    Some(&Choice::MoveDamage { to, .. }) => (
+                        creature_at(1 - HUMAN, to).map_or(Visual::Text, |c| Visual::Card(c.top())),
+                        hp_note(1 - HUMAN, to),
+                    ),
+                    Some(&Choice::MoveEnergy { energy, .. }) => (Visual::Energy(energy), None),
                     Some(&Choice::Evolve { hand, .. }) => (
                         v.hand
                             .get(hand)

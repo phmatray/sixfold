@@ -280,7 +280,12 @@ impl Game {
     }
 
     /// Who decides for `effect` in this selection stage, and between what.
-    fn options(&self, p: usize, effect: Effect, phase5: bool) -> Option<(usize, Vec<Choice>)> {
+    pub(crate) fn options(
+        &self,
+        p: usize,
+        effect: Effect,
+        phase5: bool,
+    ) -> Option<(usize, Vec<Choice>)> {
         use Effect::*;
         let q = 1 - p;
         let (me, opp) = (&self.players[p], &self.players[q]);
@@ -333,7 +338,30 @@ impl Game {
                 .into_iter()
                 .filter(|c| matches!(c, Choice::Card(id) if card(*id).is_basic()))
                 .collect(),
-            PickUp => bench(p),
+            PickUp | BenchToDeck => bench(p),
+            MoveDamage { .. } => opp
+                .in_play()
+                .filter(|(_, c)| c.damage() > 0)
+                .flat_map(|(from, _)| {
+                    opp.in_play()
+                        .filter(move |&(to, c)| to != from && c.hp > 10)
+                        .map(move |(to, _)| Choice::MoveDamage { from, to })
+                })
+                .collect(),
+            MoveEnergy => {
+                let mut out = Vec::new();
+                for (from, c) in me.in_play() {
+                    for (i, &energy) in c.energy.iter().enumerate() {
+                        if c.energy[..i].contains(&energy) {
+                            continue;
+                        }
+                        for (to, _) in me.in_play().filter(|&(to, _)| to != from) {
+                            out.push(Choice::MoveEnergy { from, energy, to });
+                        }
+                    }
+                }
+                out
+            }
             Trade => {
                 let mut out = Vec::new();
                 for (hand, &h) in me.hand.iter().enumerate() {
@@ -890,6 +918,37 @@ impl Game {
                 self.players[p].shuffle(&mut self.rng);
                 ev.push(Event::Shuffled { player: p });
             }
+            MoveDamage { amount } => {
+                if let Some(Choice::MoveDamage { from, to }) = choice {
+                    // R-DMG-12: a negated attack leaves its defender alone.
+                    if !(negated && (from == 0 || to == 0)) {
+                        self.move_damage(q, from, to, amount, ev);
+                    }
+                }
+            }
+            MoveEnergy => {
+                if let Some(Choice::MoveEnergy { from, energy, to }) = choice {
+                    self.move_energy(p, from, energy, to, ev);
+                }
+            }
+            RevealHand => {
+                self.players[q].hand_revealed = true;
+                mark(ev, q);
+            }
+            BenchToDeck => {
+                if let Some(Choice::Slot { slot: s, .. }) = choice {
+                    let pl = &mut self.players[p];
+                    if s > 0 && s <= pl.bench.len() {
+                        let c = pl.bench.remove(s - 1);
+                        pl.deck.extend(c.stack);
+                        pl.deck.extend(c.energy);
+                        pl.deck.extend(c.gears);
+                        pl.shuffle(&mut self.rng);
+                        mark(ev, p);
+                        ev.push(Event::Shuffled { player: p });
+                    }
+                }
+            }
             PickUp => {
                 if let Some(Choice::Slot { slot: s, .. }) = choice {
                     let pl = &mut self.players[p];
@@ -953,6 +1012,71 @@ impl Game {
                 }
             }
         }
+    }
+
+    /// R-EFFECT-07: up to `amount` damage from (q, from) to (q, to), which keeps
+    /// at least 10 HP. Not damage dealt: no modifiers, prevention or hooks.
+    fn move_damage(&mut self, q: usize, from: usize, to: usize, amount: u16, ev: &mut Vec<Event>) {
+        let pl = &mut self.players[q];
+        let (Some(a), Some(b)) = (pl.slot(from), pl.slot(to)) else {
+            return;
+        };
+        let moved = amount.min(a.damage()).min(b.hp.saturating_sub(10));
+        if moved == 0 {
+            return;
+        }
+        let a = pl.slot_mut(from).expect("checked");
+        a.hp += moved;
+        ev.push(Event::Healed {
+            player: q,
+            slot: from,
+            uid: a.uid,
+            creature: a.top(),
+            amount: moved,
+        });
+        let b = pl.slot_mut(to).expect("checked");
+        b.hp -= moved;
+        ev.push(Event::Damage {
+            player: q,
+            slot: to,
+            uid: b.uid,
+            creature: b.top(),
+            amount: moved,
+            hp: b.hp,
+            weakness: false,
+            resistance: false,
+        });
+    }
+
+    /// R-EFFECT-08
+    fn move_energy(
+        &mut self,
+        p: usize,
+        from: usize,
+        energy: CardId,
+        to: usize,
+        ev: &mut Vec<Event>,
+    ) {
+        let pl = &mut self.players[p];
+        if pl.slot(to).is_none() {
+            return;
+        }
+        let Some(a) = pl.slot_mut(from) else {
+            return;
+        };
+        let Some(k) = a.energy.iter().position(|&e| e == energy) else {
+            return;
+        };
+        let card = a.energy.remove(k);
+        let b = pl.slot_mut(to).expect("checked");
+        b.energy.push(card);
+        ev.push(Event::EnergyAttached {
+            player: p,
+            slot: to,
+            uid: b.uid,
+            creature: b.top(),
+            card,
+        });
     }
 
     /// R-STATUS-12: a cure clears the Active's conditions.
@@ -1151,7 +1275,7 @@ mod tests {
     use crate::action::{Action, Event, PromptKind, RuleError};
     use crate::card::Color::*;
     use crate::condition::{Condition, Placed, Shield, Special, Status};
-    use crate::effect::{Choice, Effect::*, Phase};
+    use crate::effect::{Choice, Effect, Effect::*, Phase};
     use crate::fixtures::*;
     use crate::resolve::Source;
     use crate::testkit::*;
@@ -2463,5 +2587,123 @@ mod tests {
             g.effect_check(0, 0, &DiscardDefenderEnergy, super::Source::Gear),
             Err(RuleError::NoTarget)
         );
+    }
+
+    /// R-EFFECT-07
+    #[test]
+    fn move_damage_moves_ten_and_stops_short_of_a_knock_out() {
+        const MOVE: &[Effect] = &[Effect::MoveDamage { amount: 10 }];
+        let mut g = main_phase(2);
+        assert_eq!(
+            g.effect_check(0, 0, &MOVE[0], Source::Gear),
+            Err(RuleError::NoTarget),
+            "no damage to move"
+        );
+        g.players[1].bench.push(creature(EMBERKIT, &[]));
+        let max = hp(&g, 1, 0);
+        g.players[1].active.as_mut().unwrap().hp = max - 20;
+        let full = hp(&g, 1, 1);
+        gear_with(&mut g, MOVE);
+        ok(&mut g, Action::Choose(0));
+        assert_eq!((hp(&g, 1, 0), hp(&g, 1, 1)), (max - 10, full - 10));
+        // The target keeps 10 HP; once there it is no longer offered.
+        g.players[1].bench[0].hp = 20;
+        const ALL: &[Effect] = &[Effect::MoveDamage { amount: 90 }];
+        gear_with(&mut g, ALL);
+        ok(&mut g, Action::Choose(0));
+        assert_eq!((hp(&g, 1, 0), hp(&g, 1, 1)), (max, 10));
+    }
+
+    /// R-EFFECT-08, R-POWER-04
+    #[test]
+    fn move_energy_power_works_once_a_turn() {
+        let mut g = main_phase(2);
+        g.players[0].active = Some(creature(PORTERLING, &[]));
+        g.players[0].bench.push(creature(EMBERKIT, &[FIRE_E]));
+        ok(&mut g, Action::UsePower(0));
+        ok(&mut g, Action::Choose(0));
+        assert_eq!(g.players[0].active.as_ref().unwrap().energy, vec![FIRE_E]);
+        assert!(g.players[0].bench[0].energy.is_empty());
+        assert_eq!(
+            err(&mut g, Action::UsePower(0)),
+            RuleError::PowerAlreadyUsed
+        );
+    }
+
+    /// R-EFFECT-09
+    #[test]
+    fn reveal_hand_shows_the_opponents_hand_this_turn_only() {
+        let mut g = main_phase(2);
+        set_hand(&mut g, 1, &[MOSSBACK]);
+        assert_eq!(g.view(0).sides[1].revealed_hand, None);
+        gear_with(&mut g, &[Effect::RevealHand]);
+        assert_eq!(g.view(0).sides[1].revealed_hand, Some(&[MOSSBACK][..]));
+        assert_eq!(g.view(1).sides[1].revealed_hand, None);
+        assert_eq!(g.view(1).sides[0].revealed_hand, None);
+        ok(&mut g, Action::Done);
+        assert_eq!(g.view(0).sides[1].revealed_hand, None);
+    }
+
+    /// R-EFFECT-10
+    #[test]
+    fn bench_to_deck_shuffles_a_benched_hexon_never_the_active() {
+        const BACK: &[Effect] = &[Effect::BenchToDeck];
+        let mut g = main_phase(2);
+        assert_eq!(
+            g.effect_check(0, 0, &BACK[0], Source::Gear),
+            Err(RuleError::NoTarget)
+        );
+        g.players[0].bench.push(creature(EMBERKIT, &[FIRE_E]));
+        let deck = g.players[0].deck.len();
+        gear_with(&mut g, BACK);
+        let (_, PromptKind::Choose { options, .. }) = prompt_of(&g) else {
+            panic!("a choice");
+        };
+        assert_eq!(options, vec![Choice::Slot { player: 0, slot: 1 }]);
+        ok(&mut g, Action::Choose(0));
+        assert!(g.players[0].bench.is_empty());
+        assert_eq!(g.players[0].deck.len(), deck + 2);
+        assert!(g.players[0].discard.is_empty());
+    }
+
+    /// R-POWER-08
+    #[test]
+    fn powers_off_silences_a_free_attach_for_one_turn() {
+        const HUSH: &[Effect] = &[Effect::Place {
+            placed: Placed::PowersOff,
+            coin: false,
+        }];
+        let mut g = main_phase(2);
+        g.players[1].active = Some(creature(SPROUTWING, &[]));
+        gear_with(&mut g, HUSH);
+        assert!(!g.power_works(1, 0));
+        ok(&mut g, Action::Done);
+        set_hand(&mut g, 1, &[GRASS_E, GRASS_E]);
+        ok(&mut g, Action::AttachEnergy { hand: 0, slot: 0 });
+        assert_eq!(
+            err(&mut g, Action::AttachEnergy { hand: 0, slot: 0 }),
+            RuleError::EnergyAlreadyAttached
+        );
+        ok(&mut g, Action::Done);
+        ok(&mut g, Action::Done);
+        set_hand(&mut g, 1, &[GRASS_E, GRASS_E]);
+        ok(&mut g, Action::AttachEnergy { hand: 0, slot: 0 });
+        ok(&mut g, Action::AttachEnergy { hand: 0, slot: 0 });
+    }
+
+    /// R-POWER-08: an attack's hush lands after its own damage.
+    #[test]
+    fn powers_off_from_an_attack_does_not_pierce_that_attacks_prevention() {
+        let mut g = main_phase(2);
+        g.players[1].active = Some(creature(HALVER, &[]));
+        let ev = attack_with(
+            &mut g,
+            40,
+            &[Effect::Place {
+                placed: Placed::PowersOff,
+                coin: false,
+            }],
+        );
+        assert_eq!(damage_to(&ev, 1, 0), vec![20], "still halved");
     }
 }
