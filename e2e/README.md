@@ -20,6 +20,15 @@ PW_STALL_MS=1000 npx playwright test   # also fail on a frame held over 1 s (a G
 npx playwright show-report             # after a CI failure: download the e2e-report artifact first
 ```
 
+`node screens.mjs [url] [--out <dir>] [--only <scene,…>] [--lang en|fr|both] [--device desktop|phone|both]` (#365)
+captures every screen and the world in English (`en-US`) and French (`fr-FR`), on desktop (1440×900) and phone
+(390×844, touch). `url` defaults to `http://127.0.0.1:4173/` (`node serve.mjs 4173` on a fresh `web/dist`). Each
+picture is `<out>/<lang>-<device>-<scene>.jpg`, `out` defaulting to `<tmpdir>/sixfold-screens`; none is committed.
+The 13 scenes: `title`, `how-to-play`, `duel`, `decks`, `packs`, `records`, `campaign`, `language` (the Settings
+sheet; the EN/FR switch is in the title footer behind it), `world-day` (12:00), `world-night` (22:00), `world-map`,
+`game-menu`, `credits` (from a champion's save): 52 pictures in all, about 8 minutes in a visible Chrome.
+It exits 1 at the first scene whose landmark never shows, naming it, and 2 on an unknown scene or argument.
+
 `node perf-walkers.mjs` (after the release build) measures the frame with six people walking their
 routines in Brightwell Square at night, on the phone viewport with the CPU slowed 4×, against the same
 scene with nobody walking (#187). It opens installed Chrome in a visible window and only prints;

@@ -59,6 +59,62 @@ async function duel(page, lang) {
   await page.mouse.move(1000, 400);
 }
 
+const loading = (page, lang) => page.getByRole("status").filter({ hasText: t(lang, "Loading the world", "Chargement du monde") });
+const worldHost = (page) => page.locator(".world-host");
+
+// e2e/shots.spec.ts's intoWorld: the lesson skipped, Continue, the world loaded, its opening scene skipped.
+async function intoWorld(page, lang) {
+  await skipLesson(page, lang);
+  await menu(page, lang, "Continue", "Continuer");
+  await page.getByRole("button", { name: "Menu", exact: true }).waitFor();
+  await loading(page, lang).waitFor({ state: "hidden", timeout: 120_000 });
+  const skip = page.getByRole("button", { name: new RegExp(`^${t(lang, "Skip scene", "Passer la scène")}`) });
+  await skip.waitFor();
+  await page.waitForTimeout(450); // a scene ignores a skip in its first 400 ms
+  await page.keyboard.press("Escape");
+  await skip.waitFor({ state: "hidden" });
+}
+
+/** The same spot of Sixfold Meadow at `minute` of the day, so the pictures compare. */
+const meadowAt = (minute) => async (page, lang) => {
+  await intoWorld(page, lang);
+  await page.waitForFunction(() => document.querySelector(".world-host")?.sixfoldWarp);
+  // Asked again until it lands: a warp asked during a scene or another warp's fade is ignored.
+  await page.waitForFunction(() => {
+    const h = document.querySelector(".world-host"), s = h.sixfoldStats();
+    if (s.area === "overworld" && s.at?.[0] === 25 && s.at?.[1] === 20) return true;
+    h.sixfoldWarp("overworld", 25, 20, "n");
+  }, null, { polling: 2000 });
+  await page.evaluate((m) => document.querySelector(".world-host").sixfoldClock(m), minute);
+  await page.waitForFunction(() => document.querySelector(".world-host").sixfoldStats().calls > 0); // a drawn frame
+};
+
+// The champion of e2e/finale.spec.ts: every rival beaten and the finale seen, so Campaign offers the credits.
+// The save is rewritten as e2e/helpers.ts's editSave does (`sixfold-save;1;<fnv1a of the sections>`).
+async function credits(page, lang) {
+  await skipLesson(page, lang);
+  await page.evaluate(() => {
+    const flags = ["bramble", "marlo", "cinza", "quill", "orla", "lumen", "warden"].map((r) => `f:beat_${r}`).concat("f:intro", "f:finale").join();
+    const secs = {};
+    let cur = [];
+    for (const l of localStorage.getItem("sixfold.save.1").split("\n").slice(1)) {
+      const m = /^\[([a-z0-9_]+)\]$/.exec(l);
+      if (m) secs[m[1]] = cur = [];
+      else cur.push(l);
+    }
+    secs.progress = [`${secs.progress?.[0] ?? ""},${flags}`];
+    secs.world_at = ["overworld,25,13,s"];
+    const body = Object.entries(secs).flatMap(([k, v]) => [`[${k}]`, ...v]).join("\n");
+    let h = 0x811c9dc5;
+    for (const b of new TextEncoder().encode(body)) h = Math.imul(h ^ b, 0x01000193) >>> 0;
+    localStorage.setItem("sixfold.save.1", `sixfold-save;1;${h.toString(16).padStart(8, "0")}\n${body}`);
+    localStorage.removeItem("sixfold.save.1.prev");
+  });
+  await page.reload();
+  await menu(page, lang, "Campaign", "Campagne");
+  await page.getByRole("button", { name: t(lang, "Watch the credits", "Voir le générique") }).click();
+}
+
 // `reach` starts on a fresh player's title screen; the picture is taken `settle` ms after `landmark` shows.
 const SCENES = [
   { name: "title", reach: async () => {}, landmark: mainMenu, settle: 8000 }, // the world behind the menu
@@ -76,6 +132,24 @@ const SCENES = [
     name: "language", // no Language menu entry exists: the EN/FR switch is in the title footer, and Settings is its dialog
     reach: (page, lang) => page.locator("summary", { hasText: t(lang, "Settings", "Réglages") }).click(),
     landmark: dialog(["Settings", "Réglages"]),
+  },
+  { name: "world-day", reach: meadowAt(720), landmark: worldHost, settle: 5000 }, // the warp's fade gone
+  { name: "world-night", reach: meadowAt(1320), landmark: worldHost, settle: 5000 },
+  {
+    name: "world-map",
+    reach: async (page, lang) => (await intoWorld(page, lang), page.keyboard.press("m")),
+    landmark: (page, lang) => page.getByRole("group", { name: t(lang, "Waymarks", "Bornes de voyage") }),
+  },
+  {
+    name: "game-menu",
+    reach: async (page, lang) => (await intoWorld(page, lang), page.keyboard.press("Escape")),
+    landmark: dialog(["Menu", "Menu"]),
+  },
+  {
+    name: "credits",
+    reach: credits,
+    landmark: (page, lang) => page.getByRole("main", { name: t(lang, "Credits", "Générique") }),
+    settle: 4000,
   },
 ];
 
