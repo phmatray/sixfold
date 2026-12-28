@@ -32,6 +32,8 @@ pub struct View<'a> {
 #[derive(Debug, Clone)]
 pub struct Side<'a> {
     pub hand_count: usize,
+    /// This hand, when the viewer may see it (R-EFFECT-09).
+    pub revealed_hand: Option<&'a [CardId]>,
     pub deck_count: usize,
     /// One entry per prize position: still face down?
     pub prizes: Vec<bool>,
@@ -49,6 +51,7 @@ impl<'a> Side<'a> {
     fn of(pl: &'a Player) -> Self {
         Side {
             hand_count: pl.hand.len(),
+            revealed_hand: None,
             deck_count: pl.deck.len(),
             prizes: pl.prizes.iter().map(Option::is_some).collect(),
             discard: &pl.discard,
@@ -69,6 +72,8 @@ impl Game {
             hand: &self.players[me].hand,
             sides: [0, 1].map(|p| Side {
                 retreat_cost: self.retreat_cost(p),
+                revealed_hand: (p != me && self.players[p].hand_revealed)
+                    .then_some(&self.players[p].hand[..]),
                 ..Side::of(&self.players[p])
             }),
             turn: self.turn,

@@ -346,6 +346,11 @@ the classic sets and ours:
 | Draw 1 | +10 |
 | Search or recover a card | +15 |
 | Energy from the deck, or discard the defender's energy | +20 |
+| Move up to X damage between the opponent's Hexons (R-EFFECT-07) | +X |
+| Move one energy between your Hexons (R-EFFECT-08) | +10 |
+| Reveal the opponent's hand (R-EFFECT-09) | +5 |
+| Shuffle a Benched Hexon into the deck (R-EFFECT-10) | +10 |
+| Power hush (R-POWER-08) | +10 |
 | Recoil X | −X/2 |
 | Discard own energy | −10 each |
 | Discard all energy, or once while in play | −30 |

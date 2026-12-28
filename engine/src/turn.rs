@@ -48,6 +48,10 @@ impl Game {
         let pl = &mut self.players[t];
         pl.gear_locked = false;
         pl.effects.placed = None;
+        for pl in &mut self.players {
+            pl.hand_revealed = false;
+        }
+        let pl = &mut self.players[t];
         // R-TURN-03 step 8 "conditionally +EB bit 0": kept only when this turn
         // set the doubling again (00:35C6, R-DMG-08).
         if !pl.effects.doubling_pending {
