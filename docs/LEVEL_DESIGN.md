@@ -453,8 +453,7 @@ rejects them with J11 (#363), and approved all 21 maps with them as they stand (
 
 No cell reads `not met`. The one that did, Rootholm's C5, is fixed (#444). J9 rests on the region passes where a
 whole-world log does not reach a map (Kilnmouth and the Rodspire among them). Open issues on screens or tools that no
-one map's data settles: the world map (#461, #493, #494), a locked way's wording (#465), a walk planned mid-step
-(#492), and two checks `check-maps` lacks (#458, #485).
+one map's data settles: the world map (#461, #493, #494), a locked way's wording (#465), and two checks `check-maps` lacks (#458, #485).
 
 The phone at night after every fix, `node e2e/perf-night-world.mjs` at this change's branch commit `b013f89` (visible Chrome, 390 x 844, CPU
 slowed 4x, 22:00), exit code 0:

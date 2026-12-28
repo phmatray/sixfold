@@ -194,7 +194,10 @@ test("a walk asked again mid-step ends on the tile asked for", async ({ page }) 
   // (world.js), so the first step is under way at any frame rate, and the hero still counts as on 25,14.
   const asked = await page.evaluate(async () => {
     const world = document.querySelector(".world-host") as any;
-    const first: string[] = world.sixfoldWalk(25, 19);
+    // `[]` while the warp is still loading (`warpTo` can return then): ask until it is taken.
+    const frame = () => new Promise((r) => requestAnimationFrame(r));
+    let first: string[];
+    while (!(first = world.sixfoldWalk(25, 19)).length) await frame();
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     return { first, again: world.sixfoldWalk(25, 19) as string[], at: world.sixfoldStats().at.slice(0, 2) };
   });
@@ -218,8 +221,7 @@ test("with the ferry pass, the hero walks the Gullhaven jetty to the gangway and
   await host("sixfoldClock", 12 * 60);
   // The foot of the town's pier, past both sailors from the gangway. From further off the walk alone outlasts the poll on CI.
   await warpTo(page, "gullhaven", 42, 22, "s");
-  // Asked again only once the hero has stopped (a warp's fade swallows a walk): a walk planned mid-step
-  // starts from the tile being left, and ends one tile past the gangway.
+  // Asked again only once the hero has stopped: a warp's fade swallows a walk.
   let last = "";
   await expect
     .poll(
