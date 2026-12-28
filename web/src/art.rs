@@ -346,6 +346,17 @@ fn gear_art(name: &str, t: &Gear) -> String {
 mod tests {
     use super::*;
 
+    /// The procedural fallback hides a deleted or misnamed illustration, so
+    /// every painted set is checked card by card.
+    #[test]
+    fn every_base_and_crossroads_card_has_an_illustration() {
+        use sixfold_engine::set::{ids_in, SetId, CARDS};
+        for id in ids_in(SetId::Base).chain(ids_in(SetId::Crossroads)) {
+            let def = &CARDS[id.0 as usize];
+            assert!(art_src(def).is_some(), "{} has no web/cards art", def.name);
+        }
+    }
+
     #[test]
     fn special_energies_each_get_their_own_mark() {
         // The one-unit specials, each against the other three and the

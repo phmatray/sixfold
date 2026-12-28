@@ -131,7 +131,7 @@ FR : « Il s'est roulé trop près du four d'un boulanger et en est sorti couleu
 
 **3. Morphology / Morphologie.** EN: It is a young four-legged pup-like creature sewn from patchwork panels of thick matted felt joined by bold stitched seams, with no fur and no skin, with two long soft flap ears and a thick tassel tail, sitting up, front three-quarter view. Its felt is dyed teal, sea-glass green and indigo and looks soaked and heavy with beads of water. Its flap ears are translucent sea-glass fins, pale concentric ripple bands run over its flank panels, its tassel tail is a short bunch of kelp ribbons curled up tight against its back. Bright bubble eyes, porcelain toe caps. A small puddle round it. *FR : Un chiot de feutre sarcelle, vert de verre de mer et indigo, détrempé, assis sur une pierre mouillée, aux oreilles en nageoires de verre, aux ondes de marée pâles sur les flancs, à la queue de rubans de varech.*
 
-**4. Size and weight / Taille et poids.** 0.6 m, 18 kg wet. *0,6 m, 18 kg wet.*
+**4. Size and weight / Taille et poids.** 0.6 m, 18 kg. *0,6 m, 18 kg.*
 
 **5. Colours and materials / Couleurs et matières.** Teal, sea-glass green and indigo felt, glass fins, kelp. *Feutre sarcelle, vert et indigo, nageoires de verre, varech.*
 
@@ -237,7 +237,7 @@ FR : « Il a attendu près d'un cairn quelqu'un en retard. Au printemps, il éta
 
 **2. Animal base / Base animale.** EN: A Blankin that slept on pillows that were not its own. *FR : Un Lissou qui a dormi sur des oreillers qui n'étaient pas les siens.*
 
-**3. Morphology / Morphologie.** EN: It is a young four-legged pup-like creature sewn from patchwork panels of thick matted felt joined by bold stitched seams, with no fur and no skin, with two long soft flap ears and a thick tassel tail, sitting up, front three-quarter view. Its felt is dyed violet and dusk indigo, its flap ears are translucent lantern gauze glowing amber from inside, its tassel tail is a trail of pale lilac veil. Its eyes are half closed under pearly lids. Exactly two small glowing motes circle its head. *FR : Un chiot de feutre violet et indigo, roulé sur un oreiller, aux oreilles de gaze lumineuse, à la queue en voile lilas, les yeux mi-clos sous des paupières nacrées, deux motes lumineuses en orbite.*
+**3. Morphology / Morphologie.** EN: It is a young four-legged pup-like creature sewn from patchwork panels of thick matted felt joined by bold stitched seams, with no fur and no skin, with two long soft flap ears and a thick tassel tail, lying curled, front three-quarter view. Its whole body is curled tight and small in the middle of the picture. Its felt is dyed violet and dusk indigo, its two short flap ears droop down close against its cheeks, translucent lantern gauze glowing amber from inside, its tassel tail is a trail of pale lilac veil. Its eyes are half closed under pearly lids. Exactly two small glowing motes circle its head. *FR : Un chiot de feutre violet et indigo, roulé sur un oreiller, aux oreilles de gaze lumineuse, à la queue en voile lilas, les yeux mi-clos sous des paupières nacrées, deux motes lumineuses en orbite.*
 
 **4. Size and weight / Taille et poids.** 0.6 m, 9 kg. *0,6 m, 9 kg.*
 
