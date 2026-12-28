@@ -80,7 +80,7 @@ test("#472: people are solid, so two set diagonally across a two-tile way to an 
   // Vale's north way is two paved tiles between walls here; the third column is shut.
   const way = (npcs) => world((m) => {
     m.vale.tiles = m.vale.tiles.map((r, z) => (z >= 1 && z <= 3 ? `${r.slice(0, 1)}${"#".repeat(10)}..${"#".repeat(12)}#` : r));
-    m.vale.interactions[0] = { kind: "sign", x: 14, z: 5, text: "North", text_fr: "Nord" };
+    m.vale.interactions[0] = { ...m.vale.interactions[0], x: 14, z: 4 };
     m.vale.npcs = npcs;
   });
   const npc = (id, x, z, o) => ({ id, model: "npc_sailor", x, z, facing: "s", ...o });
@@ -112,8 +112,8 @@ test("#472: a gangway, a ferryman and a way over an open gate are held to it too
 test("#485: a person who seals the only open way seals it, though a second way opens behind a shut gate", () => {
   // Vale's north way is two paved tiles (11 and 12); column 13 is a second way, shut by a gate until flag x.
   const map = (npcs, cond = "flag:x") => world((m) => {
-    m.vale.tiles = m.vale.tiles.map((r, z) => (z >= 1 && z <= 3 ? `${"#".repeat(11)}...${"#".repeat(12)}` : r));
-    m.vale.interactions[0] = { kind: "sign", x: 14, z: 5, text: "North", text_fr: "Nord" };
+    m.vale.tiles = m.vale.tiles.map((r, z) => (z >= 1 && z <= 3 ? `${"#".repeat(11)}ppp${"#".repeat(12)}` : r));
+    m.vale.interactions[0] = { ...m.vale.interactions[0], x: 14, z: 4 };
     m.vale.gates = [{ id: "g", tiles: [[13, 1], [13, 2], [13, 3]], if: cond, text: "Shut", text_fr: "Fermé", name: "Gate", name_fr: "Porte" }];
     m.vale.npcs = npcs;
   });
@@ -121,7 +121,8 @@ test("#485: a person who seals the only open way seals it, though a second way o
   const r = run(map([npc("lou", 11, 2), npc("dorrit", 12, 2)]), "--strict");
   assert.notEqual(r.code, 0, r.out);
   assert.match(r.out, /vale: \[sealed\] from 12,5, the n exit is cut off by people standing there: lou \(11,2\), dorrit \(12,2\)/, r.out);
-  assert.doesNotMatch(run(map([]), "--strict").out, /\[sealed\]/, "with nobody on the way, nothing is sealed");
+  const clear = run(map([]), "--strict");
+  assert.equal(clear.code, 0, `with nobody on the way the map passes: ${clear.out}`);
   assert.doesNotMatch(run(map([npc("lou", 11, 2), npc("dorrit", 12, 2)], "!flag:x"), "--strict").out, /\[sealed\]/, "a gate open at this hour is a way, so nothing is sealed");
 });
 
