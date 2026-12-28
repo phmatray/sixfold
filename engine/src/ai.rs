@@ -1159,12 +1159,61 @@ fn attach_score(x: &Ctx, energy: CardId, slot: usize) -> Option<i32> {
     if slot == 0 && s < 100 && in_danger(x) {
         s -= 30;
     }
+    // R-ENERGY-09: what being made weak to Stone would add to a Stone hit,
+    // worth half its damage like an attack's. Nothing if already weak to it
+    // (a changed weakness is left out: the energy outlasts it).
+    let drawback = matches!(
+        card(energy).kind,
+        CardKind::Energy(EnergyCard::AnyColourWeakStone)
+    );
+    if drawback && !c.weak_to(c.creature().weakness, Color::Fighting) {
+        let hit = stone_hit(x, c);
+        s -= hit as i32 / 2;
+        // Don't hand them a knock-out they didn't have, unless this wins now.
+        let hp = c.hp.saturating_sub(poison(x));
+        if slot == 0 && s < 100 && hit < hp && 2 * hit >= hp {
+            s -= 100;
+        }
+    }
     match x.style {
         Style::Aggressive if slot == 0 => s += 25,
         Style::Stall if slot > 0 => s += 15,
         _ => {}
     }
     Some(s)
+}
+
+/// The biggest Stone attack they can bring to bear on `def`: any of their
+/// Active's, or a Benched creature's at most one energy short.
+fn stone_hit(x: &Ctx, def: &InPlay) -> u16 {
+    let side = x.theirs();
+    let active = side.active.map(|c| (c, u32::MAX));
+    active
+        .into_iter()
+        .chain(side.bench.iter().map(|c| (c, 1)))
+        .filter(|&(c, _)| color(c) == Color::Fighting)
+        .flat_map(|(c, short)| {
+            let attacks = c.creature().attacks.iter();
+            attacks
+                .filter(move |a| missing(&c.units(), a.cost) <= short)
+                .map(move |a| (c, a))
+        })
+        .filter(|(_, a)| !a.effects.contains(&Effect::IgnoreWeaknessResistance))
+        .map(|(c, a)| {
+            let per_damage: u16 = a
+                .effects
+                .iter()
+                .map(|e| match *e {
+                    Effect::AddPerDamage { per, own } => {
+                        if own { c } else { def }.damage() / 10 * per
+                    }
+                    _ => 0,
+                })
+                .sum();
+            a.damage + avg_heads(a) + per_damage
+        })
+        .max()
+        .unwrap_or(0)
 }
 
 /// When a Gear card is worth playing, and in which step (R-AI-11/12/13).
@@ -2378,6 +2427,73 @@ mod tests {
 
         g.players[0].active = Some(creature(EMBERKIT, &[]));
         assert_eq!(pick(&g), Action::AttachEnergy { hand: 0, slot: 1 });
+    }
+
+    /// R-AI-06, R-ENERGY-09: facing a Stone attacker, a plain energy goes on
+    /// before one that would make the Active weak to Stone.
+    #[test]
+    fn ai_avoids_stone_weak_energy_against_a_stone_attacker() {
+        let mut g = main_phase(2);
+        g.players[1].active = Some(creature(PEBBLET, &[]));
+        set_hand(&mut g, 0, &[DEEP_E, GRASS_E]);
+        assert_eq!(pick(&g), Action::AttachEnergy { hand: 1, slot: 0 });
+
+        // A Benched Stone attacker one energy short counts too.
+        g.players[1].active = Some(creature(MOSSLING, &[]));
+        g.players[1].bench = vec![creature(PEBBLET, &[FIGHTING_E])];
+        assert_eq!(pick(&g), Action::AttachEnergy { hand: 1, slot: 0 });
+    }
+
+    /// R-ENERGY-09: the drawback adds nothing to a creature already weak to
+    /// Stone, and never hands them a knock-out it can avoid.
+    #[test]
+    fn ai_weighs_the_stone_drawback_by_what_it_adds() {
+        let mut g = main_phase(2);
+        g.players[1].active = Some(creature(PEBBLET, &[]));
+        set_hand(&mut g, 0, &[DEEP_E, GRASS_E]);
+        let scores = |g: &Game, slot| {
+            let x = Ctx {
+                game: g,
+                v: g.view(0),
+                me: 0,
+                legal: g.legal_actions(),
+                style: Style::default(),
+            };
+            (
+                attach_score(&x, DEEP_E, slot),
+                attach_score(&x, GRASS_E, slot),
+            )
+        };
+        g.players[0].active = Some(creature(MOSSLING, &[DEEP_E]));
+        let (deep, plain) = scores(&g, 0);
+        assert!(deep.is_some());
+        assert_eq!(deep, plain);
+
+        // An HP total one Stone hit leaves standing and a doubled one does not.
+        g.players[0].active = Some(creature(MOSSLING, &[]));
+        // Pebble Toss does 20: 40 HP is safe from one, not from a doubled one.
+        g.players[0].active.as_mut().unwrap().hp = 40;
+        g.players[0].bench = vec![creature(MOSSLING, &[])];
+        let (active, _) = scores(&g, 0);
+        let (bench, _) = scores(&g, 1);
+        assert!(active.is_some() && active < bench, "{active:?} {bench:?}");
+    }
+
+    /// With no Stone attacker in reach, both energies score the same.
+    #[test]
+    fn ai_ignores_the_stone_drawback_without_a_stone_attacker() {
+        let mut g = main_phase(2);
+        g.players[1].active = Some(creature(MOSSLING, &[]));
+        g.players[1].bench = vec![creature(PEBBLET, &[])];
+        set_hand(&mut g, 0, &[DEEP_E, GRASS_E]);
+        let x = Ctx {
+            game: &g,
+            v: g.view(0),
+            me: 0,
+            legal: g.legal_actions(),
+            style: Style::default(),
+        };
+        assert_eq!(attach_score(&x, DEEP_E, 0), attach_score(&x, GRASS_E, 0));
     }
 
     /// R-AI-10: a sure knock-out beats a coin attack with a similar average.
