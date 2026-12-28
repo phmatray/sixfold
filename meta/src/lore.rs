@@ -675,6 +675,119 @@ pub static LORE: &[(&str, Lore)] = &[
             fr: "Il garde son abat-jour ouvert toute la nuit et arpente le ponton. Il laisse les dormeurs en paix et envoie les autres se coucher.",
         },
     ),
+    // Crossroads
+    (
+        "Blankin",
+        Lore {
+            en: "A felt pup with no face at all. It sits close to whoever it likes and slowly takes on their colour.",
+            fr: "Un chiot de feutre sans aucune face. Il se colle à qui lui plaît et prend peu à peu sa couleur.",
+        },
+    ),
+    (
+        "Bundlet",
+        Lore {
+            en: "A rolled bundle on two short legs. It will carry anything you tie to it, and asks for it back at supper.",
+            fr: "Un ballot roulé sur deux courtes pattes. Il porte tout ce qu'on lui attache et le réclame au souper.",
+        },
+    ),
+    (
+        "Packram",
+        Lore {
+            en: "It will not set off alone. It waits at the gate until others fall in behind, then leads at a steady plod.",
+            fr: "Il ne part jamais seul. Il attend à la barrière qu'on se range derrière lui, puis ouvre la marche d'un pas égal.",
+        },
+    ),
+    (
+        "Caravox",
+        Lore {
+            en: "A whole road's worth of baggage on one broad back. Where it lies down for the night, a camp grows round it.",
+            fr: "Tout le bagage d'une route sur un seul large dos. Là où il se couche pour la nuit, un campement pousse autour de lui.",
+        },
+    ),
+    (
+        "Hailpup",
+        Lore {
+            en: "Its ears are two small hearing horns. It shouts down every road and waits to be answered.",
+            fr: "Ses oreilles sont deux petits cornets. Il crie dans chaque chemin et attend qu'on lui réponde.",
+        },
+    ),
+    (
+        "Hornhound",
+        Lore {
+            en: "One blast and every straggler knows which way is home.",
+            fr: "Une seule sonnerie, et chaque traînard sait où est la maison.",
+        },
+    ),
+    (
+        "Postkid",
+        Lore {
+            en: "A kid goat with a post for a neck and boards for ears. It points the way, then runs the other one.",
+            fr: "Un cabri au cou de poteau, avec des planchettes en guise d'oreilles. Il montre le chemin, puis prend l'autre.",
+        },
+    ),
+    (
+        "Waymarker",
+        Lore {
+            en: "It stands where the roads fork. Travellers swear its boards were pointing somewhere else a moment ago.",
+            fr: "Il se tient à la fourche des chemins. Les voyageurs jurent que ses panneaux indiquaient ailleurs il y a un instant.",
+        },
+    ),
+    (
+        "Quiltlet",
+        Lore {
+            en: "A bedroll that woke up. It dislikes early starts and makes its feelings plain by staying rolled.",
+            fr: "Une couverture roulée qui s'est réveillée. Elle déteste les départs matinaux et le montre en restant roulée.",
+        },
+    ),
+    (
+        "Quiltusk",
+        Lore {
+            en: "Under its quilted flanks there is room for two cold walkers and one dog.",
+            fr: "Sous ses flancs matelassés, il y a place pour deux marcheurs transis et un chien.",
+        },
+    ),
+    (
+        "Kettlet",
+        Lore {
+            en: "A round-bellied thing that whistles when it is pleased. It is pleased mostly at tea time.",
+            fr: "Une petite panse ronde qui siffle quand elle est contente, surtout à l'heure de la tisane.",
+        },
+    ),
+    (
+        "Kettlebuck",
+        Lore {
+            en: "It keeps a brew hot in its belly all day and pours for anyone who stops beside the road.",
+            fr: "Il garde une tisane au chaud dans sa panse tout le jour et sert quiconque s'arrête au bord du chemin.",
+        },
+    ),
+    (
+        "Spoolit",
+        Lore {
+            en: "A mouse wound from yarn round a wooden spool. Pull the wrong thread and you get a shorter mouse.",
+            fr: "Une souris de laine enroulée sur une bobine de bois. Tirez le mauvais fil et la souris raccourcit.",
+        },
+    ),
+    (
+        "Tetherfox",
+        Lore {
+            en: "Its tail is a knotted rope that goes on further than anyone has walked to check.",
+            fr: "Sa queue est une corde à nœuds qui va plus loin que personne n'est allé vérifier.",
+        },
+    ),
+    (
+        "Chimelet",
+        Lore {
+            en: "A little bell on felt feet. Every inn door hopes to have one.",
+            fr: "Une clochette sur des pieds de feutre. Toute porte d'auberge rêve d'en avoir une.",
+        },
+    ),
+    (
+        "Brollet",
+        Lore {
+            en: "It opens its one wide ear at the first drop, and also at the first sign of an argument.",
+            fr: "Il déploie sa grande oreille à la première goutte, et aussi à la première dispute.",
+        },
+    ),
 ];
 
 /// The dex line of the creature with this English name.

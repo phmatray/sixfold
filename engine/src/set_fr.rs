@@ -439,6 +439,65 @@ pub static FR: &[CardFr] = &[
     t("Padded Gloves", "Gants rembourrés", "Pendant le prochain tour de votre adversaire, les attaques de son Hexon Actif infligent 20 dégâts de moins."),
     t("Nursing Basket", "Panier de convalescence", "Posez une carte Hexon de Base de votre défausse sur votre Banc, avec des dégâts égaux à la moitié de ses PV, arrondie à la dizaine inférieure."),
     t("Chalk Almanac", "Almanach à la craie", "Regardez les 4 cartes du dessus de votre deck et reposez-les dans l'ordre de votre choix."),
+    c("Blankin", "Lissou", &[
+        ("À la queue leu leu", "Inflige 10 dégâts de plus pour chacun de vos Hexons de Banc."),
+    ], None),
+    c("Bundlet", "Baluchet", &[
+        ("Coup d'épaule", ""),
+        ("Volée de sangle", ""),
+    ], None),
+    c("Packram", "Portebât", &[
+        ("Tête baissée", ""),
+        ("Pas de caravane", "Inflige 10 dégâts de plus pour chacun de vos Hexons Neutres de Banc."),
+    ], None),
+    c("Caravox", "Caravaste", &[
+        ("Cloche de route", ""),
+        ("Longue caravane", "Inflige 10 dégâts de plus pour chacun de vos Hexons de Banc."),
+    ], Some(("Large joug", "Tant que ce Hexon est sur votre Banc, le coût de retraite de votre Hexon Actif est réduit de 1."))),
+    c("Hailpup", "Hélechiot", &[
+        ("Appel de la route", "Cherchez une carte Hexon de Base dans votre deck et placez-la sur votre Banc, puis mélangez votre deck."),
+        ("Mordillon", ""),
+    ], None),
+    c("Hornhound", "Cornemâtin", &[
+        ("Rassemblement", "Cherchez une carte Hexon de Base dans votre deck et placez-la sur votre Banc, puis mélangez votre deck."),
+        ("Charge ralliée", ""),
+    ], None),
+    c("Postkid", "Poteauquet", &[
+        ("Montre et file", "Échangez ce Hexon avec 1 de vos Hexons de Banc."),
+    ], None),
+    c("Waymarker", "Balisier", &[
+        ("Bras balancé", ""),
+    ], Some(("Panneaux tournés", "Une fois pendant votre tour, vous pouvez déplacer 1 énergie d'un de vos Hexons vers un autre de vos Hexons."))),
+    c("Quiltlet", "Plaidou", &[
+        ("Bien bordé", "Pendant le prochain tour de votre adversaire, ce Hexon subit 20 dégâts de moins des attaques."),
+    ], None),
+    c("Quiltusk", "Plaidogue", &[
+        ("Pli pesant", "Pendant le prochain tour de votre adversaire, ce Hexon subit 20 dégâts de moins des attaques."),
+        ("Plaquage molletonné", ""),
+    ], None),
+    c("Kettlet", "Bouillotin", &[
+        ("Gorgée chaude", "Retirez 20 dégâts de ce Hexon."),
+        ("Coup de bec verseur", ""),
+    ], None),
+    c("Kettlebuck", "Bouillouc", &[
+        ("Tournée de tisane", "Retirez jusqu'à 10 dégâts de chacun de vos Hexons."),
+        ("Débordement", "Ce Hexon s'inflige 10 dégâts."),
+    ], None),
+    c("Spoolit", "Bobinet", &[
+        ("Bout qui dépasse", ""),
+        ("Embrouille", "Le Hexon en défense ne peut pas battre en retraite pendant le prochain tour de votre adversaire."),
+    ], None),
+    c("Tetherfox", "Cordenard", &[
+        ("Coup sec", "Échangez le Hexon en défense contre 1 des Hexons du Banc adverse, de votre choix."),
+        ("Fouet de corde", ""),
+    ], None),
+    c("Chimelet", "Grelotin", &[
+        ("Ding", ""),
+    ], Some(("Carillon d'accueil", "Quand vous placez ce Hexon de votre main sur votre Banc, piochez une carte."))),
+    c("Brollet", "Ombrellin", &[
+        ("À l'abri", "Lancez une pièce. Si c'est face, évitez tous les dégâts infligés à ce Hexon par les attaques pendant le prochain tour de votre adversaire."),
+        ("Coup de bout ferré", ""),
+    ], None),
 ];
 
 #[cfg(test)]

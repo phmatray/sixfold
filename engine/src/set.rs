@@ -141,6 +141,23 @@ pub const GLOAMWARDEN: CardId = CardId(114);
 pub const PADDED_GLOVES: CardId = CardId(115);
 pub const NURSING_BASKET: CardId = CardId(116);
 pub const CHALK_ALMANAC: CardId = CardId(117);
+// ----- Crossroads: the Neutral Hexons -----
+pub const BLANKIN: CardId = CardId(118);
+pub const BUNDLET: CardId = CardId(119);
+pub const PACKRAM: CardId = CardId(120);
+pub const CARAVOX: CardId = CardId(121);
+pub const HAILPUP: CardId = CardId(122);
+pub const HORNHOUND: CardId = CardId(123);
+pub const POSTKID: CardId = CardId(124);
+pub const WAYMARKER: CardId = CardId(125);
+pub const QUILTLET: CardId = CardId(126);
+pub const QUILTUSK: CardId = CardId(127);
+pub const KETTLET: CardId = CardId(128);
+pub const KETTLEBUCK: CardId = CardId(129);
+pub const SPOOLIT: CardId = CardId(130);
+pub const TETHERFOX: CardId = CardId(131);
+pub const CHIMELET: CardId = CardId(132);
+pub const BROLLET: CardId = CardId(133);
 
 /// The promo cards, in campaign order: one for the first win against each
 /// rival, the last for the champion. They never come from packs.
@@ -202,6 +219,12 @@ pub fn set_of(id: CardId) -> SetId {
         .take_while(|(_, start)| *start <= id.0)
         .last()
         .map_or(SET_STARTS[0].0, |(set, _)| *set)
+}
+
+/// Whether a player can come across this card. Crossroads is data only until
+/// its pack ships: the world issue (#293) widens this.
+pub fn is_released(id: CardId) -> bool {
+    set_of(id) == SetId::Base
 }
 
 /// Every card id in one set, in registry order.
@@ -1261,6 +1284,158 @@ pub static CARDS: &[CardDef] = &[
     gear("Chalk Almanac", Common,
             "Look at the top 4 cards of your deck and put them back in any order.",
             &[Arrange(4)]),
+    // ----- Crossroads: the Neutral Hexons -----
+    creature("Blankin", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Colorless,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Tag Along", "Does 10 more damage for each of your Benched Hexons.", &[Colorless], 10, &[AddPerBench { per: 10, neutral_only: false }]),
+        ],
+        power: None,
+    }),
+    creature("Bundlet", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Colorless,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Shoulder Nudge", "", &[Colorless], 10, &[]),
+            atk("Strap Swing", "", &[Colorless, Colorless], 20, &[]),
+        ],
+        power: None,
+    }),
+    creature("Packram", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Bundlet"), hp: 80, color: Colorless,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Head First", "", &[Colorless, Colorless], 20, &[]),
+            atk("Caravan Tread", "Does 10 more damage for each of your Benched Neutral Hexons.", &[Colorless, Colorless, Colorless], 30, &[AddPerBench { per: 10, neutral_only: true }]),
+        ],
+        power: None,
+    }),
+    creature("Caravox", Rare, Creature {
+        stage: Stage::Stage2, evolves_from: Some("Packram"), hp: 100, color: Colorless,
+        weakness: Some(Fighting), resistance: Some(Psychic), retreat_cost: 2,
+        attacks: &[
+            atk("Way Bell", "", &[Colorless, Colorless], 30, &[]),
+            atk("Long Caravan", "Does 10 more damage for each of your Benched Hexons.", &[Colorless, Colorless, Colorless, Colorless], 50, &[AddPerBench { per: 10, neutral_only: false }]),
+        ],
+        power: Some(Power {
+            name: "Broad Yoke",
+            text: "As long as this Hexon is on your Bench, your Active Hexon's retreat cost is 1 less.",
+            kind: PowerKind::RetreatReducer,
+        }),
+    }),
+    creature("Hailpup", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 40, color: Colorless,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Road Call", "Search your deck for a Basic Hexon card and put it onto your Bench, then shuffle your deck.", &[Colorless], 0, &[BenchFromDeck(Find::Basic)]),
+            atk("Nip", "", &[Colorless, Colorless], 20, &[]),
+        ],
+        power: None,
+    }),
+    creature("Hornhound", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Hailpup"), hp: 80, color: Colorless,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Muster", "Search your deck for a Basic Hexon card and put it onto your Bench, then shuffle your deck.", &[Colorless], 10, &[BenchFromDeck(Find::Basic)]),
+            atk("Rally Charge", "", &[Colorless, Colorless, Colorless], 40, &[]),
+        ],
+        power: None,
+    }),
+    creature("Postkid", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Colorless,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Point and Skip", "Switch this Hexon with 1 of your Benched Hexons.", &[Colorless], 10, &[SwitchSelf]),
+        ],
+        power: None,
+    }),
+    creature("Waymarker", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Postkid"), hp: 70, color: Colorless,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Arm Swing", "", &[Colorless, Colorless], 30, &[]),
+        ],
+        power: Some(Power {
+            name: "Turn the Signs",
+            text: "Once during your turn, you may move 1 energy from 1 of your Hexons to another of your Hexons.",
+            kind: PowerKind::Activated { effects: &[MoveEnergy], once_per_turn: true, settled_only: false },
+        }),
+    }),
+    creature("Quiltlet", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 60, color: Colorless,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Snuggle Down", "During your opponent's next turn, this Hexon takes 20 less damage from attacks.", &[Colorless, Colorless], 10, &[Protect { shield: Shield::Reduce(20), coin: false }]),
+        ],
+        power: None,
+    }),
+    creature("Quiltusk", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Quiltlet"), hp: 100, color: Colorless,
+        weakness: Some(Fighting), resistance: Some(Psychic), retreat_cost: 3,
+        attacks: &[
+            atk("Heavy Fold", "During your opponent's next turn, this Hexon takes 20 less damage from attacks.", &[Colorless, Colorless], 20, &[Protect { shield: Shield::Reduce(20), coin: false }]),
+            atk("Blanket Flop", "", &[Colorless, Colorless, Colorless], 40, &[]),
+        ],
+        power: None,
+    }),
+    creature("Kettlet", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Colorless,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Warm Sip", "Remove 20 damage from this Hexon.", &[Colorless], 0, &[Heal(20)]),
+            atk("Spout Tap", "", &[Colorless, Colorless], 20, &[]),
+        ],
+        power: None,
+    }),
+    creature("Kettlebuck", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Kettlet"), hp: 80, color: Colorless,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Shared Brew", "Remove up to 10 damage from each of your Hexons.", &[Colorless, Colorless], 20, &[HealAll(10)]),
+            atk("Boil Over", "This Hexon does 10 damage to itself.", &[Colorless, Colorless, Colorless], 60, &[Recoil(10)]),
+        ],
+        power: None,
+    }),
+    creature("Spoolit", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Colorless,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 0,
+        attacks: &[
+            atk("Loose End", "", &[Colorless], 10, &[]),
+            atk("Tangle", "The defending Hexon can't retreat during your opponent's next turn.", &[Colorless, Colorless], 10, &[Place { placed: Placed::CantRetreat, coin: false }]),
+        ],
+        power: None,
+    }),
+    creature("Tetherfox", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Spoolit"), hp: 70, color: Colorless,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Yank Over", "Switch the defending Hexon with 1 of your opponent's Benched Hexons, chosen by you.", &[Colorless, Colorless], 20, &[SwitchDefender { chooser_is_attacker: true }]),
+            atk("Lash Line", "", &[Colorless, Colorless, Colorless], 50, &[]),
+        ],
+        power: None,
+    }),
+    creature("Chimelet", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 40, color: Colorless,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Ting", "", &[Colorless], 10, &[]),
+        ],
+        power: Some(Power {
+            name: "Welcome Chime",
+            text: "When you put this Hexon onto your Bench from your hand, draw a card.",
+            kind: PowerKind::OnPlay(&[Draw(1)]),
+        }),
+    }),
+    creature("Brollet", Common, Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 60, color: Colorless,
+        weakness: Some(Fighting), resistance: Some(Water), retreat_cost: 1,
+        attacks: &[
+            atk("Under Cover", "Flip a coin. If heads, prevent all damage done to this Hexon by attacks during your opponent's next turn.", &[Colorless], 10, &[Protect { shield: Shield::PreventDamage, coin: true }]),
+            atk("Ferrule Jab", "", &[Colorless, Colorless], 20, &[]),
+        ],
+        power: None,
+    }),
 ];
 
 #[cfg(test)]
@@ -1321,7 +1496,7 @@ mod tests {
             .iter()
             .filter(|c| matches!(c.kind, CardKind::Gear(_)))
             .count();
-        assert_eq!((creatures, gears, CARDS.len()), (83, 28, 118));
+        assert_eq!((creatures, gears, CARDS.len()), (99, 28, 134));
         for color in crate::Color::ALL {
             let n = CARDS
                 .iter()
@@ -1454,6 +1629,22 @@ mod tests {
             (PADDED_GLOVES, "Padded Gloves"),
             (NURSING_BASKET, "Nursing Basket"),
             (CHALK_ALMANAC, "Chalk Almanac"),
+            (BLANKIN, "Blankin"),
+            (BUNDLET, "Bundlet"),
+            (PACKRAM, "Packram"),
+            (CARAVOX, "Caravox"),
+            (HAILPUP, "Hailpup"),
+            (HORNHOUND, "Hornhound"),
+            (POSTKID, "Postkid"),
+            (WAYMARKER, "Waymarker"),
+            (QUILTLET, "Quiltlet"),
+            (QUILTUSK, "Quiltusk"),
+            (KETTLET, "Kettlet"),
+            (KETTLEBUCK, "Kettlebuck"),
+            (SPOOLIT, "Spoolit"),
+            (TETHERFOX, "Tetherfox"),
+            (CHIMELET, "Chimelet"),
+            (BROLLET, "Brollet"),
         ];
         assert_eq!(named.len(), CARDS.len());
         for (id, name) in named {
@@ -1943,6 +2134,8 @@ mod resistance_tests {
 #[cfg(test)]
 mod set_mark_tests {
     use super::*;
+    use crate::card::card_id;
+    use crate::effect::Effect;
 
     #[test]
     fn every_card_is_in_the_base_set() {
@@ -1968,6 +2161,181 @@ mod set_mark_tests {
     #[test]
     fn set_starts_are_strictly_increasing() {
         assert!(SET_STARTS.windows(2).all(|w| w[0].1 < w[1].1));
+    }
+
+    /// Crossroads opens with its 16 Neutral Hexons, none of them with a Power
+    /// that locks the duel.
+    #[test]
+    fn crossroads_starts_with_its_neutral_hexons() {
+        let ids: Vec<CardId> = ids_in(SetId::Crossroads).collect();
+        assert!(ids.len() >= 16);
+        for &id in &ids {
+            let c = crate::card::card(id);
+            assert!(!is_released(id), "{}", c.name);
+            let kind = c
+                .creature()
+                .and_then(|cr| cr.power.as_ref())
+                .map(|p| p.kind);
+            assert!(
+                !matches!(kind, Some(PowerKind::Blocker | PowerKind::EvolutionLock)),
+                "{} locks",
+                c.name
+            );
+        }
+        for &id in &ids[..16] {
+            let cr = crate::card::card(id).creature().expect("a Hexon");
+            assert_eq!(cr.color, crate::Color::Colorless);
+        }
+    }
+
+    /// The designed shape of the whole expansion (`docs/SET_DESIGN.md` §5.1).
+    #[test]
+    #[ignore = "un-ignored when Crossroads' trainers and special energies land (#290)"]
+    fn crossroads_breakdown() {
+        use crate::Color;
+        let cards: Vec<&CardDef> = ids_in(SetId::Crossroads).map(crate::card::card).collect();
+        let hexons: Vec<(&CardDef, &Creature)> = cards
+            .iter()
+            .filter_map(|&c| Some((c, c.creature()?)))
+            .collect();
+        let count = |f: &dyn Fn(&CardDef) -> bool| cards.iter().filter(|c| f(c)).count();
+
+        // Kind.
+        let gears = count(&|c| matches!(c.kind, CardKind::Gear(_)));
+        let special = count(&|c| matches!(c.kind, CardKind::Energy(_)) && !c.is_basic_energy());
+        assert_eq!((cards.len(), hexons.len(), gears, special), (64, 52, 8, 4));
+
+        // Colour, and the branching line: one Neutral Basic, one Awaken 1 per face.
+        let kids = |name: &str| -> Vec<&Creature> {
+            CARDS
+                .iter()
+                .filter_map(|c| c.creature())
+                .filter(|cr| cr.evolves_from == Some(name))
+                .collect()
+        };
+        let branching: Vec<&CardDef> = hexons
+            .iter()
+            .filter(|(c, _)| kids(c.name).len() > 1)
+            .map(|&(c, _)| c)
+            .collect();
+        let [root] = branching[..] else {
+            panic!("one branching Basic, found {}", branching.len());
+        };
+        assert_eq!(root.creature().unwrap().color, Color::Colorless);
+        assert_eq!(kids(root.name).len(), 6);
+        for color in Color::ALL {
+            let n = hexons.iter().filter(|(_, cr)| cr.color == color).count();
+            let faces = kids(root.name)
+                .iter()
+                .filter(|cr| cr.color == color && cr.stage == Stage::Stage1)
+                .count();
+            let want = if color == Color::Colorless {
+                (16, 0)
+            } else {
+                (6, 1)
+            };
+            assert_eq!((n, faces), want, "{color:?}");
+        }
+
+        // Stage.
+        let stage = |s: Stage| hexons.iter().filter(|(_, cr)| cr.stage == s).count();
+        assert_eq!(
+            (
+                stage(Stage::Basic),
+                stage(Stage::Stage1),
+                stage(Stage::Stage2)
+            ),
+            (24, 24, 4)
+        );
+
+        // Line shapes. A continuation is a Crossroads Hexon on a base-set line.
+        let continuations = hexons
+            .iter()
+            .filter(|(_, cr)| {
+                let mut from = cr.evolves_from;
+                let mut root = None;
+                while let Some(name) = from {
+                    let id = card_id(name).unwrap();
+                    root = Some(id);
+                    from = crate::card::card(id).creature().unwrap().evolves_from;
+                }
+                root.is_some_and(|id| set_of(id) == SetId::Base)
+            })
+            .count();
+        let (mut three, mut two, mut single) = (0, 0, 0);
+        for (c, _) in hexons.iter().filter(|(_, cr)| cr.stage == Stage::Basic) {
+            match kids(c.name)[..] {
+                [] => single += 1,
+                [next] => {
+                    let deeper = CARDS.iter().any(|d| {
+                        d.creature().is_some_and(|x| {
+                            x.stage == Stage::Stage2
+                                && x.evolves_from
+                                    .and_then(card_id)
+                                    .and_then(|id| crate::card::card(id).creature())
+                                    .is_some_and(|below| std::ptr::eq(below, next))
+                        })
+                    });
+                    if deeper {
+                        three += 1;
+                    } else {
+                        two += 1;
+                    }
+                }
+                _ => {}
+            }
+        }
+        assert_eq!((three, two, single, continuations), (1, 14, 8, 6));
+
+        // Rarity; the Holo Hexons are the Awaken 2s and the six Wayfarers.
+        let rarity = |r: Rarity| count(&|c| c.rarity == r);
+        assert_eq!(
+            (rarity(Common), rarity(Uncommon), rarity(Rare)),
+            (18, 32, 14)
+        );
+        let holo: Vec<&Creature> = hexons
+            .iter()
+            .filter(|(c, _)| c.rarity == Rare)
+            .map(|&(_, cr)| cr)
+            .collect();
+        assert_eq!(holo.len(), 10);
+        assert_eq!(
+            holo.iter().filter(|cr| cr.stage == Stage::Stage2).count(),
+            4
+        );
+        for color in Color::ALL {
+            let wayfarers = holo
+                .iter()
+                .filter(|cr| cr.stage == Stage::Basic && cr.color == color)
+                .count();
+            assert_eq!(
+                wayfarers,
+                usize::from(color != Color::Colorless),
+                "{color:?}"
+            );
+        }
+
+        // Powers and coin flips.
+        assert_eq!(
+            hexons.iter().filter(|(_, cr)| cr.power.is_some()).count(),
+            8
+        );
+        let attacks: Vec<&Attack> = hexons.iter().flat_map(|(_, cr)| cr.attacks).collect();
+        let coins = attacks
+            .iter()
+            .filter(|a| {
+                a.effects.iter().any(|e| {
+                    matches!(
+                        e,
+                        Effect::AddPerHeads { .. }
+                            | Effect::Inflict { coin: true, .. }
+                            | Effect::Protect { coin: true, .. }
+                            | Effect::Place { coin: true, .. }
+                    )
+                })
+            })
+            .count();
+        assert!(coins * 5 <= attacks.len(), "{coins} of {}", attacks.len());
     }
 
     #[test]
