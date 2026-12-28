@@ -449,7 +449,7 @@ function sealed(name, m, flood, exitTiles, near) {
     if (from) return (+from <= +to ? hour >= +from && hour < +to : hour >= +from || hour < +to) !== neg;
     return neg; // on a new save no flag or item is held
   });
-  const tried = new Set(), told = new Set(), open = {};
+  const tried = new Set(), told = new Set(), open = {}, shut = {};
   for (const minute of minutes) {
     const here = people.flatMap((n) => {
       if (!holds(n.if, minute)) return [];
@@ -460,13 +460,17 @@ function sealed(name, m, flood, exitTiles, near) {
     if (tried.has(walls.join(" "))) continue;
     tried.add(walls.join(" "));
     for (const from of arrivals(name, m)) {
-      const clear = (open[from] ??= flood(true, [from])), held = flood(true, [from], true, walls);
-      for (const [what, reached] of ways) {
-        if (told.has(what) || !reached(clear) || reached(held)) continue;
-        told.add(what);
-        const freeing = here.filter((p) => reached(flood(true, [from], true, walls.filter((k) => k !== p.k))));
-        const who = (freeing.length ? freeing : here).map((p) => `${p.id} (${p.k})`);
-        fail.push(`${name}: [sealed] from ${from}, ${what} is cut off by people standing there: ${who.join(", ")}`);
+      // #485: with every gate open, then with every gate shut, so a second route that only a shut gate blocks still counts.
+      for (const gatesOpen of [true, false]) {
+        const cache = gatesOpen ? open : shut;
+        const clear = (cache[from] ??= flood(gatesOpen, [from])), held = flood(gatesOpen, [from], true, walls);
+        for (const [what, reached] of ways) {
+          if (told.has(what) || !reached(clear) || reached(held)) continue;
+          told.add(what);
+          const freeing = here.filter((p) => reached(flood(gatesOpen, [from], true, walls.filter((k) => k !== p.k))));
+          const who = (freeing.length ? freeing : here).map((p) => `${p.id} (${p.k})`);
+          fail.push(`${name}: [sealed] from ${from}, ${what} is cut off by people standing there: ${who.join(", ")}`);
+        }
       }
     }
   }
