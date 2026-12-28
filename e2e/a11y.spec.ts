@@ -126,7 +126,9 @@ for (const [locale, menu, word] of [["en-US", "Main menu", "of"], ["fr-FR", "Men
           await expect.poll(() => page.evaluate(() => {
             const of = document.querySelector(".page-of")!;
             const out = [...document.querySelectorAll(".pager > *, .sheets .sheet")].filter((e) => e.getBoundingClientRect().right > innerWidth);
-            return [...(of.scrollWidth > of.clientWidth ? ["label cut"] : []), ...out.map((e) => e.className)];
+            const pager = document.querySelector(".pager")!;
+            const cut = [of, pager].filter((e) => e.scrollWidth > e.clientWidth).map((e) => `${e.className} cut`);
+            return [...cut, ...out.map((e) => e.className)];
           }), { message: `${width}px, page ${n}` }).toEqual([]);
         }
       }

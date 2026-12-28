@@ -2059,7 +2059,7 @@ body > .title .settings-body .lang { display: none; }
 .page-of { min-width: 12ch; white-space: nowrap; font-size: var(--fs-md); color: var(--muted); font-variant-numeric: tabular-nums; text-align: center; }
 /* A phone: the slider gives up the room, so the label shows whole and the pager keeps to the screen (also at a
    large text size, where the label takes a second line before anything is covered). */
-@media (max-width: 520px) { .pager { gap: 8px; } .page-range { flex: 1 1 56px; width: 56px; min-width: 56px; max-width: 240px; } .page-of { min-width: auto; white-space: normal; text-wrap: balance; font-size: var(--fs-sm); } }
+@media (max-width: 520px) { .pager { gap: 8px; } .page-range { flex: 1 1 56px; width: 56px; min-width: 56px; max-width: 240px; } .page-of { flex: 0 1 14ch; min-width: auto; white-space: normal; text-wrap: balance; font-size: var(--fs-sm); } }
 
 /* The tally: owned of total, by kind, rarity and type; a row filters the binder. */
 .tally { padding: 6px 14px 14px; border-radius: var(--radius-md); background: var(--well); border: 1px solid var(--line); }
