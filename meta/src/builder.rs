@@ -397,26 +397,6 @@ fn gear_copies(id: CardId) -> usize {
     }
 }
 
-/// An Awaken line from a Basic: the Basic, then its best owned Awakenings.
-fn line_from(basic: CardId, owned: &Collection, style: Style) -> Vec<CardId> {
-    let mut line = vec![basic];
-    loop {
-        let name = card(*line.last().expect("non-empty")).name;
-        let next = set::ids()
-            .filter(|&id| owned.count(id) > 0)
-            .filter(|&id| {
-                card(id)
-                    .creature()
-                    .is_some_and(|c| c.evolves_from == Some(name))
-            })
-            .max_by_key(|&id| (power(id, style), std::cmp::Reverse(id)));
-        match next {
-            Some(id) if line.len() < 3 => line.push(id),
-            _ => return line,
-        }
-    }
-}
-
 /// The deck being built: copies per card, and why each group went in.
 struct Draft<'a> {
     owned: &'a Collection,
@@ -514,13 +494,34 @@ impl Draft<'_> {
         }
     }
 
+    /// An Awaken line from a Basic: the Basic, then its best owned Awakenings
+    /// of the deck's colours.
+    fn line_from(&self, basic: CardId) -> Vec<CardId> {
+        let mut line = vec![basic];
+        loop {
+            let name = card(*line.last().expect("non-empty")).name;
+            let next = set::ids()
+                .filter(|&id| self.owned.count(id) > 0 && self.fits(id))
+                .filter(|&id| {
+                    card(id)
+                        .creature()
+                        .is_some_and(|c| c.evolves_from == Some(name))
+                })
+                .max_by_key(|&id| (power(id, self.style), std::cmp::Reverse(id)));
+            match next {
+                Some(id) if line.len() < 3 => line.push(id),
+                _ => return line,
+            }
+        }
+    }
+
     /// Every owned line of the deck's colours, best first, with the copies
     /// each stage is worth: 4-3-2, never more of a stage than the one below.
     fn lines(&self) -> Vec<(i32, Vec<(CardId, usize)>)> {
         let mut out: Vec<(i32, Vec<(CardId, usize)>)> = set::ids()
             .filter(|&id| card(id).is_basic() && self.fits(id) && self.owned.count(id) > 0)
             .map(|b| {
-                let line = line_from(b, self.owned, self.style);
+                let line = self.line_from(b);
                 let mut cap = usize::MAX;
                 let copies: Vec<(CardId, usize)> = line
                     .iter()
@@ -1544,6 +1545,25 @@ mod tests {
         for style in Style::ALL {
             let built = auto_build(&starter, &plan(&[Color::Fire, Color::Water], style));
             check(&starter, &built, &format!("starter {style:?}"));
+        }
+    }
+
+    #[test]
+    fn a_branching_line_stays_in_the_deck_colours() {
+        use sixfold_engine::set::{BLANKIN, BRIMFELT, EMBERFELT};
+        let mut c = Collection::new();
+        [BLANKIN, EMBERFELT, BRIMFELT]
+            .into_iter()
+            .for_each(|id| c.add(id, 4));
+        // Both ways round: the Water deck is the one whose off-colour face
+        // (Emberfelt) ranks higher.
+        for (colour, own, other) in [
+            (Color::Fire, EMBERFELT, BRIMFELT),
+            (Color::Water, BRIMFELT, EMBERFELT),
+        ] {
+            let cards = auto_build(&c, &plan(&[colour], Style::Balanced)).cards;
+            assert!(cards.contains(&own), "{colour:?}");
+            assert!(!cards.contains(&other), "{colour:?}");
         }
     }
 
