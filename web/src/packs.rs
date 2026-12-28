@@ -9,10 +9,10 @@ use std::time::Duration;
 use leptos::prelude::*;
 use sixfold_engine::set::is_holo;
 use sixfold_engine::{card, tr, CardId, Color, Rarity};
-use sixfold_meta::booster::{Booster, BOOSTERS, COMMONS, HOLO_ODDS, SHARES, UNCOMMONS};
+use sixfold_meta::booster::{Booster, BOOSTERS, COMMONS, CROSSROADS, HOLO_ODDS, SHARES, UNCOMMONS};
 use sixfold_meta::profile::Profile;
 
-use crate::art::{color_key, glyph_svg};
+use crate::art::{art_src, color_key, glyph_svg};
 use crate::binder::{inspect_handlers, PageBar};
 use crate::cards::{reduced_motion, CardBack, CardFace};
 use crate::overlays::Inspector;
@@ -182,6 +182,9 @@ pub fn OpenNow(#[prop(default = 1)] n: usize) -> impl IntoView {
 
 /// The CSS theme of booster `b`'s wrapper: `p-<theme>`.
 pub fn pack_theme(b: usize) -> &'static str {
+    if b == CROSSROADS {
+        return "crossroads";
+    }
     let colors = BOOSTERS[b].colors;
     match colors.first() {
         Some(_) if colors.len() > 2 => "wild",
@@ -231,6 +234,12 @@ fn wild_emblem() -> String {
 pub fn PackArt(b: usize, #[prop(optional)] held: Option<Signal<u32>>) -> impl IntoView {
     let booster = BOOSTERS[b];
     let theme = pack_theme(b);
+    // Crossroads has no key art of its own: its window shows Blankin, the
+    // Hexon with no face that the set turns on.
+    let window = (b == CROSSROADS)
+        .then(|| art_src(card(sixfold_engine::set::BLANKIN)))
+        .flatten()
+        .unwrap_or_else(|| format!("packs/{theme}.webp"));
     let emblem = if booster.is_wild() {
         wild_emblem()
     } else {
@@ -244,7 +253,7 @@ pub fn PackArt(b: usize, #[prop(optional)] held: Option<Signal<u32>>) -> impl In
     view! {
         <div class=format!("pack p-{theme}") aria-hidden="true">
             <span class="pack-body">
-                <span class="pack-window"><img src=format!("packs/{theme}.webp") alt="" width="512" height="816" decoding="async" /></span>
+                <span class="pack-window"><img src=window alt="" width="512" height="816" decoding="async" /></span>
                 <span class="pack-brand">"Sixfold"</span>
                 <span class=format!("pack-emblem t-{}", if booster.is_wild() { "wild" } else { color_key(booster.colors[0]) }) inner_html=emblem></span>
                 {second}
@@ -290,10 +299,15 @@ pub fn PackOdds(b: usize) -> impl IntoView {
         .collect::<Vec<_>>()
         .join(tr(" and ", " et "));
     let [own, neutral, off] = SHARES;
-    let mix = if booster.is_wild() {
+    let mix = if b == CROSSROADS {
         tr(
-            "Every card in the set, evenly: each Common, Uncommon or Rare as likely as the others of its rarity.".to_string(),
-            "Toutes les cartes de la série, à parts égales\u{a0}: chaque Commune, Peu commune ou Rare aussi probable que les autres de sa rareté.".to_string(),
+            "Every Crossroads card, evenly: each Common, Uncommon or Rare as likely as the others of its rarity.".to_string(),
+            "Toutes les cartes Carrefours, à parts égales\u{a0}: chaque Commune, Peu commune ou Rare aussi probable que les autres de sa rareté.".to_string(),
+        )
+    } else if booster.is_wild() {
+        tr(
+            "Every card of the first set, evenly: each Common, Uncommon or Rare as likely as the others of its rarity.".to_string(),
+            "Toutes les cartes de la première série, à parts égales\u{a0}: chaque Commune, Peu commune ou Rare aussi probable que les autres de sa rareté.".to_string(),
         )
     } else if booster.colors.contains(&Color::Colorless) {
         tr(

@@ -665,6 +665,8 @@ map's node position and the **waymarks**:
 
 Each **inn** has a counter selling its region's pack, the Wild pack, and four fixed **regional singles**
 (its colours, at single prices). One per region is a Rare, so each town has something to save up for.
+From Rook's first duel (#293) each counter adds the Crossroads face-taking Awaken 1 of its colour, and
+Wynne sells the Crossroads pack in the hall (`docs/BOOSTERS.md`).
 
 Each region has one **signature mechanic**, all built from gates, flags and the clock (no new engine
 code beyond §7.1–7.2):

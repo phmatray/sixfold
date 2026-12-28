@@ -41,9 +41,15 @@ cargo test --release -p sixfold-meta booster_report -- --ignored --nocapture
 | 7–9 | Uncommon | the same |
 | 10 | Rare slot | **Holo Rare in 3 packs of 5** (60 %), otherwise a Rare (40 %) |
 
+**One set per pack.** The Crossroads pack draws only from Crossroads (64 cards); every other booster,
+Wild included, draws only from the first set. The Crossroads pack costs ⬡ 150, like a themed pack, and
+Wynne sells it from the first duel with Rook (`flag:rook_1`). From then on each inn also sells the
+Crossroads face-taking Awaken 1 of its colour, and Gus prints Crossroads cards. Perrin's daily stock
+stays the first set's.
+
 - **Holo Rare**: a Rare Hexon of any stage: the 14 Awaken 2 Hexons today, and Rare Basics from
-  Crossroads on. A themed pack only holds its own types' Holos; Wild holds all of them.
-- **Rare**: the 8 Rare Gear cards and the special energy (9 cards, the same in every pack).
+  Crossroads on. A themed pack only holds its own types' Holos; Wild holds all 14, and the Crossroads pack the 10 of its set.
+- **Rare**: the 8 Rare Gear cards and the special energy (9 cards, the same in every first-set pack; Crossroads has its own 4).
 - **Duplicate protection**: the Rare slot skips any card you already hold as many of as a deck can use (`CardDef::max_copies`) while
   another card of that slot is left. Rares can't be crafted until you've pulled one, so this slot must
   keep paying. Commons and Uncommons sell back and can be crafted, so they have no protection.
@@ -72,9 +78,10 @@ Neutral**, so its neutral group is Gear cards only.
 | Stone | Stone, Neutral | Knollossus, Cragmastiff, Warrenking, Vortegret |
 | Dream | Dream, Grove | Wraithelle, Hexarch, Elderhart, Bogcrown |
 | **Wild** | every type, **evenly** | all 14 |
+| **Crossroads** | every type, **evenly** | its own 10 |
 
 **Wild** has no shares: each slot draws evenly from every card of its rarity. It is the pack for filling
-gaps across the whole set.
+gaps across the whole first set. **Crossroads** draws the same way from its own set.
 
 ### 4. Per-card odds
 
@@ -96,10 +103,16 @@ The chance that a given card is in one pack, with a fresh collection:
 (n) is how many cards share that line. A Holo's odds are exactly ⅗ ÷ n and a Rare's ⅖ ÷ 9; the rest are
 measured.
 
+The Crossroads pack, by card:
+
+| Common (18) | Uncommon (32) | each Rare (4) | each Holo Rare (10) |
+|---|---|---|---|
+| 33.3 % | 9.4 % | 10.0 % | 6.0 % |
+
 ### 5. Packs to complete a set
 
 These are the packs needed for one copy of every card a booster is meant for: its own types and its
-neutral group (for Wild, the whole set of 105 pack cards). The 4.4 % Rares are what make the tail long:
+neutral group (for Wild, the whole first set of 105 pack cards; for Crossroads, its 64). The 4.4 % Rares are what make the tail long:
 since 1.3 a themed set takes about 12 packs more (the Rares are rarer), and the whole set through Wild
 about 24 fewer (the Holos are commoner). The eight cards of 1.15
 added 2 to 4 packs to a themed set and 7 to the whole one.
@@ -108,7 +121,8 @@ added 2 to 4 packs to a themed set and 7 to the whole one.
 |---|---|---|---|---|
 | Ember, Tide, Grove, Storm, Dream | 59–60 | 68 | 65 | 91 |
 | Stone | 51 | 59 | 57 | 80 |
-| Wild (whole set) | 105 | 79 | 76 | 97 |
+| Wild (whole first set) | 105 | 79 | 76 | 97 |
+| Crossroads | 64 | 49 | 48 | 64 |
 
 At about 5 packs an hour, one theme takes roughly 13 hours from packs alone. Crafting the last Commons
 and Uncommons (⬡ 80 / 240 for one you've never owned) cuts that well short, and singles and selling help
@@ -125,6 +139,10 @@ to 62 (38–83). The 1.3 holo rate helps: with the old one pack in three, the sa
 55 without the 1.3 rules.
 Because one seeded run swings this much, the test plays three seeds and requires two to finish within
 budget. `economy_sim` doesn't change, since prices and income are untouched.
+
+With the Crossroads pack (#293) the automatic playthrough buys it too from `rook_1`. `campaign_sweep`
+takes a median of 106 duels (79–128) against 105 (89–128) just before it: the pack moves little. Both
+are far above the figures above, which predate later changes; rebalancing is #297.
 
 Unlockable decks (1.9, `docs/BALANCE.md`) are lent, not given: unlocking a deck adds no card to the
 collection, so packs stay the only source of cards and none of the numbers above move.
@@ -166,10 +184,16 @@ campaign playthrough and `economy_sim`.
 | 7–9 | Peu commune | idem |
 | 10 | emplacement Rare | **Rare Holo dans 3 boosters sur 5** (60 %), sinon une Rare (40 %) |
 
+**Une série par booster.** Le booster Carrefours ne tire que dans Carrefours (64 cartes) ; tous les
+autres, Sauvage compris, ne tirent que dans la première série. Il coûte ⬡ 150, comme un booster à
+thème, et Wynne le vend dès le premier duel contre Rook (`flag:rook_1`). Dès lors, chaque auberge vend
+aussi l'Éveil 1 Carrefours de sa couleur, et Gus imprime les cartes Carrefours. Le rayon du jour de
+Perrin reste celui de la première série.
+
 - **Rare Holo** : un Hexon Rare de n'importe quel stade : les 14 Hexons d'Éveil 2 aujourd'hui, et les
   Rares de base à partir de Crossroads. Un booster à thème ne contient que les Holo de ses types ;
-  Sauvage les contient toutes.
-- **Rare** : les 8 Objets Rares et l'énergie spéciale (9 cartes, les mêmes dans tous les boosters).
+  Sauvage contient les 14, et le booster Carrefours les 10 de sa série.
+- **Rare** : les 8 Objets Rares et l'énergie spéciale (9 cartes, les mêmes dans tous les boosters de la première série ; Carrefours a les 4 siennes).
 - **Protection anti-doublons** : l'emplacement Rare saute toute carte que vous avez déjà en 4
   exemplaires (un jeu complet), tant qu'il reste une autre carte possible. Une Rare ne se fabrique
   qu'après en avoir tiré une : cet emplacement doit donc toujours rapporter. Les Communes et Peu
@@ -200,9 +224,11 @@ Roc **et Neutre**, son groupe neutre ne contient donc que des Objets.
 | Roc | Roc, Neutre | Knollossus, Cragmastiff, Warrenking, Vortegret |
 | Songe | Songe, Bosquet | Wraithelle, Hexarch, Elderhart, Bogcrown |
 | **Sauvage** | tous les types, **à parts égales** | les 14 |
+| **Carrefours** | tous les types, **à parts égales** | ses 10 |
 
 **Sauvage** n'a pas de parts : chaque emplacement tire à parts égales parmi toutes les cartes de sa
-rareté. C'est le booster pour combler les trous de toute la série.
+rareté. C'est le booster pour combler les trous de toute la première série. **Carrefours** tire de la
+même façon dans sa propre série.
 
 ### 4. Probabilités par carte
 
@@ -224,10 +250,16 @@ La probabilité qu'une carte donnée soit dans un booster, avec une collection v
 (n) est le nombre de cartes de la ligne. Une Holo vaut exactement ⅗ ÷ n et une Rare ⅖ ÷ 9 ; le reste
 est mesuré.
 
+Le booster Carrefours, par carte :
+
+| Commune (18) | Peu commune (32) | chaque Rare (4) | chaque Rare Holo (10) |
+|---|---|---|---|
+| 33,3 % | 9,4 % | 10,0 % | 6,0 % |
+
 ### 5. Boosters pour compléter une série
 
 Voici le nombre de boosters pour un exemplaire de chaque carte qu'un booster vise : ses types et son
-groupe neutre (pour Sauvage, toute la série de 105 cartes de booster). Les Rares à 4,4 % font la longue
+groupe neutre (pour Sauvage, toute la première série de 105 cartes de booster ; pour Carrefours, ses 64). Les Rares à 4,4 % font la longue
 traîne : depuis la 1.3, une série à thème demande environ 12 boosters de plus (les Rares sont plus
 rares), et toute la série par Sauvage environ 24 de moins (les Holo sont plus fréquentes). Les huit cartes
 de la 1.15 ajoutent 2 à 4 boosters à une série à thème et 7 à la série complète.
@@ -236,7 +268,8 @@ de la 1.15 ajoutent 2 à 4 boosters à une série à thème et 7 à la série co
 |---|---|---|---|---|
 | Braise, Marée, Bosquet, Orage, Songe | 59–60 | 68 | 65 | 91 |
 | Roc | 51 | 59 | 57 | 80 |
-| Sauvage (toute la série) | 105 | 79 | 76 | 97 |
+| Sauvage (toute la première série) | 105 | 79 | 76 | 97 |
+| Carrefours | 64 | 49 | 48 | 64 |
 
 À environ 5 boosters par heure, un thème prend environ 13 heures avec les seuls boosters. Fabriquer
 les dernières Communes et Peu communes (⬡ 80 / 240 pour une carte jamais possédée) raccourcit nettement
@@ -255,6 +288,11 @@ duellistes de route de Marée et Songe, la campagne demande une médiane de 66 d
 sans les règles de la 1.3. Comme une seule partie
 tirée au sort varie autant, le test joue trois graines et exige que deux finissent dans le budget.
 `economy_sim` ne change pas, car prix et revenus sont intacts.
+
+Avec le booster Carrefours (#293), la partie automatique l'achète aussi dès `rook_1`. `campaign_sweep`
+donne une médiane de 106 duels (79–128) contre 105 (89–128) juste avant : ce booster change peu de
+chose. Les deux sont bien au-dessus des chiffres ci-dessus, antérieurs à des changements plus récents ;
+le rééquilibrage relève de #297.
 
 Les decks à débloquer (1.9, `docs/BALANCE.md`) sont prêtés, pas donnés : débloquer un deck n'ajoute
 aucune carte à la collection, les boosters restent donc la seule source de cartes et aucun des chiffres

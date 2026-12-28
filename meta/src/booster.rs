@@ -11,10 +11,11 @@
 //! has a deck's worth of ([`CardDef::max_copies`](sixfold_engine::CardDef::max_copies))
 //! while any other is left. Basic energy is unlimited,
 //! so no slot holds it, and promos ([`sixfold_engine::set::PROMOS`]) are campaign
-//! rewards that no pack holds.
+//! rewards that no pack holds. A pack draws from one set only: the Crossroads
+//! pack from Crossroads, every other from the base set.
 
 use crate::collection::Collection;
-use sixfold_engine::set::{is_holo, is_promo, is_released};
+use sixfold_engine::set::{is_holo, is_promo, is_released, set_of, SetId};
 use sixfold_engine::Rng;
 use sixfold_engine::T;
 use sixfold_engine::{card, CardId, CardKind, Color, Rarity};
@@ -34,6 +35,8 @@ pub struct Booster {
     pub description: T,
     /// The Hexon types this pack favours (every type: the Wild pack).
     pub colors: &'static [Color],
+    /// The expansion it sells ([`SetId::Base`] for the first set's packs).
+    pub set: SetId,
 }
 
 pub static EMBER_PACK: Booster = Booster {
@@ -43,6 +46,7 @@ pub static EMBER_PACK: Booster = Booster {
         "Hexons Braise et Roc, plus des cartes Objet.",
     ),
     colors: &[Color::Fire, Color::Fighting],
+    set: SetId::Base,
 };
 
 pub static TIDE_PACK: Booster = Booster {
@@ -52,15 +56,17 @@ pub static TIDE_PACK: Booster = Booster {
         "Hexons Marée et Songe, plus des cartes Objet.",
     ),
     colors: &[Color::Water, Color::Psychic],
+    set: SetId::Base,
 };
 
 pub static WILD_PACK: Booster = Booster {
     name: T::new("Wild Pack", "Booster Sauvage"),
     description: T::new(
-        "Any card in the set.",
-        "N'importe quelle carte de la série.",
+        "Any card of the first set.",
+        "N'importe quelle carte de la première série.",
     ),
     colors: &Color::ALL,
+    set: SetId::Base,
 };
 
 pub static GROVE_PACK: Booster = Booster {
@@ -70,6 +76,7 @@ pub static GROVE_PACK: Booster = Booster {
         "Hexons Bosquet et Orage, plus des cartes Objet.",
     ),
     colors: &[Color::Grass, Color::Lightning],
+    set: SetId::Base,
 };
 
 pub static STORM_PACK: Booster = Booster {
@@ -79,6 +86,7 @@ pub static STORM_PACK: Booster = Booster {
         "Hexons Orage et Marée, plus des cartes Objet.",
     ),
     colors: &[Color::Lightning, Color::Water],
+    set: SetId::Base,
 };
 
 pub static STONE_PACK: Booster = Booster {
@@ -88,6 +96,7 @@ pub static STONE_PACK: Booster = Booster {
         "Hexons Roc et Neutres, plus des cartes Objet.",
     ),
     colors: &[Color::Fighting, Color::Colorless],
+    set: SetId::Base,
 };
 
 pub static DREAM_PACK: Booster = Booster {
@@ -97,14 +106,28 @@ pub static DREAM_PACK: Booster = Booster {
         "Hexons Songe et Bosquet, plus des cartes Objet.",
     ),
     colors: &[Color::Psychic, Color::Grass],
+    set: SetId::Base,
 };
+
+pub static CROSSROADS_PACK: Booster = Booster {
+    name: T::new("Crossroads Pack", "Booster Carrefours"),
+    description: T::new(
+        "Any card of the Crossroads set.",
+        "N'importe quelle carte de la série Carrefours.",
+    ),
+    colors: &Color::ALL,
+    set: SetId::Crossroads,
+};
+
+/// The Crossroads pack's index in [`BOOSTERS`].
+pub const CROSSROADS: usize = 7;
 
 /// The Wild pack's index in [`BOOSTERS`]: any card can turn up.
 pub const WILD: usize = 2;
 
 /// Every booster, for the shop. Wallets count packs by index here, so new
 /// boosters go at the end.
-pub static BOOSTERS: [&Booster; 7] = [
+pub static BOOSTERS: [&Booster; 8] = [
     &EMBER_PACK,
     &TIDE_PACK,
     &WILD_PACK,
@@ -112,13 +135,14 @@ pub static BOOSTERS: [&Booster; 7] = [
     &STORM_PACK,
     &STONE_PACK,
     &DREAM_PACK,
+    &CROSSROADS_PACK,
 ];
 
 /// A slot's groups, by [`SHARES`]: own types, neutral, other types.
 type Groups = [Vec<CardId>; 3];
 
 impl Booster {
-    /// The Wild pack: every type, drawn evenly.
+    /// The Wild and Crossroads packs: every type, drawn evenly.
     pub fn is_wild(&self) -> bool {
         self.colors.len() > 2
     }
@@ -138,10 +162,12 @@ impl Booster {
     }
 
     /// Whether this card can turn up in the pack: any released, non-promo card
-    /// but basic energy, and for a themed pack's Rare slot, its own Holo Rares.
+    /// of its set but basic energy, and for a themed pack's Rare slot, its own
+    /// Holo Rares.
     pub fn holds(&self, id: CardId) -> bool {
         let c = card(id);
         is_released(id)
+            && (set_of(id) == SetId::Crossroads) == (self.set == SetId::Crossroads)
             && !is_promo(id)
             && c.rarity != Rarity::Energy
             && (!is_holo(id) || self.group(id) == 0)
@@ -298,10 +324,10 @@ mod tests {
         assert!(EMBER_PACK.holds(PUDDOCK), "a stray off-type Common");
         assert!(BOOSTERS.iter().all(|b| !b.holds(FIRE_ENERGY)));
         assert!(sixfold_engine::set::ids().all(|id| WILD_PACK.holds(id)
-            == (is_released(id) && !is_promo(id) && !card(id).is_basic_energy())));
-        // Holo Rares are the Rare Hexons: the 14 Awaken 2s in the set today.
-        let holos: Vec<CardId> = sixfold_engine::set::ids()
-            .filter(|&id| is_released(id) && is_holo(id))
+            == (set_of(id) == SetId::Base && !is_promo(id) && !card(id).is_basic_energy())));
+        // The first set's Holo Rares are its 14 Awaken 2s.
+        let holos: Vec<CardId> = sixfold_engine::set::ids_in(SetId::Base)
+            .filter(|&id| is_holo(id))
             .collect();
         assert_eq!(holos.len(), 14);
         assert!(holos.iter().all(|&id| card(id).creature().is_some()));
@@ -309,11 +335,29 @@ mod tests {
 
     #[test]
     fn unreleased_cards_are_never_sold() {
-        use sixfold_engine::set::{ids_in, SetId};
+        use sixfold_engine::set::ids_in;
         assert!(crate::stats::collectable().all(is_released));
-        for id in ids_in(SetId::Crossroads).chain(ids_in(SetId::DeepSeals)) {
+        for id in ids_in(SetId::DeepSeals) {
             assert!(BOOSTERS.iter().all(|b| !b.holds(id)), "{}", card(id).name);
             assert!((0..200).all(|day| !crate::shop::daily_stock(day).contains(&id)));
+        }
+    }
+
+    /// Crossroads cards come from the Crossroads pack alone, which holds
+    /// every one of them: nothing else sells them before Rook.
+    #[test]
+    fn each_pack_sells_one_set() {
+        for id in sixfold_engine::set::ids() {
+            if is_promo(id) || card(id).is_basic_energy() || !is_released(id) {
+                continue;
+            }
+            let cross = set_of(id) == SetId::Crossroads;
+            assert_eq!(CROSSROADS_PACK.holds(id), cross, "{}", card(id).name);
+            assert_eq!(WILD_PACK.holds(id), !cross, "{}", card(id).name);
+            for b in &BOOSTERS[..CROSSROADS] {
+                assert!(!cross || !b.holds(id), "{}: {}", b.name, card(id).name);
+            }
+            assert!((0..200).all(|day| !cross || !crate::shop::daily_stock(day).contains(&id)));
         }
     }
 
