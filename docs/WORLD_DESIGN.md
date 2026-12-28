@@ -1864,7 +1864,7 @@ builds (`trunk serve`, URL `?edit`), ~300 lines in `editor.js`:
 - gates: tiles in bounds; flood fill with every gate closed reaches an exit or warp from the spawn (no
   soft-lock); with every gate open, every NPC, find, warp and waymark is reachable; exit pairing treats gate
   tiles as walkable;
-- `atlas.json`: every outdoor map is in it; every waymark tile is walkable and has an interaction;
+- `atlas.json`: every outdoor map is in it; every waymark tile is walkable and has an interaction.
 
 **`meta/tests/denylist.rs`** (run by `cargo test`): the names check. No shipped text (`engine/src`,
 `meta/src`, `web/src`, the maps, `quests.json`, `atlas.json`) says a name on `tools/name-denylist.txt`, a
