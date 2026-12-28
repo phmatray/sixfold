@@ -660,21 +660,46 @@ pub fn Piles(player: usize) -> impl IntoView {
 #[component]
 pub fn OppHand() -> impl IntoView {
     let ctl = expect_context::<Ctl>();
+    let ui = expect_context::<Ui>();
     let info = side_info(ctl, AI);
-    view! {
-        <div class="opp-hand" role="img" aria-label=move || {
-            let n = cards(info.with(|i| i.hand));
-            tr(format!("Opponent's hand: {n}"), format!("Main adverse\u{a0}: {n}"))
-        }>
-            <span class="opp-fan">
+    let revealed = Memo::new(move |_| {
+        ctl.shown.with(|g| {
+            g.as_ref()
+                .is_some_and(|g| g.view(HUMAN).sides[AI].revealed_hand.is_some())
+        })
+    });
+    let label = move || {
+        let n = cards(info.with(|i| i.hand));
+        tr(
+            format!("Opponent's hand: {n}"),
+            format!("Main adverse\u{a0}: {n}"),
+        )
+    };
+    let inside = move || {
+        view! {
+            <span class="opp-fan" aria-hidden="true">
                 {move || {
                     let n = info.with(|i| i.hand).min(7);
                     (0..n).map(|i| view! { <span class="opp-back" style=format!("--o:{}", i as f32 - (n as f32 - 1.0) / 2.0)><CardBack /></span> }).collect_view()
                 }}
             </span>
-            <span class="pile-n">{move || info.with(|i| i.hand)}</span>
+            <span class="pile-n" aria-hidden="true">{move || info.with(|i| i.hand)}</span>
             <small aria-hidden="true">{tr("Hand", "Main")}</small>
-        </div>
+        }
+    };
+    // While it is revealed, the fan is the way back to the cards.
+    move || {
+        if revealed.get() {
+            view! {
+                <button class="opp-hand revealed" on:click=move |_| ui.opp_hand.set(true)
+                    aria-label=move || format!("{}{}", label(), tr(". Revealed, open", ". Révélée, ouvrir"))>
+                    {inside()}
+                </button>
+            }
+            .into_any()
+        } else {
+            view! { <div class="opp-hand" role="img" aria-label=label>{inside()}</div> }.into_any()
+        }
     }
 }
 

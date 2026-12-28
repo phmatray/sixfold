@@ -2,7 +2,7 @@
 //! battle log, discard viewer and the game-over screen.
 
 use leptos::prelude::*;
-use sixfold_engine::{card, fr, tr, Color, Event};
+use sixfold_engine::{card, fr, tr, CardId, Color, Event};
 use sixfold_meta::campaign::{self, SealDuel};
 use sixfold_meta::endgame::{self, RungResult, CLEAR_PACKS, GAUNTLET};
 
@@ -199,6 +199,35 @@ pub fn LogDrawer() -> impl IntoView {
     }
 }
 
+/// A modal grid of cards, each opening the inspector.
+fn card_viewer(
+    ui: Ui,
+    title: &'static str,
+    sub: String,
+    cards: Vec<CardId>,
+    close: impl Fn() + Copy + 'static,
+) -> impl IntoView {
+    view! {
+        <div class="scrim" on:keydown=move |e| { if e.key() == "Escape" { close() } }>
+            <div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+                <h2 id="viewer-title">{title}</h2>
+                <p class="dialog-sub">{sub}</p>
+                <div class="discard-grid">
+                    {cards.into_iter().map(|id| view! {
+                        <button class="discard-card" on:click=move |_| ui.open(Inspect { card: id, at: None })>
+                            <CardFace id=id hidden=true />
+                            <span class="sr-only">{crate::cards::face_text(id)}</span>
+                        </button>
+                    }).collect_view()}
+                </div>
+                <div class="dialog-foot">
+                    <button class="btn" on:click=move |_| close() autofocus>{tr("Close", "Fermer")}</button>
+                </div>
+            </div>
+        </div>
+    }
+}
+
 #[component]
 pub fn DiscardViewer() -> impl IntoView {
     let ctl = expect_context::<Ctl>();
@@ -218,31 +247,49 @@ pub fn DiscardViewer() -> impl IntoView {
             (true, true) => "Votre défausse",
             (false, true) => "Défausse adverse",
         };
-        let close = move |_| ui.discard.set(None);
-        Some(view! {
-            <div class="scrim" on:keydown=move |e| { if e.key() == "Escape" { ui.discard.set(None) } }>
-                <div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="discard-title">
-                    <h2 id="discard-title">{title}</h2>
-                    <p class="dialog-sub">{if cards.is_empty() {
-                        tr("Empty.", "Vide.").to_string()
-                    } else {
-                        let n = crate::board::cards(cards.len());
-                        tr(format!("{n}, newest last."), format!("{n}, la plus récente en dernier."))
-                    }}</p>
-                    <div class="discard-grid">
-                        {cards.into_iter().map(|id| view! {
-                            <button class="discard-card" on:click=move |_| ui.open(Inspect { card: id, at: None })>
-                                <CardFace id=id hidden=true />
-                                <span class="sr-only">{crate::cards::face_text(id)}</span>
-                            </button>
-                        }).collect_view()}
-                    </div>
-                    <div class="dialog-foot">
-                        <button class="btn" on:click=close autofocus>{tr("Close", "Fermer")}</button>
-                    </div>
-                </div>
-            </div>
+        let sub = if cards.is_empty() {
+            tr("Empty.", "Vide.").to_string()
+        } else {
+            let n = crate::board::cards(cards.len());
+            tr(
+                format!("{n}, newest last."),
+                format!("{n}, la plus récente en dernier."),
+            )
+        };
+        Some(card_viewer(ui, title, sub, cards, move || {
+            ui.discard.set(None)
+        }))
+    }
+}
+
+/// The opponent's hand while an effect reveals it (R-EFFECT-09): it opens by
+/// itself, and their hand on the table reopens it until the turn ends.
+#[component]
+pub fn RevealedHand() -> impl IntoView {
+    let ctl = expect_context::<Ctl>();
+    let ui = expect_context::<Ui>();
+    let hand = Memo::new(move |_| {
+        ctl.shown.with(|g| {
+            g.as_ref()
+                .and_then(|g| g.view(HUMAN).sides[AI].revealed_hand.map(<[_]>::to_vec))
         })
+    });
+    let revealed = Memo::new(move |_| hand.with(Option::is_some));
+    Effect::new(move |_| ui.opp_hand.set(revealed.get()));
+    move || {
+        if !ui.opp_hand.get() {
+            return None;
+        }
+        let cards = hand.get()?;
+        let n = crate::board::cards(cards.len());
+        let sub = tr(
+            format!("{n}, shown until the end of your turn."),
+            format!("{n}, visible jusqu'à la fin de votre tour."),
+        );
+        let title = tr("Opponent's hand", "Main adverse");
+        Some(card_viewer(ui, title, sub, cards, move || {
+            ui.opp_hand.set(false)
+        }))
     }
 }
 

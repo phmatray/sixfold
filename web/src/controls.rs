@@ -168,8 +168,10 @@ struct Opt {
     label: String,
     visual: Visual,
     extra: Option<String>,
-    /// Trade's first step: this click picks the hand card, it plays nothing yet.
-    pick_hand: Option<usize>,
+    /// A two-pick choice's first step: this click only remembers it, it plays nothing yet.
+    pick: Option<First>,
+    /// The Hexon it stands for (player, slot), to follow the table's Bench order.
+    spot: Option<(usize, usize)>,
 }
 
 #[derive(Clone, PartialEq)]
@@ -179,25 +181,43 @@ struct Dialog {
     options: Vec<Opt>,
     cancel: bool,
     grid: bool,
-    /// Trade's second step: a way back to the hand cards.
+    /// The second step of a two-pick choice: a way back to the first.
     back: bool,
 }
 
-/// Trade is two picks on one screen: first the hand card, then the deck card it swaps for.
-/// The engine offers every pair; the hand cards (by index, first of equal copies) come first.
-fn trade_hands(options: &[Choice]) -> Vec<usize> {
-    let mut hands: Vec<usize> = options
-        .iter()
-        .filter_map(|c| match *c {
-            Choice::Trade { hand, .. } => Some(hand),
-            _ => None,
-        })
-        .collect();
-    hands.dedup();
-    hands
+/// What a two-pick choice asks first: Trade's hand card, or a mover's source.
+/// The engine offers every (first, second) pair; the dialog asks one at a time.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum First {
+    /// Trade: the hand card (by index) to swap away.
+    Hand(usize),
+    /// Move damage: the opposing Hexon it leaves.
+    Damage(usize),
+    /// Move energy: the slot it leaves and which energy.
+    Energy(usize, CardId),
 }
 
-fn dialog_model(g: &Game, legal: &[Action], trade_hand: Option<usize>) -> Option<Dialog> {
+fn first_of(c: &Choice) -> Option<First> {
+    match *c {
+        Choice::Trade { hand, .. } => Some(First::Hand(hand)),
+        Choice::MoveDamage { from, .. } => Some(First::Damage(from)),
+        Choice::MoveEnergy { from, energy, .. } => Some(First::Energy(from, energy)),
+        _ => None,
+    }
+}
+
+/// Each first pick once, in the engine's order, with the index of its first option.
+fn first_picks(options: &[Choice]) -> Vec<(First, usize)> {
+    let mut firsts: Vec<(First, usize)> = options
+        .iter()
+        .enumerate()
+        .filter_map(|(i, c)| Some((first_of(c)?, i)))
+        .collect();
+    firsts.dedup_by_key(|f| f.0);
+    firsts
+}
+
+fn dialog_model(g: &Game, legal: &[Action], first: Option<First>) -> Option<Dialog> {
     let v = g.view(HUMAN);
     let prompt = v.prompt.filter(|p| is_modal(&p.kind))?;
     let creature_at = |player: usize, slot: usize| {
@@ -216,42 +236,68 @@ fn dialog_model(g: &Game, legal: &[Action], trade_hand: Option<usize>) -> Option
         })
     };
     let mut options = vec![];
-    let mut trade_step = None;
-    if let PromptKind::Choose { options: o, .. } = &prompt.kind {
-        let hands = trade_hands(o);
-        if !hands.is_empty() {
-            let picked = trade_hand.filter(|h| hands.contains(h));
-            trade_step = Some(picked);
-            if picked.is_none() {
-                for h in hands {
+    let choices: &[Choice] = match &prompt.kind {
+        PromptKind::Choose { options: o, .. } => o,
+        _ => &[],
+    };
+    let firsts = first_picks(choices);
+    let two_step = !firsts.is_empty();
+    let picked = first.filter(|p| firsts.iter().any(|(f, _)| f == p));
+    let energy_name = |e: CardId| sixfold_engine::card(e).label();
+    let slot_label = |player, slot| v.describe_choice(Choice::Slot { player, slot });
+    if two_step && picked.is_none() {
+        for &(first, i) in &firsts {
+            let (label, visual, extra, spot) = match first {
+                First::Hand(h) => {
                     let Some(&id) = v.hand.get(h) else { continue };
-                    let Some(i) = o
-                        .iter()
-                        .position(|c| matches!(c, Choice::Trade { hand, .. } if *hand == h))
-                    else {
-                        continue;
-                    };
-                    options.push(Opt {
-                        action: Action::Choose(i),
-                        label: sixfold_engine::card(id).label().to_string(),
-                        visual: Visual::Card(id),
-                        extra: None,
-                        pick_hand: Some(h),
-                    });
+                    (
+                        sixfold_engine::card(id).label().to_string(),
+                        Visual::Card(id),
+                        None,
+                        None,
+                    )
                 }
-            }
+                First::Damage(from) => (
+                    slot_label(AI, from),
+                    creature_at(AI, from).map_or(Visual::Text, |c| Visual::Card(c.top())),
+                    hp_note(AI, from),
+                    Some((AI, from)),
+                ),
+                First::Energy(from, energy) => (
+                    {
+                        let (energy, at) = (energy_name(energy), slot_label(HUMAN, from));
+                        tr(format!("{energy}: {at}"), format!("{energy}\u{a0}: {at}"))
+                    },
+                    Visual::Energy(energy),
+                    hp_note(HUMAN, from),
+                    Some((HUMAN, from)),
+                ),
+            };
+            options.push(Opt {
+                action: Action::Choose(i),
+                label,
+                visual,
+                extra,
+                pick: Some(first),
+                spot,
+            });
         }
     }
     for &a in legal {
-        if matches!(trade_step, Some(None)) {
+        if two_step && picked.is_none() {
             break;
         }
+        let mut label = None;
+        let mut spot = None;
         let (visual, extra) = match a {
             Action::Cancel => continue,
-            Action::Promote(slot) => (
-                creature_at(HUMAN, slot).map_or(Visual::Text, |c| Visual::Card(c.top())),
-                hp_note(HUMAN, slot),
-            ),
+            Action::Promote(slot) => {
+                spot = Some((HUMAN, slot));
+                (
+                    creature_at(HUMAN, slot).map_or(Visual::Text, |c| Visual::Card(c.top())),
+                    hp_note(HUMAN, slot),
+                )
+            }
             Action::DiscardEnergy(i) => (
                 v.sides[HUMAN]
                     .active
@@ -260,12 +306,21 @@ fn dialog_model(g: &Game, legal: &[Action], trade_hand: Option<usize>) -> Option
                 None,
             ),
             Action::TakePrize(_) => (Visual::Prize, None),
-            Action::Choose(i) => match &prompt.kind {
-                PromptKind::Choose { options: o, .. } => match o.get(i) {
-                    Some(&Choice::Slot { player, slot }) => (
-                        creature_at(player, slot).map_or(Visual::Text, |c| Visual::Card(c.top())),
-                        hp_note(player, slot),
-                    ),
+            Action::Choose(i) => {
+                let choice = choices.get(i);
+                // The second step offers only what goes with the first pick.
+                if two_step && choice.and_then(first_of) != picked {
+                    continue;
+                }
+                match choice {
+                    Some(&Choice::Slot { player, slot }) => {
+                        spot = Some((player, slot));
+                        (
+                            creature_at(player, slot)
+                                .map_or(Visual::Text, |c| Visual::Card(c.top())),
+                            hp_note(player, slot),
+                        )
+                    }
                     Some(&Choice::Energy(e)) => (
                         v.sides[1 - HUMAN]
                             .active
@@ -274,86 +329,106 @@ fn dialog_model(g: &Game, legal: &[Action], trade_hand: Option<usize>) -> Option
                         None,
                     ),
                     Some(&Choice::Card(id)) => (Visual::Card(id), None),
-                    // The label names both Hexons; the picture is what moves or takes it.
-                    Some(&Choice::MoveDamage { to, .. }) => (
-                        creature_at(1 - HUMAN, to).map_or(Visual::Text, |c| Visual::Card(c.top())),
-                        hp_note(1 - HUMAN, to),
-                    ),
-                    Some(&Choice::MoveEnergy { energy, .. }) => (Visual::Energy(energy), None),
+                    Some(&(Choice::MoveDamage { to, .. } | Choice::MoveEnergy { to, .. })) => {
+                        let player = if matches!(choice, Some(Choice::MoveDamage { .. })) {
+                            AI
+                        } else {
+                            HUMAN
+                        };
+                        label = Some(slot_label(player, to));
+                        spot = Some((player, to));
+                        (
+                            creature_at(player, to).map_or(Visual::Text, |c| Visual::Card(c.top())),
+                            hp_note(player, to),
+                        )
+                    }
                     Some(&Choice::Evolve { hand, .. }) => (
                         v.hand
                             .get(hand)
                             .map_or(Visual::Text, |&id| Visual::Card(id)),
                         None,
                     ),
-                    Some(&Choice::Trade { hand, deck }) if trade_step == Some(Some(hand)) => {
+                    Some(&Choice::Trade { deck, .. }) => {
+                        label = Some(sixfold_engine::card(deck).label().to_string());
                         (Visual::Card(deck), None)
                     }
-                    Some(&Choice::Trade { .. }) => continue,
                     Some(&Choice::Attack(_)) | None => (Visual::Text, None),
-                },
-                _ => (Visual::Text, None),
-            },
+                }
+            }
             _ => (Visual::Text, None),
         };
         options.push(Opt {
             action: a,
-            label: match (a, trade_step) {
-                (Action::Choose(i), Some(_)) => match &prompt.kind {
-                    PromptKind::Choose { options: o, .. } => match o.get(i) {
-                        Some(&Choice::Trade { deck, .. }) => {
-                            sixfold_engine::card(deck).label().to_string()
-                        }
-                        _ => v.describe_action(a),
-                    },
-                    _ => v.describe_action(a),
-                },
-                _ => v.describe_action(a),
-            },
+            label: label.unwrap_or_else(|| v.describe_action(a)),
             visual,
             extra,
-            pick_hand: None,
+            pick: None,
+            spot,
         });
     }
     // Benched Hexons are offered in the order they sit on the table, left to right.
     if let Some(places) = use_context::<crate::table::BenchPlaces>() {
-        let place = |a: Action| {
-            let (player, slot) = match a {
-                Action::Promote(slot) => (HUMAN, slot),
-                Action::Choose(i) => match &prompt.kind {
-                    PromptKind::Choose { options: o, .. } => match o.get(i) {
-                        Some(&Choice::Slot { player, slot }) => (player, slot),
-                        _ => return None,
-                    },
-                    _ => return None,
-                },
-                _ => return None,
-            };
-            let uid = creature_at(player, slot).filter(|_| slot > 0)?.uid;
-            places.place(player, uid)
-        };
-        options.sort_by_key(|o: &Opt| place(o.action).unwrap_or(0));
+        options.sort_by_key(|o: &Opt| {
+            o.spot
+                .filter(|&(_, slot)| slot > 0)
+                .and_then(|(player, slot)| places.place(player, creature_at(player, slot)?.uid))
+                .unwrap_or(0)
+        });
     }
     let sub = match &prompt.kind {
-        PromptKind::Choose { .. } if trade_step == Some(None) => Some(
-            tr(
-                "First pick the Hexon in your hand to swap away.",
-                "Choisissez d'abord le Hexon de votre main à échanger.",
-            )
-            .into(),
-        ),
-        PromptKind::Choose { .. } if trade_step.is_some() => {
-            let give = trade_step
-                .flatten()
-                .and_then(|h| v.hand.get(h))
-                .map_or("?", |&id| sixfold_engine::card(id).label());
-            Some(tr(
-                format!("Swapping away {give}. Now pick the Hexon from your deck to take."),
-                format!(
-                    "Échange de {give}. Choisissez maintenant le Hexon de votre deck à prendre."
-                ),
-            ))
-        }
+        PromptKind::Choose { .. } if two_step => match (picked, firsts[0].0) {
+            (None, First::Hand(_)) => Some(
+                tr(
+                    "First pick the Hexon in your hand to swap away.",
+                    "Choisissez d'abord le Hexon de votre main à échanger.",
+                )
+                .into(),
+            ),
+            (None, First::Damage(_)) => Some(
+                tr(
+                    "First pick the Hexon to take damage from.",
+                    "Choisissez d'abord le Hexon à qui retirer des dégâts.",
+                )
+                .into(),
+            ),
+            (None, First::Energy(..)) => Some(
+                tr(
+                    "First pick the energy to move.",
+                    "Choisissez d'abord l'énergie à déplacer.",
+                )
+                .into(),
+            ),
+            (Some(First::Hand(h)), _) => {
+                let give = v
+                    .hand
+                    .get(h)
+                    .map_or("?", |&id| sixfold_engine::card(id).label());
+                Some(tr(
+                    format!("Swapping away {give}. Now pick the Hexon from your deck to take."),
+                    format!(
+                        "Échange de {give}. Choisissez maintenant le Hexon de votre deck à prendre."
+                    ),
+                ))
+            }
+            (Some(First::Damage(from)), _) => {
+                let from = slot_label(AI, from);
+                Some(tr(
+                    format!("Moving damage from {from}. Now pick the Hexon that takes it."),
+                    format!(
+                        "Dégâts retirés à {from}. Choisissez maintenant le Hexon qui les reçoit."
+                    ),
+                ))
+            }
+            (Some(First::Energy(from, energy)), _) => {
+                let (energy, from) = (energy_name(energy), slot_label(HUMAN, from));
+                Some(tr(
+                    format!("Moving {energy} from {from}. Now pick the Hexon that receives it."),
+                    format!(
+                        "{energy} quitte {from}. Choisissez maintenant le Hexon qui la reçoit."
+                    ),
+                ))
+            }
+        },
         PromptKind::Choose { effect, .. } => Some(effect.to_string()),
         PromptKind::ChooseRetreatEnergy { cost, chosen } => {
             let active = v.sides[HUMAN].active;
@@ -394,7 +469,7 @@ fn dialog_model(g: &Game, legal: &[Action], trade_hand: Option<usize>) -> Option
         cancel: legal.contains(&Action::Cancel),
         options,
         grid,
-        back: matches!(trade_step, Some(Some(_))),
+        back: picked.is_some(),
     })
 }
 
@@ -404,12 +479,12 @@ pub fn PromptModal() -> impl IntoView {
     let ctl = expect_context::<Ctl>();
     let Legal(legal) = expect_context::<Legal>();
     let peek = RwSignal::new(false);
-    let trade_hand = RwSignal::new(None::<usize>);
+    let first = RwSignal::new(None::<First>);
     let dialog = Memo::new(move |_| {
-        let th = trade_hand.get();
+        let f = first.get();
         legal.with(|l| {
             ctl.shown
-                .with(|g| g.as_ref().and_then(|g| dialog_model(g, l, th)))
+                .with(|g| g.as_ref().and_then(|g| dialog_model(g, l, f)))
         })
     });
     // A new prompt always opens the dialog again.
@@ -452,7 +527,7 @@ pub fn PromptModal() -> impl IntoView {
             .into_iter()
             .map(|o| {
                 let action = o.action;
-                let pick = o.pick_hand;
+                let pick = o.pick;
                 let art = match o.visual {
                     Visual::Card(id) => {
                         view! { <span class="opt-card" aria-hidden="true"><CardFace id=id /></span> }.into_any()
@@ -467,9 +542,9 @@ pub fn PromptModal() -> impl IntoView {
                 };
                 view! {
                     <button class="opt" on:click=move |_| match pick {
-                        Some(h) => trade_hand.set(Some(h)),
+                        Some(f) => first.set(Some(f)),
                         None => {
-                            trade_hand.set(None);
+                            first.set(None);
                             ctl.act(action)
                         }
                     }>
@@ -482,7 +557,7 @@ pub fn PromptModal() -> impl IntoView {
             .collect_view();
         Some(
             view! {
-                <div class="scrim" on:keydown=move |e| { if cancel && e.key() == "Escape" { trade_hand.set(None); ctl.act(Action::Cancel) } }>
+                <div class="scrim" on:keydown=move |e| { if cancel && e.key() == "Escape" { first.set(None); ctl.act(Action::Cancel) } }>
                     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" node_ref=panel>
                         <h2 id="dialog-title">{d.title}</h2>
                         {d.sub.map(|s| view! { <p class="dialog-sub">{s}</p> })}
@@ -490,10 +565,10 @@ pub fn PromptModal() -> impl IntoView {
                         <div class="dialog-foot">
                             <button class="btn ghost" on:click=move |_| peek.set(true)>{tr("Look at the table", "Voir la table")}</button>
                             {d.back.then(|| view! {
-                                <button class="btn ghost" on:click=move |_| trade_hand.set(None)>{tr("Back", "Retour")}</button>
+                                <button class="btn ghost" on:click=move |_| first.set(None)>{tr("Back", "Retour")}</button>
                             })}
                             {d.cancel.then(|| view! {
-                                <button class="btn ghost" on:click=move |_| { trade_hand.set(None); ctl.act(Action::Cancel) }>{tr("Cancel", "Annuler")}</button>
+                                <button class="btn ghost" on:click=move |_| { first.set(None); ctl.act(Action::Cancel) }>{tr("Cancel", "Annuler")}</button>
                             })}
                         </div>
                     </div>
@@ -509,10 +584,29 @@ mod tests {
     use super::*;
 
     #[test]
-    fn trade_offers_each_hand_card_once() {
+    fn two_pick_choices_ask_each_first_pick_once() {
         let id = CardId(0);
         let t = |hand| Choice::Trade { hand, deck: id };
-        assert_eq!(trade_hands(&[t(0), t(0), t(2), t(2), t(2)]), vec![0, 2]);
-        assert!(trade_hands(&[Choice::Card(id)]).is_empty());
+        assert_eq!(
+            first_picks(&[t(0), t(0), t(2), t(2), t(2)]),
+            vec![(First::Hand(0), 0), (First::Hand(2), 2)]
+        );
+        let d = |from, to| Choice::MoveDamage { from, to };
+        assert_eq!(
+            first_picks(&[d(0, 1), d(0, 2), d(2, 0)]),
+            vec![(First::Damage(0), 0), (First::Damage(2), 2)]
+        );
+        // One Hexon with two kinds of energy gives two picks.
+        let (a, b) = (CardId(1), CardId(2));
+        let e = |energy, to| Choice::MoveEnergy {
+            from: 0,
+            energy,
+            to,
+        };
+        assert_eq!(
+            first_picks(&[e(a, 1), e(a, 2), e(b, 1)]),
+            vec![(First::Energy(0, a), 0), (First::Energy(0, b), 2)]
+        );
+        assert!(first_picks(&[Choice::Card(id)]).is_empty());
     }
 }

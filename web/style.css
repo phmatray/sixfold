@@ -3600,6 +3600,7 @@ button.pile { cursor: pointer; }
 .opp-back { position: absolute; left: 37px; bottom: 0; transform-origin: 50% 120%; transform: rotate(calc(var(--o) * 11deg)); }
 .opp-back .card { --w: 46px; box-shadow: 0 6px 10px -4px #000; }
 .opp-hand .pile-n { top: 60px; }
+button.opp-hand { padding: 4px; border: 2px dashed var(--brass); border-radius: 10px; background: none; cursor: pointer; }
 
 /* ---------- Attacks: a column attached to your Active ---------- */
 .plates { display: grid; gap: 8px; width: 100%; }
