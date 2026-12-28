@@ -2345,11 +2345,19 @@ mod tests {
             attack_score(&x, 0)
         };
         assert_eq!(score(WISPUN, TIDEPUP), 25.0, "no coin prevention");
-        assert_eq!(score(WISPUN, LUCKSHELL), 12.5, "Luckshell flips the condition half the time");
+        assert_eq!(
+            score(WISPUN, LUCKSHELL),
+            12.5,
+            "Luckshell flips the condition half the time"
+        );
         // A placed effect (Heat Haze's Accuracy) is dropped on a heads too.
         let placed = score(FLARROW, TIDEPUP);
         assert!(placed > 0.0, "Heat Haze is worth something to the AI");
-        assert_eq!(score(FLARROW, LUCKSHELL), placed / 2.0, "Luckshell flips the placed effect");
+        assert_eq!(
+            score(FLARROW, LUCKSHELL),
+            placed / 2.0,
+            "Luckshell flips the placed effect"
+        );
     }
 
     /// R-AI-12: draw-2 needs at least 10 cards left in the deck.
