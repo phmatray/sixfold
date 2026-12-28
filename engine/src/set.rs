@@ -1844,7 +1844,7 @@ pub static CARDS: &[CardDef] = &[
             "Trade a Hexon card from your hand for a Hexon card from your deck, then shuffle your deck.",
             &[Trade]),
     gear("Homeward Lantern", Uncommon,
-            "Return 1 of your Benched Hexons to your hand. Discard everything else on it.",
+            "Return the Basic card of 1 of your Benched Hexons to your hand. Discard all its other cards.",
             &[PickUp]),
     gear("Second Wind Flask", Rare,
             "Draw 2 cards, plus 1 card for each prize your opponent has taken.",
