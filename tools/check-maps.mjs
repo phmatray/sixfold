@@ -289,7 +289,8 @@ function shotRule(args, reveal, bad, marks) {
   }
   const times = [...new Set(Object.values(keys).flat().map((k) => k.position))];
   const held = hold ?? sheet.length;
-  const still = times.includes(held) || times.every((t) => t < held); // between keyframes it is on the move, unchecked
+  // At rest only where the target's own tracks are: between two of their keyframes it is on the move, unchecked.
+  const still = ["tx", "tz"].every((p) => keys[p].some((k) => k.position === held) || keys[p].every((k) => k.position < held) || keys[p].every((k) => k.position > held));
   if (reveal && !(still && marks.some((p) => Math.abs(at("tx", held) - (p.x + 0.5)) <= 3 && Math.abs(at("tz", held) - (p.z + 0.5)) <= 3)))
     bad(`${shot} never looks at a landmark under reduced motion (its "hold", a keyframe's time, or else its end, aims within 3 tiles of a prop with landmark: true)`);
 }

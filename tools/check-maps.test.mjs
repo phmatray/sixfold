@@ -606,6 +606,11 @@ test("#500: a hold outside the shot fails; a reveal holds its landmark framing, 
   for (const hold of [-1, 4, "1.8", null]) shotFails(reveal(hold), /has hold .*within the shot/);
   shotFails(shotWorld("scene", "s", { hold: 9, ...theatre("s", 3, [ok]) }), /has hold 9/);
   passes(reveal(1.8));
+  passes(reveal(0));
+  // another track's keyframe at the hold does not put the target at rest there
+  const fov = theatre("s", 3.5, [{ ...aimed, t: 0 }, away]);
+  fov.sheetsById.s.sequence.tracksByObject.camera.trackData.fov.keyframes.push({ position: 1.8, value: 40 });
+  shotFails(shotWorld("reveal_x", "s", { hold: 1.8, ...fov }), /never looks at a landmark/);
   shotFails(reveal(undefined), /never looks at a landmark/); // the end is held, and it looks away
   shotFails(reveal(3.5), /never looks at a landmark/);
   shotFails(reveal(2.5), /never looks at a landmark/); // between keyframes the shot is on the move
