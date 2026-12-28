@@ -777,7 +777,7 @@ pub static FR: &[CardFr] = &[
     ], None),
     c("Siltlord", "Vasarque", &[
         ("Ressac", "Inflige 10 dégâts à 1 des Hexons de votre adversaire."),
-        ("Crue des noyés du gué", "Inflige 10 dégâts à chacun des Hexons de Banc de votre adversaire."),
+        ("Crue engloutissante", "Inflige 10 dégâts à chacun des Hexons de Banc de votre adversaire."),
     ], Some(("Courant de chaussée", "Une fois pendant votre tour, vous pouvez échanger votre Hexon Actif avec 1 de vos Hexons de Banc."))),
     c("Clamlet", "Palourdin", &[
         ("Pince-clapet", ""),
@@ -793,7 +793,7 @@ pub static FR: &[CardFr] = &[
     ], None),
     c("Weireel", "Bondanguille", &[
         ("Filer l'eau", "Échangez ce Hexon avec 1 de vos Hexons de Banc."),
-        ("Double ride", "Lancez 2 pièces. Cette attaque inflige 30 dégâts de plus par face."),
+        ("Double ride", "Lancez 2 pièces. Cette attaque inflige 30 dégâts par face."),
     ], None),
     c("Coalpip", "Houillot", &[
         ("Jet de houille", ""),
@@ -840,7 +840,7 @@ pub static FR: &[CardFr] = &[
         ("Étreinte statique", "Lancez une pièce. Si c'est face, le Hexon défenseur est maintenant Paralysé."),
     ], None),
     c("Coilserpent", "Spiressaim", &[
-        ("Fouet d'éclair", "Lancez une pièce. Si c'est face, cette attaque inflige 40 dégâts de plus."),
+        ("Fouet d'éclair", "Lancez une pièce. Si c'est face, cette attaque inflige 40 dégâts."),
         ("Spire tonnante", "Inflige 10 dégâts à chacun des Hexons de Banc de votre adversaire."),
     ], None),
     t("Muffling Moss", "Mousse étouffante", "Le Pouvoir du Hexon Actif de votre adversaire cesse de fonctionner jusqu'à la fin de son prochain tour."),
@@ -848,7 +848,7 @@ pub static FR: &[CardFr] = &[
     t("Backfill Cart", "Wagonnet de remblai", "Mélangez à votre deck 1 de vos Hexons de Banc et toutes les cartes qui lui sont attachées."),
     t("Sifting Tray", "Tamis de fouille", "Regardez les 3 cartes du dessus de votre deck, replacez-les dans l'ordre de votre choix, puis piochez une carte."),
     t("Siphon Cord", "Cordon siphon", "Déplacez 1 énergie d'un de vos Hexons à un autre de vos Hexons."),
-    t("Salvage Winch", "Treuil de récupération", "Défaussez 1 carte Énergie attachée à votre Hexon Actif. Placez dans votre main jusqu'à 2 cartes Énergie de base de votre défausse."),
+    t("Salvage Winch", "Treuil de récupération", "Défaussez la dernière carte Énergie attachée à votre Hexon Actif. Placez dans votre main jusqu'à 2 cartes Énergie de base de votre défausse."),
     t("Pit Prop", "Étai de mine", "Pendant le prochain tour de votre adversaire, votre Hexon Actif subit 30 dégâts de moins des attaques."),
     t("Sealstone Slab", "Dalle de sceau", "Pendant le prochain tour de votre adversaire, les attaques infligeant moins de 40 dégâts à votre Hexon Actif ne lui en infligent aucun."),
     t("Ache Thread", "Fil à douleur", "Déplacez jusqu'à 20 dégâts d'un Hexon de votre adversaire à un autre. Cela ne peut pas le mettre K.O."),

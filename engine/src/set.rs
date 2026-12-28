@@ -2306,7 +2306,7 @@ pub static CARDS: &[CardDef] = &[
         weakness: Some(Lightning), resistance: None, retreat_cost: 1,
         attacks: &[
             atk("Slipstream", "Switch this Hexon with 1 of your Benched Hexons.", &[Water], 0, &[SwitchSelf]),
-            atk("Twin Ripple", "Flip 2 coins. For each heads, this attack does 30 more damage.", &[Water, Colorless], 0, &[AddPerHeads { coins: 2, per: 30 }]),
+            atk("Twin Ripple", "Flip 2 coins. This attack does 30 damage for each heads.", &[Water, Colorless], 0, &[AddPerHeads { coins: 2, per: 30 }]),
         ],
         power: None,
     }),
@@ -2421,7 +2421,7 @@ pub static CARDS: &[CardDef] = &[
         stage: Stage::Stage1, evolves_from: Some("Coilet"), hp: 70, color: Lightning,
         weakness: Some(Fighting), resistance: None, retreat_cost: 1,
         attacks: &[
-            atk("Bolt Lash", "Flip a coin. If heads, this attack does 40 more damage.", &[Lightning], 0, &[AddPerHeads { coins: 1, per: 40 }]),
+            atk("Bolt Lash", "Flip a coin. If heads, this attack does 40 damage.", &[Lightning], 0, &[AddPerHeads { coins: 1, per: 40 }]),
             atk("Thunder Coil", "Does 10 damage to each of your opponent's Benched Hexons.", &[Lightning, Lightning, Colorless], 40, &[BenchDamage { amount: 10, own: false, opponent: true }]),
         ],
         power: None,
@@ -2443,7 +2443,7 @@ pub static CARDS: &[CardDef] = &[
             "Move 1 energy from 1 of your Hexons to another of your Hexons.",
             &[MoveEnergy]),
     gear("Salvage Winch", Uncommon,
-            "Discard 1 energy card attached to your Active Hexon. Put up to 2 basic energy cards from your discard pile into your hand.",
+            "Discard the energy card last attached to your Active Hexon. Put up to 2 basic energy cards from your discard pile into your hand.",
             &[DiscardEnergy { color: Colorless, count: 1 }, Recover(Find::BasicEnergy), Recover(Find::BasicEnergy)]),
     gear("Pit Prop", Uncommon,
             "During your opponent's next turn, your Active Hexon takes 30 less damage from attacks.",
