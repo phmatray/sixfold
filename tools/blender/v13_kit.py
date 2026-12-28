@@ -286,10 +286,66 @@ def chain(*hooks):
 # ---------------------------------------------------------------- export
 
 
-def export(name, objs, out_dir, animated=False, clips=None):
+def build_set(mod, scene_name, only=None):
+    """One module's PROPS (or those named in `only`) in a fresh scene, one collection each, side by side.
+    Returns (scene, {name: objects})."""
+    B.PALETTE.update(mod.PALETTE)
+    B.WIND.update(getattr(mod, "WIND", {}))
+    B.ALPHA.update(getattr(mod, "ALPHA", {}))
+    scn = B.fresh_scene(scene_name)
+    built, x = {}, 0.0
+    with B.use_scene(scn):
+        for name, fn in mod.PROPS.items():
+            if only and name not in only:
+                continue
+            coll = bpy.data.collections.new(B.PREFIX + name)
+            scn.collection.children.link(coll)
+            kit = B.Kit(name)
+            after = fn(kit)
+            ob = kit.build(coll)
+            if name in B.WIND:
+                B.add_wind(ob, B.WIND[name])
+            built[name] = [ob] + (after(ob, coll) if after else [])
+            w = mod.FOOT.get(name, (1, 1))[0]
+            x += w / 2
+            ob.location = (x, 0, 0)
+            coll.instance_offset = (x, 0, 0)
+            x += w / 2 + 1.0
+    return scn, built
+
+
+def export_set(mod, built, out, clips_of):
+    """export() every built prop, a module's INTERIOR ones to <out>/interior/. clips_of(name) gives the clip
+    names each file must carry. Call inside the set's scene. Returns {name: (tris, bytes)}."""
+    interior = getattr(mod, "INTERIOR", ())
+    return {name: export(name, objs, os.path.join(out, "interior") if name in interior else out, clips=clips_of(name))
+            for name, objs in built.items()}
+
+
+def check_coplanar_on_ground(scn):
+    """z-fighting check (check_coplanar.py) over the set on a temporary y = 0 ground plane."""
+    import check_coplanar
+    g = B.Kit("check_ground")
+    g.add(box(400, 40, 0.0001), "grass", T((150, 0, -0.00005)))
+    g.build(scn.collection)
+    check_coplanar.check()
+    bpy.data.objects.remove(bpy.data.objects["check_ground"])
+
+
+def tile_info(mod, built, stats):
+    """tile_sheet's labels: name, footprint and triangles (from the export when there was one)."""
+    info = {}
+    for name, objs in built.items():
+        w, d = mod.FOOT.get(name, (1, 1))
+        t = stats[name][0] if name in stats else sum(B.tris(o) for o in objs if o.type == "MESH")
+        info[name] = f"{name}  {w}x{d}  {t} tris"
+    return info
+
+
+def export(name, objs, out_dir, clips=()):
     """One prop -> <out_dir>/<name>.glb (Y-up, front +Z, roots at the origin). Returns (tris, bytes).
-    clips: the clip names the file must carry (default ["Open"] when animated, else none)."""
-    want = clips if clips is not None else (["Open"] if animated else [])
+    clips: the clip names the file must carry."""
+    want = list(clips)
     animated = bool(want)
     import json
     import struct

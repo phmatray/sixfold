@@ -19,7 +19,7 @@ scene inside it and saves the file:
 | `Areas`   | `build_area_props.py`    | the 0.7 outdoor-area props (woodland, seaside, quarry, square) side by side; imports `build_assets.py` for its helpers and exports only its own files |
 | `PropsV2` | `build_props_v2.py`      | 1.2 house furniture, signs, the curio cabinet and curios, the 1.3 shared kit (waymark, seal stone, cave mouth, climb wall, inn sign), the find hosts (stump, log); imports `build_area_props.py` for its helpers and exports only its own files |
 | `Critters` | `build_critters.py` | the ambient life a map's `life` spawns (critters, the perch bird, the docking fishing boat); imports `build_assets.py` for its helpers and exports only its own files |
-| `V13_<region>` | `build_regions_v13.py` | the 1.3 region props, one module per region (`v13_ember.py` … `v13_stone.py`) on the shared `v13_kit.py`; headless only (see `web/world/ASSETS_V13.md`) |
+| `V13_<region>` | `build_regions_v13.py` | the 1.3 region props, one module per region (`v13_ember.py` … `v13_stone.py`) on the shared `v13_kit.py` (which also holds the build and export loop `build_dressing.py` uses); headless only (see `web/world/ASSETS_V13.md`) |
 | `Dressing_<group>` | `build_dressing.py` | the dressing props (#233), one module per group on `v13_kit.py`: `dressing_water.py` (cliff_falls, water_lilies, well), `dressing_village.py` (lantern_bunting, washing_line, flower_planter, vegetable_patch), `dressing_land.py` (windmill, blossom_tree, leaf_litter); headless only |
 
 ```bash
