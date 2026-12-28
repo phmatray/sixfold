@@ -341,7 +341,8 @@ pub fn energy_pips(id: CardId) -> impl IntoView {
     let def = card(id);
     let (color, n) = match def.kind {
         CardKind::Energy(EnergyCard::Basic(c)) => (c, 1),
-        _ => (Color::Colorless, 2),
+        CardKind::Energy(EnergyCard::DoubleColorless) => (Color::Colorless, 2),
+        _ => (Color::Colorless, 1),
     };
     (0..n)
         .map(|_| view! { <Pip color=color label=def.label().to_string() /> })
