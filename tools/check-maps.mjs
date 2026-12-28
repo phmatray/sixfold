@@ -1051,7 +1051,8 @@ function landings() {
     for (const w of f.warps ?? []) {
       const to = maps[w.to], s = w.spawn ?? to?.spawn;
       if (!to || !s || !ctx[w.to]) continue;
-      const k = `${s.x},${s.z}`, npc = (to.npcs ?? []).find((n) => [[n.x, n.z], ...(n.routine ?? []).filter((a) => a.at).map((a) => a.at)].some(([x, z]) => x === s.x && z === s.z));
+      const k = `${s.x},${s.z}`, stands = (n) => (n.route ? [] : Array.isArray(n.routine) ? n.routine.filter((a) => a.at).map((a) => a.at) : [[n.x, n.z]]);
+      const npc = (to.npcs ?? []).find((n) => stands(n).some(([x, z]) => x === s.x && z === s.z));
       if (ctx[w.to].solid.has(k))
         fail.push(`${from}: [landing] the warp at ${w.x},${w.z} lands on ${w.to} ${k}, which is blocked`);
       else if (npc)
