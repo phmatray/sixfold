@@ -3,8 +3,8 @@
 // tile in front of a place or beside it (never from behind), and that tile stays the hero's while it
 // sits: nobody walks onto it, it is what the game saves ("at"), and standing up lands back on it, so
 // the hero is never left inside the furniture and a reload stands it in front of the seat.
-// Walking into a place the Sit prompt offers (a held move past the turn, or a pad button) sits the hero too
-// (world.js); while it sits, a move pointing into its seat (`toward`) keeps it seated.
+// Pressing into a place the Sit prompt offers (a move held past the turn, or a pad button) sits the hero too
+// (world.js), but a move that walked the hero up to it stops there: nobody sits in passing. While it sits, a move pointing into its seat (`toward`) keeps it seated.
 // A map's prop with `seat: false` is scenery; a person with `sit: true` on a place sits there.
 // Sitting: turn round, then SitDown while backing onto the seat; Sit loops; StandUp undoes it.
 // Reduced motion cuts straight to the end of each. Route duelists leave a sitting hero be (duelist.js).

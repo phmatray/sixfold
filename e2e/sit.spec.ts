@@ -133,6 +133,32 @@ test("a tap toward a seat only turns, and walking into one from behind doesn't s
   expect(await at(page)).toBe("overworld,22,15,s");
 });
 
+test("a walk that arrives at a seat stops there: only a new press into it sits", async ({ page }) => {
+  await intoWorld(page);
+  // Row 22, one open tile east of the end of the meadow's bench at (18..19, 22), walking west (#488).
+  await warpTo(page, "overworld", 21, 22, "w");
+  await page.keyboard.down("ArrowLeft");
+  await expect.poll(() => at(page)).toBe("overworld,20,22,w");
+  await page.waitForTimeout(500); // well past the hold that walks
+  await frames(page);
+  expect(await sitting(page)).toBe(false);
+  await expect(page.getByRole("button", { name: /^Sit/ })).toBeVisible();
+  // A tap another way, the old key still held: turning back doesn't sit either.
+  await page.evaluate(() => new Promise<void>((done) => {
+    const key = (type: string) => document.body.dispatchEvent(new KeyboardEvent(type, { key: "ArrowUp", bubbles: true }));
+    key("keydown");
+    requestAnimationFrame(() => (key("keyup"), done()));
+  }));
+  await expect.poll(() => at(page)).toBe("overworld,20,22,w");
+  await page.waitForTimeout(500);
+  await frames(page);
+  expect(await sitting(page)).toBe(false);
+  await page.keyboard.up("ArrowLeft");
+  await page.keyboard.down("ArrowLeft");
+  await expect.poll(() => sitting(page)).toBe(true);
+  await page.keyboard.up("ArrowLeft");
+});
+
 test("on a phone, holding the pad into a seat sits, and another way stands up @phone", async ({ page }) => {
   await intoWorld(page);
   // By its direction rather than its role: off a phone (the desktop project runs this too) the pad is hidden.
