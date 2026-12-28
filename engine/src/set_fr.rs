@@ -508,10 +508,10 @@ pub static FR: &[CardFr] = &[
     ], None),
     c("Brimfelt", "Feutrondée", &[
         ("Ébrouement", ""),
-        ("Ressac tireur", "Votre adversaire échange le Hexon en défense contre 1 de ses Hexons de Banc."),
+        ("Appel du ressac", "Votre adversaire échange le Hexon en défense contre 1 de ses Hexons de Banc."),
     ], None),
     c("Zapfelt", "Feutrorage", &[
-        ("Frottis statique", ""),
+        ("Frottement statique", ""),
         ("Course au logis", "Échangez ce Hexon avec 1 de vos Hexons de Banc."),
     ], None),
     c("Cairnfelt", "Feutroche", &[
@@ -528,7 +528,7 @@ pub static FR: &[CardFr] = &[
     ], None),
     c("Lampwalker", "Falotrek", &[
         ("Longue mèche", "Défaussez 1 carte Énergie Braise attachée à ce Hexon."),
-        ("Éclat guideur", "Le Hexon en défense ne peut pas battre en retraite pendant le prochain tour de votre adversaire."),
+        ("Éclat guide", "Le Hexon en défense ne peut pas battre en retraite pendant le prochain tour de votre adversaire."),
     ], None),
     c("Ferrycrane", "Passegrue", &[
         ("Passage d'eau", "Échangez ce Hexon avec 1 de vos Hexons de Banc."),
@@ -544,7 +544,7 @@ pub static FR: &[CardFr] = &[
     ], None),
     c("Nightminstrel", "Songeaubade", &[
         ("Couplet berceur", "Le Hexon en défense est maintenant Endormi."),
-        ("Final discordant", "Ce Hexon est maintenant Endormi."),
+        ("Final discordant", "Ce Hexon s'inflige 10 dégâts."),
     ], Some(("Chanson de route", "Ce Hexon ne peut être affecté par aucun état."))),
     c("Chertkit", "Silexon", &[
         ("Griffe à étincelles", ""),
@@ -587,7 +587,7 @@ pub static FR: &[CardFr] = &[
         ("Choc des cimes", ""),
     ], None),
     c("Milestub", "Bornillon", &[
-        ("Tient bon", "Pendant le prochain tour de votre adversaire, ce Hexon subit 20 dégâts de moins des attaques."),
+        ("Tiens bon", "Pendant le prochain tour de votre adversaire, ce Hexon subit 20 dégâts de moins des attaques."),
         ("Coup de borne", ""),
     ], None),
     c("Milestrode", "Bornarpent", &[
@@ -637,7 +637,7 @@ pub static FR: &[CardFr] = &[
     c("Reveriarch", "Songearque", &[
         ("Paupières lourdes", "Lancez une pièce. Si c'est face, le Hexon en défense est maintenant Endormi."),
         ("Marée nocturne", ""),
-    ], Some(("Rêves troqués", "Une fois pendant votre tour, vous pouvez déplacer 10 dégâts d'un Hexon de votre adversaire vers un autre de ses Hexons."))),
+    ], Some(("Rêves troqués", "Une fois pendant votre tour, vous pouvez déplacer 10 dégâts d'un Hexon de votre adversaire vers un autre de ses Hexons. Cela ne peut pas le mettre K.O."))),
     c("Prismox", "Prismoche", &[
         ("Miroitement", "Lancez une pièce. Si c'est face, le Hexon en défense est maintenant Confus."),
         ("Lumière fendue", "Inflige 10 dégâts à 1 des Hexons de votre adversaire."),

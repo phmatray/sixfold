@@ -1579,7 +1579,7 @@ pub static CARDS: &[CardDef] = &[
         weakness: Some(Psychic), resistance: None, retreat_cost: 1,
         attacks: &[
             atk("Lullaby Verse", "The defending Hexon is now Asleep.", &[Psychic], 0, &[Inflict { status: Status::Asleep, coin: false }]),
-            atk("Off-Key Finale", "This Hexon is now Asleep.", &[Psychic, Colorless], 30, &[InflictSelf(Status::Asleep)]),
+            atk("Off-Key Finale", "This Hexon does 10 damage to itself.", &[Psychic, Colorless], 30, &[Recoil(10)]),
         ],
         power: Some(Power {
             name: "Road Song",
@@ -1811,7 +1811,7 @@ pub static CARDS: &[CardDef] = &[
         ],
         power: Some(Power {
             name: "Traded Dreams",
-            text: "Once during your turn, you may move 10 damage from 1 of your opponent's Hexons to another of their Hexons.",
+            text: "Once during your turn, you may move 10 damage from 1 of your opponent's Hexons to another of their Hexons. This can't Knock it Out.",
             kind: PowerKind::Activated { effects: &[MoveDamage { amount: 10 }], once_per_turn: true, settled_only: false },
         }),
     }),

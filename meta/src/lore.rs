@@ -862,7 +862,7 @@ pub static LORE: &[(&str, Lore)] = &[
         "Cairnpilgrim",
         Lore {
             en: "It adds one stone to every cairn it passes. Its pack is mostly stones it has not placed yet.",
-            fr: "Il ajoute une pierre à chaque cairn croisé. Son paquetage se compose surtout des pierres pas encore posées.",
+            fr: "Il ajoute une pierre à chaque cairn croisé. Son paquetage se compose surtout de pierres qu'il n'a pas encore posées.",
         },
     ),
     (
@@ -897,7 +897,7 @@ pub static LORE: &[(&str, Lore)] = &[
         "Bonfrog",
         Lore {
             en: "Caravans stop for the night wherever one has settled, since it saves them gathering wood.",
-            fr: "Les caravanes font halte là où l'une d'elles s'est installée : cela leur évite de chercher du bois.",
+            fr: "Les caravanes font halte là où l'un d'eux s'est installé : cela leur évite de chercher du bois.",
         },
     ),
     (
