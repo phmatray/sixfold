@@ -25,7 +25,8 @@ async function loadStudio() {
 // playShot(name, { reduced }) -> { pose(), done, finish() }.
 // pose(): the camera now ({ x, y, z, tx, ty, tz, fov }), null until the shot has loaded (or when it never will).
 // done: resolves when the shot has played out, was finished, or could not load (one warning, then at once).
-// finish(): jump to the end now and resolve. Under reduced motion nothing plays: the end is held for CUT_HOLD.
+// finish(): jump to the end now and resolve. Under reduced motion nothing plays: one framing is held for CUT_HOLD, the
+// one at the file's top-level `hold` (seconds; a reveal's landmark, #500), or the end when it has none.
 export function playShot(name, { reduced = false, studio = false } = {}) {
   let obj = null, seq = null, len = 0, over = false, resolve;
   const done = new Promise((r) => (resolve = r));
@@ -49,7 +50,7 @@ export function playShot(name, { reduced = false, studio = false } = {}) {
       seq = sheet.sequence;
       if (over) seq.position = len; // finished while loading: the end is the pose
       else if (reduced) {
-        seq.position = len;
+        seq.position = state.hold ?? len;
         setTimeout(stop, CUT_HOLD * 1000);
       } else seq.play({ range: [0, len] }).then(stop, stop);
       obj = o;

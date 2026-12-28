@@ -12,7 +12,7 @@ test("@theatre/core imports from the game's own vendored file", async ({ page })
 });
 
 // Cinderwick's reveal (#262): the first authored shot, played on the first entry.
-type Cam = { angle: string; pitch: number; shot: boolean };
+type Cam = { angle: string; pitch: number; shot: boolean; target: [x: number, z: number] | null };
 const stats = (page: Page) => page.evaluate(() => (document.querySelector(".world-host") as any).sixfoldStats());
 const warpTo = (page: Page, map: string, x: number, z: number) =>
   page.evaluate(([m, x, z]) => (document.querySelector(".world-host") as any).sixfoldWarp(m, x, z, "n"), [map, x, z] as const);
@@ -87,6 +87,16 @@ test("the first entry to Cinderwick plays the reveal shot, hands back with no ju
   expect((await log(page)).some((c) => c.shot)).toBe(false);
 });
 
+/** Reduced motion holds a reveal's landmark, not its arrival (#500): every recorded shot frame aims within 3 tiles of one. */
+async function heldOnLandmark(page: Page, map: string) {
+  const { props } = await (await page.request.get(`/world/maps/${map}.json`)).json();
+  const marks: { x: number; z: number }[] = props.filter((p: { landmark?: boolean }) => p.landmark);
+  const near = ([x, z]: [number, number]) => marks.some((p) => Math.abs(x - (p.x + 0.5)) <= 3 && Math.abs(z - (p.z + 0.5)) <= 3);
+  const aims = (await log(page)).flatMap((c) => (c.target ? [c.target] : []));
+  expect(aims.length).toBeGreaterThanOrEqual(1);
+  expect(aims.filter((a) => !near(a))).toEqual([]);
+}
+
 // The places that reveal themselves on the first entry (#123): map, a tile to warp to, the name on the caption.
 const REVEALS: [map: string, x: number, z: number, name: string][] = [
   ["cinderwick", 25, 30, "Cinderwick"],
@@ -108,6 +118,7 @@ for (const [map, x, z, name] of REVEALS)
     await expect.poll(async () => (await log(page)).filter((c) => c.shot).length, { timeout: 90_000 }).toBeGreaterThanOrEqual(1);
     // Reduced motion (the suite's default): one held framing, no pan.
     expect(new Set((await log(page)).filter((c) => c.shot).map((c) => c.pitch.toFixed(1))).size).toBeLessThanOrEqual(1);
+    await heldOnLandmark(page, map);
     await warpTo(page, "overworld", 22, 17);
     await expect.poll(async () => (await stats(page)).area).toBe("overworld");
     await page.evaluate(() => ((window as any).__cam.length = 0));
@@ -141,6 +152,7 @@ test("the first walk into the meadow reveals it under its name, once", async ({ 
   await expect(page.locator(".scene-caption")).toHaveText("Sixfold Meadow", { timeout: 90_000 });
   await expect.poll(() => metMeadow(page), { timeout: 90_000 }).toBe(true);
   await expect.poll(async () => (await log(page)).filter((c) => c.shot).length, { timeout: 90_000 }).toBeGreaterThanOrEqual(1);
+  await heldOnLandmark(page, "overworld");
   await walkTo(page, "ArrowDown", "square");
   await page.evaluate(() => ((window as any).__cam.length = 0));
   await walkTo(page, "ArrowUp", "overworld");
@@ -206,12 +218,28 @@ test("Escape during the shot ends the scene with the camera back on the hero", a
   await expect.poll(async () => Math.round((await stats(page)).camera.pitch), { timeout: 60_000 }).toBe(50); // 20 quick frames end short of it
 });
 
-test("under reduced motion only the final framing is shown, then the scene goes on", async ({ page }) => {
+test("under reduced motion only one framing is shown, then the scene goes on", async ({ page }) => {
   await intoWorld(page);
   await intoCinderwick(page);
   await expect.poll(() => revealed(page), { timeout: 90_000 }).toBe(true);
   const pitches = new Set((await log(page)).filter((c) => c.shot).map((c) => c.pitch.toFixed(1)));
   expect(pitches.size).toBeLessThanOrEqual(1);
+});
+
+test("under reduced motion a shot with no hold time holds its end", async ({ page }) => {
+  let end: number[] = [];
+  await page.route("**/world/shots/reveal_cinderwick.json", async (r) => {
+    const state = await (await r.fetch()).json();
+    delete state.hold;
+    const { trackData, trackIdByPropPath } = state.sheetsById.reveal_cinderwick.sequence.tracksByObject.camera;
+    end = ["tx", "tz"].map((p) => trackData[trackIdByPropPath[`["${p}"]`]].keyframes.at(-1).value);
+    await r.fulfill({ json: state });
+  });
+  await intoWorld(page);
+  await intoCinderwick(page);
+  await expect.poll(() => revealed(page), { timeout: 90_000 }).toBe(true);
+  const aims = (await log(page)).flatMap((c) => (c.target ? [c.target] : []));
+  expect([...new Set(aims.map(String))]).toEqual([String(end)]);
 });
 
 test("a shot file that fails to load logs one warning and the scene goes on", async ({ page }) => {

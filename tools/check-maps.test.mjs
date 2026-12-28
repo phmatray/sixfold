@@ -600,6 +600,21 @@ test("#381: a reveal shot aimed 10 tiles from the landmark fails; aimed at it pa
   passes(shotWorld("reveal_x", "s", theatre("s", 3.5, [aimed])));
   passes(shotWorld("scene", "s", theatre("s", 3.5, [{ ...aimed, x: 14.5, tx: 14.5 }])));
 });
+test("#500: a hold outside the shot fails; a reveal holds its landmark framing, not an arrival aimed elsewhere", () => {
+  const away = { ...aimed, t: 3.5, x: 14.5, tx: 14.5 };
+  const reveal = (hold) => shotWorld("reveal_x", "s", { hold, ...theatre("s", 3.5, [{ ...aimed, t: 0 }, { ...aimed, t: 1.8 }, away]) });
+  for (const hold of [-1, 4, "1.8", null]) shotFails(reveal(hold), /has hold .*within the shot/);
+  shotFails(shotWorld("scene", "s", { hold: 9, ...theatre("s", 3, [ok]) }), /has hold 9/);
+  passes(reveal(1.8));
+  passes(reveal(0));
+  // another track's keyframe at the hold does not put the target at rest there
+  const fov = theatre("s", 3.5, [{ ...aimed, t: 0 }, away]);
+  fov.sheetsById.s.sequence.tracksByObject.camera.trackData.fov.keyframes.push({ position: 1.8, value: 40 });
+  shotFails(shotWorld("reveal_x", "s", { hold: 1.8, ...fov }), /never looks at a landmark/);
+  shotFails(reveal(undefined), /never looks at a landmark/); // the end is held, and it looks away
+  shotFails(reveal(3.5), /never looks at a landmark/);
+  shotFails(reveal(2.5), /never looks at a landmark/); // between keyframes the shot is on the move
+});
 test("#381: a reveal shot with no caption fails", () => {
   const dir = shotWorld("reveal_x", "s", theatre("s", 3.5, [aimed]));
   const f = join(dir, "maps", "vale.json"), m = JSON.parse(readFileSync(f, "utf8"));
