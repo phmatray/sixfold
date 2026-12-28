@@ -125,7 +125,27 @@ test("the log run: a log rolled the wrong way is lost (until the rune stone), in
   for (const id of ["logs1", "logs2"]) {
     const m = measure(logs, id), tr = traps(logs, id);
     assert.ok(m.solvable, `${id} unsolvable`);
-    assert.ok(m.pushes >= 3, `${id}: ${m.pushes} rolls`);
+    assert.ok(m.pushes >= 3, `${id}: ${m.pushes} rolls`); // logs2 has its own, higher bar below
     assert.ok(tr.traps >= 0.4, `${id}: only ${Math.round(tr.traps * 100)}% of states are dead ends`);
+  }
+});
+
+test("the log run's second room: five rolls or more, half the states dead ends, and every log needed", () => {
+  const logs = map("trial_logs"), [first, room] = logs.trials, m = measure(logs, "logs2"), tr = traps(logs, "logs2");
+  assert.ok(m.pushes >= 5, `${m.pushes} rolls`);
+  assert.ok(tr.traps >= 0.5, `only ${Math.round(tr.traps * 100)}% of states are dead ends`);
+  assert.ok(!tr.capped);
+  for (let i = 0; i < room.logs.length; i++) {
+    const less = { ...logs, trials: [first, { ...room, logs: room.logs.filter((_, j) => j !== i) }] };
+    assert.ok(!measure(less, "logs2").solvable, `solvable without log ${room.logs[i]}`);
+  }
+});
+
+test("the log run: however the logs end up, the hero can still reach the rune stone or the way on", () => {
+  const logs = map("trial_logs");
+  for (const d of logs.trials) {
+    const back = traps(logs, d.id, { through: true, goal: (s, h) => [d.start, d.goal].some((p) => String(h) === String(p)) });
+    assert.equal(back.dead, 0, `${d.id}: the hero can be stranded`);
+    assert.ok(!back.capped);
   }
 });
