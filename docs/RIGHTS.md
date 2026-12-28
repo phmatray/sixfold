@@ -6,7 +6,7 @@ code is MIT (`LICENSE`). Only the rules and mechanics of the card game it is ins
 | Material | What ships | Licence or origin | Where it is checked |
 |---|---|---|---|
 | Rust crates | The crates compiled into the WebAssembly build | MIT, Apache-2.0, Zlib, BSL-1.0, CC0-1.0, Unicode-3.0 or Unlicense | The `LICENCES` table in `web/src/credits.rs`, against `cargo tree -p sixfold-web --target wasm32-unknown-unknown -e normal -f '{p} {l}'` |
-| three.js and postprocessing | `web/vendor/`: three.js, postprocessing, N8AO and the Theatre.js core bundle | MIT (three.js), Zlib (postprocessing), CC0-1.0 (N8AO), Apache-2.0 (Theatre.js core, its error messages reworded) | `web/vendor/three/LICENSE` and the `LICENSE` beside each of the others; `tools/vendor-three.sh`, `tools/vendor-theatre.sh` |
+| three.js and postprocessing | `web/vendor/`: three.js, postprocessing, N8AO and the Theatre.js core bundle | MIT (three.js), Zlib (postprocessing), CC0-1.0 (N8AO), Apache-2.0 (Theatre.js core, its error messages reworded) | `web/vendor/three/LICENSE` and the `LICENSE` beside each of the others, plus `web/vendor/theatre/NOTICE`; `tools/vendor-three.sh`, `tools/vendor-theatre.sh` |
 | Fonts | Bricolage Grotesque, Atkinson Hyperlegible | SIL Open Font License 1.1 | `web/fonts/OFL-*.txt` |
 | Models and props | The `.glb` models and ground textures of the world, the rivals' portraits | Original, built by script in Blender | `web/world/ASSETS.md`, `web/world/ASSETS_V13.md`, `tools/blender/` |
 | Card art | `web/cards/` and the booster packs in `web/packs/` | Generated locally with FLUX 3 Image Klein from hand-written captions; its community licence allows the pictures in this free, non-commercial game (re-check before any commercial use) | `tools/art/README.md`, `tools/art/prompts.json`, `tools/art/packs.json` |
@@ -18,9 +18,11 @@ code is MIT (`LICENSE`). Only the rules and mechanics of the card game it is ins
 **Theatre.js core bundle (`web/vendor/theatre/core.js`).** Besides `@theatre/core` and
 `@theatre/dataverse` (both Apache-2.0), the bundle inlines these packages, as the upstream dist of
 `@theatre/core` does: `lodash-es` (MIT), `immer` (MIT), `fast-deep-equal` (MIT),
-`levenshtein-edit-distance` (MIT), `propose` (MIT) and `timing-function` (MIT). The licences are from
-each package's npm metadata; the bundle does not pin their versions, so the versions are not recorded
-here. Open point, to check: `tools/vendor-theatre.sh` builds with `--legal-comments=none`, so the
-copyright notices of those MIT packages are stripped from `core.js` and not kept in the repository.
+`levenshtein-edit-distance` (MIT), `propose` (MIT) and `timing-function` (MIT). Their copyright and permission
+notices must ship: MIT requires them in all copies or substantial portions of the software, and the game serves
+that code to every player. `tools/vendor-theatre.sh` writes them to `web/vendor/theatre/NOTICE`, beside
+`core.js`, from the versions whose sources equal those in the sourcemap of `@theatre/core` 0.7.2 (listed in
+the script and in `NOTICE`). `core.js` itself is built with `--legal-comments=none`: the upstream dist carries
+only a header comment for `lodash-es`, so keeping legal comments would not include the licences.
 
 Taken on 2026-12-28 at commit `f65b3f0` of `main`, with the changes of #367.
