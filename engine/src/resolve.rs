@@ -1977,6 +1977,22 @@ mod tests {
         assert_eq!(damage_to(&ev, 1, 0), vec![100]);
     }
 
+    /// R-POWER-08: Padded Gloves' own effects, played as a Gear card, weaken
+    /// the defender through its owner's turn.
+    #[test]
+    fn padded_gloves_weaken_the_defenders_next_attack() {
+        let gloves = &crate::set::CARDS[crate::set::PADDED_GLOVES.0 as usize];
+        let crate::CardKind::Gear(gear) = &gloves.kind else {
+            panic!("Padded Gloves is a Gear card");
+        };
+        let mut g = main_phase(0);
+        g.players[1].active.as_mut().unwrap().energy = vec![FIGHTING_E, FIGHTING_E];
+        gear_with(&mut g, gear.effects);
+        ok(&mut g, Action::Done);
+        let ev = ok(&mut g, Action::Attack(0));
+        assert_eq!(damage_to(&ev, 0, 0), vec![0], "20 −20");
+    }
+
     /// R-EFFECT-11
     #[test]
     fn bench_from_discard_returns_a_basic_with_half_its_hp_in_damage() {

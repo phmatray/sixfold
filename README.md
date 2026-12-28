@@ -49,9 +49,9 @@ coming coin are dealt anew. Every level sees only what its player may see. The
 duel has hit-stop, damage stamps, prize flights and a battle log; the seed fixes the
 shuffles and coin flips, so a seed replays the same duel.
 
-**The cards.** 110 original cards: 78 Hexons in Awakening lines across seven
-colours (Ember, Tide, Grove, Storm, Stone, Dream and Neutral), 25 Gear cards, 6 basic
-energies and a special energy, each with its own painted illustration and lore.
+**The cards.** 118 original cards: 83 Hexons in Awakening lines across seven
+colours (Ember, Tide, Grove, Storm, Stone, Dream and Neutral), 28 Gear cards, 6 basic
+energies and a special energy, each with its lore and, but for the eight newest, its own painted illustration.
 Seven are promos you earn rather than pull. Booster packs (one per colour, plus
 Wild) have slot odds and holo foil. A balance sweep plays every deck against every
 other ([`docs/BALANCE.md`](docs/BALANCE.md)), and a test keeps each prebuilt deck

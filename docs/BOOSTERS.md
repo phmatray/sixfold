@@ -1,7 +1,7 @@
 # Boosters / Boosters
 
 How a pack is built, what each booster favours, and the odds that follow. The code is
-`meta/src/booster.rs`. The tests there check this page: `slot_rates_match_the_design` opens 12,000
+`meta/src/booster.rs`. The tests there check this page: `slot_rates_match_the_design` opens 40,000
 seeded packs of every booster. The numbers below come from `booster_report`, which opens 40,000 packs per
 booster and completes each set 400 times:
 
@@ -41,7 +41,7 @@ cargo test --release -p sixfold-meta booster_report -- --ignored --nocapture
 | 7–9 | Uncommon | the same |
 | 10 | Rare slot | **Holo Rare in 3 packs of 5** (60 %), otherwise a Rare (40 %) |
 
-- **Holo Rare**: a Rare Hexon of any stage: the 12 Awaken 2 Hexons today, and Rare Basics from
+- **Holo Rare**: a Rare Hexon of any stage: the 14 Awaken 2 Hexons today, and Rare Basics from
   Crossroads on. A themed pack only holds its own types' Holos; Wild holds all of them.
 - **Rare**: the 8 Rare Gear cards and the special energy (9 cards, the same in every pack).
 - **Duplicate protection**: the Rare slot skips any card you already hold as many of as a deck can use (`CardDef::max_copies`) while
@@ -67,11 +67,11 @@ Neutral**, so its neutral group is Gear cards only.
 |---|---|---|
 | Ember | Ember, Stone | Pyrequill, Solarlynx, Knollossus, Cragmastiff |
 | Tide | Tide, Dream | Tidemaw, Gulfwyrm, Wraithelle, Hexarch |
-| Grove | Grove, Storm | Elderhart, Bogcrown, Fulgurex |
-| Storm | Storm, Tide | Tidemaw, Gulfwyrm, Fulgurex |
-| Stone | Stone, Neutral | Knollossus, Cragmastiff, Warrenking |
+| Grove | Grove, Storm | Elderhart, Bogcrown, Fulgurex, Ohmarch |
+| Storm | Storm, Tide | Tidemaw, Gulfwyrm, Fulgurex, Ohmarch |
+| Stone | Stone, Neutral | Knollossus, Cragmastiff, Warrenking, Vortegret |
 | Dream | Dream, Grove | Wraithelle, Hexarch, Elderhart, Bogcrown |
-| **Wild** | every type, **evenly** | all 12 |
+| **Wild** | every type, **evenly** | all 14 |
 
 **Wild** has no shares: each slot draws evenly from every card of its rarity. It is the pack for filling
 gaps across the whole set.
@@ -83,15 +83,15 @@ The chance that a given card is in one pack, with a fresh collection:
 | Card | Ember | Tide | Grove | Storm | Stone | Dream | Wild |
 |---|---|---|---|---|---|---|---|
 | own-type Common | 45 % (8) | 60 % (6) | 40 % (9) | 45 % (8) | 45 % (8) | 51 % (7) | — |
-| neutral Common | 21 % (10) | 21 % (10) | 21 % (10) | 21 % (10) | 35 % (6) | 21 % (10) | — |
+| neutral Common | 19 % (11) | 19 % (11) | 19 % (11) | 19 % (11) | 30 % (7) | 19 % (11) | — |
 | other-type Common | 2.0 % | 1.7 % | 2.1 % | 2.0 % | 1.6 % | 1.9 % | — |
-| any Common (33) | | | | | | | 18.2 % |
-| own-type Uncommon | 20 % (9) | 18 % (10) | 22.5 % (8) | 20 % (9) | 18 % (10) | 20 % (9) | — |
-| neutral Uncommon | 6.6 % (16) | 6.6 % (16) | 6.6 % (16) | 6.6 % (16) | 9.5 % (11) | 6.6 % (16) | — |
-| other-type Uncommon | 0.8 % | 0.9 % | 0.8 % | 0.8 % | 0.7 % | 0.8 % | — |
-| any Uncommon (43) | | | | | | | 7.0 % |
+| any Common (34) | | | | | | | 17.6 % |
+| own-type Uncommon | 18 % (10) | 15 % (12) | 22.5 % (8) | 18 % (10) | 18 % (10) | 18 % (10) | — |
+| neutral Uncommon | 5.8 % (18) | 5.8 % (18) | 5.8 % (18) | 5.8 % (18) | 8.1 % (13) | 5.8 % (18) | — |
+| other-type Uncommon | 0.7 % | 0.8 % | 0.7 % | 0.7 % | 0.6 % | 0.7 % | — |
+| any Uncommon (48) | | | | | | | 6.3 % |
 | each Rare (9) | 4.4 % | 4.4 % | 4.4 % | 4.4 % | 4.4 % | 4.4 % | 4.4 % |
-| each Holo Rare | 15 % (4) | 15 % (4) | 20 % (3) | 20 % (3) | 20 % (3) | 15 % (4) | 5.0 % (12) |
+| each Holo Rare | 15 % (4) | 15 % (4) | 15 % (4) | 15 % (4) | 15 % (4) | 15 % (4) | 4.3 % (14) |
 
 (n) is how many cards share that line. A Holo's odds are exactly ⅗ ÷ n and a Rare's ⅖ ÷ 9; the rest are
 measured.
@@ -99,17 +99,18 @@ measured.
 ### 5. Packs to complete a set
 
 These are the packs needed for one copy of every card a booster is meant for: its own types and its
-neutral group (for Wild, the whole set of 97 pack cards). The 4.4 % Rares are what make the tail long:
+neutral group (for Wild, the whole set of 105 pack cards). The 4.4 % Rares are what make the tail long:
 since 1.3 a themed set takes about 12 packs more (the Rares are rarer), and the whole set through Wild
-about 24 fewer (the Holos are commoner).
+about 24 fewer (the Holos are commoner). The eight cards of 1.15
+added 2 to 4 packs to a themed set and 7 to the whole one.
 
 | Booster | Cards | Mean | Median | 9 runs in 10 by |
 |---|---|---|---|---|
-| Ember, Tide, Grove, Storm, Dream | 55–56 | 64 | 62 | 87 |
-| Stone | 47 | 57 | 56 | 79 |
-| Wild (whole set) | 97 | 72 | 69 | 91 |
+| Ember, Tide, Grove, Storm, Dream | 59–60 | 68 | 65 | 91 |
+| Stone | 51 | 59 | 57 | 80 |
+| Wild (whole set) | 105 | 79 | 76 | 97 |
 
-At about 5 packs an hour, one theme takes roughly 12 hours from packs alone. Crafting the last Commons
+At about 5 packs an hour, one theme takes roughly 13 hours from packs alone. Crafting the last Commons
 and Uncommons (⬡ 80 / 240 for one you've never owned) cuts that well short, and singles and selling help
 too. That is the "play, packs and crafting together" of `docs/WORLD_DESIGN.md` §3.4.
 
@@ -165,7 +166,7 @@ campaign playthrough and `economy_sim`.
 | 7–9 | Peu commune | idem |
 | 10 | emplacement Rare | **Rare Holo dans 3 boosters sur 5** (60 %), sinon une Rare (40 %) |
 
-- **Rare Holo** : un Hexon Rare de n'importe quel stade : les 12 Hexons d'Éveil 2 aujourd'hui, et les
+- **Rare Holo** : un Hexon Rare de n'importe quel stade : les 14 Hexons d'Éveil 2 aujourd'hui, et les
   Rares de base à partir de Crossroads. Un booster à thème ne contient que les Holo de ses types ;
   Sauvage les contient toutes.
 - **Rare** : les 8 Objets Rares et l'énergie spéciale (9 cartes, les mêmes dans tous les boosters).
@@ -194,11 +195,11 @@ Roc **et Neutre**, son groupe neutre ne contient donc que des Objets.
 |---|---|---|
 | Braise | Braise, Roc | Pyrequill, Solarlynx, Knollossus, Cragmastiff |
 | Marée | Marée, Songe | Tidemaw, Gulfwyrm, Wraithelle, Hexarch |
-| Bosquet | Bosquet, Orage | Elderhart, Bogcrown, Fulgurex |
-| Orage | Orage, Marée | Tidemaw, Gulfwyrm, Fulgurex |
-| Roc | Roc, Neutre | Knollossus, Cragmastiff, Warrenking |
+| Bosquet | Bosquet, Orage | Elderhart, Bogcrown, Fulgurex, Ohmarch |
+| Orage | Orage, Marée | Tidemaw, Gulfwyrm, Fulgurex, Ohmarch |
+| Roc | Roc, Neutre | Knollossus, Cragmastiff, Warrenking, Vortegret |
 | Songe | Songe, Bosquet | Wraithelle, Hexarch, Elderhart, Bogcrown |
-| **Sauvage** | tous les types, **à parts égales** | les 12 |
+| **Sauvage** | tous les types, **à parts égales** | les 14 |
 
 **Sauvage** n'a pas de parts : chaque emplacement tire à parts égales parmi toutes les cartes de sa
 rareté. C'est le booster pour combler les trous de toute la série.
@@ -210,15 +211,15 @@ La probabilité qu'une carte donnée soit dans un booster, avec une collection v
 | Carte | Braise | Marée | Bosquet | Orage | Roc | Songe | Sauvage |
 |---|---|---|---|---|---|---|---|
 | Commune de ses types | 45 % (8) | 60 % (6) | 40 % (9) | 45 % (8) | 45 % (8) | 51 % (7) | — |
-| Commune neutre | 21 % (10) | 21 % (10) | 21 % (10) | 21 % (10) | 35 % (6) | 21 % (10) | — |
+| Commune neutre | 19 % (11) | 19 % (11) | 19 % (11) | 19 % (11) | 30 % (7) | 19 % (11) | — |
 | Commune d'un autre type | 2,0 % | 1,7 % | 2,1 % | 2,0 % | 1,6 % | 1,9 % | — |
-| toute Commune (33) | | | | | | | 18,2 % |
-| Peu commune de ses types | 20 % (9) | 18 % (10) | 22,5 % (8) | 20 % (9) | 18 % (10) | 20 % (9) | — |
-| Peu commune neutre | 6,6 % (16) | 6,6 % (16) | 6,6 % (16) | 6,6 % (16) | 9,5 % (11) | 6,6 % (16) | — |
-| Peu commune d'un autre type | 0,8 % | 0,9 % | 0,8 % | 0,8 % | 0,7 % | 0,8 % | — |
-| toute Peu commune (43) | | | | | | | 7,0 % |
+| toute Commune (34) | | | | | | | 17,6 % |
+| Peu commune de ses types | 18 % (10) | 15 % (12) | 22,5 % (8) | 18 % (10) | 18 % (10) | 18 % (10) | — |
+| Peu commune neutre | 5,8 % (18) | 5,8 % (18) | 5,8 % (18) | 5,8 % (18) | 8,1 % (13) | 5,8 % (18) | — |
+| Peu commune d'un autre type | 0,7 % | 0,8 % | 0,7 % | 0,7 % | 0,6 % | 0,7 % | — |
+| toute Peu commune (48) | | | | | | | 6,3 % |
 | chaque Rare (9) | 4,4 % | 4,4 % | 4,4 % | 4,4 % | 4,4 % | 4,4 % | 4,4 % |
-| chaque Rare Holo | 15 % (4) | 15 % (4) | 20 % (3) | 20 % (3) | 20 % (3) | 15 % (4) | 5,0 % (12) |
+| chaque Rare Holo | 15 % (4) | 15 % (4) | 15 % (4) | 15 % (4) | 15 % (4) | 15 % (4) | 4,3 % (14) |
 
 (n) est le nombre de cartes de la ligne. Une Holo vaut exactement ⅗ ÷ n et une Rare ⅖ ÷ 9 ; le reste
 est mesuré.
@@ -226,17 +227,18 @@ est mesuré.
 ### 5. Boosters pour compléter une série
 
 Voici le nombre de boosters pour un exemplaire de chaque carte qu'un booster vise : ses types et son
-groupe neutre (pour Sauvage, toute la série de 97 cartes de booster). Les Rares à 4,4 % font la longue
+groupe neutre (pour Sauvage, toute la série de 105 cartes de booster). Les Rares à 4,4 % font la longue
 traîne : depuis la 1.3, une série à thème demande environ 12 boosters de plus (les Rares sont plus
-rares), et toute la série par Sauvage environ 24 de moins (les Holo sont plus fréquentes).
+rares), et toute la série par Sauvage environ 24 de moins (les Holo sont plus fréquentes). Les huit cartes
+de la 1.15 ajoutent 2 à 4 boosters à une série à thème et 7 à la série complète.
 
 | Booster | Cartes | Moyenne | Médiane | 9 fois sur 10 en |
 |---|---|---|---|---|
-| Braise, Marée, Bosquet, Orage, Songe | 55–56 | 64 | 62 | 87 |
-| Roc | 47 | 57 | 56 | 79 |
-| Sauvage (toute la série) | 97 | 72 | 69 | 91 |
+| Braise, Marée, Bosquet, Orage, Songe | 59–60 | 68 | 65 | 91 |
+| Roc | 51 | 59 | 57 | 80 |
+| Sauvage (toute la série) | 105 | 79 | 76 | 97 |
 
-À environ 5 boosters par heure, un thème prend une douzaine d'heures avec les seuls boosters. Fabriquer
+À environ 5 boosters par heure, un thème prend environ 13 heures avec les seuls boosters. Fabriquer
 les dernières Communes et Peu communes (⬡ 80 / 240 pour une carte jamais possédée) raccourcit nettement
 ce temps, et les cartes à l'unité et la revente aident aussi. C'est le « jeu, boosters et fabrication
 ensemble » de `docs/WORLD_DESIGN.md` §3.4.

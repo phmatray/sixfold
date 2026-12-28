@@ -635,6 +635,46 @@ pub static LORE: &[(&str, Lore)] = &[
             fr: "Six cornes de craie le couronnent, une par face, et sa face reste nue pour la septième. Rien de ce qui gâte un duel n'a prise sur lui.",
         },
     ),
+    // 079
+    (
+        "Ohmarch",
+        Lore {
+            en: "Its tail rails have grown into a ring of copper track. When the bead of light completes a lap, the whole hillside hums.",
+            fr: "Ses rails de queue sont devenus un anneau de cuivre. Quand la perle de lumière boucle un tour, toute la colline bourdonne.",
+        },
+    ),
+    // 080
+    (
+        "Vortegret",
+        Lore {
+            en: "Its neck unfolds into a column of turning pleats. It can stand in the eye of its own gale and never ruffle a plume.",
+            fr: "Son cou se déplie en une colonne de plis tournoyants. Il se tient dans l'œil de sa propre rafale sans froisser un plumet.",
+        },
+    ),
+    // 081
+    (
+        "Candlecrest",
+        Lore {
+            en: "Its crest has burned down into a ring of small flames. It dips its beak in its own tallow and pecks a warning into the bark.",
+            fr: "Sa huppe a fondu en une couronne de petites flammes. Il trempe son bec dans son propre suif et grave un avertissement dans l'écorce.",
+        },
+    ),
+    // 082
+    (
+        "Rimemoray",
+        Lore {
+            en: "It winds round a rock and lets the frost creep outward. Whatever rests against the ice too long stays until noon.",
+            fr: "Il s'enroule autour d'un rocher et laisse le givre gagner. Qui s'appuie trop longtemps sur la glace reste là jusqu'à midi.",
+        },
+    ),
+    // 083
+    (
+        "Gloamwarden",
+        Lore {
+            en: "It carries its shade open all night and walks the jetty end to end. Sleepers are left alone; the wakeful are sent to bed.",
+            fr: "Il garde son abat-jour ouvert toute la nuit et arpente le ponton. Il laisse les dormeurs en paix et envoie les autres se coucher.",
+        },
+    ),
 ];
 
 /// The dex line of the creature with this English name.
