@@ -359,7 +359,7 @@ test("AC2 (#117): a river that stops at an edge fails; one that runs on, or ends
 const drop = (more = {}, cue = true) => (m, a) => {
   m.vale.drops = [{ from: [8, 8], to: [8, 9], why: "a broken fence over the scree", ...more }];
   if (cue) m.vale.props.push({ asset: "rock", x: 9, z: 8, rot: 0 });
-  (a.marks ??= []).push({ kind: "drop", map: "vale" });
+  (a.marks ??= []).push({ kind: "drop", map: "vale", to: "to the scree", to_fr: "sur les éboulis" });
 };
 const says = (dir, msg) => {
   const r = run(dir, "--strict");
@@ -432,6 +432,7 @@ test("#117: the chart's marks match the maps' shortcuts and drops", () => {
   const none = (m, a) => (drop()(m, a), (a.marks = []));
   assert.match(atlasSays(world(none)).join("\n"), /atlas: \[atlas-marks\] vale has a drop, but atlas.json marks none/);
   assert.match(atlasSays(world((m, a) => (drop()(m, a), a.marks.push({ kind: "drop", map: "fell" })))).join("\n"), /atlas: \[atlas-marks\] atlas.json marks a drop on fell, which has none/);
+  assert.match(atlasSays(world((m, a) => (drop()(m, a), delete a.marks.at(-1).to_fr))).join("\n"), /atlas: \[atlas-marks\] the drop on vale needs a to and a to_fr/);
 });
 
 test("#117: the report says when a village has no loop through its main path, and stops once a path rings a block", () => {
