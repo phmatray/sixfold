@@ -300,7 +300,7 @@ mod tests {
         let holos: Vec<CardId> = sixfold_engine::set::ids()
             .filter(|&id| is_holo(id))
             .collect();
-        assert_eq!(holos.len(), 12);
+        assert_eq!(holos.len(), 14);
         assert!(holos.iter().all(|&id| card(id).creature().is_some()));
     }
 
@@ -352,7 +352,7 @@ mod tests {
     /// card close to its even share.
     #[test]
     fn slot_rates_match_the_design() {
-        let packs = 12_000;
+        let packs = 40_000;
         for b in BOOSTERS {
             let mut holo = 0;
             let mut groups = [0usize; 3];
