@@ -329,7 +329,12 @@ impl Ai {
             && x.theirs().active.is_some_and(|def| {
                 let w = ward(x);
                 shut_out(w, active.creature(), def)
-                    && x.legal_bench().any(|c| best_rough(w, c, def, 1) > 0)
+                    && x.legal_bench().any(|c| {
+                        c.creature().attacks.iter().any(|a| {
+                            missing(&c.units(), a.cost) <= 1
+                                && gets_through(w, c.creature(), a, def)
+                        })
+                    })
             });
         if !escape && (!trouble || best <= active_score(x) + margin - 10 * self.idle as i32) {
             return None;
@@ -891,7 +896,8 @@ fn bring_in_score(x: &Ctx, c: &InPlay) -> i32 {
             s -= 50;
         }
         if shut_out(ward(x), c.creature(), def) {
-            s -= 60;
+            // More than any HP or damage could make up.
+            s -= 1000;
         }
     }
     let need = c
@@ -1013,12 +1019,33 @@ fn lands(ward: Option<PowerKind>, stage: Stage, damage: u16) -> u16 {
     }
 }
 
+/// Some outcome of `a`, coins landing either way, can damage `def` through
+/// `ward`. An attack whose damage is all computed (copy, per damage, per
+/// Bench) counts as getting under a threshold.
+fn gets_through(ward: Option<PowerKind>, c: &Creature, a: &Attack, def: &InPlay) -> bool {
+    let scales = a.effects.iter().any(|e| {
+        matches!(
+            e,
+            Effect::CopyAttack | Effect::AddPerDamage { .. } | Effect::AddPerBench { .. }
+        )
+    });
+    if a.damage == 0 && scales {
+        return ward != Some(PowerKind::ShieldFromEvolved) || c.stage == Stage::Basic;
+    }
+    let tails = Attack { effects: &[], ..*a };
+    [&tails, a]
+        .iter()
+        .any(|a| lands(ward, c.stage, rough(c.color, a, def)) > 0)
+}
+
+/// The threshold wall at opposing (slot) stops `n` damage from an attack.
+fn walled_off(x: &Ctx, slot: usize, n: u16) -> bool {
+    matches!(x.game.passive(x.opp(), slot), Some(PowerKind::PreventAtLeast(t)) if n >= t)
+}
+
 /// No attack of `c` can damage `def` through `ward`.
 fn shut_out(ward: Option<PowerKind>, c: &Creature, def: &InPlay) -> bool {
-    ward.is_some()
-        && c.attacks
-            .iter()
-            .all(|a| lands(ward, c.stage, rough(c.color, a, def)) == 0)
+    ward.is_some() && !c.attacks.iter().any(|a| gets_through(ward, c, a, def))
 }
 
 /// R-AI-05: don't evolve the Active (or my last creature that can hurt it)
@@ -1191,8 +1218,8 @@ fn gear_step(x: &Ctx, effects: &[Effect]) -> Option<Step> {
         // Only when it brings damage onto their Active.
         MoveDamage { .. } => yes(Step::Support, damage_to_pile(x)),
         MoveEnergy => yes(Step::Support, energy_move_wanted(x)),
-        // Evolving past a stage walks into an anti-evolution ward.
-        StageSkip => yes(Step::Support, ward(x) != Some(PowerKind::ShieldFromEvolved)),
+        // Evolving past a stage can walk into a wall or ward: hold it.
+        StageSkip => yes(Step::Support, ward(x).is_none()),
         // Played only by the retreat step (R-AI-08).
         SwitchSelf => None,
         // Cure, Devolve, StageSkip, energy removal and the rest: the engine
@@ -1522,7 +1549,13 @@ fn effect_value(x: &Ctx, me: &InPlay, def: &InPlay, e: &Effect) -> f32 {
             opp.active
                 .filter(|_| !negated && lands(ward(x), stage, n) > 0)
                 .into_iter()
-                .chain(opp.bench)
+                .chain(
+                    opp.bench
+                        .iter()
+                        .enumerate()
+                        .filter(|&(i, _)| !walled_off(x, i + 1, n))
+                        .map(|(_, c)| c),
+                )
                 .map(|c| hits(c, n))
                 .fold(0.0, f32::max)
         }
@@ -1576,7 +1609,7 @@ fn effect_value(x: &Ctx, me: &InPlay, def: &InPlay, e: &Effect) -> f32 {
         }
         GearLock => 5.0,
         InflictSelf(_) => -30.0,
-        MoveDamage { amount } if damage_to_pile(x) => f32::from(amount),
+        MoveDamage { amount } if !negated && damage_to_pile(x) => f32::from(amount),
         MoveEnergy => 5.0,
         // ponytail: the look itself has no price; `threat` reads the hand once
         // shown. A Bench reset is never worth anything to the AI.
@@ -1709,7 +1742,9 @@ fn choice_score(x: &Ctx, effect: Effect, choice: Choice) -> i32 {
                     Snipe(n) => n,
                     _ => 0,
                 };
-                if c.hp <= n {
+                if walled_off(x, slot, n) {
+                    i32::MIN + 1
+                } else if c.hp <= n {
                     1000 + 100 * c.stack.len() as i32 + 10 * c.energy.len() as i32
                 } else {
                     -(c.hp as i32)
@@ -2198,6 +2233,90 @@ mod tests {
         g.players[0].active = Some(creature(MOSSBACK, &[GRASS_E, GRASS_E, GRASS_E]));
         g.players[0].bench.push(creature(EMBERKIT, &[FIRE_E]));
         assert_eq!(pick(&g), Action::Retreat);
+    }
+
+    /// R-POWER-03: a blocked wall is no wall.
+    #[test]
+    fn ai_evolves_past_a_blocked_wall() {
+        let mut g = main_phase_with(3, [MOSSLING, BULWARK]);
+        set_hand(&mut g, 0, &[MOSSBACK]);
+        g.players[1].bench.push(creature(HUSHMOTH, &[]));
+        assert_eq!(pick(&g), Action::Evolve { hand: 0, slot: 0 });
+    }
+
+    /// R-AI-09: the escape brings in the creature that gets through, not a
+    /// bigger one the ward shuts out too.
+    #[test]
+    fn ai_promotes_past_a_shut_out_heavyweight() {
+        let mut g = main_phase_with(3, [MOSSBACK, MIRAGE]);
+        g.players[0]
+            .bench
+            .push(creature(MOSSGIANT, &[GRASS_E, GRASS_E, GRASS_E]));
+        g.players[0].bench.push(creature(EMBERKIT, &[]));
+        let x = Ctx {
+            game: &g,
+            v: g.view(0),
+            me: 0,
+            legal: vec![Action::Promote(1), Action::Promote(2)],
+            style: Style::Balanced,
+        };
+        assert_eq!(promote(&x), Some(Action::Promote(2)));
+    }
+
+    /// A coin flip that stays under the wall on tails gets through it, and so
+    /// does damage that is all computed.
+    #[test]
+    fn a_wall_does_not_shut_out_a_coin_or_computed_damage() {
+        const FLIP: &[Effect] = &[Effect::AddPerHeads { coins: 1, per: 20 }];
+        const COPY: &[Effect] = &[Effect::CopyAttack];
+        let g = main_phase_with(3, [MOSSLING, BULWARK]);
+        let def = g.view(0).sides[1].active.unwrap();
+        let mossling = card(MOSSLING).creature().unwrap();
+        let wall = Some(PowerKind::PreventAtLeast(30));
+        let atk = |damage, effects| Attack {
+            name: "Test",
+            text: "",
+            cost: &[],
+            damage,
+            effects,
+        };
+        assert!(gets_through(wall, mossling, &atk(20, FLIP), def));
+        assert!(gets_through(wall, mossling, &atk(0, COPY), def));
+        assert!(!gets_through(wall, mossling, &atk(30, &[]), def));
+    }
+
+    /// R-AI-06: against a wall the energy pays for an attack that gets through.
+    #[test]
+    fn ai_does_not_feed_an_attack_the_wall_stops() {
+        let score = |wall| {
+            let mut g = main_phase_with(3, [MOSSLING, wall]);
+            g.players[0].active = Some(creature(MOSSLING, &[GRASS_E]));
+            let x = Ctx {
+                game: &g,
+                v: g.view(0),
+                me: 0,
+                legal: Vec::new(),
+                style: Style::Balanced,
+            };
+            attach_score(&x, GRASS_E, 0)
+        };
+        assert!(score(BULWARK) < score(PEBBLET));
+    }
+
+    /// A snipe the wall would stop goes to another target.
+    #[test]
+    fn ai_snipes_around_a_wall() {
+        let mut g = main_phase_with(3, [MOSSLING, BULWARK]);
+        g.players[1].bench.push(creature(EMBERKIT, &[]));
+        let x = Ctx {
+            game: &g,
+            v: g.view(0),
+            me: 0,
+            legal: Vec::new(),
+            style: Style::Balanced,
+        };
+        let snipe = |slot| choice_score(&x, Effect::Snipe(30), Choice::Slot { player: 1, slot });
+        assert!(snipe(1) > snipe(0));
     }
 
     /// R-EFFECT-07: damage moves onto their Active, never off it.

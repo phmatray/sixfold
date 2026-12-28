@@ -766,7 +766,7 @@ don't.
 | AI | Attacker's win rate against the wall |
 |---|---|
 | Before (1.16 heuristics) | 39.4% (787/2000) |
-| After | 47.9% (957/2000) |
+| After | 49.6% (993/2000) |
 
 "Before" is the same test run with the previous `ai.rs`. The wall deck's own play doesn't change: the
 new rules only act when the opponent has a wall or a ward, or when a mover is in hand or in play.
