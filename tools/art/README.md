@@ -1,6 +1,6 @@
 # Card illustrations
 
-`web/cards/<slug>.webp` holds one painted illustration per card (182). The slug is the card's
+`web/cards/<slug>.webp` holds one painted illustration per card of the base set and Crossroads (182). The slug is the card's
 English identity name, lowercased, with every run of non-letters/digits turned into `-`
 (`Trail Compass` → `trail-compass.webp`), the same rule as `slug` in `web/src/art.rs`.
 `web/build.rs` lists and hashes whatever is there; a card without a file falls back to its
