@@ -408,7 +408,7 @@ One advisory remains: the scatter ratio is about 1.25. Clark–Evans counts prop
 | Ember and Stone | `quarry`, `cinderwick`, `kilnmouth`, `undermine`, `screepass`, `anvilstead`, `bastion` | #120 | done, five-pass tested (#264; the Kilnmouth front stair and the glow ash clue in #339), phone night frame measured by `e2e/perf-night-ember-stone.mjs` |
 | Tide and Storm | `seaside`, `gullhaven`, `bellflats`, `downs`, `stormwatch`, `rodspire` | #121 | done, five-pass tested (#268); phone-night frame time measured (`e2e/perf-night-tide-storm.mjs`) |
 | Dream | `hushlane`, `lanternmere`, `moonwell` | #122, #271, #273 | done, five-pass tested (#273); phone-night frame time measured (`e2e/perf-night-dream.mjs`) |
-| The whole world | the five-pass playtest and the final audit | #124 | audited; J11 awaiting the owner's sign-off |
+| The whole world | the five-pass playtest and the final audit | #124, #363 | done: A–J audited, J11 approved by the owner |
 
 ### The whole world, audited — *le monde entier, audité*
 
@@ -425,31 +425,31 @@ and the hub only.
 
 | map | A | B | C | D | E | F | G | H | I | J | J11 | notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `anvilstead` | partial (A5) | met | met | met | met | met | met | met | met | met | awaiting manual QA | A5: no loop (report) |
-| `bastion` | met | met | partial (C10) | met | met | met | n/a | met | met | met | awaiting manual QA | C10: flat density, cv 0.23; the east arrival is behind pines, cut through (#337) |
-| `bellflats` | met | met | met | met | met | met | n/a | met | met | met | awaiting manual QA | every section met; the tide closing the causeway is by design (log row adv:104) |
-| `cinderwick` | met | met | partial (C2, C3) | met | met | met | met | met | met | met | awaiting manual QA | scatter 1.19; rock_basalt and ash_pine chunks up to 84% |
-| `downs` | met | partial (B4) | partial (C3) | met | met | met | n/a | met | met | met | awaiting manual QA | B4: 4 ways at 26,11; heather 67% in one chunk |
-| `elder_ring` | met | partial (B4) | met | met | met | met | n/a | met | met | met | awaiting manual QA | B4: 4 ways at 22,24 |
-| `gullhaven` | met | partial (B4) | met | met | met | met | met | met | met | met | awaiting manual QA | B4: 4 ways at 7,9 |
-| `hushlane` | met | partial (B4) | partial (C2, C3) | met | met | met | n/a | met | partial (I2) | met | awaiting manual QA | B4: 4 ways at 13,2; scatter 1.21; I2: canopy at 9,37 (#273) |
-| `kilnmouth` | met | met | partial (C2, C3) | met | met | met | n/a | met | met | met | awaiting manual QA | scatter 1.52; rock chunks up to 77% |
-| `lanternmere` | met | met | partial (C2) | met | met | met | met | met | met | met | awaiting manual QA | scatter 1.20 |
-| `moonwell` | met | met | partial (C2, C10) | met | met | met | n/a | met | partial (I2) | met | awaiting manual QA | scatter 1.22, density cv 0.07; I2: hedge at 12,3 (#273) |
-| `overworld` | met | partial (B4) | partial (C2, C3) | met | met | met | met | met | met | met | awaiting manual QA | B4: 4 ways at 37,2 and 25,20; scatter 1.30, tree 69% in one chunk; bench sit at 16,20 is #488 |
-| `quarry` | met | met | partial (C2) | met | met | met | n/a | met | met | met | awaiting manual QA | scatter 1.18 |
-| `rodspire` | met | met | partial (C3) | met | met | met | n/a | met | met | met | awaiting manual QA | rock_basalt 69% in one chunk; both saves played in its region pass (#121), neither whole-world log |
-| `rootholm` | met | met | partial (C2) | met | met | met | met | met | met | met | awaiting manual QA | scatter 1.12; C5 was not met (a standing tree hid Dorcas, #444), fixed here |
-| `screepass` | met | met | met | met | met | met | n/a | met | met | met | awaiting manual QA | every section met; rests on its region pass (#120), the whole-world logs barely cross it |
-| `seaside` | met | met | met | met | met | met | n/a | met | met | met | awaiting manual QA | every section met; the walk-in bench sit at 36,14 is intended (#345, log row new:88) |
-| `square` | partial (A5) | partial (B4) | partial (C2, C3) | met | met | met | met | met | met | met | awaiting manual QA | A5: no loop; B4: 4 ways at 26,9; scatter 1.27, bush 82% in one chunk |
-| `stormwatch` | partial (A5) | partial (B4) | partial (C3) | met | met | met | met | met | met | met | awaiting manual QA | A5: no loop; B4: 4 ways at 24,28; heather 85% in one chunk |
-| `undermine` | met | met | met | met | met | met | n/a | met | partial (I8) | met | awaiting manual QA | I8: the cave is very dim at phone size, for the owner to judge |
-| `woodland` | met | met | partial (C2) | met | met | met | n/a | met | met | met | awaiting manual QA | scatter 1.24 (the reference map, see above) |
+| `anvilstead` | partial (A5) | met | met | met | met | met | met | met | met | met | approved | A5: no loop (report) |
+| `bastion` | met | met | partial (C10) | met | met | met | n/a | met | met | met | approved | C10: flat density, cv 0.23; the east arrival is behind pines, cut through (#337) |
+| `bellflats` | met | met | met | met | met | met | n/a | met | met | met | approved | every section met; the tide closing the causeway is by design (log row adv:104) |
+| `cinderwick` | met | met | partial (C2, C3) | met | met | met | met | met | met | met | approved | scatter 1.19; rock_basalt and ash_pine chunks up to 84% |
+| `downs` | met | partial (B4) | partial (C3) | met | met | met | n/a | met | met | met | approved | B4: 4 ways at 26,11; heather 67% in one chunk |
+| `elder_ring` | met | partial (B4) | met | met | met | met | n/a | met | met | met | approved | B4: 4 ways at 22,24 |
+| `gullhaven` | met | partial (B4) | met | met | met | met | met | met | met | met | approved | B4: 4 ways at 7,9 |
+| `hushlane` | met | partial (B4) | partial (C2, C3) | met | met | met | n/a | met | partial (I2) | met | approved | B4: 4 ways at 13,2; scatter 1.21; I2: canopy at 9,37 (#273) |
+| `kilnmouth` | met | met | partial (C2, C3) | met | met | met | n/a | met | met | met | approved | scatter 1.52; rock chunks up to 77% |
+| `lanternmere` | met | met | partial (C2) | met | met | met | met | met | met | met | approved | scatter 1.20 |
+| `moonwell` | met | met | partial (C2, C10) | met | met | met | n/a | met | partial (I2) | met | approved | scatter 1.22, density cv 0.07; I2: hedge at 12,3 (#273) |
+| `overworld` | met | partial (B4) | partial (C2, C3) | met | met | met | met | met | met | met | approved | B4: 4 ways at 37,2 and 25,20; scatter 1.30, tree 69% in one chunk; bench sit at 16,20 is #488 |
+| `quarry` | met | met | partial (C2) | met | met | met | n/a | met | met | met | approved | scatter 1.18 |
+| `rodspire` | met | met | partial (C3) | met | met | met | n/a | met | met | met | approved | rock_basalt 69% in one chunk; both saves played in its region pass (#121), neither whole-world log |
+| `rootholm` | met | met | partial (C2) | met | met | met | met | met | met | met | approved | scatter 1.12; C5 was not met (a standing tree hid Dorcas, #444), fixed here |
+| `screepass` | met | met | met | met | met | met | n/a | met | met | met | approved | every section met; rests on its region pass (#120), the whole-world logs barely cross it |
+| `seaside` | met | met | met | met | met | met | n/a | met | met | met | approved | every section met; the walk-in bench sit at 36,14 is intended (#345, log row new:88) |
+| `square` | partial (A5) | partial (B4) | partial (C2, C3) | met | met | met | met | met | met | met | approved | A5: no loop; B4: 4 ways at 26,9; scatter 1.27, bush 82% in one chunk |
+| `stormwatch` | partial (A5) | partial (B4) | partial (C3) | met | met | met | met | met | met | met | approved | A5: no loop; B4: 4 ways at 24,28; heather 85% in one chunk |
+| `undermine` | met | met | met | met | met | met | n/a | met | partial (I8) | met | approved | I8: the cave is very dim at phone size, for the owner to judge |
+| `woodland` | met | met | partial (C2) | met | met | met | n/a | met | met | met | approved | scatter 1.24 (the reference map, see above) |
 
 The partials on P0 items (C2, C3, C10, I2, I8) are this audit's judgement, not a waiver: the owner confirms or
-rejects them with J11 (#363). Hushwillow Lane's `check-maps` warning (4 open tiles the spawn can't reach) is scenery
-behind a declared `vista`.
+rejects them with J11 (#363), and approved all 21 maps with them as they stand (2026-12-28). Hushwillow Lane's
+`check-maps` warning (4 open tiles the spawn can't reach) is scenery behind a declared `vista`.
 
 No cell reads `not met`. The one that did, Rootholm's C5, is fixed (#444). J9 rests on the region passes where a
 whole-world log does not reach a map (Kilnmouth and the Rodspire among them). Open issues on screens or tools that no
