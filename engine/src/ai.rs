@@ -1257,20 +1257,44 @@ fn attack_score(x: &Ctx, i: usize) -> f32 {
         return 0.0;
     };
     let hp = def.hp;
-    let mut s: f32 = outcomes(x, x.me, i)
+    let outs = outcomes(x, x.me, i);
+    let mut s: f32 = outs
         .iter()
         .map(|&(chance, d)| chance * (d.min(hp) as f32 + if d >= hp { 100.0 } else { 0.0 }))
         .sum();
-    // R-DMG-13: a coin-flip defender also drops a queued condition or a placed
-    // effect on a heads, so those count half (the damage side is in `outcomes`).
+    // R-DMG-13: a coin-flip defender's heads drops a queued condition, a placed
+    // effect and every After-phase effect aimed at it (the damage side is in
+    // `outcomes`). The flip fires only when the attack deals damage or queues or
+    // places something, so an attack that does neither keeps its After-phase
+    // effects whole.
     let flip = x.game.passive(x.opp(), 0) == Some(PowerKind::CoinPrevention);
-    for e in me.creature().attacks[i].effects {
+    let attack = &me.creature().attacks[i];
+    let fires = flip
+        && (outs.iter().any(|&(_, d)| d > 0)
+            || attack.effects.iter().any(|e| {
+                matches!(
+                    e,
+                    Effect::Inflict { .. } | Effect::Place { .. } | Effect::DisableAttack
+                )
+            }));
+    for e in attack.effects {
         let v = effect_value(x, me, def, e);
         let on_defender = matches!(
             e,
             Effect::Inflict { .. } | Effect::Place { .. } | Effect::DisableAttack
         );
-        s += if flip && on_defender { v / 2.0 } else { v };
+        let after_phase = matches!(
+            e,
+            Effect::DiscardDefenderEnergy
+                | Effect::Devolve
+                | Effect::SwitchDefender { .. }
+                | Effect::DefenderWeakness(_)
+        );
+        s += if (flip && on_defender) || (fires && after_phase) {
+            v / 2.0
+        } else {
+            v
+        };
     }
     // R-STATUS-06: a Confused attacker fails on tails and hurts itself.
     if x.mine().condition.is_confused() || x.mine().effects.placed == Some(Placed::Accuracy) {
@@ -2368,6 +2392,39 @@ mod tests {
             score(WISPUN, LUCKSHELL, 1),
             disable / 2.0,
             "Luckshell flips the disable half the time"
+        );
+    }
+
+    /// R-DMG-13: a heads also negates the After-phase effects aimed at the defender
+    /// (Silt Swipe's discard), and the flip fires on the attack's damage, so the
+    /// damage and the discard both count half against a coin-flip defender.
+    #[test]
+    fn after_phase_effect_score_halves_under_coin_prevention() {
+        use crate::set::{PSYCHIC_ENERGY, RILLET};
+        let score = |def, i| {
+            let mut g = main_phase(2);
+            g.players[0].active = Some(creature(RILLET, &[WATER_E, WATER_E]));
+            g.players[1].active = Some(creature(def, &[PSYCHIC_ENERGY]));
+            let x = Ctx {
+                game: &g,
+                v: g.view(0),
+                me: 0,
+                legal: g.legal_actions(),
+                style: Style::default(),
+            };
+            attack_score(&x, i)
+        };
+        // Silt Swipe (attack 0 of Rillet's second attack, index 1) deals damage and discards.
+        let plain = score(TIDEPUP, 1);
+        assert!(
+            plain > 20.0,
+            "damage and the discard are both worth something"
+        );
+        // Heads drops the damage (half) and the discard (half): the flip's trigger holds.
+        assert_eq!(
+            score(LUCKSHELL, 1),
+            (plain - 20.0) / 2.0 + 10.0,
+            "Luckshell's coin drops the discard half the time, like the damage"
         );
     }
 
