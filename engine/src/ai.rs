@@ -1266,7 +1266,10 @@ fn attack_score(x: &Ctx, i: usize) -> f32 {
     let flip = x.game.passive(x.opp(), 0) == Some(PowerKind::CoinPrevention);
     for e in me.creature().attacks[i].effects {
         let v = effect_value(x, me, def, e);
-        let on_defender = matches!(e, Effect::Inflict { .. } | Effect::Place { .. });
+        let on_defender = matches!(
+            e,
+            Effect::Inflict { .. } | Effect::Place { .. } | Effect::DisableAttack
+        );
         s += if flip && on_defender { v / 2.0 } else { v };
     }
     // R-STATUS-06: a Confused attacker fails on tails and hurts itself.
@@ -2331,7 +2334,7 @@ mod tests {
     #[test]
     fn effect_score_halves_under_coin_prevention() {
         use crate::set::{FLARROW, PSYCHIC_ENERGY, WISPUN};
-        let score = |att, def| {
+        let score = |att, def, i| {
             let mut g = main_phase(2);
             g.players[0].active = Some(creature(att, &[PSYCHIC_ENERGY]));
             g.players[1].active = Some(creature(def, &[]));
@@ -2342,21 +2345,29 @@ mod tests {
                 legal: g.legal_actions(),
                 style: Style::default(),
             };
-            attack_score(&x, 0)
+            attack_score(&x, i)
         };
-        assert_eq!(score(WISPUN, TIDEPUP), 25.0, "no coin prevention");
+        assert_eq!(score(WISPUN, TIDEPUP, 0), 25.0, "no coin prevention");
         assert_eq!(
-            score(WISPUN, LUCKSHELL),
+            score(WISPUN, LUCKSHELL, 0),
             12.5,
             "Luckshell flips the condition half the time"
         );
         // A placed effect (Heat Haze's Accuracy) is dropped on a heads too.
-        let placed = score(FLARROW, TIDEPUP);
+        let placed = score(FLARROW, TIDEPUP, 0);
         assert!(placed > 0.0, "Heat Haze is worth something to the AI");
         assert_eq!(
-            score(FLARROW, LUCKSHELL),
+            score(FLARROW, LUCKSHELL, 0),
             placed / 2.0,
             "Luckshell flips the placed effect"
+        );
+        // Hush Chant disables an attack, which the heads also drops (damage halves too).
+        let disable = score(WISPUN, TIDEPUP, 1);
+        assert!(disable > 0.0, "Hush Chant is worth something to the AI");
+        assert_eq!(
+            score(WISPUN, LUCKSHELL, 1),
+            disable / 2.0,
+            "Luckshell flips the disable half the time"
         );
     }
 
