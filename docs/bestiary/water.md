@@ -829,7 +829,7 @@ FR : « Il souffle sa propre maison de verre de mer, assez légère pour flotter
 
 ---
 
-## Frosteel (021)
+## Frosteel line / Lignée de Givranguille (021, 082)
 
 **In one breath.** A thick-bodied pool lurker with a grumpy face and a crest of frosted glass that pulls
 the cold out of the sea and grows it into ice needles. The wolf eel base survives in the heavy head, the
@@ -841,8 +841,8 @@ mâchoires et le long corps qui s'enroule.*
 
 ### 021 · Frosteel / Givranguille
 
-**1. Identity / Identité.** No. 021 · Tide · Basic. 60 HP, uncommon.
-*N° 021 · Marée · Base. 60 PV, peu commun.*
+**1. Identity / Identité.** No. 021 · Tide · Basic · Frosteel → Rimemoray. 60 HP, uncommon.
+*N° 021 · Marée · Base · Givranguille → Givrurène. 60 PV, peu commun.*
 
 **2. Animal base / Base animale.** EN: Kept from a wolf eel: the heavy head with a grumpy brow, the
 strong jaws and the long body. Invented: a rime crest, a ridge of frosted glass spines along its head
@@ -886,9 +886,7 @@ Likes: cold water and dark crevices. Dislikes: warm crowded pools, and boots. *F
 qu'il brise de ses crocs. Aime l'eau froide et les crevasses sombres. Déteste les mares tièdes et
 peuplées, et les bottes.*
 
-**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: Hatches in midwinter under a skin of ice on
-its pool. It does not Awaken; its crest grows one more spine every winter. *FR : Éclot en plein hiver
-sous une pellicule de glace sur sa mare. Il ne s'éveille pas ; sa crête gagne une épine chaque hiver.*
+**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: Hatches in midwinter under a skin of ice on its pool. Its crest grows one more spine every winter, and with enough of them it awakens into a Rimemoray. *FR : Éclot au cœur de l'hiver sous une pellicule de glace sur sa mare. Sa crête gagne une épine à chaque hiver, et quand elle en a assez, il s'éveille en Givrurène.*
 
 **10. Abilities / Capacités.** EN: **Rime Shard**: it snaps an ice needle off its crest and flicks it;
 a lucky hit numbs the foe stiff. **Cold Bite**: a bite with fangs of ice-glass. *FR : **Éclat de givre** : il
@@ -921,6 +919,40 @@ murène, un serpent, une gueule béante, aucun hexagone.*
 **15. Dex line / Ligne de registre.**
 EN: "Its crest pulls the cold out of the sea and grows it into ice needles. Clam diggers know its pool by the frost on the rim in high summer."
 FR : « Sa crête tire le froid de la mer pour en faire des aiguilles de glace. On reconnaît sa mare au givre sur le bord, en plein été. »
+
+### 082 · Rimemoray / Givrurène
+
+**1. Identity / Identité.** No. 082 · Tide · Awaken 1 · from Frosteel. 90 HP, uncommon. *N° 082 · Marée · Éveil 1 · de Givranguille. 90 PV, peu commun.*
+
+**2. Animal base / Base animale.** EN: Kept: a thick, legless coiled body and a broad blunt head. Invented: a rime crest running the whole length of its spine, and a skin that frosts the rock it holds. *FR : Gardé : un long corps épais et sans pattes, enroulé, à la tête large. Inventé : une crête de givre sur toute la longueur de l'échine, et une peau qui givre le rocher qu'il étreint.*
+
+**3. Morphology / Morphologie.** EN: A long, heavy water creature stacked in tight coils round a dark pointed rock, head raised. A tall crest of frosted glass spines runs along its brow and spine, each tipped with an ice needle. Needle-thin fangs of ice-glass show at its closed jaws. Pale slate-blue hide mottled with teal, pearl throat, five tide rings on its flank, small lens-clear eyes under a heavy brow, frost creeping out from its coils. *FR : Une longue et lourde créature d'eau enroulée en anneaux serrés autour d'un rocher sombre et pointu, la tête dressée. Une haute crête d'épines de verre givré court sur son front et son échine, chacune finie d'une aiguille de glace. De fins crocs de verre de glace, pareils à des aiguilles, dépassent de ses mâchoires closes. Peau bleu ardoise pâle tachetée de sarcelle, gorge nacrée, cinq anneaux de marée sur le flanc, petits yeux limpides sous un front lourd, givre gagnant le rocher depuis ses anneaux.*
+
+**4. Size and weight / Taille et poids.** 2.4 m, 30 kg. *2,4 m, 30 kg.*
+
+**5. Colours and materials / Couleurs et matières.** Pale slate blue and teal hide, frosted glass crest, clear ice fangs, pearl throat, white rime. *Peau bleu ardoise pâle et sarcelle, crête de verre givré, crocs de glace claire, gorge nacrée, givre blanc.*
+
+**6. Habitat.** EN: The coldest pool at the far end of the Bellflats, below the last bell post. *FR : La mare la plus froide au bout des Vasières aux Cloches, sous le dernier poteau à cloche.*
+
+**7. Behaviour / Comportement.** EN: Patient. It winds round a rock and lets the frost spread, and whatever rests against the ice too long finds itself stuck until noon. *FR : Patient. Il s'enroule autour d'un rocher et laisse le givre s'étendre ; qui s'appuie trop longtemps sur la glace reste collé jusqu'à midi.*
+
+**8. Diet and preferences / Régime et goûts.** EN: Crabs and small fish. Likes: hard frost. Dislikes: a warm south wind. *FR : Des crabes et de petits poissons. Aime les fortes gelées. Déteste le vent chaud du sud.*
+
+**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: The last stage of its line. A Frosteel with enough winters on its crest sleeps through one tide under ice and rises twice as long. *FR : Dernier stade de sa lignée. Un Givranguille dont la crête compte assez d'hivers dort une marée sous la glace et se relève deux fois plus long.*
+
+**10. Abilities / Capacités.** EN: **Frost Coil**: a ring of rime holds the foe where it stands. **Glacier Jaw**: the ice fangs close and may leave the foe frozen stiff. *FR : **Anneau de givre** : un cercle de givre retient l'adversaire sur place. **Mâchoire glaciaire** : les crocs de glace se referment et peuvent laisser l'adversaire raidi.*
+
+**11. People and duelists / Relations avec les humains.** EN: Clam diggers tie a red rag to the post above its pool in winter, so nobody wades in. *FR : Les ramasseurs de palourdes nouent un chiffon rouge au poteau au-dessus de sa mare en hiver, pour que personne n'y entre.*
+
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Low tide, deep winter; look for a rock white to the waterline. *FR : Peu commun. À marée basse, au cœur de l'hiver ; cherchez un rocher blanc jusqu'à la ligne d'eau.*
+
+**13. Folklore.** EN: A Gullhaven saying: who leans on a white rock waits for noon. *FR : Un dicton de Port-Mouette : qui s'appuie au rocher blanc attend midi.*
+
+**14. Visual key / Clé visuelle.** Must show: thick legless body stacked in coils round a rock; full-length frosted spine crest; needle ice fangs; pale rings on the coils; frost creeping over the rock. Pose: upright coil, head to the viewer, low angle. Avoid: a real moray or eel; fins spread wide; no hexagon shapes or markings. *À montrer : corps épais sans pattes en anneaux empilés, crête givrée sur toute l'échine, fins crocs de glace, anneaux pâles, givre sur le rocher. Enroulé à la verticale, contre-plongée. À éviter : une vraie murène, aucun hexagone.*
+
+**15. Dex line / Ligne de registre.**
+EN: "It winds round a rock and lets the frost creep outward. Whatever rests against the ice too long stays until noon."
+FR : « Il s'enroule autour d'un rocher et laisse le givre gagner. Qui s'appuie trop longtemps sur la glace reste là jusqu'à midi. »
 
 ---
 

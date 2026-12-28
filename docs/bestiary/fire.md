@@ -441,7 +441,7 @@ FR : « Il nourrit sa porte de foyer un charbon à la fois et vide une veine en 
 
 ---
 
-## Waxwick (009)
+## Waxwick line / Lignée de Cirèche (009, 081)
 
 **In one breath.** A plump little perching bird of the ash pines whose crest is a candle. The waxwing base survives only in the soft rounded body, the soot mask and the beads of wax on its wingtips. Its **wick cup**, a small glazed clay cup set into its crown, filled with its own wax and holding a braided wick that it lights at will, belongs to no animal.
 
@@ -449,8 +449,8 @@ FR : « Il nourrit sa porte de foyer un charbon à la fois et vide une veine en 
 
 ### 009 · Waxwick / Cirèche
 
-**1. Identity / Identité.** No. 009 · Ember · Basic · does not awaken. 40 HP, common.
-*N° 009 · Braise · Base · ne s'éveille pas. 40 PV, commun.*
+**1. Identity / Identité.** No. 009 · Ember · Basic · Waxwick → Candlecrest. 40 HP, common.
+*N° 009 · Braise · Base · Cirèche → Chandelhuppe. 40 PV, commun.*
 
 **2. Animal base / Base animale.** EN: Kept from a waxwing: the plump perching body, the dark eye mask and the waxy beads on the wingtips. Invented: a body of soft candle wax that drips like a melting candle, and a glazed clay cup in its crown full of its own wax, with a braided wick in place of a crest. *FR : Du jaseur, il garde le corps dodu de passereau, le masque sombre autour des yeux et les gouttes de cire au bout des ailes. Inventé : un corps de cire de bougie qui coule comme une bougie qui fond, et une coupe d'argile émaillée dans le crâne, pleine de sa propre cire, avec une mèche tressée en guise de huppe.*
 
@@ -466,7 +466,7 @@ FR : « Il nourrit sa porte de foyer un charbon à la fois et vide une veine en 
 
 **8. Diet and preferences / Régime et goûts.** EN: Ash-pine resin, which it turns into the wax of its cup, and the drippings of candle stubs. Likes: still air, company. Dislikes: draughts and gusts, which gutter its flame. *FR : La résine des pins de cendre, qu'il change en cire pour sa coupelle, et les coulures des bouts de chandelle. Aime l'air calme et la compagnie. Déteste les courants d'air et les rafales, qui font vaciller sa flamme.*
 
-**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: It does not awaken. Chicks hatch with an empty cup and a bare wick; a parent lights it with its own on the first cold night, and from then on the flame is never fully out, only shrunk to a glow while it sleeps. *FR : Il ne s'éveille pas. Les petits éclosent avec une coupelle vide et une mèche nue ; un parent l'allume à la sienne lors de la première nuit froide, et dès lors la flamme ne s'éteint jamais tout à fait : elle se réduit à une lueur pendant le sommeil.*
+**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: Chicks hatch with an empty cup and a bare wick; a parent lights it with its own on the first cold night, and from then on the flame is never fully out. A Waxwick whose wick has burned long enough awakens into a Candlecrest. *FR : Les petits éclosent avec une coupelle vide et une mèche nue ; un parent l'allume à la sienne à la première nuit froide, et dès lors la flamme ne s'éteint jamais tout à fait. Un Cirèche dont la mèche a brûlé assez longtemps s'éveille en Chandelhuppe.*
 
 **10. Abilities / Capacités.** EN: **Wick Flare**: it pumps wax up its wick for a sudden tall flare; half the time the flame leaps high and scorches, half the time it gutters. *FR : **Mèche vive** : il fait monter la cire dans sa mèche pour une flambée soudaine ; une fois sur deux la flamme bondit et brûle, l'autre fois elle vacille.*
 
@@ -481,6 +481,40 @@ FR : « Il nourrit sa porte de foyer un charbon à la fois et vide une veine en 
 **15. Dex line / Ligne de registre.**
 EN: "Its crest is a wick in a cup of its own wax. One lit Waxwick lights its whole flock, wick to wick, until the ash pine glitters."
 FR : « Sa huppe est une mèche plantée dans sa propre cire. Un seul Cirèche allumé embrase toute sa volée, mèche à mèche, et le pin scintille. »
+
+### 081 · Candlecrest / Chandelhuppe
+
+**1. Identity / Identité.** No. 081 · Ember · Awaken 1 · from Waxwick. 70 HP, uncommon. *N° 081 · Braise · Éveil 1 · de Cirèche. 70 PV, peu commun.*
+
+**2. Animal base / Base animale.** EN: Kept: a perching bird's rounded body, soot mask and wax-beaded wingtips. Invented: the single wick cup has burned down into a wide ring of clay holding five small flames. *FR : Gardé : le corps rond d'un oiseau percheur, le masque de suie et les gouttes de cire au bout des ailes. Inventé : l'unique coupelle-mèche s'est consumée en une large couronne d'argile portant cinq petites flammes.*
+
+**3. Morphology / Morphologie.** EN: A plump, upright bird of creamy, slightly translucent candle wax, long drips running down its breast, an ember glowing bright inside its chest. A soot-black mask crosses its eyes. On its crown sits a shallow ring of terracotta clay with exactly five short black wicks, each burning. Folded wings with three amber wax beads at each tip, a short gold-banded tail, a dark beak coated with tallow, two clay feet with three toes forward. *FR : Un oiseau dodu et dressé, de cire de bougie crémeuse et un peu translucide, de longues coulures sur la poitrine, une braise qui luit fort dans son torse. Un masque noir de suie traverse ses yeux. Sur son crâne, une couronne plate d'argile cuite porte exactement cinq courtes mèches noires allumées. Ailes repliées avec trois perles de cire ambrée à chaque pointe, queue courte cerclée d'or, bec sombre enduit de suif, deux pattes d'argile à trois doigts vers l'avant.*
+
+**4. Size and weight / Taille et poids.** 32 cm, 1 kg. *32 cm, 1 kg.*
+
+**5. Colours and materials / Couleurs et matières.** Pale fawn wax, glowing ember core, terracotta ring, black wicks, amber wax beads, molten-gold tail band. *Cire fauve pâle, cœur de braise, couronne de terre cuite, mèches noires, perles de cire ambrée, bande d'or fondu à la queue.*
+
+**6. Habitat.** EN: The burnt ash pines above Cinderwick's terraces. *FR : Les pins de cendre brûlés au-dessus des terrasses de Cirebraise.*
+
+**7. Behaviour / Comportement.** EN: Quarrelsome and proud. It dips its beak in its own tallow and pecks marks into bark to warn others off its branch. *FR : Querelleur et fier. Il trempe son bec dans son propre suif et grave des marques dans l'écorce pour chasser les autres de sa branche.*
+
+**8. Diet and preferences / Régime et goûts.** EN: Ash-pine seeds and drips of lamp oil. Likes: a windless dusk. Dislikes: rain, which it waits out under eaves. *FR : Des graines de pin de cendre et des gouttes d'huile de lampe. Aime un crépuscule sans vent. Déteste la pluie, qu'il attend sous les auvents.*
+
+**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: The last stage of its line. A Waxwick whose wick has burned long enough wakes with the cup spread into a ring. *FR : Dernier stade de sa lignée. Un Cirèche dont la mèche a brûlé assez longtemps s'éveille avec sa coupelle élargie en couronne.*
+
+**10. Abilities / Capacités.** EN: **Drip Peck**: a quick peck with a tallow-wet beak. **Tallow Blaze**: all five flames lean forward at once, spending some of its heat. *FR : **Bec de cire** : un coup de bec trempé de suif. **Flambée de suif** : les cinq flammes se penchent d'un coup, au prix d'une part de sa chaleur.*
+
+**11. People and duelists / Relations avec les humains.** EN: Cinderwick bakers read the hour from a Candlecrest's ring: the flames sink as the night goes on. *FR : Les boulangers de Cirebraise lisent l'heure sur la couronne d'un Chandelhuppe : les flammes baissent à mesure que la nuit avance.*
+
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. At dusk, five lights in a circle on a single branch. *FR : Peu commun. Au crépuscule, cinq lumières en cercle sur une seule branche.*
+
+**13. Folklore.** EN: A bark scratched with tallow marks is left standing; felling it is said to bring a cold winter. *FR : On laisse debout une écorce gravée au suif ; l'abattre apporterait, dit-on, un hiver froid.*
+
+**14. Visual key / Clé visuelle.** Must show: plump wax bird with drips and a glowing ember chest; soot mask; a clay ring of five small flames on its head; three wax beads on each wingtip; gold-banded tail; three toes forward. Pose: perched upright on a charred stump, front three-quarter. Avoid: a real waxwing or cardinal; feathers; a single candle only; no hexagon shapes or markings. *À montrer : oiseau de cire dodu aux coulures, braise dans la poitrine, masque de suie, couronne de cinq flammes, trois perles à chaque aile, queue cerclée d'or. Perché droit sur une souche calcinée. À éviter : un vrai jaseur ou un cardinal, des plumes, aucun hexagone.*
+
+**15. Dex line / Ligne de registre.**
+EN: "Its crest has burned down into a ring of small flames. It dips its beak in its own tallow and pecks a warning into the bark."
+FR : « Sa huppe a fondu en une couronne de petites flammes. Il trempe son bec dans son propre suif et grave un avertissement dans l'écorce. »
 
 ---
 

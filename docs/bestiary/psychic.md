@@ -799,7 +799,7 @@ FR : « Qui regarde le miroir de son front y voit sa propre attaque se refléter
 
 ---
 
-## Gloamowl (066)
+## Gloamowl line / Lignée de Crépuhibou (066, 083)
 
 **The Hexon in one breath.** A dusk percher whose face is hidden inside a paper lantern-shade that opens
 at nightfall and folds shut at dawn; by day it is mistaken for a lantern on a post. The owl base survives in
@@ -813,8 +813,8 @@ qu'il abrite n'appartiennent qu'à lui.*
 
 ### 066 · Gloamowl / Crépuhibou
 
-**1. Identity / Identité.** No. 066 · Dream · Basic. 50 HP, uncommon.
-*N° 066 · Songe · Base. 50 PV, peu commun.*
+**1. Identity / Identité.** No. 066 · Dream · Basic · Gloamowl → Gloamwarden. 50 HP, uncommon.
+*N° 066 · Songe · Base · Crépuhibou → Veillehibou. 50 PV, peu commun.*
 
 **2. Animal base / Base animale.** EN: Kept from an owl: the upright round body, the two folded wings and
 the gripping talons. Invented: the **lantern shade**, a deep round shade of ribbed lantern paper around
@@ -861,10 +861,7 @@ Likes: the hour after sunset. Dislikes: noon, and lanterns brighter than itself.
 petits poissons happés en surface. Aime l'heure qui suit le coucher du soleil. Déteste midi, et les
 lanternes plus vives que lui.*
 
-**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: It does not awaken. Chicks hatch with their
-shades folded shut and open them for the first time on their first dusk; until then, the parents light
-the nest. *FR : Il ne s'éveille pas. Les poussins éclosent l'abat-jour replié et l'ouvrent pour la
-première fois à leur premier crépuscule ; d'ici là, ce sont les parents qui éclairent le nid.*
+**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: Chicks hatch with their shades folded shut and open them for the first time on their first dusk; until then, the parents light the nest. A Gloamowl that has kept a hundred nights awakens into a Gloamwarden. *FR : Les petits éclosent l'abat-jour replié et l'ouvrent pour la première fois à leur premier crépuscule ; d'ici là, les parents éclairent le nid. Un Crépuhibou qui a veillé cent nuits s'éveille en Veillehibou.*
 
 **10. Abilities / Capacités.** EN: **Dusk Stare**: it opens its shade wide and stares, and with luck the
 foe drifts off as if night had fallen. **Shadow Swoop**: it folds its shade shut, goes dark, and drops on
@@ -900,6 +897,40 @@ métal, aucun hexagone.*
 **15. Dex line / Ligne de registre.**
 EN: "By day it is an unlit lantern on a jetty post. At dusk the shade opens, and whoever meets its stare feels night fall."
 FR : « Le jour, c'est une lanterne éteinte sur un poteau. Au crépuscule l'abat-jour s'ouvre, et qui croise son regard sent la nuit tomber. »
+
+### 083 · Gloamwarden / Veillehibou
+
+**1. Identity / Identité.** No. 083 · Dream · Awaken 1 · from Gloamowl. 80 HP, uncommon. *N° 083 · Songe · Éveil 1 · de Crépuhibou. 80 PV, peu commun.*
+
+**2. Animal base / Base animale.** EN: Kept: a night bird's upright body, hooked beak and talons. Invented: a great round shade of violet lantern paper around its face, held open the whole night, and two amber motes circling it. *FR : Gardé : le corps dressé, le bec crochu et les serres d'un oiseau de nuit. Inventé : un grand abat-jour rond de papier violet autour de la face, ouvert toute la nuit, et deux grains de lumière ambre qui le suivent.*
+
+**3. Morphology / Morphologie.** EN: A tall, stately upright creature walking on two pale grey feet with four talons each, wings folded tight, dusk-indigo feathers edged lilac and dusted with moth powder. A great round shade of ribbed violet paper stands wide open around its face, glowing amber, with two large wakeful eyes and a small pearl-grey hooked beak deep inside. Four long gauze streamers hang from its rim. Two amber motes circle it. *FR : Une grande créature droite et digne marchant sur deux pattes gris pâle à quatre serres chacune, les ailes serrées, les plumes indigo crépusculaire bordées de lilas et poudrées de phalène. Un grand abat-jour rond de papier violet côtelé reste grand ouvert autour de sa face, luisant d'ambre, deux grands yeux éveillés et un petit bec gris perle au fond. Quatre longs rubans de gaze pendent de son bord. Deux grains de lumière ambre l'accompagnent.*
+
+**4. Size and weight / Taille et poids.** 80 cm, 3 kg. *80 cm, 3 kg.*
+
+**5. Colours and materials / Couleurs et matières.** Dusk indigo and lilac feathers, violet lantern paper, warm amber light, pale gauze, pearl-grey beak and feet. *Plumes indigo et lilas, papier à lanterne violet, lumière ambre chaude, gaze pâle, bec et pattes gris perle.*
+
+**6. Habitat.** EN: The long ferry jetty at Lanternmere, from the first post to the last. *FR : Le long ponton du bac à Lanternmere, du premier poteau au dernier.*
+
+**7. Behaviour / Comportement.** EN: All night it walks the jetty end to end. Sleepers are left alone; the wakeful get a long look from under the shade until they go to bed. *FR : Toute la nuit, il arpente le ponton d'un bout à l'autre. Il laisse les dormeurs en paix ; les éveillés reçoivent un long regard sous l'abat-jour jusqu'à ce qu'ils aillent se coucher.*
+
+**8. Diet and preferences / Régime et goûts.** EN: Moths and the glow of lanterns left burning. Likes: a quiet night. Dislikes: late revellers. *FR : Des phalènes et la lueur des lanternes laissées allumées. Aime les nuits calmes. Déteste les fêtards.*
+
+**9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: The last stage of its line. A Gloamowl that has kept a hundred nights opens its shade and finds it can no longer fold it. *FR : Dernier stade de sa lignée. Un Crépuhibou qui a veillé cent nuits ouvre son abat-jour et découvre qu'il ne peut plus le replier.*
+
+**10. Abilities / Capacités.** EN: **Lantern Stare**: the light of its shade may send the foe to sleep. **Night Watch**: a steady, heavy strike from a sentry who has waited all night. *FR : **Regard de lanterne** : la lumière de son abat-jour peut endormir l'adversaire. **Ronde de nuit** : un coup sûr et lourd d'un veilleur qui a attendu toute la nuit.*
+
+**11. People and duelists / Relations avec les humains.** EN: Ferry folk leave a lantern unlit for it at the end of the jetty, and it lights it on its way past. *FR : Les gens du bac laissent pour lui une lanterne éteinte au bout du ponton, qu'il allume en passant.*
+
+**12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Any night at Lanternmere: a round amber light going slowly up and down the jetty. *FR : Peu commun. N'importe quelle nuit à Lanternmere : une lumière ambre ronde qui va et vient lentement sur le ponton.*
+
+**13. Folklore.** EN: Mothers tell restless children that the warden on the jetty is counting who is still awake. *FR : Les mères disent aux enfants agités que le veilleur du ponton compte ceux qui ne dorment pas.*
+
+**14. Visual key / Clé visuelle.** Must show: upright night creature on jetty planks, wings folded; wide-open round violet lantern shade around the face; two amber eyes; four gauze streamers; two amber motes; four talons on each foot. Pose: front view, walking, backlit by night. Avoid: a real owl face or ear tufts; spread wings; no hexagon shapes or markings. *À montrer : créature de nuit droite sur le ponton, ailes repliées, abat-jour violet grand ouvert, deux yeux ambre, quatre rubans de gaze, deux grains de lumière, quatre serres par patte. De face, en marche, nuit à contre-jour. À éviter : une vraie face de hibou ou des aigrettes, des ailes déployées, aucun hexagone.*
+
+**15. Dex line / Ligne de registre.**
+EN: "It carries its shade open all night and walks the jetty end to end. Sleepers are left alone; the wakeful are sent to bed."
+FR : « Il garde son abat-jour ouvert toute la nuit et arpente le ponton. Il laisse les dormeurs en paix et envoie les autres se coucher. »
 
 ---
 

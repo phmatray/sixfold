@@ -1,4 +1,5 @@
-import { expect, test, menuItem, owned, readSave, title } from "./helpers";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, editSave, menuItem, moveTo, owned, readSave, title } from "./helpers";
 
 test("a duel against the AI is played to the end", async ({ page }) => {
   await title(page);
@@ -74,4 +75,60 @@ test("opening packs adds cards to the collection @phone @webkit", async ({ page 
   const second = await readSave(page);
   expect(owned(second)).toBeGreaterThan(owned(first));
   expect(second.wallet).not.toEqual(first.wallet);
+});
+
+test("Chalk Almanac: the top four cards are reordered by keyboard, mouse and touch @phone", async ({ page, hasTouch }) => {
+  await title(page);
+  // A deck of its own with four Almanacs; with seed 90 two open in hand and the top four all differ.
+  await editSave(page, `
+    const fnv = (s) => [...new TextEncoder().encode(s)].reduce((h, b) => Math.imul(h ^ b, 0x01000193) >>> 0, 0x811c9dc5);
+    const sign = (head) => head + ";" + fnv(head).toString(16).padStart(8, "0");
+    const deck = "0:4,3:4,7:4,14:4,15:4,16:4,17:4,18:4,19:4,20:4,21:4,24:4,28:8,117:4";
+    secs.collection = [sign("v1;" + deck)];
+    secs.decks = [sign("d1;" + deck + ";Lookout")];
+  `);
+  await page.reload();
+  await menuItem(page, "Play a duel").click();
+  await page.getByText("Seed and prizes").click();
+  await page.getByLabel("Seed").fill("90");
+  await expect(page.getByRole("radio", { name: "Lookout" })).toBeChecked();
+  await page.getByRole("button", { name: "Start the duel" }).click();
+
+  const hand = page.getByRole("list", { name: /^Your hand/ });
+  await hand.getByRole("button", { name: /^Knollop/ }).first().click();
+  await page.getByRole("button", { name: /^Empty Active spot/ }).click();
+  await page.getByRole("button", { name: /^Done/ }).click();
+
+  const sheet = page.getByRole("dialog", { name: "Order the top of your deck" });
+  const look = async () => {
+    await hand.getByRole("button", { name: /^Chalk Almanac.*, playable$/ }).first().click();
+    await page.getByRole("button", { name: "Play", exact: true }).click();
+    await expect(sheet).toBeVisible();
+  };
+  const names = () => sheet.getByRole("listitem").locator(".arrange-name").allTextContents();
+  await look();
+  await expect(sheet.getByRole("listitem")).toHaveCount(4);
+  const [a, b, c, d] = await names();
+  const { violations } = await new AxeBuilder({ page }).include("[role=dialog]").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
+
+  // Keyboard: the first card goes down; focus follows it.
+  const down = sheet.getByRole("button", { name: `Move ${a} down (card 1)` });
+  await moveTo(page, down);
+  await page.keyboard.press("Enter");
+  await expect(sheet.getByRole("button", { name: `Move ${a} down (card 2)` })).toBeFocused();
+  expect(await names()).toEqual([b, a, c, d]);
+  // Mouse: the last card goes up.
+  await sheet.getByRole("button", { name: `Move ${d} up (card 4)` }).click();
+  expect(await names()).toEqual([b, a, d, c]);
+  // Touch (the phone project), else the mouse again: that card goes up once more.
+  const up = sheet.getByRole("button", { name: `Move ${d} up (card 3)` });
+  await (hasTouch ? up.tap() : up.click());
+  expect(await names()).toEqual([b, d, a, c]);
+  await sheet.getByRole("button", { name: "Put them back in this order" }).click();
+  await expect(sheet).toBeHidden();
+
+  // A second Almanac shows the deck as it was left.
+  await look();
+  expect(await names()).toEqual([b, d, a, c]);
 });
