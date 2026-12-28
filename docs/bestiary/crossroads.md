@@ -129,7 +129,7 @@ FR : « Il s'est roulé trop près du four d'un boulanger et en est sorti couleu
 
 **2. Animal base / Base animale.** EN: A Blankin that followed a ferry rope into the shallows. *FR : Un Lissou qui a suivi la corde d'un bac jusque dans l'eau.*
 
-**3. Morphology / Morphologie.** EN: It is a young four-legged pup-like creature sewn from patchwork panels of thick matted felt joined by bold stitched seams, with no fur and no skin, with two long soft flap ears and a thick tassel tail, sitting up, front three-quarter view. Its felt is dyed teal, sea-glass green and indigo and looks soaked and heavy with beads of water. Its flap ears are translucent sea-glass fins, pale concentric ripple bands run over its flank panels, its tassel tail is a bunch of kelp ribbons. Bright bubble eyes, porcelain toe caps. A small puddle round it. *FR : Un chiot de feutre sarcelle, vert de verre de mer et indigo, détrempé, assis sur une pierre mouillée, aux oreilles en nageoires de verre, aux ondes de marée pâles sur les flancs, à la queue de rubans de varech.*
+**3. Morphology / Morphologie.** EN: It is a young four-legged pup-like creature sewn from patchwork panels of thick matted felt joined by bold stitched seams, with no fur and no skin, with two long soft flap ears and a thick tassel tail, sitting up, front three-quarter view. Its felt is dyed teal, sea-glass green and indigo and looks soaked and heavy with beads of water. Its flap ears are translucent sea-glass fins, pale concentric ripple bands run over its flank panels, its tassel tail is a short bunch of kelp ribbons curled up tight against its back. Bright bubble eyes, porcelain toe caps. A small puddle round it. *FR : Un chiot de feutre sarcelle, vert de verre de mer et indigo, détrempé, assis sur une pierre mouillée, aux oreilles en nageoires de verre, aux ondes de marée pâles sur les flancs, à la queue de rubans de varech.*
 
 **4. Size and weight / Taille et poids.** 0.6 m, 18 kg wet. *0,6 m, 18 kg wet.*
 
@@ -165,7 +165,7 @@ FR : « Il a suivi la corde d'un bac jusque dans l'eau. Son feutre ne sèche jam
 
 **2. Animal base / Base animale.** EN: A Blankin that was petted the wrong way by a hundred travellers. *FR : Un Lissou caressé à rebrousse-poil par cent voyageurs.*
 
-**3. Morphology / Morphologie.** EN: It is a young four-legged pup-like creature sewn from patchwork panels of thick matted felt joined by bold stitched seams, with no fur and no skin, with two long soft flap ears and a thick tassel tail, sitting up, front three-quarter view. Its felt is dyed storm slate and butter yellow, its threads standing on end with static. Its two ears stand upright, tipped with paired copper prongs with a tiny white-blue spark jumping between the two tips, its tassel tail is a bristling yellow tuft. Sharp bright eyes, porcelain toe caps. *FR : Un chiot de feutre ardoise d'orage et jaune beurre, aux fils dressés par l'électricité, aux oreilles levées terminées par deux pointes de cuivre entre lesquelles saute une étincelle, à la queue en houppe jaune hérissée.*
+**3. Morphology / Morphologie.** EN: It is a young four-legged pup-like creature sewn from patchwork panels of thick matted felt joined by bold stitched seams, with no fur and no skin, with two long soft flap ears and a thick tassel tail, sitting up, front three-quarter view. Its felt is mostly dark storm slate with only a few butter yellow patches, its threads standing on end with static. Its two ears are short droopy puppy flaps, each with a pair of small copper prongs sewn at the top edge near the head, a tiny white-blue spark jumping between the two prongs on the crown, its tassel tail is a slate tuft curled tight against its hip. Sharp bright eyes, porcelain toe caps. *FR : Un chiot de feutre surtout ardoise d'orage, à quelques pièces jaune beurre, aux fils dressés par l'électricité, aux deux courtes oreilles tombantes portant chacune de petites pointes de cuivre entre lesquelles saute une étincelle, à la queue en houppe ardoise roulée contre la hanche.*
 
 **4. Size and weight / Taille et poids.** 0.6 m, 12 kg. *0,6 m, 12 kg.*
 
@@ -187,7 +187,7 @@ FR : « Il a suivi la corde d'un bac jusque dans l'eau. Son feutre ne sèche jam
 
 **13. Folklore.** EN: Its spark is said to point at the next storm. *FR : Son étincelle indiquerait le prochain orage.*
 
-**14. Visual key / Clé visuelle.** Must show: standing threads, paired prongs with a spark, bristly tail. Avoid a lightning-mouse look, red cheeks. Pose: it sits on a weathered road stone, compact and inside the safe area; no hexagon shapes, no mark shared across species. *À montrer : fils dressés, paire de pointes et étincelle, queue hérissée. Éviter l'air d'une souris électrique, les joues rouges. Aucun hexagone, aucune marque commune.*
+**14. Visual key / Clé visuelle.** Must show: mostly slate felt, short flap ears with copper prongs and a spark, curled tuft tail. Avoid a lightning-mouse or yellow rabbit look, red cheeks. Pose: it sits on a weathered road stone, compact and inside the safe area; no hexagon shapes, no mark shared across species. *À montrer : feutre surtout ardoise, oreilles courtes à pointes de cuivre, étincelle. Éviter l'air d'une souris ou d'un lapin électrique jaune, les joues rouges. Aucun hexagone, aucune marque commune.*
 
 **15. Dex line / Ligne de registre.**
 EN: "Rubbed the wrong way by a hundred travellers, it kept every spark. Petting it is now a dare."
@@ -201,7 +201,7 @@ FR : « Caressé à rebrousse-poil par cent voyageurs, il a gardé chaque étinc
 
 **2. Animal base / Base animale.** EN: A Blankin that waited beside a cairn for someone who was late. *FR : Un Lissou qui a attendu près d'un cairn quelqu'un en retard.*
 
-**3. Morphology / Morphologie.** EN: It is a young four-legged pup-like creature sewn from patchwork panels of thick matted felt joined by bold stitched seams, with no fur and no skin, with two long soft flap ears and a thick tassel tail, sitting up, front three-quarter view. Its felt is dyed ochre, slate grey and umber in layered horizontal bands like rock strata. Small flat stone plates cap its shoulders and brow, its paws end in quartz claws, its flap ears are heavy and short, its tassel tail is a gravel tuft. Patient dark eyes. *FR : Un chiot de feutre ocre, ardoise et terre d'ombre disposé en strates, aux plaques de pierre sur les épaules et le front, aux griffes de quartz, aux oreilles lourdes et courtes, à la queue en touffe de gravier.*
+**3. Morphology / Morphologie.** EN: It is a young four-legged pup-like creature sewn from patchwork panels of thick matted felt joined by bold stitched seams, with no fur and no skin, with two long soft flap ears and a thick tassel tail, sitting up, front three-quarter view. Its felt is dyed ochre, slate grey and umber in layered horizontal bands like rock strata. Small flat stone plates cap its shoulders and brow, its paws end in quartz claws, its flap ears are heavy and short, its tassel tail is a short gravel tuft curled tight against its hip. Patient dark eyes. *FR : Un chiot de feutre ocre, ardoise et terre d'ombre disposé en strates, aux plaques de pierre sur les épaules et le front, aux griffes de quartz, aux oreilles lourdes et courtes, à la queue en touffe de gravier.*
 
 **4. Size and weight / Taille et poids.** 0.7 m, 30 kg. *0,7 m, 30 kg.*
 
@@ -282,11 +282,11 @@ FR : « Il dort sur des oreillers qui ne sont pas les siens et emporte les rêve
 
 **2. Animal base / Base animale.** EN: A traveller's bundle, with a shade of lamb in the small face. *FR : Un baluchon de voyageur, avec un soupçon d'agneau dans le minois.*
 
-**3. Morphology / Morphologie.** EN: It is a small creature that is one rolled bundle of felt blanket, round and plump, standing on exactly two short sturdy legs with rounded porcelain feet. On top the bundle is gathered into one big soft knot like a traveller's bundle, with two loose cloth ends sticking up like ears. Two woven tan leather straps wrap round its middle. A small face peeks from the front fold: two dark button eyes and a tiny porcelain nose. It has no arms. White chalk knot marks dot one panel. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in warm grey and oatmeal, joined by bold stitched seams of cream thread. *FR : Une petite créature qui est un ballot de couverture roulée, posé sur deux courtes pattes aux pieds de porcelaine ; un gros nœud au sommet aux deux pans dressés comme des oreilles, deux sangles de cuir, un minois dans le pli, sans bras.*
+**3. Morphology / Morphologie.** EN: It is a small creature that is one rolled bundle of felt blanket, round and plump, standing on exactly two short sturdy legs with rounded porcelain feet. On top the bundle is gathered into one big soft knot like a traveller's bundle, with two loose cloth ends sticking up like ears. Two woven tan leather straps wrap round its middle. A small face peeks from the front fold: two dark button eyes and a tiny porcelain nose. It has no arms. A few small round white chalk dots mark one panel. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in warm grey and oatmeal, joined by bold stitched seams of cream thread. *FR : Une petite créature qui est un ballot de couverture roulée, posé sur deux courtes pattes aux pieds de porcelaine ; un gros nœud au sommet aux deux pans dressés comme des oreilles, deux sangles de cuir, un minois dans le pli, sans bras, quelques points de craie.*
 
 **4. Size and weight / Taille et poids.** 0.45 m, 7 kg. *0,45 m, 7 kg.*
 
-**5. Colours and materials / Couleurs et matières.** Warm grey and oatmeal felt, tan straps, chalk knot marks. *Feutre gris chaud et avoine, sangles fauves, nœuds à la craie.*
+**5. Colours and materials / Couleurs et matières.** Warm grey and oatmeal felt, tan straps, chalk dots. *Feutre gris chaud et avoine, sangles fauves, points de craie.*
 
 **6. Habitat.** EN: Roadside stopping places. *FR : Les haltes au bord des routes.*
 
@@ -318,7 +318,7 @@ FR : « Un ballot roulé sur deux courtes pattes. Il porte tout ce qu'on lui att
 
 **2. Animal base / Base animale.** EN: A ram, as a silhouette hint: the curled horns and four sturdy legs. *FR : Un bélier, en souvenir de silhouette : cornes enroulées et quatre pattes solides.*
 
-**3. Morphology / Morphologie.** EN: It is a stocky four-legged ram-like beast seen from the front, facing the viewer, its body foreshortened and narrow. On its back rides a tall tidy stack of two rolled felt bundles bound by tan straps. Two thick tight-curled horns of chalk-white, one on each side of its head, stay close to its face. Calm dark eyes, a flat porcelain muzzle plate, four short legs with porcelain hooves. Rows of white chalk load tally strokes mark its flank panels. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in warm grey and oatmeal, joined by bold stitched seams of cream thread. *FR : Une bête trapue à quatre pattes, vue de face, portant une pile de deux ballots sanglés ; deux épaisses cornes de craie enroulées contre la tête, mufle de porcelaine, comptes de chargements à la craie sur les flancs.*
+**3. Morphology / Morphologie.** EN: It is a stocky four-legged pack creature seen from the front, its body a long soft bolster of patchwork, foreshortened and narrow. Its head is a simple rounded stitched felt pouch with two round button eyes and one flat oval porcelain muzzle plate, with no animal ears. From the head grow exactly two thick tight-coiled horns of white chalk, one on each side, flat spirals like coiled rope. On its back rides a tall tidy stack of two rolled felt bundles bound by tan straps. Four short post-like legs with porcelain feet. Rows of white chalk tally strokes on its flank panels. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in warm grey and oatmeal, joined by bold stitched seams of cream thread. *FR : Une bête de bât trapue à quatre pattes en poteaux, vue de face, au corps en long traversin de patchwork, à la tête de feutre cousu aux yeux en boutons sans oreilles, deux épaisses cornes de craie en spirales plates, deux ballots sanglés sur le dos, comptes de chargements à la craie.*
 
 **4. Size and weight / Taille et poids.** 1.1 m, 60 kg. *1,1 m, 60 kg.*
 
@@ -354,7 +354,7 @@ FR : « Il ne part jamais seul. Il attend à la barrière qu'on se range derriè
 
 **2. Animal base / Base animale.** EN: A great ox, as a silhouette hint: bulk and horns. *FR : Un grand bœuf, en souvenir de silhouette : masse et cornes.*
 
-**3. Morphology / Morphologie.** EN: It is a huge broad-shouldered four-legged pack beast seen from the front, facing the viewer, its body foreshortened. Across its shoulders lies one broad smooth yoke of chalk-white horn, no wider than its body. Above it its back carries a high rounded tower of rolled felt bundles, tan straps and a single small porcelain bell hanging under its chin on a cord. Two curled chalk-white horns hug its head, calm dark eyes, a porcelain muzzle, four thick legs with porcelain hooves. Columns of white chalk load tallies mark its flanks. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in warm grey, oatmeal and slate, joined by bold stitched seams of cream thread. *FR : Une immense bête de bât, vue de face, portant sur les épaules un large joug de corne de craie et une haute tour de ballots ; une petite cloche de porcelaine au cou, cornes de craie, colonnes de bâtons de craie sur les flancs.*
+**3. Morphology / Morphologie.** EN: It is a huge broad pack creature seen from the front, its body a great rounded sofa-like mound of patchwork, standing on exactly four thick post legs with porcelain feet. Its head is a small simple stitched felt pouch with two round button eyes and a flat porcelain muzzle plate, with no horns and no animal ears. Above the head, across the shoulders, lies exactly one straight flat smooth beam of chalk-white with square blunt ends, a carter's yoke, no wider than its body. On top its back carries a high rounded tower of rolled felt bundles with tan straps. One small porcelain bell hangs under its chin. Columns of white chalk tally strokes on its flanks. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in warm grey, oatmeal and slate, joined by bold stitched seams of cream thread. *FR : Une immense bête de bât en grand tertre de patchwork sur quatre pattes en poteaux, à la petite tête de feutre sans cornes ni oreilles, portant au-dessus une poutre droite de craie en joug et une haute tour de ballots ; petite cloche de porcelaine, bâtons de craie sur les flancs.*
 
 **4. Size and weight / Taille et poids.** 1.8 m, 420 kg. *1,8 m, 420 kg.*
 
@@ -399,7 +399,7 @@ FR : « Tout le bagage d'une route sur un seul large dos. Là où il se couche p
 
 **2. Animal base / Base animale.** EN: A pup, as a silhouette hint: the sit and the curled tail. *FR : Un chiot, en souvenir de silhouette : l'assise et la queue enroulée.*
 
-**3. Morphology / Morphologie.** EN: It is a small pup-like creature sitting upright, front three-quarter view. Its two ears are two short curved hearing horns of pale polished chalk horn, their open bell mouths turned forward, standing on top of its head. Round dark eyes, a small porcelain nose, an open calling mouth. A short thick felt tail curls round its paws. White chalk rings of sound, small concentric curved lines, are drawn on its shoulders. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in slate and cream, joined by bold stitched seams of cream thread. *FR : Un petit chiot assis dont les deux oreilles sont deux courts cornets acoustiques de corne de craie tournés vers l'avant ; gueule ouverte pour appeler, anneaux sonores à la craie sur les épaules.*
+**3. Morphology / Morphologie.** EN: It is a small creature like a sewn felt pup sitting upright, front three-quarter view. Its head is a simple round stitched felt ball with two round button eyes, a small porcelain nose and an open round calling mouth. It has no animal ears: instead exactly two short curved ear trumpets of pale polished bone-white chalk horn grow from the top of its head, hollow, with wide round open bell mouths facing the viewer. A short thick felt tail curls round its paws. White chalk concentric curved lines of sound on its shoulders. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in slate and cream, joined by bold stitched seams of cream thread. *FR : Un petit chiot de feutre assis, à la tête ronde cousue aux yeux en boutons, sans oreilles d'animal : deux courts cornets acoustiques de craie aux pavillons ouverts ; gueule ronde qui appelle, anneaux sonores à la craie sur les épaules.*
 
 **4. Size and weight / Taille et poids.** 0.4 m, 5 kg. *0,4 m, 5 kg.*
 
@@ -435,7 +435,7 @@ FR : « Ses oreilles sont deux petits cornets. Il crie dans chaque chemin et att
 
 **2. Animal base / Base animale.** EN: A hound, as a silhouette hint: long legs and a deep chest. *FR : Un mâtin, en souvenir de silhouette : longues pattes, poitrail profond.*
 
-**3. Morphology / Morphologie.** EN: It is a tall lean hound-like creature sitting upright on its haunches, front three-quarter view, chest out and muzzle lifted as if calling. Its two ears have grown into two long curled hearing horns of polished chalk horn, spiralling upward and close together above its head. Its chest is wide and barrel-like. A thick tail curls round its paws. White chalk rings of sound are drawn down its chest and legs. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in slate and cream, joined by bold stitched seams of cream thread. *FR : Un grand mâtin mince assis, museau levé, dont les oreilles sont deux longs cornets enroulés montant au-dessus de la tête ; poitrail en tonneau, anneaux sonores à la craie sur le corps.*
+**3. Morphology / Morphologie.** EN: It is a tall lean creature like a sewn felt hound sitting upright, front three-quarter view, chest out, head lifted and calling. Its head is a simple elongated stitched felt pouch with two round button eyes and a porcelain nose tip. It has no animal ears: instead exactly two long coiled brass-and-chalk ear trumpets rise from its head, each ending in a wide open bell mouth, like two small post horns, close together. A wide barrel chest. A thick tail curled round its paws. White chalk concentric rings of sound down its chest. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in slate and cream, joined by bold stitched seams of cream thread. *FR : Un grand mâtin de feutre assis, museau levé, sans oreilles d'animal : deux longs cornets enroulés montant de la tête, pavillons grands ouverts ; poitrail en tonneau, anneaux de craie sur le corps.*
 
 **4. Size and weight / Taille et poids.** 1.0 m, 35 kg. *1,0 m, 35 kg.*
 
@@ -480,7 +480,7 @@ FR : « Une seule sonnerie, et chaque traînard sait où est la maison. »
 
 **2. Animal base / Base animale.** EN: A young goat, as a silhouette hint. *FR : Un chevreau, en souvenir de silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a young goat-like kid creature with four slim legs and porcelain hooves, front three-quarter view. Its neck is a short round weathered wooden post wrapped in cream yarn, holding a small head high. Its two ears are two short flat weathered wooden sign boards with pointed tips, both angled up and outward in a V shape from the head, blank with no lettering. Two tiny chalk horn buds. A bright cheeky dark eye on each side and a porcelain muzzle. A white chalk arrow is drawn on its flank. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in oatmeal and warm grey, joined by bold stitched seams of cream thread. *FR : Un chevreau à quatre pattes dont le cou est un court poteau de bois entouré de fil, les oreilles deux planchettes pointues vierges, levées en V, deux bourgeons de corne de craie, une flèche à la craie sur le flanc.*
+**3. Morphology / Morphologie.** EN: It is a young sewn felt creature with four slim cloth legs and porcelain hooves, front three-quarter view. Its neck is a short round weathered wooden post wrapped in cream yarn. Its head is a small simple stitched felt pouch with two button eyes and a porcelain muzzle plate. It has no animal ears and no horns: instead exactly two short flat weathered wooden signpost boards with pointed tips stick out from the sides of the head like ears, angled up in a V, blank with no lettering. One white chalk arrow on its flank. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in oatmeal and warm grey, joined by bold stitched seams of cream thread. *FR : Une petite créature de feutre à quatre pattes, au cou-poteau entouré de fil, à la tête cousue aux yeux en boutons, sans oreilles ni cornes : deux planchettes pointues vierges en V, une flèche à la craie sur le flanc.*
 
 **4. Size and weight / Taille et poids.** 0.6 m, 9 kg. *0,6 m, 9 kg.*
 
@@ -502,7 +502,7 @@ FR : « Une seule sonnerie, et chaque traînard sait où est la maison. »
 
 **13. Folklore.** EN: Never trust a Postkid on a Friday. *FR : Ne croyez jamais un Poteauquet un vendredi.*
 
-**14. Visual key / Clé visuelle.** Must show: post neck, two blank board ears in a V, chalk arrow. Avoid lettering, boards that cross, a real goat. Pose: it stands with its four hooves together on a path, compact and inside the safe area; no hexagon shapes, no mark shared across species. *À montrer : cou-poteau, deux planchettes en V, flèche. Éviter toute lettre, des planches croisées, une vraie chèvre. Aucun hexagone, aucune marque commune.*
+**14. Visual key / Clé visuelle.** Must show: post neck, two blank board ears in a V, no other ears or horns, chalk arrow. Avoid lettering, boards that cross, a real goat. Pose: it stands with its four hooves together on a path, compact and inside the safe area; no hexagon shapes, no mark shared across species. *À montrer : cou-poteau, deux planchettes en V, ni oreilles ni cornes, flèche. Éviter toute lettre, des planches croisées, une vraie chèvre. Aucun hexagone, aucune marque commune.*
 
 **15. Dex line / Ligne de registre.**
 EN: "A kid goat with a post for a neck and boards for ears. It points the way, then runs the other one."
@@ -516,7 +516,7 @@ FR : « Un cabri au cou de poteau, avec des planchettes en guise d'oreilles. Il 
 
 **2. Animal base / Base animale.** EN: A tall goat, as a silhouette hint. *FR : Une grande chèvre, en souvenir de silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a tall slender four-legged goat-like creature, front three-quarter view, legs together. Its long neck is a weathered wooden post wrapped with cream yarn. Its two long ears are flat weathered wooden sign boards with pointed tips, spread up and outward in a narrow V from its head, blank with no lettering, never crossing each other. Two short curled chalk horns. Calm dark eyes and a porcelain muzzle. White chalk arrows run along its flank panels. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in oatmeal and warm grey, joined by bold stitched seams of cream thread. *FR : Une grande créature élancée à quatre longues pattes, au long cou-poteau entouré de fil, aux longues oreilles en planchettes pointues ouvertes en V sans jamais se croiser, cornes de craie, flèches sur les flancs.*
+**3. Morphology / Morphologie.** EN: It is a tall slender sewn felt creature on four long cloth legs with porcelain hooves, front three-quarter view, legs together. Its long neck is a weathered wooden post wrapped with cream yarn. Its head is a small simple stitched felt pouch with two button eyes and a porcelain muzzle plate. It has no animal ears and no horns: instead exactly two long flat weathered wooden signpost boards with pointed tips spread up and outward from its head in a narrow V, blank with no lettering, never crossing. White chalk arrows run along its flank panels. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in oatmeal and warm grey, joined by bold stitched seams of cream thread. *FR : Une grande créature de feutre à quatre longues pattes, au long cou-poteau, à la tête cousue aux yeux en boutons, sans oreilles ni cornes : deux longues planchettes pointues vierges ouvertes en V, sans jamais se croiser, flèches à la craie sur les flancs.*
 
 **4. Size and weight / Taille et poids.** 1.6 m, 70 kg. *1,6 m, 70 kg.*
 
@@ -561,7 +561,7 @@ FR : « Il se tient à la fourche des chemins. Les voyageurs jurent que ses pann
 
 **2. Animal base / Base animale.** EN: A dormouse, as a silhouette hint: round and curled. *FR : Un loir, en souvenir de silhouette : rond et roulé.*
 
-**3. Morphology / Morphologie.** EN: It is a small sleepy creature like a rolled bedroll that woke up: a round plump quilted roll with diamond quilting stitches, curled snugly, with a little head poking out of one end of the roll, heavy-lidded dark eyes, a porcelain nose, and four tiny stubby feet tucked underneath. A tan strap with a buckle loosely circles its middle. Short white chalk dashes run along its seams. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in cream, oatmeal and pale slate, joined by bold stitched seams of cream thread. *FR : Une petite créature comme une couverture roulée et matelassée, la tête sortant à un bout, paupières lourdes, nez de porcelaine, quatre petits pieds repliés, une sangle à boucle en travers.*
+**3. Morphology / Morphologie.** EN: It is a small sleepy creature like a rolled bedroll that woke up, seen straight from the front and foreshortened so it is narrow: a round plump quilted roll standing on end, its round end facing the viewer, a little simple stitched felt head with two sleepy stitched eyelids and a porcelain nose peeking out of the middle of the roll, four tiny stubby feet tucked underneath. A tan strap with a buckle circles it. Short white chalk dashes along its seams. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in cream, oatmeal and pale slate, joined by bold stitched seams of cream thread. *FR : Une petite créature comme une couverture roulée dressée sur un bout, vue de face, la tête cousue aux paupières endormies sortant au milieu du rouleau, nez de porcelaine, quatre petits pieds repliés, une sangle à boucle.*
 
 **4. Size and weight / Taille et poids.** 0.4 m, 8 kg. *0,4 m, 8 kg.*
 
@@ -597,7 +597,7 @@ FR : « Une couverture roulée qui s'est réveillée. Elle déteste les départs
 
 **2. Animal base / Base animale.** EN: A walrus, as a silhouette hint: bulk and two short tusks. *FR : Un morse, en souvenir de silhouette : masse et deux courtes défenses.*
 
-**3. Morphology / Morphologie.** EN: It is a large heavy broad creature seen from the front, sitting, its whole body padded with thick overlapping quilted flaps like heavy blankets hanging to the ground with diamond quilting stitches. A broad gentle head with two short curved tusks of matte porcelain at the mouth, small sleepy dark eyes, round felt ears flat to the head. Four short thick legs. Short white chalk dashes run along its seams. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in cream, oatmeal and pale slate, joined by bold stitched seams of cream thread. *FR : Une grande créature assise de face, couverte de volets matelassés tombant jusqu'au sol, deux courtes défenses de porcelaine, oreilles rondes plaquées, yeux ensommeillés.*
+**3. Morphology / Morphologie.** EN: It is a large heavy broad creature seen from the front, sitting, tall and compact, its body a high rounded dome padded with thick overlapping quilted flaps that hang straight down close against its sides, never spreading outwards. A broad simple stitched felt head with two button eyes, two short curved tusks of matte porcelain, no animal ears. Two short thick front legs. Short white chalk dashes along its seams. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in cream, oatmeal and pale slate, joined by bold stitched seams of cream thread. *FR : Une grande créature assise de face, en dôme haut et compact de volets matelassés tombant droit contre ses flancs, à la tête de feutre aux yeux en boutons sans oreilles, deux courtes défenses de porcelaine.*
 
 **4. Size and weight / Taille et poids.** 1.3 m, 260 kg. *1,3 m, 260 kg.*
 
@@ -642,7 +642,7 @@ FR : « Sous ses flancs matelassés, il y a place pour deux marcheurs transis et
 
 **2. Animal base / Base animale.** EN: A fawn, as a silhouette hint. *FR : Un faon, en souvenir de silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a small round-bellied fawn-like creature sitting upright, front three-quarter view. Its belly is a big round plump pot shape of felt with a short spout of matte porcelain curving up from its chest at one side, a thin thread of steam rising from the spout. On top of its head sits a small porcelain knob like a lid. Two long felt ears, half closed happy eyes, a porcelain nose, four little legs. Curling white chalk lines like steam are drawn on its sides. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in warm grey and cream, joined by bold stitched seams of cream thread. *FR : Une petite créature assise à la panse ronde comme un pot, un bec de porcelaine courbe au poitrail d'où monte un filet de vapeur, un bouton de porcelaine sur la tête, deux longues oreilles, des volutes à la craie.*
+**3. Morphology / Morphologie.** EN: It is a small round-bellied fawn-like creature sitting upright, front three-quarter view. Its belly is a big round plump pot shape of felt with a short spout of matte porcelain curving up from its chest at one side, a thin thread of steam rising from the spout. On top of its head sits a small porcelain knob like a lid. Its head is a simple stitched felt ball with two long floppy cloth flap ears and two happy stitched closed eyes, a porcelain nose, four little legs. Curling white chalk lines like steam are drawn on its sides. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in warm grey and cream, joined by bold stitched seams of cream thread. *FR : Une petite créature assise à la panse ronde comme un pot, un bec de porcelaine courbe au poitrail d'où monte un filet de vapeur, un bouton de porcelaine sur la tête, deux longues oreilles, des volutes à la craie.*
 
 **4. Size and weight / Taille et poids.** 0.4 m, 6 kg. *0,4 m, 6 kg.*
 
@@ -678,7 +678,7 @@ FR : « Une petite panse ronde qui siffle quand elle est contente, surtout à l'
 
 **2. Animal base / Base animale.** EN: A roe buck, as a silhouette hint: slim legs and antlers. *FR : Un brocard, en souvenir de silhouette : pattes fines et bois.*
 
-**3. Morphology / Morphologie.** EN: It is a sturdy four-legged deer-like buck with a huge round kettle-shaped belly of quilted felt, seen from the front. Two short rounded antlers of chalk-white horn loop over its head like a handle, joined close together. A porcelain spout curves up from its chest, steaming gently. Calm dark eyes, porcelain muzzle and hooves. Curling white chalk steam lines on its flanks. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in warm grey and cream, joined by bold stitched seams of cream thread. *FR : Un brocard solide à quatre pattes à la grosse panse en bouilloire, deux courts bois arrondis de craie formant une anse au-dessus de la tête, un bec de porcelaine au poitrail qui fume.*
+**3. Morphology / Morphologie.** EN: It is a sturdy four-legged deer-like buck with a huge round kettle-shaped belly of quilted felt, seen from the front. Two short rounded antlers of chalk-white horn loop over its head like a handle, joined close together. A porcelain spout curves up from its chest, steaming gently. Its head is a simple stitched felt pouch with two round button eyes and a porcelain muzzle plate, no animal ears, porcelain hooves. Curling white chalk steam lines on its flanks. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in warm grey and cream, joined by bold stitched seams of cream thread. *FR : Un brocard solide à quatre pattes à la grosse panse en bouilloire, deux courts bois arrondis de craie formant une anse au-dessus de la tête, un bec de porcelaine au poitrail qui fume.*
 
 **4. Size and weight / Taille et poids.** 1.1 m, 90 kg. *1,1 m, 90 kg.*
 
@@ -759,7 +759,7 @@ FR : « Une souris de laine enroulée sur une bobine de bois. Tirez le mauvais f
 
 **2. Animal base / Base animale.** EN: A fox, as a silhouette hint: pointed ears and a long tail. *FR : Un renard, en souvenir de silhouette : oreilles pointues et longue queue.*
 
-**3. Morphology / Morphologie.** EN: It is a slim fox-sized creature sitting upright, front three-quarter view. Its body is sewn felt with warm grey and cream panels, its hips are two big wooden thread spools. Its very long tail is one thick knotted rope of twisted cream yarn, coiled in loops round its feet, with big knots along it. Two tall pointed felt ears, narrow muzzle with porcelain nose, sly dark eyes. A dotted white chalk route line runs down its back. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in cream and warm grey, joined by bold stitched seams of cream thread. *FR : Un renard élancé assis, aux hanches en grosses bobines de bois, à la longue queue faite d'une grosse corde à nœuds lovée autour des pattes, oreilles pointues, itinéraire à la craie sur le dos.*
+**3. Morphology / Morphologie.** EN: It is a slim creature like a sewn felt fox sitting upright, front three-quarter view. Its hips are two big wooden thread spools. Its tail is one thick knotted rope of twisted cream yarn that grows from its own rump, joined by stitches, and curls up in one big loop beside its back with big knots along it. Its head is a simple stitched felt triangle with two tall flat cloth flap ears, two sly round button eyes and a porcelain nose tip. A dotted white chalk route line runs down its back. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in cream and warm grey, joined by bold stitched seams of cream thread. *FR : Un renard de feutre assis, aux hanches en grosses bobines de bois, à la queue en grosse corde à nœuds cousue à la croupe et remontant en boucle, tête en triangle cousu aux yeux en boutons, itinéraire à la craie sur le dos.*
 
 **4. Size and weight / Taille et poids.** 0.8 m, 11 kg. *0,8 m, 11 kg.*
 
@@ -840,7 +840,7 @@ FR : « Une clochette sur des pieds de feutre. Toute porte d'auberge rêve d'en 
 
 **2. Animal base / Base animale.** EN: A small puddle-side creature; only its sitting poise. *FR : Une petite bête des flaques ; seule la posture reste.*
 
-**3. Morphology / Morphologie.** EN: It is a small round creature sitting upright, front three-quarter view, a little body of sewn felt with four small feet. From the top of its head grows one single enormous ear shaped like an open umbrella: a wide rounded dome of slate felt panels with stitched seam ribs and one porcelain tip on top, sheltering its whole body, no wider than the middle of the picture. Calm dark eyes and a porcelain nose. Short white chalk raindrop dashes dot its dome. Fine raindrops fall around. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in slate and oatmeal, joined by bold stitched seams of cream thread. *FR : Une petite créature ronde assise sous une unique oreille immense en forme de parapluie ouvert, en quartiers de feutre ardoise à nervures cousues, embout de porcelaine, traits de pluie à la craie.*
+**3. Morphology / Morphologie.** EN: It is a small round creature sitting upright, front three-quarter view, a little body of sewn felt with four small feet and a simple face with two button eyes and a porcelain nose. It has no ears at the sides. Its one single ear is part of its own head: a short thick felt neck of the ear rises straight from the crown of its head and opens into a wide rounded dome of slate felt panels with stitched seam ribs and a porcelain tip, grown onto the head like a mushroom cap, sheltering its whole body, no wider than the middle of the picture. Short white chalk raindrop dashes on the dome. Fine raindrops fall around. It has no fur, no feathers and no skin: its whole body is sewn together from patchwork panels of thick matted felt in slate and oatmeal, joined by bold stitched seams of cream thread. *FR : Une petite créature ronde assise, au visage simple à yeux en boutons, sous une unique grande oreille qui pousse du sommet de sa tête comme un chapeau de champignon, en quartiers de feutre ardoise à nervures cousues et embout de porcelaine, traits de pluie à la craie.*
 
 **4. Size and weight / Taille et poids.** 0.5 m, 7 kg. *0,5 m, 7 kg.*
 
@@ -885,11 +885,11 @@ FR : « Il déploie sa grande oreille à la première goutte, et aussi à la pre
 
 **2. Animal base / Base animale.** EN: A wood mouse, as a silhouette hint. *FR : Un mulot, en souvenir de silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a small round creature of plated bark with growth-ring grain, a plump wood-mouse-like silhouette with two leaf ears, standing on exactly two short root legs. On its back it carries one enormous bulging seed-pod sack, bigger than itself, grown from its own shoulders, split at the top to show round golden seeds. Small closed green buds on its brow, gentle dark eyes. It has no clothes and no human shape. *FR : Une petite créature ronde en écorce cernée, debout sur deux courtes pattes-racines, au dos une énorme cosse pleine de graines rondes, plus grosse qu'elle ; oreilles-feuilles, bourgeons au front.*
+**3. Morphology / Morphologie.** EN: It is a small round creature of warm reddish-brown plated bark with growth-ring grain, a plump wood-mouse-like silhouette with two small cream petal ears, standing on exactly two short root legs, seen from the front. Behind it, grown from its shoulders, stands one enormous tall pale straw-coloured dry husk sack shaped like a tall open basket, taller than the creature, heaped to the brim with mixed seeds, acorns and hazelnuts. Gentle dark eyes, no green bulb. It has no clothes and no human shape. *FR : Une petite créature ronde en écorce cernée brun roux, debout sur deux courtes pattes-racines, portant derrière elle une énorme cosse sèche couleur paille en forme de haut panier ouvert, pleine de graines, de glands et de noisettes ; oreilles en pétales crème.*
 
 **4. Size and weight / Taille et poids.** 0.7 m, 12 kg. *0,7 m, 12 kg.*
 
-**5. Colours and materials / Couleurs et matières.** Moss and bark, pollen-gold seeds, petal cream. *Mousse et écorce, graines or pollen, crème pétale.*
+**5. Colours and materials / Couleurs et matières.** Reddish-brown bark, straw-coloured husk, mixed seeds, petal cream. *Écorce brun roux, cosse paille, graines mêlées, crème pétale.*
 
 **6. Habitat.** EN: The roads between villages. *FR : Les chemins entre les villages.*
 
@@ -907,7 +907,7 @@ FR : « Il déploie sa grande oreille à la première goutte, et aussi à la pre
 
 **13. Folklore.** EN: Where its seed falls a new crossroads grows. *FR : Là où tombe sa graine, un nouveau carrefour pousse.*
 
-**14. Visual key / Clé visuelle.** Must show: giant seed sack bigger than the body, two root legs. Avoid a human pedlar, a squirrel. Pose: it stands on two short root legs on a village path, compact and inside the safe area; no hexagon shapes, no mark shared across species. *À montrer : sac de graines géant, deux pattes-racines. Éviter un colporteur humain, un écureuil. Aucun hexagone, aucune marque commune.*
+**14. Visual key / Clé visuelle.** Must show: a tall open straw husk basket taller than the body, two root legs. Avoid a human pedlar, a squirrel, any green bulb or plant-on-the-back creature. Pose: it stands on two short root legs on a village path, compact and inside the safe area; no hexagon shapes, no mark shared across species. *À montrer : haute cosse-panier plus grande que le corps, deux pattes-racines. Éviter un colporteur humain, un écureuil, tout bulbe vert sur le dos. Aucun hexagone, aucune marque commune.*
 
 **15. Dex line / Ligne de registre.**
 EN: "It walks from village to village with a sack of seeds bigger than itself, and trades them for a place by the fire."
@@ -993,7 +993,7 @@ FR : « Un porteur haut sur pattes qui franchit les gués sans pont. Pour tout p
 
 **2. Animal base / Base animale.** EN: A hare, as a silhouette hint: the long hind feet. *FR : Un lièvre, en souvenir de silhouette : longues pattes arrière.*
 
-**3. Morphology / Morphologie.** EN: It is a lean swift hare-sized creature sitting up, front three-quarter view, with slate storm felt fur in wind-swept tufts and butter-yellow chest. Instead of ears it has two long copper prongs in a pair with a small white-blue spark jumping between them. A plump satchel-like pouch of woven copper mesh is grown into its back. Long hind feet folded under it, sharp bright eyes, a short lightning-shaped copper tuft of tail curled up. *FR : Une créature vive de la taille d'un lièvre, à la fourrure de feutre ardoise en touffes, au poitrail jaune, deux longues pointes de cuivre en guise d'oreilles avec une étincelle, sacoche de mailles de cuivre dans le dos.*
+**3. Morphology / Morphologie.** EN: It is a lean swift invented creature sitting up, front three-quarter view, body of slate storm felt tufts and butter-yellow chest, with a small smooth rounded head like a helmet and a short blunt muzzle. It has no animal ears at all: instead exactly two long curved copper prongs rise from its head with a small white-blue spark jumping between them. A plump satchel-like pouch of woven copper mesh is grown into its back. Two very long springy hind legs folded under it like coiled copper wire, a short curled tail of copper filaments. *FR : Une créature vive et élancée assise, au corps de touffes de feutre ardoise et au poitrail jaune, à la petite tête lisse sans oreilles d'animal : deux longues pointes de cuivre avec une étincelle ; sacoche de mailles de cuivre dans le dos, pattes arrière en ressorts, queue de fils de cuivre.*
 
 **4. Size and weight / Taille et poids.** 0.6 m, 9 kg. *0,6 m, 9 kg.*
 
@@ -1027,9 +1027,9 @@ FR : « Il parcourt les six routes en un jour, sacoche au dos, et n'a jamais pen
 **1. Identity / Identité.** No. 110 · Stone · Basic · does not awaken. 70 HP, rare.
 *N° 110 · Roc · Base · ne s'éveille pas. 70 PV, rare.*
 
-**2. Animal base / Base animale.** EN: A tortoise-badger, as a silhouette hint. *FR : Une tortue-blaireau, en souvenir de silhouette.*
+**2. Animal base / Base animale.** EN: A standing boulder, with a shade of badger in the squat sit. *FR : Un rocher dressé, avec un soupçon de blaireau dans l'assise trapue.*
 
-**3. Morphology / Morphologie.** EN: It is a squat slow creature of layered sandstone and slate strata plates, a tortoise-badger silhouette, sitting facing the viewer. On its back it carries a tall balanced pile of five rounded flat stones, grown from its shell. It holds one smooth pebble in its two stubby front paws with quartz claws. A short mossy beard of lichen, small patient dark eyes. It has no clothes and no staff. *FR : Une créature trapue en strates de grès et d'ardoise, assise, portant une pile de cinq pierres plates, tenant un caillou dans ses pattes à griffes de quartz, barbe de lichen.*
+**3. Morphology / Morphologie.** EN: It is a squat upright creature made of layered sandstone and slate strata, like a short stout standing boulder, sitting up on its haunches facing the viewer, with a small round stone head set low into the top of its body, two deep set little eyes, no beak and no reptile face. On its head and shoulders is balanced a tall pile of five rounded flat stones. It cradles one smooth pebble in its two stubby arms with quartz claws. A short beard of pale lichen. It has no clothes and no staff and is not a tortoise. *FR : Une créature trapue en strates de grès et d'ardoise, comme un petit rocher dressé, assise face au spectateur, à la petite tête de pierre ronde enfoncée en haut du corps, sans bec ; une pile de cinq pierres plates en équilibre, un caillou dans les bras à griffes de quartz, barbe de lichen.*
 
 **4. Size and weight / Taille et poids.** 0.9 m, 120 kg. *0,9 m, 120 kg.*
 
@@ -1051,7 +1051,7 @@ FR : « Il parcourt les six routes en un jour, sacoche au dos, et n'a jamais pen
 
 **13. Folklore.** EN: A cairn it has not visited will fall in spring. *FR : Un cairn qu'il n'a pas visité s'écroule au printemps.*
 
-**14. Visual key / Clé visuelle.** Must show: balanced stone pile on the back, pebble in paws. Avoid a human walker, a staff, religious sign. Pose: it sits on a mountain path, compact and inside the safe area; no hexagon shapes, no mark shared across species. *À montrer : pile de pierres sur le dos, caillou. Éviter un marcheur humain, un bâton, un signe religieux. Aucun hexagone, aucune marque commune.*
+**14. Visual key / Clé visuelle.** Must show: balanced stone pile on head and shoulders, pebble in its arms, boulder body. Avoid a tortoise, a human walker, a staff, a religious sign. Pose: it sits on a mountain path, compact and inside the safe area; no hexagon shapes, no mark shared across species. *À montrer : pile de pierres en équilibre, caillou, corps-rocher. Éviter une tortue, un marcheur humain, un bâton, un signe religieux. Aucun hexagone, aucune marque commune.*
 
 **15. Dex line / Ligne de registre.**
 EN: "It adds one stone to every cairn it passes. Its pack is mostly stones it has not placed yet."
@@ -1434,7 +1434,7 @@ FR : « Sa coquille contient toute une crue de printemps. Il en lâche un peu d�
 
 **2. Animal base / Base animale.** EN: A mountain kid, as a silhouette hint. *FR : Un chevreau de montagne, en souvenir de silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a young mountain kid creature built of sandstone and slate strata plates, front three-quarter view, four short legs together with quartz hooves. Two small blunt horn nubs of banded stone, a gravel tuft on its brow, bright dark eyes. A few pebbles tumbling from under one hoof. Moss in the cracks. *FR : Un petit chevreau en plaques de grès et d'ardoise, deux bourgeons de corne rubanés, houppe de gravier, sabots de quartz, sur un rocher.*
+**3. Morphology / Morphologie.** EN: It is a young goat-like kid creature that is plainly made of rock, not an animal: its body is assembled from big separate blocky plates of layered sandstone and slate with deep cracks between them filled with moss, horizontal strata bands across every plate, a squared stone head, two small blunt horn nubs of banded stone, a crest of loose gravel on its brow, chunky white quartz hooves, standing on four short sturdy stone legs, front three-quarter view, no fur and no skin, bright dark eyes. *FR : Un chevreau de grès et d'ardoise, fait de gros blocs de strates aux joints moussus, sur quatre pattes courtes aux sabots de quartz, tête carrée, deux bourgeons de corne rubanés, houppe et barbiche de gravier.*
 
 **4. Size and weight / Taille et poids.** 0.6 m, 22 kg. *0,6 m, 22 kg.*
 
@@ -1515,7 +1515,7 @@ FR : « Il descend toutes les pentes en ligne droite. Les lacets du col sont pou
 
 **2. Animal base / Base animale.** EN: A milestone; no animal underneath. *FR : Une borne ; aucun animal dessous.*
 
-**3. Morphology / Morphologie.** EN: It is a small squat creature shaped like an old roadside milestone: a rounded upright stone block of banded grey rock that is its whole body, with two small closed dark eyes and a tiny smile low on the front, four tiny stubby stone feet, a tuft of moss on top like hair, a few shallow weathered notches on its chest, no lettering and no numbers. *FR : Une petite créature qui est un bloc de roche grise arrondi et rubané, deux petits yeux clos, un sourire, quatre minuscules pieds de pierre, touffe de mousse, entailles sans lettres ni chiffres.*
+**3. Morphology / Morphologie.** EN: It is a small squat stout creature that is one squared roadside marker stone, wider than it is tall, with a flat slightly tilted top and chipped square corners, banded grey and ochre rock, two small closed dark eyes and a wide contented smile on the front, four tiny stubby stone legs standing under it lifting it off the ground, a tuft of moss on one corner like hair, a few shallow weathered notches on its side, not a gravestone, no lettering and no numbers. *FR : Une petite créature qui est une borne carrée plus large que haute, à sommet plat incliné et coins ébréchés, rubanée, deux petits yeux clos, un large sourire, quatre courtes pattes de pierre qui la soulèvent, touffe de mousse sur un coin, sans lettres ni chiffres.*
 
 **4. Size and weight / Taille et poids.** 0.5 m, 40 kg. *0,5 m, 40 kg.*
 
@@ -1537,7 +1537,7 @@ FR : « Il descend toutes les pentes en ligne droite. Les lacets du col sont pou
 
 **13. Folklore.** EN: A milestone that was not there yesterday is a Milestub. *FR : Une borne apparue pendant la nuit est un Bornillon.*
 
-**14. Visual key / Clé visuelle.** Must show: stone block with closed eyes and four stub feet, no lettering. Avoid a gravestone, text, numbers, a franchise nose-rock. Pose: it sits at the edge of a dirt road, compact and inside the safe area; no hexagon shapes, no mark shared across species. *À montrer : bloc, yeux clos, quatre petits pieds. Éviter une pierre tombale, du texte, des chiffres. Aucun hexagone, aucune marque commune.*
+**14. Visual key / Clé visuelle.** Must show: stone block with closed eyes and four stub feet, no lettering. Avoid a gravestone, text, numbers, a franchise nose-rock. Pose: it stands at the edge of a dirt road, compact and inside the safe area; no hexagon shapes, no mark shared across species. *À montrer : bloc, yeux clos, quatre petits pieds. Éviter une pierre tombale, du texte, des chiffres. Aucun hexagone, aucune marque commune.*
 
 **15. Dex line / Ligne de registre.**
 EN: "It sits at the roadside pretending to be a milestone, and is very pleased when someone reads it."
@@ -1677,7 +1677,7 @@ FR : « Ses bois sont devenus toute une haie. Les marcheurs fatigués s'y repose
 
 **2. Animal base / Base animale.** EN: A wren, as a silhouette hint. *FR : Un roitelet, en souvenir de silhouette.*
 
-**3. Morphology / Morphologie.** EN: It is a tiny round bird-creature of slate storm felt tufts with a butter-yellow chest, perched facing the viewer. Its tail is two upright copper prongs with a small white-blue spark jumping between them. A short copper beak, a round mica bead eye on each side, two thin wire legs, small folded mica wings. *FR : Un minuscule oiseau rond en touffes de feutre d'orage, poitrail jaune, queue en deux pointes de cuivre avec une étincelle, bec de cuivre, ailes de mica repliées, sur un fil.*
+**3. Morphology / Morphologie.** EN: It is a tiny round bird-creature of slate storm felt tufts with a butter-yellow chest, perched facing the viewer. Its tail is two upright copper prongs with a small white-blue spark jumping between them. A short copper beak, a round mica bead eye on each side, two thin wire legs, small folded mica wings. The sagging copper wire runs from the left edge of the picture to the right, with no posts. *FR : Un minuscule oiseau rond en touffes de feutre d'orage, poitrail jaune, queue en deux pointes de cuivre avec une étincelle, bec de cuivre, ailes de mica repliées, sur un fil.*
 
 **4. Size and weight / Taille et poids.** 0.15 m, 0.2 kg. *0,15 m, 0,2 kg.*
 
@@ -1699,7 +1699,7 @@ FR : « Ses bois sont devenus toute une haie. Les marcheurs fatigués s'y repose
 
 **13. Folklore.** EN: A wren that hums your name has heard it at another inn. *FR : S'il fredonne votre nom, il l'a entendu ailleurs.*
 
-**14. Visual key / Clé visuelle.** Must show: two upright prong tail, on a wire. Avoid a real wren, feathers. Pose: it perches on a taut copper wire between two short posts, compact and inside the safe area; no hexagon shapes, no mark shared across species. *À montrer : queue à deux pointes, fil. Éviter un vrai roitelet. Aucun hexagone, aucune marque commune.*
+**14. Visual key / Clé visuelle.** Must show: two upright prong tail, on a sagging wire. Avoid a real wren, feathers. Pose: it perches on a sagging copper wire, compact and inside the safe area; no hexagon shapes, no mark shared across species. *À montrer : queue à deux pointes, fil. Éviter un vrai roitelet. Aucun hexagone, aucune marque commune.*
 
 **15. Dex line / Ligne de registre.**
 EN: "It perches on the wire between two inns and hums whatever it hears passing through."
@@ -1794,13 +1794,13 @@ FR : « Son bâillement se communique d'un bout à l'autre d'un champ. Les voyag
 
 **2. Animal base / Base animale.** EN: An owl, as a silhouette hint: the perched pose. *FR : Une chouette, en souvenir de silhouette : la pose perchée.*
 
-**3. Morphology / Morphologie.** EN: It is an upright drowsy owl-like creature of violet and indigo gauze with a mother-of-pearl face mask, eyes closed under heavy pearly lids, wings folded round its body. On top of its head turns one single flat curved fin of translucent lantern gauze like a small weather vane, pointing to one side. Exactly two amber motes circle it. *FR : Un être dressé de gaze violette au masque de nacre, yeux clos, ailes repliées, une grande nageoire de gaze en girouette sur la tête, deux motes.*
+**3. Morphology / Morphologie.** EN: It is an upright drowsy owl-like creature of violet and indigo gauze with a mother-of-pearl face mask, eyes closed under heavy pearly lids, wings folded round its body, perched on top of a plain round wooden post. On top of its head turns one single flat curved fin of translucent lantern gauze, like a small sail, pointing to one side. Exactly two amber motes circle it. There is no weathervane, no metal rod, no arrows and no letters anywhere. *FR : Un être dressé de gaze violette au masque de nacre, yeux clos, ailes repliées, perché sur un poteau de bois, une nageoire de gaze en petite voile sur la tête, deux motes.*
 
 **4. Size and weight / Taille et poids.** 1.0 m, 12 kg. *1,0 m, 12 kg.*
 
 **5. Colours and materials / Couleurs et matières.** Violet, indigo, lantern amber. *Violet, indigo, ambre de lanterne.*
 
-**6. Habitat.** EN: Old weathervanes at Lanternmere. *FR : Les vieilles girouettes de Lanterne-sur-l'Eau.*
+**6. Habitat.** EN: Old posts at Lanternmere. *FR : Les vieux poteaux de Lanterne-sur-l'Eau.*
 
 **7. Behaviour / Comportement.** EN: It turns slowly on its perch all night, snoring. *FR : Il tourne lentement sur son perchoir en ronflant.*
 
@@ -1816,7 +1816,7 @@ FR : « Son bâillement se communique d'un bout à l'autre d'un champ. Les voyag
 
 **13. Folklore.** EN: Its vane points at whoever is bluffing. *FR : Sa girouette désigne celui qui bluffe.*
 
-**14. Visual key / Clé visuelle.** Must show: curved gauze vane on the head, closed eyes, two motes. Avoid a real owl, a cross-shaped weathervane. Pose: it perches on an old iron weathervane post, compact and inside the safe area; no hexagon shapes, no mark shared across species. *À montrer : nageoire-girouette, yeux clos, deux motes. Éviter une girouette en croix. Aucun hexagone, aucune marque commune.*
+**14. Visual key / Clé visuelle.** Must show: curved gauze vane on the head, closed eyes, two motes, a plain post. Avoid a real owl, a weathervane with letters or crossing arrows. Pose: it perches on a plain wooden post, compact and inside the safe area; no hexagon shapes, no mark shared across species. *À montrer : nageoire-girouette, yeux clos, deux motes. Éviter une girouette à lettres ou à flèches croisées. Aucun hexagone, aucune marque commune.*
 
 **15. Dex line / Ligne de registre.**
 EN: "It turns slowly on its perch all night, snoring, and somehow knows what everyone is holding."
@@ -1875,7 +1875,7 @@ FR : « Sa crinière fleurit du dégel aux premières gelées, et les abeilles l
 
 **2. Animal base / Base animale.** EN: The Briarhog line: see [grass.md](grass.md). *FR : La lignée de Roncisson ([grass.md](grass.md)).*
 
-**3. Morphology / Morphologie.** EN: It is a stocky heavy boar-like creature of plated bark seen from the front, head low. Its back and shoulders are one great spiny seed-pod husk bristling with dense plum-brown briar thorns with pale tips pointing back, beads of amber sap at the sockets, small green leaves sprouting between the thorns. Smooth pale bark face with a broad flat snout, two short curved tusks of pale knot-wood, small bright black eyes, four short thick root legs. *FR : Un sanglier trapu d'écorce, dos en grande cosse hérissée d'épines prune, perles de sève ambre, feuilles entre les épines, face lisse, deux courtes défenses de bois noueux.*
+**3. Morphology / Morphologie.** EN: It is a stocky heavy boar-like creature of plated bark seen from the front, head low. Its back and shoulders are one great spiny seed-pod husk bristling with dense plum-brown briar thorns with pale tips pointing back, beads of amber sap at the sockets, small green leaves sprouting between the thorns. Its whole face is carved-looking smooth pale birch bark with concentric growth-ring grain like a wooden mask, no skin, no bristles, with a broad flat round knot-wood snout, two short curved tusks of pale knot-wood, small bright black eyes, four short thick root legs. *FR : Un sanglier trapu d'écorce, dos en grande cosse hérissée d'épines prune, perles de sève ambre, feuilles entre les épines, face en masque de bouleau pâle à cernes, groin de bois noueux, deux courtes défenses.*
 
 **4. Size and weight / Taille et poids.** 1.2 m, 200 kg. *1,2 m, 200 kg.*
 
@@ -1911,7 +1911,7 @@ FR : « Il ouvre ses propres sentiers dans les ronciers. Les charretiers égaré
 
 **2. Animal base / Base animale.** EN: The Buzzlet line: see [lightning.md](lightning.md). *FR : La lignée de Bourdonnet ([lightning.md](lightning.md)).*
 
-**3. Morphology / Morphologie.** EN: It is a stout upright flying creature with a deep slate felt thorax and broad butter-yellow ruff, clinging to a post, front three-quarter view. Exactly six jointed copper-banded legs, three per side. Exactly four long clear mica wings veined with copper, raised high in a narrow V. Its abdomen has grown upward into one tall tapering spire of clear mica globes wound in copper coils, full of swirling white-blue sparks, topped by a single copper lightning prong. Four copper antennae in two pairs with arcs. Large round mica eyes. *FR : Un gros insecte de feutre ardoise à collerette jaune, six pattes, quatre ailes de mica en V étroit, abdomen dressé en flèche de globes de mica et bobines, pointe de cuivre, sur un poteau.*
+**3. Morphology / Morphologie.** EN: It is a stout upright flying creature with a deep slate felt thorax and broad butter-yellow ruff, clinging to a post, front three-quarter view. Exactly six jointed copper-banded legs, three per side. Exactly four narrow clear mica wings veined with copper, folded upright close together behind its back like closed blades, never spread sideways. Its abdomen has grown upward into one tall tapering spire of clear mica globes wound in copper coils, full of swirling white-blue sparks, topped by a single copper lightning prong. Four copper antennae in two pairs with arcs. Large round mica eyes. *FR : Un gros insecte de feutre ardoise à collerette jaune, six pattes, quatre ailes de mica étroites dressées serrées dans le dos, abdomen dressé en flèche de globes de mica et bobines, pointe de cuivre, sur un poteau.*
 
 **4. Size and weight / Taille et poids.** 2.2 m, 45 kg. *2,2 m, 45 kg.*
 
@@ -1983,7 +1983,7 @@ FR : « Il prend la tête de tout convoi qui veut bien de lui et tire d'autant p
 
 **2. Animal base / Base animale.** EN: The Dozel line: see [psychic.md](psychic.md). *FR : La lignée de Roupillot ([psychic.md](psychic.md)).*
 
-**3. Morphology / Morphologie.** EN: It is a huge heavy round furry creature sitting on its haunches seen from the front, as wide as it is tall, two small hands resting on its cream belly. Thick deep indigo fur dusted with pale specks like a night sky. Above its head floats one large round crown-shaped cloud of translucent lilac gauze like a paper lantern, no wider than its body, glowing amber with pale dream shapes inside, tied to its brow by two thin glowing cords. Eyes closed under heavy pearly lids, two small round ears, bushy tail curled over its back. Exactly three amber motes circle the cloud. *FR : Une énorme créature ronde à fourrure indigo mouchetée, assise, mains sur le ventre crème, grand nuage de gaze lilas en couronne au-dessus de la tête relié par deux cordons, yeux clos, trois motes ambre.*
+**3. Morphology / Morphologie.** EN: It is a huge heavy round furry creature sitting on its haunches seen from the front, as wide as it is tall, two small hands resting on its cream belly. Thick deep indigo fur dusted with pale specks like a night sky. Above its head floats one large round crown-shaped cloud of translucent lilac gauze like a paper lantern, no wider than its body, glowing amber with pale dream shapes inside, tied to its brow by two thin glowing cords, with no bubbles and no sparkles in the sky. Eyes closed under heavy pearly lids, two small round ears, bushy tail curled over its back. Exactly three amber motes, no more: one mote to the left of the cloud, one mote to the right of the cloud, one mote above it. *FR : Une énorme créature ronde à fourrure indigo mouchetée, assise, mains sur le ventre crème, grand nuage de gaze lilas en couronne au-dessus de la tête relié par deux cordons, yeux clos, trois motes ambre.*
 
 **4. Size and weight / Taille et poids.** 1.9 m, 300 kg. *1,9 m, 300 kg.*
 
@@ -2019,7 +2019,7 @@ FR : « Il garde les rêves de tous ceux qui ont dormi au carrefour et les dépl
 
 **2. Animal base / Base animale.** EN: The Glimmox line: see [psychic.md](psychic.md). *FR : La lignée de Miroitox ([psychic.md](psychic.md)).*
 
-**3. Morphology / Morphologie.** EN: It is a grown four-legged creature with moon-silver short coat and lilac shading, standing with legs together, chest up, narrow in the frame. In its forehead is set one round mirror of polished mother-of-pearl, and a faceted clear glass prism crest splits light into a few soft colored rays close to its head. Two curved pearl horns. Two small ears of violet lantern paper glowing amber, pressed close to its head. Large dark pearly eyes. A small tuft of gauze tail. Exactly two amber motes circle its head. *FR : Une créature adulte argentée à quatre pattes dans l'eau, miroir de nacre au front, crête-prisme de verre, deux cornes de perle, petites oreilles de lanterne, deux motes.*
+**3. Morphology / Morphologie.** EN: It is a tall slender grown four-legged deer-sized creature with long legs, long neck and a small narrow head, moon-silver short coat and lilac shading, standing with legs together, chest up, narrow in the frame. In its forehead is set one round mirror of polished mother-of-pearl, and a faceted clear glass prism crest rises behind it splitting light into a few soft colored rays close to its head. Two curved pearl horns. Two very small ears of violet lantern paper glowing amber, pressed flat to its head. Half closed dark pearly eyes. A small tuft of gauze tail. Exactly two amber motes circle its head. *FR : Une créature adulte, haute et fine, à longues pattes et long cou, argentée, miroir de nacre au front, crête-prisme de verre, deux cornes de perle, très petites oreilles de lanterne plaquées, deux motes.*
 
 **4. Size and weight / Taille et poids.** 1.3 m, 80 kg. *1,3 m, 80 kg.*
 
