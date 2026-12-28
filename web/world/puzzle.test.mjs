@@ -3,8 +3,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { trials, blockAt, gapAt, shove, move, slide } from "./puzzle.js";
-import { measure, traps, walkable } from "../../tools/puzzles.mjs";
+import { trials, blockAt, gapAt, shove, move, slide, nextHint } from "./puzzle.js";
+import { measure, traps, walkable, grid, play, F } from "../../tools/puzzles.mjs";
 
 const map = (name) => JSON.parse(readFileSync(new URL(`./maps/${name}.json`, import.meta.url), "utf8"));
 const free = () => true;
@@ -55,7 +55,23 @@ test("the hero slides over ice until a wall, a block, an open channel or dry gro
   assert.deepEqual(slide(t, 0, 0, "e", open), [6, 0], "carries on to dry ground");
 });
 
+test("hints: none on the first reset, then one by one, the last repeating", () => {
+  const def = { hints: [{}, {}] };
+  assert.deepEqual([1, 2, 3, 4, 5].map((n) => nextHint(def, n)), [null, 0, 1, 1, 1]);
+  assert.equal(nextHint({}, 5), null, "a trial without hints");
+});
+
 // ---------- The levels ----------
+
+test("every trial has a rune stone that can give it a hint, in English and French", () => {
+  const all = ["trials", "trial_depot", "trial_ice", "trial_logs"].flatMap((n) => map(n).trials ?? []);
+  assert.equal(all.length, 6);
+  for (const t of all) {
+    assert.ok(t.reset, `${t.id}: no rune stone`);
+    assert.ok(t.hints?.length, `${t.id}: no hint`);
+    for (const h of t.hints) assert.ok(h.lines?.length && h.lines_fr?.length === h.lines.length, `${t.id}: a hint missing a language`);
+  }
+});
 
 // Solved, and the hero can still walk to every tile in `ways` (the way in, the next door): no soft-lock once done.
 const solvedAndFree = (m, id, ways) => (s, h) => s.plates.every((p) => blockAt(s, p.x, p.z)?.kind === "crate") && ways.every((w) => walkable(m, id, s, h, w));
@@ -83,6 +99,16 @@ test("the rime cave's first cavern: a dozen slides, and the ice never strands th
   assert.equal(tr.dead, 0, "a place the ice carries you to with no way on");
 });
 
+test("the rime cave's first cavern: the rune stone at the entrance is never out of reach", () => {
+  const ice = map("trial_ice"), d = ice.trials[0], { open } = grid(ice, "ice1"), s = trials([d]);
+  const seen = new Set([String(d.start)]), q = [d.start];
+  for (const h of q) for (const f of F) {
+    const n = play(s, h, f, open);
+    if (n && !seen.has(String(n))) seen.add(String(n)), q.push(n);
+  }
+  for (const h of q) assert.ok(measure(ice, "ice1", { start: h, goal: (_, p) => String(p) === String(d.start) }).solvable, `stranded at ${h}`);
+});
+
 test("the rime cave's second cavern: the card is out of reach without sliding the crates, and you can always get back", () => {
   const ice = map("trial_ice"), m = measure(ice, "ice2");
   assert.ok(m.solvable);
@@ -99,7 +125,28 @@ test("the log run: a log rolled the wrong way is lost (until the rune stone), in
   for (const id of ["logs1", "logs2"]) {
     const m = measure(logs, id), tr = traps(logs, id);
     assert.ok(m.solvable, `${id} unsolvable`);
-    assert.ok(m.pushes >= 3, `${id}: ${m.pushes} rolls`);
+    assert.ok(m.pushes >= 3, `${id}: ${m.pushes} rolls`); // logs2 has its own, higher bar below
     assert.ok(tr.traps >= 0.4, `${id}: only ${Math.round(tr.traps * 100)}% of states are dead ends`);
+  }
+});
+
+test("the log run's second room: five rolls or more, half the states dead ends, and every log needed", () => {
+  const logs = map("trial_logs"), [first, room] = logs.trials, m = measure(logs, "logs2"), tr = traps(logs, "logs2");
+  assert.ok(m.pushes >= 5, `${m.pushes} rolls`);
+  assert.ok(tr.traps >= 0.5, `only ${Math.round(tr.traps * 100)}% of states are dead ends`);
+  assert.ok(!tr.capped);
+  for (let i = 0; i < room.logs.length; i++) {
+    const less = { ...logs, trials: [first, { ...room, logs: room.logs.filter((_, j) => j !== i) }] };
+    assert.ok(!measure(less, "logs2").solvable, `solvable without log ${room.logs[i]}`);
+  }
+});
+
+test("the log run: however the logs end up, the hero can still reach the rune stone or the way on", () => {
+  const logs = map("trial_logs");
+  for (const d of logs.trials) {
+    const back = traps(logs, d.id, { through: true, goal: (s, h) => [d.start, d.goal].some((p) => String(h) === String(p)) });
+    assert.ok(back.states > 100, `${d.id}: the search did not go on past the start`);
+    assert.equal(back.dead, 0, `${d.id}: the hero can be stranded`);
+    assert.ok(!back.capped);
   }
 });

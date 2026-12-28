@@ -290,7 +290,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
   // game is paused and starts at 0 on each map): `talkAt` when the lines come up, `until` when the camera lets go,
   // and `easeBack` (with the map it belongs to) how long it pans home slowly.
   let peek = null, easeBack = null;
-  const talkOf = (d) => cb("talk", `trial_${d.id}`, JSON.stringify({ name: world.map.title ?? "", dialogue: [d.solved] }));
+  const talkOf = (d, said = d.solved) => cb("talk", `trial_${d.id}`, JSON.stringify({ name: world.map.title ?? "", dialogue: [said] }));
   function reveal(d) {
     const g = world.gates.find((g) => g.def.if === `flag:${d.flag}`);
     if (!g || reduced) return talkOf(d);
@@ -668,7 +668,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
     lifts.attach(next, got, spawn);
     seats.attach(next);
     // A trial solved runs its `solved` lines, whose `do` sets its flag (a gate on it then opens).
-    next.trials = attachTrials(next, holds, { reduced: () => reduced, sound, solved: reveal });
+    next.trials = attachTrials(next, holds, { reduced: () => reduced, sound, solved: reveal, hint: talkOf });
     next.name = name;
     next.walked = walked;
     duelists.enterMap(name);

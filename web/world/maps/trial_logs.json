@@ -6,17 +6,17 @@
   "height": 20,
   "tiles": [
     "22222222222",
+    "2.1.......2",
+    "2..1......2",
     "2.........2",
     "2.........2",
-    "2..11..1112",
+    "2.........2",
     "2.........2",
     "2..1......2",
-    "2...1111112",
     "2.........2",
     "2.........2",
-    "21..11..112",
     "2....1....2",
-    "2.....1...2",
+    "2.........2",
     "2222..22222",
     "22..1....22",
     "22.......22",
@@ -71,6 +71,24 @@
       "goal": [
         5,
         13
+      ],
+      "hints": [
+        {
+          "lines": [
+            "A log rolls only across its length, and it doesn't stop until something stops it."
+          ],
+          "lines_fr": [
+            "Un tronc ne roule que dans le sens de sa largeur, et ne s'arrête que si quelque chose l'arrête."
+          ]
+        },
+        {
+          "lines": [
+            "The water is just as wide as a log is long. The first log you meet can be your bridge."
+          ],
+          "lines_fr": [
+            "Le ruisseau est juste aussi large qu'un tronc est long. Le premier tronc que vous croisez peut faire votre pont."
+          ]
+        }
       ]
     },
     {
@@ -78,61 +96,39 @@
       "flag": "trial_logs2",
       "logs": [
         [
-          2,
-          10,
+          4,
+          6,
           "x"
         ],
         [
-          1,
-          5,
-          "x"
-        ],
-        [
-          2,
-          2,
-          "x"
-        ],
-        [
-          2,
+          4,
           8,
           "x"
         ],
         [
-          8,
-          1,
+          3,
+          3,
           "z"
         ]
       ],
       "channel": [
         [
+          4,
           1,
-          3,
+          5,
+          1
+        ],
+        [
+          4,
           2,
-          3
+          5,
+          2
         ],
         [
           5,
           3,
-          6,
-          3
-        ],
-        [
-          1,
-          6,
-          3,
-          6
-        ],
-        [
-          2,
-          9,
-          3,
-          9
-        ],
-        [
-          6,
-          9,
-          7,
-          9
+          5,
+          4
         ]
       ],
       "reset": [
@@ -147,12 +143,38 @@
         3,
         1
       ],
+      "hints": [
+        {
+          "lines": [
+            "Water stops a log that can't fill it: one that would end up half over it goes no further."
+          ],
+          "lines_fr": [
+            "L'eau arrête un tronc qui ne peut pas la remplir : s'il devait finir à moitié dessus, il ne va pas plus loin."
+          ]
+        },
+        {
+          "lines": [
+            "A bridge is floor: a log can roll straight over it. Work out which bridge has to come first."
+          ],
+          "lines_fr": [
+            "Un pont, c'est du sol : un tronc peut rouler dessus. Cherchez quel pont doit venir en premier."
+          ]
+        },
+        {
+          "lines": [
+            "The log lying the other way has water of its own. Fill that before the others need to pass."
+          ],
+          "lines_fr": [
+            "Le tronc couché dans l'autre sens a sa propre eau. Comblez-la avant que les autres aient à passer."
+          ]
+        }
+      ],
       "solved": {
         "lines": [
-          "Across all three streams, dry-footed. (Prototype: here, what waits on the far bank.)"
+          "Across all three pools, dry-footed. (Prototype: here, what waits on the far bank.)"
         ],
         "lines_fr": [
-          "Les trois ruisseaux franchis, à pied sec. (Prototype : ici, ce qui attend sur l'autre rive.)"
+          "Les trois mares franchies, à pied sec. (Prototype : ici, ce qui attend sur l'autre rive.)"
         ],
         "do": [
           "flag:trial_logs2",

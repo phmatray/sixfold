@@ -18,7 +18,7 @@ one trivial or unwinnable.
 | **Rime Cave**, first cavern | slide across the ice to the passage | 14 slides | **0 %** (can't strand you) |
 | **Rime Cave**, second cavern | reach the card; crates slide too | 47 moves, 5 pushes | 82 % |
 | **Log Run**, first stream | bridge one stream, clear the far bank | 14 moves, 3 rolls | 53 % |
-| **Log Run**, three streams | cross all three | 17 moves, 3 rolls | 44 % |
+| **Log Run**, the pools | bridge three pools in order | 35 moves, 5 rolls | 59 % |
 
 ¹ The share of the states a player can reach from which the room can no longer be solved: how easily a careless
 move ruins it (and sends you to the rune stone). ² Measured by the generator; the full count is too large for the
@@ -57,11 +57,26 @@ are physical, and Golden Sun has them too. A log rolls across its length, never 
 something stops it; rolled wholly over a channel gap of its size, it drops in and becomes a bridge; it never rolls
 half over one.
 
-**This is the weakest of the three.** One push moves a log a long way, so solutions are short (3 rolls), and the
-generator found it hard to make them deep. The search showed where depth comes from: a log that must cross a gap
-another log has filled first (order matters), and two gaps that want the same log (a trap). The next pass should
-design for those on purpose, or try the stepping-stone puzzle from the owner's reference (pillars to hop between;
-pillars that sink once you've left them make a path puzzle with real depth).
+The lesson room is a single stream. The second room is built on the order of operations: the far bank is behind
+two pools lying one behind the other, and a third, to the side, lies the other way. Three logs, three pools, and
+**every log is needed** (the test takes each one away and finds no solution).
+
+- **The side pool comes first.** The log lying north to south rolls east into it (tiles (5, 3) and (5, 4)). Until
+  then, the near log can't roll north past row 5: it would end up half over the water.
+- **A log crosses a gap another log filled.** The near log then rolls over that bridge into the nearer pool
+  (row 2), and the last log rolls over both bridges into the farther one (row 1).
+- Whatever the logs end up doing, the hero can still walk to the rune stone or the way on (tested, both rooms).
+
+The room was found by a search on the game's own rules, over rocks, pools and log positions, scored on rolls, dead
+ends and every log being needed, then pruned: a rock or pool stays only if the numbers need it.
+
+## Hints
+
+The rune stone speaks. The first reset of a trial puts the room back without a word; from the second, each reset
+gives the next hint (the last one repeats), then puts the room back. A refused reset counts nothing, a solved trial's
+stone is dark, and the count is per visit, not saved. Hints name the idea, never the moves. The rule is `nextHint` in
+`puzzle.js`; the lines are each trial's `hints` in the maps. The first cavern has nothing to put back, and got a
+stone at its entrance so that it has somewhere to be asked.
 
 ## Through the lenses
 
@@ -69,8 +84,8 @@ pillars that sink once you've left them make a path puzzle with real depth).
   the cave: *make the goal easily understood*); every room starts with a move you can make (*easy to get started*);
   marks light up as crates land (*a sense of progress*); the lesson rooms come first (*increase difficulty
   gradually*); three doors from the hall, any order (*parallelism lets the player rest*); the rune stone puts a
-  room back after a mistake, without walking out (*a sense of solvability*). Hints and *give the answer* aren't
-  built yet (below).
+  room back after a mistake, without walking out (*a sense of solvability*); the stone's hints come only to a player
+  who is stuck (*hints extend interest*). *Give the answer* isn't built.
 - **Challenge / Flow**: dead ends are the real difficulty, not length; the numbers above are how we keep them
   honest. Each type pairs a short room with a hard one.
 - **Visible Progress / Reward**: a mark flashes and rings when a crate settles; solving a room sends the camera to
@@ -78,8 +93,6 @@ pillars that sink once you've left them make a path puzzle with real depth).
 - **Curiosity**: the lost card glints from the cave's entrance, out of reach.
 
 Not done yet, and worth doing before integration:
-- **Hints** (*hints extend interest*): after a few resets, a line from whoever asked for help.
-- The log run's depth (above).
 - Real models (crates, logs, stone blocks are code-built placeholders).
 
 ## For later: integration ideas (owner)
@@ -95,7 +108,7 @@ Not built, on purpose.
 | File | What |
 |---|---|
 | `web/world/puzzle.js` | the rules, pure (no three.js): crates, ice, logs and channels |
-| `web/world/trials.js` | drawing and moving them, the effects, the rune stones |
+| `web/world/trials.js` | drawing and moving them, the effects, the rune stones and their hints |
 | `web/world/world.js` | pushing in `tryStep`, the slide, the goal reached, the camera's reveal |
 | `web/world/maps/trials*.json` | the hall and the three maps (`proto: …`, which `check-maps` exempts from the door rule) |
 | `tools/puzzles.mjs` | the solver: `measure` (shortest solution), `traps` (dead ends), `walkable`; `node tools/puzzles.mjs <map>` prints a map's numbers |

@@ -94,7 +94,8 @@ export function solve(map, id, { limit = 3e6, ...opts } = {}) {
 // Every state the player can reach from the start, and which of them are dead ends: states from which no goal can
 // be reached any more (a crate in a corner, a log rolled to the wall, the hero carried off by the ice). `traps` is
 // their share of all reachable states: the Lens of Challenge's "how easily can I ruin this?".
-export function traps(map, id, { limit = 3e5, ...opts } = {}) {
+// `through`: play goes on past a goal state (the goal is somewhere to get back to, not the end: a rune stone).
+export function traps(map, id, { limit = 3e5, through = false, ...opts } = {}) {
   const { s, open, blockOpen, start, goal } = setup(map, id, opts);
   const b0 = snap(s), k0 = key(start, b0), into = new Map([[k0, []]]), goals = [];
   let q = [[start, b0, k0]];
@@ -102,7 +103,7 @@ export function traps(map, id, { limit = 3e5, ...opts } = {}) {
     const next = [];
     for (const [h, b, kk] of q) {
       restore(s, b);
-      if (goal(s, h)) { goals.push(kk); continue; } // a goal state: play stops there
+      if (goal(s, h) && (goals.push(kk), !through)) continue; // a goal state: play stops there
       for (const f of F) {
         restore(s, b);
         const nh = play(s, h, f, open, blockOpen);

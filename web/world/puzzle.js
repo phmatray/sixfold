@@ -5,7 +5,7 @@
 //
 // A map's `trials`: [{ "id", "flag", "crates": [[x, z]], "look": "crate" | "stone", "plates": [[x, z]],
 //   "logs": [[x, z, "x" | "z"]], "channel": [[x0, z0, x1, z1]], "ice": [[x0, z0, x1, z1]], "dry": [[x, z]],
-//   "reset": [x, z], "solved": { "lines", "do" }, "start": [x, z], "goal": [x, z] }]
+//   "reset": [x, z], "hints": [{ "lines", "lines_fr" }], "solved": { "lines", "do" }, "start": [x, z], "goal": [x, z] }]
 // A log lies on (x, z) and the next tile along its axis. `reset`: a rune stone that puts the trial's blocks back.
 // A trial with plates is solved when every plate holds a crate; its `solved` lines then run (their `do` sets
 // `flag`), and a solved trial is laid out solved. `start` and `goal`: where tools/puzzles.mjs begins and ends.
@@ -59,6 +59,10 @@ export function shove(s, b, f, open) {
   }
   return n ? { x, z, sunk: false, n } : null;
 }
+
+// The hint the rune stone speaks on the `resets`-th reset of a trial (from 1): none the first time (trying again is
+// normal), then one after the other, the last one repeating. An index into `def.hints`, or null.
+export const nextHint = (def, resets) => (resets < 2 || !def.hints?.length ? null : Math.min(resets - 2, def.hints.length - 1));
 
 // Put a block on (x, z), sunk or standing: a sunk log fills the channel under it, one lifted out frees it again.
 // The one place that moves a block, so the game (`move`, a rune stone's reset) and the solver can't drift apart.
