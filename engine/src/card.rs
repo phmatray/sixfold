@@ -439,7 +439,7 @@ fn check_creature(cr: &Creature, cards: &[CardDef]) -> Result<(), String> {
         return Err("an evolution needs evolves_from".into());
     };
     match cards.iter().find(|d| d.name == from).map(|d| &d.kind) {
-        Some(CardKind::Creature(f)) if f.stage == below => Ok(()),
+        Some(CardKind::Creature(f) | CardKind::GearBasic(f)) if f.stage == below => Ok(()),
         _ => Err(format!(
             "evolves from \"{from}\", which isn't a {below:?} creature in the set"
         )),
