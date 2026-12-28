@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { arrivals, outdoorMaps, plan } from "./ld-pass-plan.mjs";
+import { arrivals, outdoorMaps, parseArgv, plan } from "./ld-pass-plan.mjs";
 
 const DIR = fileURLToPath(new URL("../web/world/", import.meta.url));
 const map = (id) => JSON.parse(readFileSync(new URL(`../web/world/maps/${id}.json`, import.meta.url)));
@@ -39,4 +39,12 @@ test("the plan is maps x arrivals x 2 hours x 2 viewports with distinct out-path
   const paths = p.flatMap((s) => [s.ld, s.clean]);
   assert.equal(new Set(paths).size, paths.length);
   assert.match(p[0].ld, /^[a-z_]+-0-1200-1440x900-ld\.jpg$/);
+});
+
+test("an out-dir is honoured with or without --maps, and --maps takes both spellings", () => {
+  assert.deepEqual(parseArgv(["/tmp/out"]), { given: undefined, out: "/tmp/out", only: null });
+  assert.deepEqual(parseArgv(["--maps", "a,b", "/tmp/out"]), { given: undefined, out: "/tmp/out", only: ["a", "b"] });
+  assert.deepEqual(parseArgv(["--maps=a,b", "/tmp/out"]), { given: undefined, out: "/tmp/out", only: ["a", "b"] });
+  assert.deepEqual(parseArgv(["http://127.0.0.1:4404/", "/tmp/out", "--maps=a"]), { given: "http://127.0.0.1:4404/", out: "/tmp/out", only: ["a"] });
+  assert.deepEqual(parseArgv([]), { given: undefined, out: undefined, only: null });
 });
