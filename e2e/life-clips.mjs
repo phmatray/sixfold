@@ -25,7 +25,7 @@ mkdirSync(OUT, { recursive: true });
 const CLIPS = [
   { name: "fernhollow-rabbits-leaves", map: "woodland", at: [48, 13], need: (l) => l.critters.rabbit > 0 && l.leaves > 0 },
   { name: "thrumming-downs-birds", map: "downs", at: [7, 14], need: (l) => l.critters.bird > 0 },
-  { name: "gullhaven-boat-docking", map: "gullhaven", at: [19, 16], boat: true, need: (l) => l.boats.length === 1 },
+  { name: "gullhaven-boat-docking", map: "gullhaven", at: [19, 16], boat: true, need: (l) => l.boats.length >= 1 },
   { name: "gullhaven-crabs", map: "gullhaven", at: [5, 24], need: (l) => l.critters.crab > 0 },
   { name: "cinderwick-lizards-embers", map: "cinderwick", at: [39, 31], need: (l) => l.critters.lizard > 0 },
   { name: "kilnmouth-lizards-embers", map: "kilnmouth", at: [26, 18], need: (l) => l.critters.lizard > 0 },
@@ -75,7 +75,8 @@ for (const c of CLIPS) {
     await until(async () => (await host("sixfoldStats")).area === c.map, 60_000, "warp to " + c.map);
     await host("sixfoldClock", 720); // midday
     await until(async () => { const l = await life(); return l && c.need(l); }, 60_000, "its life");
-    if (c.boat) await until(async () => { const b = (await life()).boats[0]; return b.on && b.k > 0 && b.k < 0.3; }, 150_000, "the boat sailing in"); // ~8 s later it ties up
+    let prev = 0; // sailing in, not out: k is falling
+    if (c.boat) await until(async () => { const b = (await life()).boats[0], inward = b.k < prev; prev = b.k; return inward && b.on && b.k > 0 && b.k < 0.3; }, 150_000, "the boat sailing in"); // ~8 s later it ties up
     else await page.waitForTimeout(2500); // shaders compiled, the first frames settled
     console.log("ok  ", c.name, await record(ctx, page, SECONDS, OUT + c.name + ".mp4"));
   } catch (e) {
