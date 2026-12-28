@@ -24,9 +24,59 @@ const LOCALES = { en: "en-US", fr: "fr-FR" };
 const t = (lang, en, fr) => (lang === "fr" ? fr : en);
 const mainMenu = (page, lang) => page.getByRole("navigation", { name: t(lang, "Main menu", "Menu principal") });
 
+/** Click a title-menu entry by its label in the page's language (each entry also carries a subtitle). */
+const menu = (page, lang, en, fr) => mainMenu(page, lang).getByRole("button", { name: new RegExp(`^${t(lang, en, fr)}`) }).click();
+const goTo = (en, fr) => (page, lang) => menu(page, lang, en, fr);
+/** A screen's main landmark (the title's own `main` does not count). */
+const screen = (page) => page.getByRole("main").and(page.locator(":not(.title)"));
+const dialog = (name) => (page, lang) => page.getByRole("dialog", { name: t(lang, ...name) });
+
+// Skip the guided duel a fresh player is offered: the title then has Continue and "How to play".
+async function skipLesson(page, lang) {
+  await menu(page, lang, "Learn to play", "Apprendre à jouer");
+  await page.getByRole("button", { name: t(lang, "Skip the lesson", "Passer la leçon") }).click();
+  await mainMenu(page, lang).waitFor();
+}
+
+const hand = (page, lang) => page.getByRole("list", { name: new RegExp(`^${t(lang, "Your hand", "Votre main")}`) });
+
+// readme-shots.mjs's duel past setup: one Basic Active, an energy attached on the first turn.
+async function duel(page, lang) {
+  await menu(page, lang, "Play a duel", "Jouer un duel");
+  await page.getByRole("button", { name: t(lang, "Start the duel", "Lancer le duel") }).click();
+  await page.waitForTimeout(2500);
+  const playable = (kind) => hand(page, lang).getByRole("button", { name: new RegExp(`${kind}, ${t(lang, "playable", "jouable")}$`) });
+  await playable(t(lang, "HP Basic", "PV Base")).first().click();
+  await page.getByRole("button", { name: new RegExp(`^${t(lang, "Empty Active spot", "Zone Active vide")}`) }).click();
+  await page.getByRole("button", { name: new RegExp(`^${t(lang, "Done", "Terminé")}`) }).click();
+  await page.waitForTimeout(25_000); // the AI's first turn
+  const energy = playable(t(lang, "Basic energy", "Énergie de base"));
+  if (await energy.count()) {
+    await energy.first().click();
+    await page.getByRole("button", { name: new RegExp(t(lang, "Your Active", "Votre Actif")) }).first().click().catch(() => {});
+  }
+  await page.keyboard.press("Escape");
+  await page.mouse.move(1000, 400);
+}
+
 // `reach` starts on a fresh player's title screen; the picture is taken `settle` ms after `landmark` shows.
 const SCENES = [
   { name: "title", reach: async () => {}, landmark: mainMenu, settle: 8000 }, // the world behind the menu
+  {
+    name: "how-to-play", // the entry replaces "Learn to play" once the lesson is done
+    reach: async (page, lang) => (await skipLesson(page, lang), menu(page, lang, "How to play", "Comment jouer")),
+    landmark: screen,
+  },
+  { name: "duel", reach: duel, landmark: hand },
+  { name: "decks", reach: goTo("My decks", "Mes decks"), landmark: screen },
+  { name: "packs", reach: goTo("Open packs", "Ouvrir des boosters"), landmark: screen },
+  { name: "records", reach: goTo("Records", "Succès"), landmark: screen },
+  { name: "campaign", reach: goTo("Campaign", "Campagne"), landmark: screen },
+  {
+    name: "language", // no Language menu entry exists: the EN/FR switch is in the title footer, and Settings is its dialog
+    reach: (page, lang) => page.locator("summary", { hasText: t(lang, "Settings", "Réglages") }).click(),
+    landmark: dialog(["Settings", "Réglages"]),
+  },
 ];
 
 const args = process.argv.slice(2);
