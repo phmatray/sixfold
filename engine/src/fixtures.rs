@@ -125,6 +125,10 @@ pub const DEEP_E: CardId = id(62);
 pub const WARD_E: CardId = id(63);
 /// Special energy: one colorless unit that draws a card when attached from the hand.
 pub const DRAW_E: CardId = id(64);
+/// Gear: move 20 damage between the opponent's Hexons.
+pub const SHIFT_SALVE: CardId = id(65);
+/// Gear: the opponent shows their hand.
+pub const PEEK_GLASS: CardId = id(66);
 
 const VINE_POKE: Attack = Attack {
     name: "Vine Poke",
@@ -875,6 +879,8 @@ pub static CARDS: &[CardDef] = &[
     energy("Deepglass Energy", EnergyCard::AnyColourWeakStone),
     energy("Ward Energy", EnergyCard::StatusWard),
     energy("Kindling Energy", EnergyCard::Drawing),
+    gear("Shift Salve", &[MoveDamage { amount: 20 }]),
+    gear("Peek Glass", &[RevealHand]),
 ];
 
 /// A legal 60-card deck: 12 Basics, a Stage 1/2 line, 4 Gear cards, 39 energy.
@@ -964,5 +970,25 @@ pub fn crossroads_deck() -> Vec<CardId> {
         (HOMING_E, 4),
         (MENDING_E, 4),
         (ANCHOR_E, 4),
+    ])
+}
+
+/// A legal deck against the AI's Deep Seals habits: a Power blocker, a
+/// threshold wall, an anti-evolution ward, both movers and a hand reveal.
+pub fn seals_deck() -> Vec<CardId> {
+    build(&[
+        (MOSSLING, 4),
+        (MOSSBACK, 2),
+        (MOSSGIANT, 1),
+        (BULWARK, 4),
+        (MIRAGE, 4),
+        (HUSHMOTH, 1),
+        (PORTERLING, 3),
+        (SHIFT_SALVE, 4),
+        (PEEK_GLASS, 2),
+        (FIELD_NOTES, 3),
+        (TWIN_E, 4),
+        (GRASS_E, 16),
+        (FIRE_E, 12),
     ])
 }

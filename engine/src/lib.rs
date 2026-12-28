@@ -39,6 +39,8 @@ pub mod tutorial;
 #[cfg(any(test, feature = "testkit"))]
 #[doc(hidden)]
 pub mod fixtures;
+#[cfg(test)]
+mod playtest;
 #[cfg(any(test, feature = "testkit"))]
 #[doc(hidden)]
 pub mod testkit;
