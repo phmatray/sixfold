@@ -3217,8 +3217,6 @@ button.tally-row:hover { background: rgba(255, 255, 255, 0.05); }
 @media (max-width: 720px), (max-height: 500px) {
   .atlas-pan { overflow: auto; max-height: 52svh; overscroll-behavior-x: contain; border-radius: var(--radius-sm); box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.85), 0 2px 0 rgba(0, 0, 0, 0.25); }
   .atlas-chart { width: 900px; transform: none; }
-  .atlas-label.region[data-region="stone"] { translate: -80px 0; }
-  .atlas-label.region[data-region="tide"] { translate: -70px 0; }
   .atlas-label.place[data-map="quarry"] { translate: 0 22px; }
   .atlas-label.place[data-map="undermine"] { translate: 12px 28px; }
 }
