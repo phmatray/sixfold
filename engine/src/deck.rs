@@ -177,6 +177,9 @@ impl SortBy {
             CardKind::Energy(EnergyCard::Homing) => (4, 9),
             CardKind::Energy(EnergyCard::Mending) => (4, 10),
             CardKind::Energy(EnergyCard::Anchored) => (4, 11),
+            CardKind::Energy(EnergyCard::AnyColourWeakStone) => (4, 12),
+            CardKind::Energy(EnergyCard::StatusWard) => (4, 13),
+            CardKind::Energy(EnergyCard::Drawing) => (4, 14),
             CardKind::Energy(EnergyCard::Basic(col)) => (5, *col as u8),
         };
         match self {

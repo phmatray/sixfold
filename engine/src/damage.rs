@@ -3,7 +3,7 @@
 //! only at the end (R-DMG-01).
 
 use crate::action::Event;
-use crate::card::{card, CardKind, Color, EnergyCard, PowerKind, Stage};
+use crate::card::{Color, EnergyCard, PowerKind, Stage};
 use crate::condition::{Placed, Shield};
 use crate::effect::Effect;
 use crate::game::Game;
@@ -116,7 +116,10 @@ impl Game {
     /// R-DMG-01 steps 3–4: weakness ×2, then resistance −30.
     fn apply_weakness(&self, color: Color, q: usize, slot: usize, d: &mut i32, hit: &mut Hit) {
         let (weak, resist) = self.weakness_of(q, slot);
-        if weak == Some(color) {
+        if self.players[q]
+            .slot(slot)
+            .is_some_and(|c| c.weak_to(weak, color))
+        {
             *d *= 2;
             hit.weakness = true;
         }
@@ -135,11 +138,10 @@ impl Game {
 
     /// R-ENERGY-05: an attacker holding an any-colour energy does 10 less.
     fn dulled(&self, p: usize) -> i32 {
-        let dull = self.players[p].active.as_ref().is_some_and(|a| {
-            a.energy
-                .iter()
-                .any(|&e| matches!(card(e).kind, CardKind::Energy(EnergyCard::AnyColour)))
-        });
+        let dull = self.players[p]
+            .active
+            .as_ref()
+            .is_some_and(|a| a.holds(EnergyCard::AnyColour));
         10 * dull as i32
     }
 

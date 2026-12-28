@@ -414,8 +414,28 @@ unit test that should cover it.
 - **Status.** SIXFOLD
 - **Test.** `discard_defender_energy_skips_anchored`
 
-The four count against R-DECK-03's 4-copy limit (`one_unit_special_energies_limited_to_four`); only
-Twin Energy stays a two-unit energy.
+### R-ENERGY-09: Any-colour energy that adds Stone weakness
+- **Rule.** Sixfold addition. It is 1 unit that pays any coloured symbol, as in R-ENERGY-05, but its
+  Hexon's attacks do full damage. Its Hexon is also weak to Stone, on top of its printed or changed
+  weakness; damage is doubled once at most.
+- **Status.** SIXFOLD
+- **Test.** `deepglass_pays_any_colour_and_adds_stone_weakness`
+
+### R-ENERGY-10: Ward energy
+- **Rule.** Sixfold addition. A Ward energy is 1 Neutral unit. No Special Condition can be put on its
+  Hexon, by either side. A condition already there when it is attached stays.
+- **Status.** SIXFOLD
+- **Test.** `ward_energy_blocks_poison`
+
+### R-ENERGY-11: Drawing energy
+- **Rule.** Sixfold addition. A Drawing energy is 1 Neutral unit. Attaching it from the hand draws its
+  owner 1 card (nothing from an empty deck, and no loss for it). An effect that attaches or moves it
+  draws nothing.
+- **Status.** SIXFOLD
+- **Test.** `kindling_energy_draws_only_when_attached_from_the_hand`
+
+All seven one-unit special energies (R-ENERGY-05..11) count against R-DECK-03's 4-copy limit
+(`one_unit_special_energies_limited_to_four`); only Twin Energy stays a two-unit energy.
 
 ---
 

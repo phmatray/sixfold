@@ -1,6 +1,6 @@
 //! One player's zones (R-ZONE-*) and the creatures they have in play.
 
-use crate::card::{card, energy_units, CardId, CardKind, Color, Creature, Units};
+use crate::card::{card, energy_units, CardId, CardKind, Color, Creature, EnergyCard, Units};
 use crate::condition::{ActiveEffects, Condition, Placed};
 use crate::effect::Effect;
 use crate::rng::Rng;
@@ -78,6 +78,20 @@ impl InPlay {
         card(self.top())
             .creature()
             .expect("in-play card is a creature")
+    }
+
+    /// Whether an attack of colour `by` hits for double, `weakness` being this
+    /// creature's printed or changed one. R-ENERGY-09 adds Stone on top of it.
+    pub fn weak_to(&self, weakness: Option<Color>, by: Color) -> bool {
+        weakness == Some(by)
+            || (by == Color::Fighting && self.holds(EnergyCard::AnyColourWeakStone))
+    }
+
+    /// Whether this special energy is attached.
+    pub fn holds(&self, kind: EnergyCard) -> bool {
+        self.energy
+            .iter()
+            .any(|&e| matches!(card(e).kind, CardKind::Energy(k) if k == kind))
     }
 
     pub fn units(&self) -> Units {

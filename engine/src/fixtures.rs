@@ -119,6 +119,12 @@ pub const CROSS_FIRE: CardId = id(59);
 pub const CROSS_WATER: CardId = id(60);
 /// Activated once a turn: moves an energy between own creatures.
 pub const PORTERLING: CardId = id(61);
+/// Special energy: one unit paying any colour; its Hexon is also weak to Stone.
+pub const DEEP_E: CardId = id(62);
+/// Special energy: one colorless unit that blocks conditions on its Hexon.
+pub const WARD_E: CardId = id(63);
+/// Special energy: one colorless unit that draws a card when attached from the hand.
+pub const DRAW_E: CardId = id(64);
 
 const VINE_POKE: Attack = Attack {
     name: "Vine Poke",
@@ -866,6 +872,9 @@ pub static CARDS: &[CardDef] = &[
             settled_only: false,
         }),
     ),
+    energy("Deepglass Energy", EnergyCard::AnyColourWeakStone),
+    energy("Ward Energy", EnergyCard::StatusWard),
+    energy("Kindling Energy", EnergyCard::Drawing),
 ];
 
 /// A legal 60-card deck: 12 Basics, a Stage 1/2 line, 4 Gear cards, 39 energy.

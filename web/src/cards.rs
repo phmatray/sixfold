@@ -17,7 +17,7 @@ pub fn reduced_motion() -> bool {
         .is_some_and(|m| m.matches())
 }
 
-/// What a one-unit special energy does (R-ENERGY-05..08).
+/// What a one-unit special energy does (R-ENERGY-05..11).
 fn special_text(e: EnergyCard) -> (&'static str, &'static str) {
     match e {
         EnergyCard::AnyColour => (
@@ -32,7 +32,19 @@ fn special_text(e: EnergyCard) -> (&'static str, &'static str) {
             "Provides 1 Neutral energy. Heals its Hexon 10 at the end of your turn.",
             "Fournit 1 énergie Neutre. Soigne son Hexon de 10 à la fin de votre tour.",
         ),
-        _ => (
+        EnergyCard::AnyColourWeakStone => (
+            "Provides 1 energy of any colour. Its Hexon is also weak to Stone.",
+            "Fournit 1 énergie de n'importe quelle couleur. Son Hexon a aussi la Faiblesse Roc.",
+        ),
+        EnergyCard::StatusWard => (
+            "Provides 1 Neutral energy. Its Hexon can't be affected by Special Conditions.",
+            "Fournit 1 énergie Neutre. Son Hexon ne peut pas recevoir d'État Spécial.",
+        ),
+        EnergyCard::Drawing => (
+            "Provides 1 Neutral energy. When you attach it from your hand, draw a card.",
+            "Fournit 1 énergie Neutre. Quand vous l'attachez depuis votre main, piochez une carte.",
+        ),
+        EnergyCard::Anchored | EnergyCard::Basic(_) | EnergyCard::DoubleColorless => (
             "Provides 1 Neutral energy. Your opponent's cards can't discard it.",
             "Fournit 1 énergie Neutre. Les cartes adverses ne peuvent pas la défausser.",
         ),

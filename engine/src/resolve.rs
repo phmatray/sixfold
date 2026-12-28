@@ -1236,7 +1236,12 @@ impl Game {
                 continue;
             }
             let pl = &mut self.players[target];
-            if pl.active.is_none() {
+            // R-ENERGY-10: a ward blocks new conditions, its own side's too.
+            if pl
+                .active
+                .as_ref()
+                .is_none_or(|a| a.holds(EnergyCard::StatusWard))
+            {
                 continue;
             }
             pl.condition.apply(status);

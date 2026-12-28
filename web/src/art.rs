@@ -233,13 +233,17 @@ fn creature_art(name: &str, c: &Creature) -> String {
 }
 
 /// The one-unit specials' own marks (original placeholder shapes, not the
-/// colour glyphs): a diamond, a triangle, a plus, a hexagon.
+/// colour glyphs): a diamond, a triangle, a plus, a hexagon, a pentagon, a
+/// shield, a square.
 fn special_path(e: EnergyCard) -> Option<&'static str> {
     match e {
         EnergyCard::AnyColour => Some("M12 2L22 12L12 22L2 12Z"),
         EnergyCard::Homing => Some("M12 3L21.5 20H2.5Z"),
         EnergyCard::Mending => Some("M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5Z"),
         EnergyCard::Anchored => Some("M12 2l8.7 5v10L12 22l-8.7-5V7Z"),
+        EnergyCard::AnyColourWeakStone => Some("M12 2l10 7.3-3.8 11.7H5.8L2 9.3Z"),
+        EnergyCard::StatusWard => Some("M12 2l9 3v7c0 5-4 8.5-9 10-5-1.5-9-5-9-10V5Z"),
+        EnergyCard::Drawing => Some("M4 4h16v16H4Z"),
         _ => None,
     }
 }

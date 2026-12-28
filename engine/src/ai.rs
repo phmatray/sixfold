@@ -1181,8 +1181,11 @@ fn power_wanted(x: &Ctx, slot: usize, effects: &[Effect]) -> bool {
         Some(Draw(_)) => x.mine().deck_count >= 10,
         Some(Search(_)) => x.mine().deck_count >= 5,
         Some(SetOwnColor(c)) => {
-            let def_weak = x.theirs().active.and_then(|d| weakness(x.theirs(), d));
-            slot == 0 && def_weak == Some(*c) && color(active) != *c
+            let weak = x
+                .theirs()
+                .active
+                .is_some_and(|d| weak_to(x.theirs(), d, *c));
+            slot == 0 && weak && color(active) != *c
         }
         _ => true,
     }
@@ -1383,7 +1386,7 @@ fn effect_value(x: &Ctx, me: &InPlay, def: &InPlay, e: &Effect) -> f32 {
             chooser_is_attacker: true,
         } if !negated => 10.0,
         DefenderWeakness(c) if !negated => {
-            if c == color(me) && weakness(x.theirs(), def) != Some(c) {
+            if c == color(me) && !weak_to(x.theirs(), def, c) {
                 20.0
             } else {
                 5.0
@@ -1556,7 +1559,7 @@ fn choice_score(x: &Ctx, effect: Effect, choice: Choice) -> i32 {
                     // The lowest HP left.
                     return 1000 * ko as i32 - c.hp as i32;
                 }
-                let weak = me.is_some_and(|m| c.creature().weakness == Some(color(m)));
+                let weak = me.is_some_and(|m| c.weak_to(c.creature().weakness, color(m)));
                 1000 * ko as i32 + 100 * weak as i32 - 20 * c.energy.len() as i32 - c.hp as i32
             } else {
                 // Damage to an opposing creature: the knock-out worth most.
@@ -1650,6 +1653,9 @@ fn card_score(x: &Ctx, id: CardId) -> i32 {
         CardKind::Energy(EnergyCard::AnyColour) => 30,
         CardKind::Energy(EnergyCard::Homing | EnergyCard::Mending) => 20,
         CardKind::Energy(EnergyCard::Anchored) => 15,
+        CardKind::Energy(EnergyCard::AnyColourWeakStone) => 30,
+        CardKind::Energy(EnergyCard::Drawing) => 25,
+        CardKind::Energy(EnergyCard::StatusWard) => 20,
         CardKind::Gear(_) => 15,
     }
 }
@@ -1740,11 +1746,12 @@ fn color(c: &InPlay) -> Color {
     c.color_override.unwrap_or(c.creature().color)
 }
 
-/// The weakness of `c`; an Active's changed weakness wins (R-DMG-03).
-fn weakness(side: &Side, c: &InPlay) -> Option<Color> {
+/// Whether colour `by` hits `c` for double; an Active's changed weakness wins
+/// over the printed one (R-DMG-03).
+fn weak_to(side: &Side, c: &InPlay, by: Color) -> bool {
     let active = side.active.is_some_and(|a| a.uid == c.uid);
     let changed = if active { side.effects.weakness } else { None };
-    changed.or(c.creature().weakness)
+    c.weak_to(changed.or(c.creature().weakness), by)
 }
 
 /// A rough average of what `att` could do to `def` with its best attack that
@@ -1760,7 +1767,7 @@ fn best_rough(att: &InPlay, def: &InPlay, short: u32) -> u16 {
         .map(|a| {
             let mut d = (a.damage + avg_heads(a)) as i32;
             if d > 0 && !a.effects.contains(&Effect::IgnoreWeaknessResistance) {
-                if def.creature().weakness == Some(col) {
+                if def.weak_to(def.creature().weakness, col) {
                     d *= 2;
                 }
                 if def.creature().resistance == Some(col) {

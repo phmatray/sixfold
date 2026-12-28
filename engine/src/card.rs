@@ -178,6 +178,14 @@ pub enum EnergyCard {
     /// One colorless unit that an opponent's discard effect can't pick
     /// (R-ENERGY-08).
     Anchored,
+    /// One unit that pays any coloured symbol; its Hexon is also weak to Stone
+    /// (R-ENERGY-09).
+    AnyColourWeakStone,
+    /// One colorless unit that blocks conditions on its Hexon (R-ENERGY-10).
+    StatusWard,
+    /// One colorless unit that draws its owner a card when attached from the
+    /// hand (R-ENERGY-11).
+    Drawing,
 }
 
 impl EnergyCard {
@@ -450,7 +458,7 @@ pub fn try_card(id: CardId) -> Option<&'static CardDef> {
 /// last bucket ([`WILD`]) is the units that pay any coloured symbol.
 pub type Units = [u8; 8];
 
-/// The [`Units`] bucket of units that pay any colour (R-ENERGY-05).
+/// The [`Units`] bucket of units that pay any colour (R-ENERGY-05, R-ENERGY-09).
 pub const WILD: usize = 7;
 
 /// R-ENERGY-03: a basic energy is 1 unit of its colour; the double special is 2
@@ -461,7 +469,9 @@ pub fn energy_units(cards: &[CardId]) -> Units {
         match card(id).kind {
             CardKind::Energy(EnergyCard::Basic(c)) => units[c as usize] += 1,
             CardKind::Energy(EnergyCard::DoubleColorless) => units[Color::Colorless as usize] += 2,
-            CardKind::Energy(EnergyCard::AnyColour) => units[WILD] += 1,
+            CardKind::Energy(EnergyCard::AnyColour | EnergyCard::AnyColourWeakStone) => {
+                units[WILD] += 1
+            }
             CardKind::Energy(_) => units[Color::Colorless as usize] += 1,
             _ => {}
         }
