@@ -2036,7 +2036,7 @@ body > .title .settings-body .lang { display: none; }
 .sheet .bind-slot { padding: 7px 7px 5px; border-radius: 8px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03) 18%, rgba(255, 255, 255, 0.045)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.35); }
 /* After the pocket's own padding, so the narrow one wins. */
 @container (max-width: 480px) {
-  .binder.sheet { --w: clamp(80px, calc((100cqw - 96px) / 3), 160px); gap: 8px; padding: 10px 8px 10px 30px; background-position: -6px 0, -6px 0, -6px 0, 0 0, 0 0; }
+  .binder.sheet { --w: clamp(64px, calc((100cqw - 96px) / 3), 160px); gap: 8px; padding: 10px 8px 10px 30px; background-position: -6px 0, -6px 0, -6px 0, 0 0, 0 0; }
   .sheet .bind-slot { padding: 5px 5px 3px; }
 }
 .sheet .pocket-empty::before { content: ""; display: block; width: var(--w); aspect-ratio: 5 / 7; border-radius: calc(var(--w) * 0.075); }
