@@ -115,7 +115,8 @@ Remotion is free for individuals and companies of up to three people; a bigger c
 ## Review
 
 First masters, rendered 2026-12-28 (#380). The build filmed is `9d11cb8`, a release build served by
-`node serve.mjs 4409`. **The owner's by-eye sign-off is pending.**
+`node serve.mjs 4409`. The owner signed the by-eye checklist off on 2026-12-28 (PR #498), title menu's
+"Version 1.13.0" included.
 
 | Take | Frames drawn | fps |
 |------|--------------|-----|
