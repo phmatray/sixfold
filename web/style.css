@@ -3377,7 +3377,7 @@ p.atlas-pick { color: var(--muted); }
 .menu-split:has(.binder-view) { grid-template-columns: minmax(0, 1fr); }
 .menu-split:has(.binder-view) > .side-panel { display: none; }
 /* A whole sheet and its pager in sight at 1440 × 900; three pockets across a phone at 150 %. */
-.menu-panel .binder.sheet { --w: clamp(76px, min(calc((100cqw - 110px) / 3), calc((100dvh - 500px) / 4.25)), 180px); }
+.menu-panel .binder.sheet { --w: clamp(64px, min(calc((100cqw - 110px) / 3), calc((100dvh - 500px) / 4.25)), 180px); }
 .menu-panel .objective + .quests, .menu-panel .objective + .dialog-sub { margin-top: 12px; }
 /* The deck editor in the menu: its own bar replaces the menu's head. */
 .menu-panel:has(.editor) { padding: 0; }
