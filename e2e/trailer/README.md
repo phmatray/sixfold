@@ -152,3 +152,5 @@ ok   out/trailer-1080p.mp4 flashes 0 in 1 s
 Two steps of the pipeline failed on that machine and were worked around without changing the scripts (#499):
 `gullhaven-boat-docking` was recorded from a temporary copy of `life-clips.mjs` waiting for `boats.length >= 1`,
 and Remotion was run with `--chrome-mode=chrome-for-testing`.
+Both are fixed since: the clip waits for `boats.length >= 1`, and `remotion.config.ts` sets that Chrome mode
+(Remotion downloads Chrome for Testing on first use).
