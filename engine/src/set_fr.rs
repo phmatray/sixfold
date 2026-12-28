@@ -655,6 +655,32 @@ pub static FR: &[CardFr] = &[
     e("Boomerang Energy", "Énergie Boomerang"),
     e("Campfire Energy", "Énergie Feu de camp"),
     e("Rooted Energy", "Énergie Enracinée"),
+    c("Ridged Shard", "Éclat strié", &[
+        ("Bord ébréché", ""),
+    ], None),
+    c("Glowing Shard", "Éclat luisant", &[
+        ("Pâle lueur", ""),
+    ], None),
+    c("Lodecrawl", "Filonpatte", &[
+        ("Pincée de gravier", ""),
+        ("Râpe-veine", ""),
+    ], None),
+    c("Lodecolossus", "Filoncolosse", &[
+        ("Poids enfoui", ""),
+        ("Séisme des galeries", "Inflige 10 dégâts à chacun des Hexons de Banc de votre adversaire."),
+    ], None),
+    c("Lanternewt", "Lanterzard", &[
+        ("Douce clarté", ""),
+        ("Claque de collerette", ""),
+    ], None),
+    c("Lanternwyrm", "Lanterguivre", &[
+        ("Lumière froide", ""),
+        ("Anneaux de lanterne", ""),
+    ], Some(("Regard du lac", "Une fois pendant votre tour, vous pouvez regarder la main de votre adversaire jusqu'à la fin de votre tour."))),
+    c("Weirshell", "Barracoque", &[
+        ("Claque d'écluse", ""),
+        ("Digue dressée", "Pendant le prochain tour de votre adversaire, ce Hexon subit 20 dégâts de moins des attaques."),
+    ], None),
 ];
 
 #[cfg(test)]
