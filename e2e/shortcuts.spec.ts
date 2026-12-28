@@ -146,6 +146,8 @@ const crowded = (chart: Locator) =>
 // #341: a charted world is readable on a phone (the chart keeps a size its names fit, and pans); in French on a
 // desktop the Quarry and the Undermine keep apart.
 test("#341: no name on the charted world map runs into another @phone @webkit", async ({ page }) => {
+  // Ten world loads (two languages, five sizes): WebKit on CI takes 2–3 min of the 3 min default, so give it room.
+  test.setTimeout(6 * 60_000);
   const atlas = JSON.parse(readFileSync("../web/world/atlas.json", "utf8"));
   const flags = [
     ...atlas.maps.map((m: { id: string }) => `f:seen_${m.id}`),
