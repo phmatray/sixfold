@@ -41,6 +41,8 @@ struct Mark {
     kind: String,
     map: String,
     id: String,
+    /// A drop's landing, said after "one way down".
+    to: String,
 }
 
 struct Link {
@@ -131,6 +133,7 @@ pub(crate) fn atlas() -> Atlas {
                 kind: text(k, "kind"),
                 map: text(k, "map"),
                 id: text(k, "id"),
+                to: text(k, "to"),
             })
             .collect(),
         waymarks: list(&v, "waymarks")
@@ -216,7 +219,12 @@ fn gate_word(name: &str) -> &'static str {
 
 /// A shortcut you opened: a lifted bar between two posts. A drop: a ledge with an arrow down.
 const CUT_GLYPH: &str = "M2.5 10.5v-8M9.5 10.5v-8M2.5 7.5l7-5";
-const DROP_GLYPH: &str = "M1.5 3.5h4.5v6h4.5M8.5 4v3.4M7.2 5.9l1.3 1.3 1.3-1.3";
+const DROP_GLYPH: &str = "M3 3C6.5.5 9 2.5 9 8M7 6.5 9 9l2-2.5M5 11h5.5";
+
+/// The drop's drawing: a solid cliff and an arrow leaping off it, on a square tag so it is not one more ring.
+fn drop_glyph() -> impl IntoView {
+    view! { <svg class="ledge" viewBox="0 0 12 12" aria-hidden="true"><rect x="0.4" y="0.4" width="11.2" height="11.2" rx="2" /><path class="rock" d="M1.2 5H5v6H1.2z" /><path d=DROP_GLYPH /></svg> }
+}
 
 /// A chart mark's drawing (on the map, and beside its line in the legend).
 fn mark_glyph(d: &'static str) -> impl IntoView {
@@ -430,24 +438,39 @@ pub fn WorldMap(
                 .filter(|k| k.map == m.id)
                 .filter(|k| k.kind == "drop" || p.check(&format!("flag:sc_{}", k.id)))
                 .map(|k| {
-                    let (d, title) = if k.kind == "drop" {
-                        (DROP_GLYPH, tr("A drop: one way down", "Une descente sans retour"))
+                    let (glyph, title) = if k.kind == "drop" {
+                        let drop = tr("A drop: one way down", "Une descente sans retour");
+                        (drop_glyph().into_any(), format!("{drop} {}", k.to))
                     } else {
-                        (CUT_GLYPH, tr("A shortcut you opened", "Un raccourci que vous avez ouvert"))
+                        let cut = tr("A shortcut you opened", "Un raccourci que vous avez ouvert");
+                        (mark_glyph(CUT_GLYPH).into_any(), cut.to_string())
                     };
                     let label = format!("{}{}{title}", m.name, tr(": ", "\u{a0}: "));
-                    view! { <span class="atlas-mark" data-mark=k.kind.clone() title=title role="img" aria-label=label>{mark_glyph(d)}</span> }
+                    view! { <span class="atlas-mark" data-mark=k.kind.clone() title=title role="img" aria-label=label>{glyph}</span> }
                 })
                 .collect();
             (!shown.is_empty()).then(|| (m.id.clone(), view! { <span class="atlas-marks">{shown}</span> }.into_any()))
         })
         .collect();
-    let (has_drop, has_cut) = (
-        a.marks.iter().any(|k| k.kind == "drop" && seen(&k.map)),
-        a.marks
-            .iter()
-            .any(|k| k.kind != "drop" && seen(&k.map) && p.check(&format!("flag:sc_{}", k.id))),
-    );
+    // Each drawn drop and where it lands (#493), named by its place.
+    let drops = a
+        .marks
+        .iter()
+        .filter(|k| k.kind == "drop" && seen(&k.map))
+        .filter_map(|k| {
+            Some(format!(
+                "{}{}{}",
+                node(&k.map)?.name,
+                tr(": ", "\u{a0}: "),
+                k.to
+            ))
+        })
+        .collect::<Vec<_>>();
+    let has_drop = !drops.is_empty();
+    let has_cut = a
+        .marks
+        .iter()
+        .any(|k| k.kind != "drop" && seen(&k.map) && p.check(&format!("flag:sc_{}", k.id)));
     // One line per gate mark the roads below draw (#478): which item opens it, and whether it is in the bag.
     let mut gates: Vec<&Link> = Vec::new();
     for l in a
@@ -479,8 +502,16 @@ pub fn WorldMap(
         <ul class="atlas-legend">
             {gate_lines}
             {has_cut.then(|| view! { <li>{mark_glyph(CUT_GLYPH)}{tr("Lifted bar: a shortcut you opened", "Barre levée\u{a0}: un raccourci que vous avez ouvert")}</li> })}
-            {has_drop.then(|| view! { <li>{mark_glyph(DROP_GLYPH)}{tr("Ledge: a one-way drop", "Rebord\u{a0}: une descente sans retour")}</li> })}
+            {has_drop.then(|| view! { <li>{drop_glyph()}{tr("Ledge: a one-way drop, not a road", "Rebord\u{a0}: une descente sans retour, pas une route")}</li> })}
         </ul>
+    });
+    let where_drops = has_drop.then(|| {
+        view! {
+            <div class="atlas-drops">
+                <p>{tr("Where each ledge leads", "Où mène chaque rebord")}</p>
+                <ul>{drops.into_iter().map(|line| view! { <li>{line}</li> }).collect_view()}</ul>
+            </div>
+        }
     });
     let mut marks = marks;
     let map_names = a
@@ -652,7 +683,7 @@ pub fn WorldMap(
                     {you}
                 </div>
             </div>
-            {legend}
+            <div class="atlas-side">{legend}{where_drops}</div>
             <div class="atlas-foot" aria-live="polite">
                 {move || match picked.get() {
                     None => view! {
