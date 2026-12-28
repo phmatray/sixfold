@@ -17,7 +17,7 @@ code is MIT (`LICENSE`). Only the rules and mechanics of the card game it is ins
 
 **Theatre.js core bundle (`web/vendor/theatre/core.js`).** Besides `@theatre/core` and
 `@theatre/dataverse` (both Apache-2.0), the bundle inlines these packages, as the upstream dist of
-`@theatre/core` does: `lodash-es` (MIT), `immer` (MIT), `fast-deep-equal` (MIT),
+`@theatre/core` and `@theatre/dataverse` do: `lodash-es` (MIT), `immer` (MIT), `fast-deep-equal` (MIT),
 `levenshtein-edit-distance` (MIT), `propose` (MIT) and `timing-function` (MIT). Their copyright and permission
 notices must ship: MIT requires them in all copies or substantial portions of the software, and the game serves
 that code to every player. `tools/vendor-theatre.sh` writes them to `web/vendor/theatre/NOTICE`, beside

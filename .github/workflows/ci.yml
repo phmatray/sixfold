@@ -77,6 +77,10 @@ jobs:
         run: |
           grep -q '"./vendor/theatre/core.js"' web/dist/sw.js
           grep -qx "$(sed -n 's/^THEATRE_VERSION=\${1:-\(.*\)}$/\1/p' tools/vendor-theatre.sh)" web/vendor/theatre/VERSION
+          # The MIT notices of the packages inlined in the Theatre bundle ship with it.
+          for p in $(sed -n 's/^MIT_PACKAGES="\(.*\)"$/\1/p' tools/vendor-theatre.sh); do
+            grep -qxF "==== $p ====" web/dist/vendor/theatre/NOTICE
+          done
           if grep -rq "@theatre/studio" web/dist; then echo 'web/dist mentions @theatre/studio (AGPL)'; exit 1; fi
       - name: The typefaces ship with the game (no CDN) and are precached
         run: |
