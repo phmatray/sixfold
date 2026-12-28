@@ -180,5 +180,8 @@ test("#341: no name on the charted world map runs into another @phone @webkit", 
         if (lang === "fr") expect(hits.filter((h) => /Pas-de-Braise/.test(h) && /Galeries/.test(h))).toEqual([]);
       }
     }
+    // A desktop map resized into the panned layout, still open, comes to "You are here" (#461).
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator(".world-sheet .atlas-you"), `${lang} resized`).toBeInViewport({ ratio: 1 });
   }
 });
