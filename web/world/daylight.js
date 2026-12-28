@@ -21,7 +21,7 @@ const START = { dawn: 300, day: 480, dusk: 1080, night: 1260 };
 const ORDER = ["dawn", "day", "dusk", "night"];
 const FADE = 20; // game minutes
 const LIVE = 3; // street lamps with a real light, besides the hero's lantern
-// How much of the lantern (2.6 at dusk) is taken off by full night, so the lit ground doesn't show as a patch through
+// How much of the lantern's 2.6 (times `lamps`) is taken off by full night, so the lit ground doesn't show as a patch through
 // the hero dither (#462). Only past dusk's `night` (0.35): dawn, day and dusk are as they were.
 const LANTERN_NIGHT_CUT = 1.3;
 export const phaseOf = (minute) => {
