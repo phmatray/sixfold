@@ -21,6 +21,9 @@ const START = { dawn: 300, day: 480, dusk: 1080, night: 1260 };
 const ORDER = ["dawn", "day", "dusk", "night"];
 const FADE = 20; // game minutes
 const LIVE = 3; // street lamps with a real light, besides the hero's lantern
+// How much of the lantern (2.6 at dusk) is taken off by full night, so the lit ground doesn't show as a patch through
+// the hero dither (#462). Only past dusk's `night` (0.35): dawn, day and dusk are as they were.
+const LANTERN_NIGHT_CUT = 1.3;
 export const phaseOf = (minute) => {
   const m = ((minute % DAY) + DAY) % DAY;
   return m < START.dawn || m >= START.night ? "night" : m < START.day ? "dawn" : m < START.dusk ? "day" : "dusk";
@@ -272,7 +275,7 @@ export function daylight(w, reduced) {
       if (glimPools) (glimPools.visible = on), (glimPools.material.opacity = 0.5 * cur.lamps);
       if (lantern) {
         // Held high and a little forward, so it lights the ground round the hero, not its hair.
-        lantern.intensity = dark ? 9 : 2.6 * cur.lamps;
+        lantern.intensity = dark ? 9 : cur.lamps * (2.6 - LANTERN_NIGHT_CUT * Math.max(0, cur.night - 0.35) / 0.65);
         lantern.position.set(hx, w.floorAt(Math.floor(hx), Math.floor(hz)) + 2.6, hz + 0.7);
       }
       if (pool.length) {
