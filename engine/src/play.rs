@@ -512,6 +512,20 @@ mod tests {
         assert_eq!(g.players[0].bench[0].top(), MOSSBACK);
     }
 
+    /// R-EVO-01: a seal shard awakens like any Basic, and the Hexon on top is
+    /// no longer a Gear-as-Basic (so it can retreat and gives a prize).
+    #[test]
+    fn a_seal_shard_awakens_into_a_hexon() {
+        use crate::set::{LODECRAWL, RIDGED_SHARD};
+        let mut g = main_phase(2);
+        g.players[0].active = Some(creature(RIDGED_SHARD, &[]));
+        set_hand(&mut g, 0, &[LODECRAWL]);
+        ok(&mut g, evolve(0));
+        let active = g.players[0].active.as_ref().unwrap();
+        assert_eq!(active.top(), LODECRAWL);
+        assert!(!active.is_gear_basic());
+    }
+
     /// R-EVO-02
     #[test]
     fn no_evolution_on_turns_zero_and_one() {

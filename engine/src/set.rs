@@ -207,6 +207,21 @@ pub const WAYSTONE_ENERGY: CardId = CardId(178);
 pub const BOOMERANG_ENERGY: CardId = CardId(179);
 pub const CAMPFIRE_ENERGY: CardId = CardId(180);
 pub const ROOTED_ENERGY: CardId = CardId(181);
+// Deep Seals: the seal shards and the ancient lines they awaken into.
+pub const RIDGED_SHARD: CardId = CardId(182);
+pub const GLOWING_SHARD: CardId = CardId(183);
+pub const LODECRAWL: CardId = CardId(184);
+pub const LODECOLOSSUS: CardId = CardId(185);
+pub const LANTERNEWT: CardId = CardId(186);
+pub const LANTERNWYRM: CardId = CardId(187);
+pub const WEIRSHELL: CardId = CardId(188);
+// Deep Seals: the six Sleepers.
+pub const BASTIONAP: CardId = CardId(189);
+pub const WELLDROWSE: CardId = CardId(190);
+pub const BELLSLUMBER: CardId = CardId(191);
+pub const KILNDOZE: CardId = CardId(192);
+pub const RINGSLEEP: CardId = CardId(193);
+pub const RODROOST: CardId = CardId(194);
 
 /// The promo cards, in campaign order: one for the first win against each
 /// rival, the last for the champion. They never come from packs.
@@ -270,10 +285,11 @@ pub fn set_of(id: CardId) -> SetId {
         .map_or(SET_STARTS[0].0, |(set, _)| *set)
 }
 
-/// Whether a player can come across this card. Crossroads is data only until
-/// its pack ships: the world issue (#293) widens this.
+/// Whether a player can come across this card. Crossroads and Deep Seals are
+/// data only until their packs ship: the world issues (#293, #310) widen this.
+/// Ids past the registry (the testkit's fixtures) count as released.
 pub fn is_released(id: CardId) -> bool {
-    set_of(id) != SetId::Crossroads
+    !(CROSSROADS_START..CARDS.len() as u16).contains(&id.0)
 }
 
 /// Every card id in one set, in registry order.
@@ -292,6 +308,24 @@ const fn creature(name: &'static str, rarity: Rarity, c: Creature) -> CardDef {
         name,
         rarity,
         kind: CardKind::Creature(c),
+    }
+}
+
+/// A Sleeper: a legendary Rare Basic, one per deck (R-DECK-04).
+const fn sleeper(name: &'static str, c: Creature) -> CardDef {
+    CardDef {
+        limit_one: true,
+        ..creature(name, Rare, c)
+    }
+}
+
+/// A seal shard: a Gear card played as a Basic (`CardKind::GearBasic`).
+const fn seal_shard(name: &'static str, c: Creature) -> CardDef {
+    CardDef {
+        limit_one: false,
+        name,
+        rarity: Uncommon,
+        kind: CardKind::GearBasic(c),
     }
 }
 
@@ -1866,6 +1900,130 @@ pub static CARDS: &[CardDef] = &[
     energy("Boomerang Energy", Uncommon, EnergyCard::Homing),
     energy("Campfire Energy", Uncommon, EnergyCard::Mending),
     energy("Rooted Energy", Rare, EnergyCard::Anchored),
+    // ----- Deep Seals: seal shards -----
+    seal_shard("Ridged Shard", Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 40, color: Colorless,
+        weakness: None, resistance: None, retreat_cost: 1,
+        attacks: &[atk("Chipped Rim", "", &[Colorless], 10, &[])],
+        power: None,
+    }),
+    seal_shard("Glowing Shard", Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 40, color: Colorless,
+        weakness: None, resistance: None, retreat_cost: 1,
+        attacks: &[atk("Faint Shine", "", &[Colorless], 10, &[])],
+        power: None,
+    }),
+    // ----- Deep Seals: ancient lines -----
+    creature("Lodecrawl", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Ridged Shard"), hp: 80, color: Colorless,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Grit Nip", "", &[Colorless], 10, &[]),
+            atk("Seam Grind", "", &[Colorless, Colorless, Colorless], 50, &[]),
+        ],
+        power: None,
+    }),
+    creature("Lodecolossus", Rare, Creature {
+        stage: Stage::Stage2, evolves_from: Some("Lodecrawl"), hp: 120, color: Colorless,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 3,
+        attacks: &[
+            atk("Buried Weight", "", &[Colorless, Colorless], 30, &[]),
+            atk("Gallery Quake", "Does 10 damage to each of your opponent's Benched Hexons.", &[Colorless, Colorless, Colorless, Colorless], 80, &[BenchDamage { amount: 10, own: false, opponent: true }]),
+        ],
+        power: None,
+    }),
+    creature("Lanternewt", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Glowing Shard"), hp: 70, color: Colorless,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        attacks: &[
+            atk("Soft Glow", "", &[Colorless], 10, &[]),
+            atk("Frill Slap", "", &[Colorless, Colorless], 20, &[]),
+        ],
+        power: None,
+    }),
+    creature("Lanternwyrm", Rare, Creature {
+        stage: Stage::Stage2, evolves_from: Some("Lanternewt"), hp: 90, color: Colorless,
+        weakness: Some(Fighting), resistance: Some(Psychic), retreat_cost: 1,
+        attacks: &[
+            atk("Cold Light", "", &[Colorless, Colorless], 30, &[]),
+            atk("Lantern Coil", "", &[Colorless, Colorless, Colorless], 60, &[]),
+        ],
+        power: Some(Power {
+            name: "Lake Gaze",
+            text: "Once during your turn, you may look at your opponent's hand until the end of your turn.",
+            kind: PowerKind::Activated { effects: &[RevealHand], once_per_turn: true, settled_only: false },
+        }),
+    }),
+    creature("Weirshell", Uncommon, Creature {
+        stage: Stage::Stage1, evolves_from: Some("Ridged Shard"), hp: 90, color: Colorless,
+        weakness: Some(Lightning), resistance: None, retreat_cost: 2,
+        attacks: &[
+            atk("Sluice Slap", "", &[Colorless], 10, &[]),
+            atk("Weir Brace", "During your opponent's next turn, this Hexon takes 20 less damage from attacks.", &[Colorless, Colorless, Colorless], 30, &[Protect { shield: Shield::Reduce(20), coin: false }]),
+        ],
+        power: None,
+    }),
+    // ----- Deep Seals: the Sleepers, one under each region's seal -----
+    sleeper("Bastionap", Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Fighting,
+        weakness: Some(Grass), resistance: None, retreat_cost: 1,
+        attacks: &[atk("Heavy Turn", "", &[Fighting, Colorless], 20, &[])],
+        power: Some(Power {
+            name: "Bedrock Rest",
+            text: "Damage of 40 or more done to this Hexon is prevented, unless it comes from a Power.",
+            kind: PowerKind::PreventAtLeast(40),
+        }),
+    }),
+    sleeper("Welldrowse", Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Psychic,
+        weakness: Some(Psychic), resistance: None, retreat_cost: 1,
+        attacks: &[atk("Ripple Sigh", "", &[Psychic, Colorless], 20, &[])],
+        power: Some(Power {
+            name: "Deep Hush",
+            text: "While this Hexon is in play, all other Powers stop working.",
+            kind: PowerKind::Blocker,
+        }),
+    }),
+    sleeper("Bellslumber", Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Water,
+        weakness: Some(Lightning), resistance: None, retreat_cost: 1,
+        attacks: &[atk("Ebb Nudge", "", &[Water, Colorless], 20, &[])],
+        power: Some(Power {
+            name: "Tolling Shell",
+            text: "Damage done to this Hexon is halved, rounded down to 10, unless it comes from a Power.",
+            kind: PowerKind::HalveDamage,
+        }),
+    }),
+    sleeper("Kilndoze", Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Fire,
+        weakness: Some(Water), resistance: None, retreat_cost: 1,
+        attacks: &[atk("Banked Coal", "", &[Fire, Colorless], 20, &[])],
+        power: Some(Power {
+            name: "Old Glaze",
+            text: "Prevent all effects of damaging attacks by awakened Hexons, damage included, done to this Hexon.",
+            kind: PowerKind::ShieldFromEvolved,
+        }),
+    }),
+    sleeper("Ringsleep", Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Grass,
+        weakness: Some(Fire), resistance: None, retreat_cost: 1,
+        attacks: &[atk("Root Stir", "", &[Grass, Colorless], 20, &[])],
+        power: Some(Power {
+            name: "Unripe Hour",
+            text: "While this Hexon is in play, no player can awaken a Hexon.",
+            kind: PowerKind::EvolutionLock,
+        }),
+    }),
+    sleeper("Rodroost", Creature {
+        stage: Stage::Basic, evolves_from: None, hp: 50, color: Lightning,
+        weakness: Some(Fighting), resistance: None, retreat_cost: 1,
+        attacks: &[atk("Drowsy Arc", "", &[Lightning, Colorless], 20, &[])],
+        power: Some(Power {
+            name: "Static Veil",
+            text: "When an attack or Gear card would damage this Hexon, flip a coin. If heads, prevent that damage and the attack's other effects on it.",
+            kind: PowerKind::CoinPrevention,
+        }),
+    }),
 ];
 
 #[cfg(test)]
@@ -1926,7 +2084,7 @@ mod tests {
             .iter()
             .filter(|c| matches!(c.kind, CardKind::Gear(_)))
             .count();
-        assert_eq!((creatures, gears, CARDS.len()), (135, 36, 182));
+        assert_eq!((creatures, gears, CARDS.len()), (148, 36, 195));
         for color in crate::Color::ALL {
             let n = CARDS
                 .iter()
@@ -2123,6 +2281,19 @@ mod tests {
             (BOOMERANG_ENERGY, "Boomerang Energy"),
             (CAMPFIRE_ENERGY, "Campfire Energy"),
             (ROOTED_ENERGY, "Rooted Energy"),
+            (RIDGED_SHARD, "Ridged Shard"),
+            (GLOWING_SHARD, "Glowing Shard"),
+            (LODECRAWL, "Lodecrawl"),
+            (LODECOLOSSUS, "Lodecolossus"),
+            (LANTERNEWT, "Lanternewt"),
+            (LANTERNWYRM, "Lanternwyrm"),
+            (WEIRSHELL, "Weirshell"),
+            (BASTIONAP, "Bastionap"),
+            (WELLDROWSE, "Welldrowse"),
+            (BELLSLUMBER, "Bellslumber"),
+            (KILNDOZE, "Kilndoze"),
+            (RINGSLEEP, "Ringsleep"),
+            (RODROOST, "Rodroost"),
         ];
         assert_eq!(named.len(), CARDS.len());
         for (id, name) in named {
@@ -2837,6 +3008,158 @@ mod set_mark_tests {
             })
             .count();
         assert!(coins * 5 <= attacks.len(), "{coins} of {}", attacks.len());
+    }
+
+    /// Every seal shard is a Gear card played as a Basic, and some Hexon of the
+    /// set awakens from it.
+    #[test]
+    fn each_seal_shard_has_an_awakening() {
+        let shards: Vec<&CardDef> = ids_in(SetId::DeepSeals)
+            .map(crate::card::card)
+            .filter(|c| matches!(c.kind, CardKind::GearBasic(_)))
+            .collect();
+        assert_eq!(shards.len(), 2);
+        for shard in shards {
+            let awakens = ids_in(SetId::DeepSeals).any(|id| {
+                let c = crate::card::card(id);
+                c.creature().and_then(|cr| cr.evolves_from) == Some(shard.name)
+            });
+            assert!(awakens, "{} has no awakening", shard.name);
+        }
+    }
+
+    /// The six Sleepers: a Rare Basic per colour, one per deck, no bulkier than
+    /// the median Basic, each with its own passive lock or wall.
+    #[test]
+    fn the_six_sleepers() {
+        let sleepers: Vec<(&CardDef, &Creature)> = ids_in(SetId::DeepSeals)
+            .map(crate::card::card)
+            .filter(|c| c.limit_one)
+            .map(|c| (c, c.creature().expect("a Hexon")))
+            .collect();
+        assert_eq!(sleepers.len(), 6);
+        for &(c, cr) in &sleepers {
+            assert!(matches!(c.kind, CardKind::Creature(_)), "{}", c.name);
+            assert_eq!((c.rarity, cr.stage), (Rare, Stage::Basic), "{}", c.name);
+            assert!(budget::score(cr).hp <= 0, "{} is too bulky", c.name);
+        }
+        for color in crate::Color::ALL {
+            let n = sleepers.iter().filter(|(_, cr)| cr.color == color).count();
+            let want = usize::from(color != crate::Color::Colorless);
+            assert_eq!(n, want, "{color:?}");
+        }
+        // Each region's seal has its own lock or wall.
+        use crate::Color::*;
+        for (color, kind) in [
+            (Fighting, PowerKind::PreventAtLeast(40)),
+            (Psychic, PowerKind::Blocker),
+            (Water, PowerKind::HalveDamage),
+            (Fire, PowerKind::ShieldFromEvolved),
+            (Grass, PowerKind::EvolutionLock),
+            (Lightning, PowerKind::CoinPrevention),
+        ] {
+            assert!(
+                sleepers.iter().any(|(_, cr)| cr.color == color
+                    && cr.power.as_ref().is_some_and(|p| p.kind == kind)),
+                "{color:?} Sleeper lacks {kind:?}"
+            );
+        }
+    }
+
+    /// The designed shape of the whole expansion (`docs/SET_DESIGN.md` §5.2).
+    /// The seal shards are Gear cards here, not Hexons.
+    #[test]
+    #[ignore = "#307 un-ignores it when Deep Seals' remaining Hexons, trainers and energies land"]
+    fn deep_seals_breakdown() {
+        use crate::Color::*;
+        let cards: Vec<&CardDef> = ids_in(SetId::DeepSeals).map(crate::card::card).collect();
+        let hexons: Vec<(&CardDef, &Creature)> = cards
+            .iter()
+            .filter_map(|&c| match &c.kind {
+                CardKind::Creature(cr) => Some((c, cr)),
+                _ => None,
+            })
+            .collect();
+        let count = |f: &dyn Fn(&CardDef) -> bool| cards.iter().filter(|c| f(c)).count();
+
+        // Kind.
+        let gears = count(&|c| matches!(c.kind, CardKind::Gear(_) | CardKind::GearBasic(_)));
+        let special = count(&|c| matches!(c.kind, CardKind::Energy(_)) && !c.is_basic_energy());
+        assert_eq!((cards.len(), hexons.len(), gears, special), (62, 47, 12, 3));
+
+        // Colour.
+        let colour = |k| hexons.iter().filter(|(_, cr)| cr.color == k).count();
+        assert_eq!(
+            [Fighting, Psychic, Water, Fire, Grass, Lightning, Colorless].map(colour),
+            [10, 9, 8, 5, 5, 5, 5]
+        );
+
+        // Stage. A Sleeper is a one-per-deck Rare Basic.
+        let stage = |s: Stage| hexons.iter().filter(|(_, cr)| cr.stage == s).count();
+        assert_eq!(
+            (
+                stage(Stage::Basic),
+                stage(Stage::Stage1),
+                stage(Stage::Stage2)
+            ),
+            (20, 19, 8)
+        );
+        let sleepers = hexons
+            .iter()
+            .filter(|(c, cr)| cr.stage == Stage::Basic && c.limit_one && c.rarity == Rare)
+            .count();
+        assert_eq!(sleepers, 6);
+
+        // Line shapes. A relic line starts on a shard, a continuation on an
+        // earlier set's Hexon; the others start on a Deep Seals Basic.
+        let below = |cr: &Creature| cr.evolves_from.map(|n| card_id(n).unwrap());
+        let relic = hexons
+            .iter()
+            .filter(|(_, cr)| {
+                below(cr)
+                    .is_some_and(|id| matches!(crate::card::card(id).kind, CardKind::GearBasic(_)))
+            })
+            .count();
+        let continuations = hexons
+            .iter()
+            .filter(|(_, cr)| {
+                let mut root = below(cr);
+                while let Some(next) = root.and_then(|id| below(crate::card::card(id).creature()?))
+                {
+                    root = Some(next);
+                }
+                root.is_some_and(|id| set_of(id) != SetId::DeepSeals)
+            })
+            .count();
+        let awakenings = |name: &str| -> Vec<&CardDef> {
+            hexons
+                .iter()
+                .filter(|(_, cr)| cr.evolves_from == Some(name))
+                .map(|&(c, _)| c)
+                .collect()
+        };
+        let (mut three, mut two, mut single) = (0, 0, 0);
+        for (c, _) in hexons.iter().filter(|(_, cr)| cr.stage == Stage::Basic) {
+            match awakenings(c.name)[..] {
+                [] => single += 1,
+                [next] if awakenings(next.name).is_empty() => two += 1,
+                [_] => three += 1,
+                _ => panic!("{} branches", c.name),
+            }
+        }
+        assert_eq!((relic, three, two, single, continuations), (3, 4, 10, 6, 4));
+
+        // Rarity, the Holo Hexons and the Powers.
+        let rarity = |r: Rarity| count(&|c| c.rarity == r);
+        assert_eq!(
+            (rarity(Common), rarity(Uncommon), rarity(Rare)),
+            (16, 28, 18)
+        );
+        assert_eq!(hexons.iter().filter(|(c, _)| c.rarity == Rare).count(), 14);
+        assert_eq!(
+            hexons.iter().filter(|(_, cr)| cr.power.is_some()).count(),
+            12
+        );
     }
 
     #[test]

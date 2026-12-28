@@ -655,6 +655,50 @@ pub static FR: &[CardFr] = &[
     e("Boomerang Energy", "Énergie Boomerang"),
     e("Campfire Energy", "Énergie Feu de camp"),
     e("Rooted Energy", "Énergie Enracinée"),
+    c("Ridged Shard", "Éclat strié", &[
+        ("Bord ébréché", ""),
+    ], None),
+    c("Glowing Shard", "Éclat luisant", &[
+        ("Pâle lueur", ""),
+    ], None),
+    c("Lodecrawl", "Filonpatte", &[
+        ("Pincée de gravier", ""),
+        ("Râpe-veine", ""),
+    ], None),
+    c("Lodecolossus", "Filoncolosse", &[
+        ("Poids enfoui", ""),
+        ("Séisme des galeries", "Inflige 10 dégâts à chacun des Hexons de Banc de votre adversaire."),
+    ], None),
+    c("Lanternewt", "Lanterzard", &[
+        ("Douce clarté", ""),
+        ("Claque de collerette", ""),
+    ], None),
+    c("Lanternwyrm", "Lanterguivre", &[
+        ("Lumière froide", ""),
+        ("Anneaux de lanterne", ""),
+    ], Some(("Regard du lac", "Une fois pendant votre tour, vous pouvez regarder la main de votre adversaire jusqu'à la fin de votre tour."))),
+    c("Weirshell", "Barracoque", &[
+        ("Claque d'écluse", ""),
+        ("Digue dressée", "Pendant le prochain tour de votre adversaire, ce Hexon subit 20 dégâts de moins des attaques."),
+    ], None),
+    c("Bastionap", "Sommerempart", &[
+        ("Lourde volte", ""),
+    ], Some(("Repos du socle", "Les dégâts de 40 ou plus infligés à ce Hexon sont annulés, sauf s'ils viennent d'un Pouvoir."))),
+    c("Welldrowse", "Dormepuits", &[
+        ("Soupir en cercles", ""),
+    ], Some(("Grand silence", "Tant que ce Hexon est en jeu, tous les autres Pouvoirs cessent de fonctionner."))),
+    c("Bellslumber", "Dortecloche", &[
+        ("Poussée du jusant", ""),
+    ], Some(("Carapace sonnante", "Les dégâts infligés à ce Hexon sont réduits de moitié, arrondis à la dizaine inférieure, sauf s'ils viennent d'un Pouvoir."))),
+    c("Kilndoze", "Somnefour", &[
+        ("Braise couvée", ""),
+    ], Some(("Vieil émail", "Annulez tous les effets, dégâts compris, des attaques à dégâts que des Hexons éveillés lancent sur ce Hexon."))),
+    c("Ringsleep", "Dorcerne", &[
+        ("Racine remuée", ""),
+    ], Some(("Heure en bourgeon", "Tant que ce Hexon est en jeu, aucun joueur ne peut éveiller de Hexon."))),
+    c("Rodroost", "Perchorage", &[
+        ("Arc somnolent", ""),
+    ], Some(("Voile statique", "Quand une attaque ou une carte Objet doit infliger des dégâts à ce Hexon, lancez une pièce. Si c'est face, annulez ces dégâts et les autres effets de l'attaque sur lui."))),
 ];
 
 #[cfg(test)]

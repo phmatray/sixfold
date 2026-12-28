@@ -1040,6 +1040,97 @@ pub static LORE: &[(&str, Lore)] = &[
             fr: "La lumière y entre en un seul rayon et en ressort en plusieurs, jamais tout à fait là où l'on regarde.",
         },
     ),
+    (
+        "Ridged Shard",
+        Lore {
+            en: "A chip of seal stone from the Undermine, grooved like a growth ring. Miners say it shuffles closer to the lamp when nobody is looking.",
+            fr: "Un éclat de pierre-sceau de la Sous-Mine, strié comme un cerne. Les mineurs disent qu'il se rapproche de la lampe dès qu'on tourne le dos.",
+        },
+    ),
+    (
+        "Glowing Shard",
+        Lore {
+            en: "Dredged from the lantern lake, still faintly lit. Left in a dark room, it slowly turns to face the door.",
+            fr: "Repêché dans le lac aux lanternes, encore vaguement éclairé. Laissé dans le noir, il se tourne lentement vers la porte.",
+        },
+    ),
+    (
+        "Lodecrawl",
+        Lore {
+            en: "A ridged shard that remembered having legs. It follows old mine seams and stops where the picks once stopped.",
+            fr: "Un éclat strié qui s'est souvenu d'avoir eu des pattes. Il suit les vieux filons et s'arrête là où les pics se sont arrêtés.",
+        },
+    ),
+    (
+        "Lodecolossus",
+        Lore {
+            en: "When it turns over in its sleep, the Undermine's lanterns swing for an hour.",
+            fr: "Quand il se retourne dans son sommeil, les lanternes de la Sous-Mine se balancent pendant une heure.",
+        },
+    ),
+    (
+        "Lanternewt",
+        Lore {
+            en: "It carries its shard's old light in its throat and swims the lake at night, counting the moored boats.",
+            fr: "Il garde dans sa gorge la vieille lueur de son éclat et nage la nuit dans le lac en comptant les barques amarrées.",
+        },
+    ),
+    (
+        "Lanternwyrm",
+        Lore {
+            en: "Ferrymen lower their voices above it. Its light passes through hulls, sacks and closed hands.",
+            fr: "Les passeurs baissent la voix au-dessus de lui. Sa lumière traverse les coques, les sacs et les poings fermés.",
+        },
+    ),
+    (
+        "Weirshell",
+        Lore {
+            en: "It wedged itself across a causeway sluice long ago. The water still goes round it politely.",
+            fr: "Il s'est coincé il y a bien longtemps en travers d'une écluse de la chaussée. L'eau le contourne encore poliment.",
+        },
+    ),
+    (
+        "Bastionap",
+        Lore {
+            en: "It dozes under the Bastion's seal stone with the whole floor for a blanket. Hammers ring off its back and it does not wake.",
+            fr: "Il somnole sous la pierre-sceau du Bastion, tout le dallage pour couverture. Les marteaux sonnent sur son dos sans le réveiller.",
+        },
+    ),
+    (
+        "Welldrowse",
+        Lore {
+            en: "It sleeps at the bottom of the Moonwell. Whoever leans over the water forgets, for a moment, what they meant to do.",
+            fr: "Il dort au fond du Puits-de-Lune. Qui se penche sur l'eau oublie un instant ce qu'il comptait faire.",
+        },
+    ),
+    (
+        "Bellslumber",
+        Lore {
+            en: "Buried in the sand of the Bellflats, shell up. At low tide a struck shell hums, and the blow comes out half as loud.",
+            fr: "Enfoui dans le sable des Grèves de la Cloche, carapace en l'air. À marée basse, un coup la fait bourdonner et ressort deux fois moins fort.",
+        },
+    ),
+    (
+        "Kilndoze",
+        Lore {
+            en: "Glazed in the Kilnmouth's last firing and asleep ever since. Newer grain slides off that old glaze.",
+            fr: "Émaillé à la dernière cuisson de la Gueule-du-Four, il dort depuis. Le grain neuf glisse sur ce vieil émail.",
+        },
+    ),
+    (
+        "Ringsleep",
+        Lore {
+            en: "Curled inside the Elder Ring, it dreams of one spring that never ends. Near it, buds stay buds.",
+            fr: "Lové dans le Cercle des Anciens, il rêve d'un printemps sans fin. Près de lui, les bourgeons restent des bourgeons.",
+        },
+    ),
+    (
+        "Rodroost",
+        Lore {
+            en: "It roosts at the foot of the Rodspire inside its own crackle. Half of what is thrown at it lands somewhere else.",
+            fr: "Il niche au pied de l'Aiguille-Foudre, dans son propre crépitement. La moitié de ce qu'on lui lance tombe à côté.",
+        },
+    ),
 ];
 
 /// The dex line of the creature with this English name.
@@ -1050,14 +1141,11 @@ pub fn lore(name: &str) -> Option<&'static Lore> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sixfold_engine::{set::CARDS, CardKind};
+    use sixfold_engine::set::CARDS;
 
     #[test]
     fn every_hexon_has_a_dex_line_in_both_languages() {
-        for def in CARDS
-            .iter()
-            .filter(|d| matches!(d.kind, CardKind::Creature(_)))
-        {
+        for def in CARDS.iter().filter(|d| d.creature().is_some()) {
             let l = lore(def.name).unwrap_or_else(|| panic!("{} has no dex line", def.name));
             assert!(
                 !l.en.trim().is_empty() && !l.fr.trim().is_empty(),
@@ -1073,7 +1161,7 @@ mod tests {
             assert!(
                 CARDS
                     .iter()
-                    .any(|d| d.name == *name && matches!(d.kind, CardKind::Creature(_))),
+                    .any(|d| d.name == *name && d.creature().is_some()),
                 "{name} is not a creature card"
             );
             assert!(LORE[..i].iter().all(|(n, _)| n != name), "{name} twice");
