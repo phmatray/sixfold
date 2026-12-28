@@ -343,4 +343,10 @@ test("E closes a sign's note without reopening it, and a locked way is not calle
 
   await warpTo(page, "moonwell", 19, 16, "n"); // the well stair, without the kiln lantern
   await expect(page.getByRole("button", { name: /^Try the way in/ })).toBeVisible();
+  // A locked way's note closes on E like a sign's.
+  const locked = page.getByRole("dialog", { name: "Locked" });
+  await page.keyboard.press("e");
+  await expect(locked).toBeVisible();
+  await page.keyboard.press("e");
+  await expect(locked).toBeHidden();
 });
