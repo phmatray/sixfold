@@ -145,6 +145,7 @@ test("the log run: however the logs end up, the hero can still reach the rune st
   const logs = map("trial_logs");
   for (const d of logs.trials) {
     const back = traps(logs, d.id, { through: true, goal: (s, h) => [d.start, d.goal].some((p) => String(h) === String(p)) });
+    assert.ok(back.states > 100, `${d.id}: the search did not go on past the start`);
     assert.equal(back.dead, 0, `${d.id}: the hero can be stranded`);
     assert.ok(!back.capped);
   }
