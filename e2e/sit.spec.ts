@@ -24,8 +24,7 @@ test("sit on a bench: Sit, stand up with Escape or a move, and a reload stands i
   await intoWorld(page);
 
   // In front of the meadow's first bench (22..23, 16), facing it.
-  await page.evaluate(() => (document.querySelector(".world-host") as any).sixfoldWarp("overworld", 22, 17, "n"));
-  await expect.poll(() => at(page)).toBe("overworld,22,17,n");
+  await warpTo(page, "overworld", 22, 17, "n");
   const sit = page.getByRole("button", { name: /^Sit/ });
   const up = page.getByRole("button", { name: /^Stand up/ });
 
@@ -64,8 +63,7 @@ test("sit on a bench: Sit, stand up with Escape or a move, and a reload stands i
   await page.keyboard.up("ArrowLeft");
 
   // Seated, a reload stands the hero on the tile in front of the bench.
-  await page.evaluate(() => (document.querySelector(".world-host") as any).sixfoldWarp("overworld", 22, 17, "n"));
-  await expect.poll(() => at(page)).toBe("overworld,22,17,n");
+  await warpTo(page, "overworld", 22, 17, "n");
   await expect(sit).toBeVisible(); // the warp has faded in: the prompt acts again
   await frames(page);
   await sit.click();
@@ -83,8 +81,7 @@ test("a find taken from under a bench gives the place back to sitting", async ({
   await intoWorld(page);
 
   // Brightwell Square: Facets stuck under the bench by the fountain (21, 20), faced from the north.
-  await page.evaluate(() => (document.querySelector(".world-host") as any).sixfoldWarp("square", 21, 19, "s"));
-  await expect.poll(() => at(page)).toBe("square,21,19,s");
+  await warpTo(page, "square", 21, 19, "s");
   const look = page.getByRole("button", { name: /^Take a look/ });
   await expect(look).toBeVisible();
   // Walking into the bench offers the find, as the prompt does: it doesn't sit on it.
