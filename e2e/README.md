@@ -37,8 +37,9 @@ waymark lit, warps once round the 21 outdoor maps of `web/world/atlas.json` as w
 10 minutes) it returns to Sixfold Meadow at 12:00 and records the JS heap after a forced GC and the median frame of
 10 s; `buffers MB` (wasm memory and typed arrays) and the draw calls are printed only. It exits 0 when the last
 window's heap is within `--growth` percent and its frame within `--slow` percent of the first window's, 1 when one
-is over (`long-session: heap +X% > Y%`) or three hops in a row never arrive, and 2 on a bad argument.
-`--throttle N` slows the CPU N times. `caffeinate -dis node long-session.mjs` keeps a Mac awake for the hour.
+is over (`long-session: heap +X% > Y%`), the page logs an error, fast travel never arrives or three hops in a row
+fail, and 2 on a bad argument. The frame is vsync-capped, so only a slowdown past 16.7 ms shows: `--throttle 4`
+(a CPU N times slower) brings it closer to a phone. `caffeinate -dis node long-session.mjs` keeps a Mac awake.
 
 `node perf-walkers.mjs` (after the release build) measures the frame with six people walking their
 routines in Brightwell Square at night, on the phone viewport with the CPU slowed 4×, against the same

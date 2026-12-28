@@ -40,6 +40,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const pct = (first, last) => ((last - first) / first) * 100;
 const signed = (x) => `${x < 0 ? "" : "+"}${x.toFixed(1)}%`;
 
+const errors = []; // a wasm panic leaves the world's JS loop warping: without this it would pass
 async function session() {
   const browser = await chromium.launch({
     channel: "chrome",
@@ -51,9 +52,6 @@ async function session() {
   const page = await ctx.newPage();
   page.setDefaultTimeout(120_000);
   page.on("dialog", (d) => d.accept()); // "Skip the lesson?"
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.addInitScript(() => sessionStorage.setItem("sixfold.splashed", "1"));
   await page.goto(URL_);
 
@@ -80,6 +78,9 @@ async function session() {
     localStorage.removeItem("sixfold.save.1.prev");
   }, [...atlas.maps.map((m) => `f:seen_${m.id}`), ...atlas.waymarks.map((w) => `f:way_${w.id}`)]);
   await page.reload();
+  // From here on: the reload above cuts the title's world loads short, which the dying page logs.
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await menu(/^Continue/);
   await page.getByRole("button", { name: "Menu", exact: true }).waitFor();
   await page.waitForFunction(() => document.querySelector(".world-host")?.sixfoldWarp);
@@ -103,7 +104,7 @@ async function session() {
   }
 
   const visited = new Set();
-  let failed = 0, missed = 0, travels = 0, skipped = 0, hops = 0, next = 0, post = 0;
+  let failed = 0, missed = 0, travels = 0, attempts = 0, hops = 0, next = 0, post = 0;
   const calls = []; // draw calls summed over each lap of the ring
   let lapCalls = 0, lapMaps = 0;
   async function arrive(map) {
@@ -130,7 +131,8 @@ async function session() {
     await clear();
     const { area } = await stats();
     let i = post++ % atlas.waymarks.length;
-    if (atlas.waymarks[i].map === area) i = post++ % atlas.waymarks.length, skipped++; // "You are here" can't be travelled to
+    if (atlas.waymarks[i].map === area) i = post++ % atlas.waymarks.length;
+    attempts++; // "You are here" can't be travelled to
     await page.keyboard.press("m");
     const target = page.getByRole("group", { name: "Waymarks" }).locator(`[data-way="${i}"]`);
     // The first click picks a post, the second travels (one is enough on the post already picked).
@@ -150,7 +152,8 @@ async function session() {
   async function window_() {
     await clear();
     await warp(ref);
-    await arrive(ref.map);
+    if (!(await arrive(ref.map))) throw new Error(`a window's warp back to ${ref.map} never arrived`);
+    if (await page.getByRole("dialog").isVisible()) throw new Error("a sheet stayed open over the window's measure");
     await page.evaluate(() => document.querySelector(".world-host").sixfoldClock(12 * 60));
     await page.waitForTimeout(3000);
     const deltas = await page.evaluate(() => new Promise((done) => {
@@ -171,13 +174,13 @@ async function session() {
 
   console.log("\nwindow  minute  hops  heap MB  buffers MB  frame ms  draw calls");
   const rows = [], start = Date.now();
+  let timed = 0; // hops since the warm-up
   for (let w = 0; w < WINDOWS; w++) {
     const end = start + (w + 1) * WINDOW_MS - SAMPLE_MS;
     hops = 0;
     while (Date.now() < end - 1000) {
       const slot = Date.now() + HOP_MS;
-      const n = next - ring.length + post + 1; // this hop's number since the warm-up
-      await (n % 5 === 0 ? travel() : hopRing());
+      await (++timed % 5 === 0 ? travel() : hopRing());
       hops++;
       await sleep(Math.max(0, Math.min(slot, end) - Date.now()));
     }
@@ -187,9 +190,9 @@ async function session() {
   }
   await browser.close();
   console.log(`\nmaps visited: ${visited.size}/${ring.length}: ${[...visited].join(", ")}`);
-  console.log(`fast travels: ${travels}/${post - skipped} · hops that never arrived: ${missed}`);
+  console.log(`fast travels: ${travels}/${attempts} · hops that never arrived: ${missed}`);
   console.log(`draw calls, summed over a lap's maps: ${calls.join(", ")}`);
-  if (errors.length) console.log(`page errors: ${errors.length}, the first: ${errors[0]}`);
+  if (attempts && !travels) throw new Error("fast travel never arrived");
   return rows;
 }
 
@@ -201,12 +204,18 @@ if (!given) {
     if (i > 50) throw new Error(`serve.mjs did not start on ${PORT} (built web/dist?)`);
     await sleep(200);
   }
+  await sleep(300); // a port already taken answers the probe with someone else's build: our server is then dead
+  if (server.exitCode !== null) throw new Error(`serve.mjs did not start on ${PORT} (port taken?)`);
 }
 try {
   const rows = await session();
   const first = rows[0], last = rows.at(-1);
   const heap = pct(first.heapMB, last.heapMB), frame = pct(first.frameMs, last.frameMs);
-  const over = [heap > GROWTH && `heap ${signed(heap)} > ${GROWTH}%`, frame > SLOW && `frame ${signed(frame)} > ${SLOW}%`].filter(Boolean);
+  const over = [
+    heap > GROWTH && `heap ${signed(heap)} > ${GROWTH}%`,
+    frame > SLOW && `frame ${signed(frame)} > ${SLOW}%`,
+    errors.length && `the page logged ${errors.length} errors`,
+  ].filter(Boolean);
   for (const o of over) console.log(`long-session: ${o}`);
   if (!over.length) console.log(`long-session: ok, heap ${signed(heap)} (limit ${GROWTH}%), frame ${signed(frame)} (limit ${SLOW}%)`);
   process.exitCode = over.length ? 1 : 0;
@@ -214,6 +223,7 @@ try {
   console.error(`long-session: ${e.message}`);
   process.exitCode = 1;
 } finally {
+  if (errors.length) console.log(`page errors: ${errors.length}, the first: ${errors[0]}`);
   server?.kill();
 }
 process.exit();
