@@ -408,4 +408,79 @@ One advisory remains: the scatter ratio is about 1.25. Clark–Evans counts prop
 | Ember and Stone | `quarry`, `cinderwick`, `kilnmouth`, `undermine`, `screepass`, `anvilstead`, `bastion` | #120 | done, five-pass tested (#264; the Kilnmouth front stair and the glow ash clue in #339), phone night frame measured by `e2e/perf-night-ember-stone.mjs` |
 | Tide and Storm | `seaside`, `gullhaven`, `bellflats`, `downs`, `stormwatch`, `rodspire` | #121 | done, five-pass tested (#268); phone-night frame time measured (`e2e/perf-night-tide-storm.mjs`) |
 | Dream | `hushlane`, `lanternmere`, `moonwell` | #122, #271, #273 | done, five-pass tested (#273); phone-night frame time measured (`e2e/perf-night-dream.mjs`) |
-| The whole world | the five-pass playtest and the final audit | #124 | planned |
+| The whole world | the five-pass playtest and the final audit | #124 | audited; J11 awaiting the owner's sign-off |
+
+### The whole world, audited — *le monde entier, audité*
+
+The final audit of §6 over the 21 outdoor maps of `web/world/atlas.json` (#362). A cell judges the P0 and P1 items of
+its section: `met`, `partial (items)` or `not met (items)`; `n/a` is section G on a map that is not a town, a village
+or the hub. J covers J1 to J10. J11 is the owner's sign-off (#363).
+
+Sources: `node tools/check-maps.mjs web/world --report` for what it measures; the captures and `report.json` of
+`e2e/world-ld-pass.mjs` on a debug build (252 stops, every arrival by day and night at both sizes: no problem, at most
+3 live lamps) for D, E, I and J7; the two whole-world logs and [their summary](playtest/world-summary.md), with the
+region passes (#119 to #122, #273), for what is left to judge. A `partial` here is an advisory of the report or a
+limit judged acceptable, never a blocking check: `--strict` passes. The report asks for a loop (A5) on routes, towns
+and the hub only.
+
+| map | A | B | C | D | E | F | G | H | I | J | J11 | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `anvilstead` | partial (A5) | met | met | met | met | met | met | met | met | met | awaiting manual QA | A5: no loop (report) |
+| `bastion` | met | met | partial (C10) | met | met | met | n/a | met | met | met | awaiting manual QA | C10: flat density, cv 0.23; the east arrival is behind pines, cut through (#337) |
+| `bellflats` | met | met | met | met | met | met | n/a | met | met | met | awaiting manual QA | every section met; the tide closing the causeway is by design (log row adv:104) |
+| `cinderwick` | met | met | partial (C2, C3) | met | met | met | met | met | met | met | awaiting manual QA | scatter 1.19; rock_basalt and ash_pine chunks up to 84% |
+| `downs` | met | partial (B4) | partial (C3) | met | met | met | n/a | met | met | met | awaiting manual QA | B4: 4 ways at 26,11; heather 67% in one chunk |
+| `elder_ring` | met | partial (B4) | met | met | met | met | n/a | met | met | met | awaiting manual QA | B4: 4 ways at 22,24 |
+| `gullhaven` | met | partial (B4) | met | met | met | met | met | met | met | met | awaiting manual QA | B4: 4 ways at 7,9 |
+| `hushlane` | met | partial (B4) | partial (C2, C3) | met | met | met | n/a | met | partial (I2) | met | awaiting manual QA | B4: 4 ways at 13,2; scatter 1.21; I2: canopy at 9,37 (#273) |
+| `kilnmouth` | met | met | partial (C2, C3) | met | met | met | n/a | met | met | met | awaiting manual QA | scatter 1.52; rock chunks up to 77% |
+| `lanternmere` | met | met | partial (C2) | met | met | met | met | met | met | met | awaiting manual QA | scatter 1.20 |
+| `moonwell` | met | met | partial (C2, C10) | met | met | met | n/a | met | partial (I2) | met | awaiting manual QA | scatter 1.22, density cv 0.07; I2: hedge at 12,3 (#273) |
+| `overworld` | met | partial (B4) | partial (C2, C3) | met | met | met | met | met | met | met | awaiting manual QA | B4: 4 ways at 37,2 and 25,20; scatter 1.30, tree 69% in one chunk; bench sit at 16,20 is #488 |
+| `quarry` | met | met | partial (C2) | met | met | met | n/a | met | met | met | awaiting manual QA | scatter 1.18 |
+| `rodspire` | met | met | partial (C3) | met | met | met | n/a | met | met | met | awaiting manual QA | rock_basalt 69% in one chunk; both saves played in its region pass (#121), neither whole-world log |
+| `rootholm` | met | met | partial (C2) | met | met | met | met | met | met | met | awaiting manual QA | scatter 1.12; C5 was not met (a standing tree hid Dorcas, #444), fixed here |
+| `screepass` | met | met | met | met | met | met | n/a | met | met | met | awaiting manual QA | every section met; rests on its region pass (#120), the whole-world logs barely cross it |
+| `seaside` | met | met | met | met | met | met | n/a | met | met | met | awaiting manual QA | every section met; the walk-in bench sit at 36,14 is intended (#345, log row new:88) |
+| `square` | partial (A5) | partial (B4) | partial (C2, C3) | met | met | met | met | met | met | met | awaiting manual QA | A5: no loop; B4: 4 ways at 26,9; scatter 1.27, bush 82% in one chunk |
+| `stormwatch` | partial (A5) | partial (B4) | partial (C3) | met | met | met | met | met | met | met | awaiting manual QA | A5: no loop; B4: 4 ways at 24,28; heather 85% in one chunk |
+| `undermine` | met | met | met | met | met | met | n/a | met | partial (I8) | met | awaiting manual QA | I8: the cave is very dim at phone size, for the owner to judge |
+| `woodland` | met | met | partial (C2) | met | met | met | n/a | met | met | met | awaiting manual QA | scatter 1.24 (the reference map, see above) |
+
+The partials on P0 items (C2, C3, C10, I2, I8) are this audit's judgement, not a waiver: the owner confirms or
+rejects them with J11 (#363). Hushwillow Lane's `check-maps` warning (4 open tiles the spawn can't reach) is scenery
+behind a declared `vista`.
+
+No cell reads `not met`. The one that did, Rootholm's C5, is fixed (#444). J9 rests on the region passes where a
+whole-world log does not reach a map (Kilnmouth and the Rodspire among them). Open issues on screens or tools that no
+one map's data settles: the world map (#461, #493, #494), a locked way's wording (#465), a walk planned mid-step
+(#492), and two checks `check-maps` lacks (#458, #485).
+
+The phone at night after every fix, `node e2e/perf-night-world.mjs` at this change's branch commit `b013f89` (visible Chrome, 390 x 844, CPU
+slowed 4x, 22:00), exit code 0:
+
+```
+map          | rAF p50 | rAF p95 | busy p50 | busy p95 | calls | lights | verdict
+downs        | 16.7 ms | 17.6 ms | 7.3 ms | 7.9 ms | 199 | 2 | ok  (graphics high)
+rootholm     | 16.7 ms | 17.6 ms | 12.4 ms | 13.2 ms | 284 | 3 | ok  (graphics high)
+square       | 16.7 ms | 17.6 ms | 8.4 ms | 9.2 ms | 172 | 3 | ok  (graphics high)
+gullhaven    | 16.7 ms | 17.6 ms | 9.0 ms | 9.9 ms | 168 | 3 | ok  (graphics high)
+cinderwick   | 16.7 ms | 17.6 ms | 9.1 ms | 9.5 ms | 262 | 2 | ok  (graphics high)
+lanternmere  | 16.7 ms | 17.5 ms | 9.8 ms | 10.9 ms | 197 | 3 | ok  (graphics high)
+budget 16.7 ms busy p95 · lights <= 6 · 0 of 6 maps over
+```
+
+No region script samples the quarry, the Undermine, Scree Pass or the Bastion, so they were measured the same way
+(`--maps quarry,undermine,screepass,bastion`, a later docs-only commit, the same code), exit code 0:
+
+```
+map          | rAF p50 | rAF p95 | busy p50 | busy p95 | calls | lights | verdict
+quarry       | 16.7 ms | 17.5 ms | 7.2 ms | 7.2 ms | 182 | 3 | ok  (graphics high)
+undermine    | 16.7 ms | 17.6 ms | 4.7 ms | 4.7 ms | 114 | 3 | ok  (graphics high)
+screepass    | 16.7 ms | 17.6 ms | 7.3 ms | 7.6 ms | 199 | 1 | ok  (graphics high)
+bastion      | 16.7 ms | 17.6 ms | 7.5 ms | 8.3 ms | 200 | 2 | ok  (graphics high)
+budget 16.7 ms busy p95 · lights <= 6 · 0 of 4 maps over
+```
+
+The other eleven maps were measured by their region's `perf-night` script in that region's pass, and not again here.
+
