@@ -1029,7 +1029,7 @@ pub fn SealCard(
                             }).collect_view()}
                         </p>
                         // The stakes, as Marlo's card says his (#155).
-                        <p class="seal-card-stakes">{tr("Six prizes to take, and the title is yours", "Six cartes Récompense à prendre, et le titre est à vous")}</p>
+                        <p class="seal-card-stakes">{tr("Five prizes to take, and the title is yours", "Cinq cartes Récompense à prendre, et le titre est à vous")}</p>
                     }.into_any()
                 } else {
                     // What is at stake, under the name (#155): the region's colours and the prizes to take.

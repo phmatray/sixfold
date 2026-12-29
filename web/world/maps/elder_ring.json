@@ -2185,12 +2185,12 @@
           "lines": [
             "Ah. You took your time. Good. Hedges like that.",
             "I'm Bramble. This stone has kept the Deepgrove's seal longer than I've kept the hedges.",
-            "Two prizes. Short, but the roots go deep. Shall we?"
+            "One prize. Short, but the roots go deep. Shall we?"
           ],
           "lines_fr": [
             "Ah. Tu as pris ton temps. Bien. Les haies aiment ça.",
             "Je suis Bramble. Cette pierre garde le sceau du Bois-Profond depuis plus longtemps que je ne taille les haies.",
-            "Deux cartes Récompense. C'est court, mais les racines sont profondes. On y va ?"
+            "Une seule carte Récompense. C'est court, mais les racines sont profondes. On y va ?"
           ],
           "do": [
             "flag:met_bramble",
@@ -2243,11 +2243,11 @@
           "if": "beat:warden",
           "lines": [
             "Champion! The hedges stood up straighter when they heard.",
-            "Fancy a trim? Two prizes, as always."
+            "Fancy a trim? One prize, as always."
           ],
           "lines_fr": [
             "Champion ! Les haies se sont redressées en apprenant la nouvelle.",
-            "Un petit coup de sécateur ? Deux cartes Récompense, comme toujours."
+            "Un petit coup de sécateur ? Une seule carte Récompense, comme toujours."
           ],
           "do": [
             "duel:bramble"
@@ -2256,10 +2256,10 @@
         {
           "if": "beat:bramble",
           "lines": [
-            "Back for more thorns? Two prizes, same as before."
+            "Back for more thorns? One prize, same as before."
           ],
           "lines_fr": [
-            "Tu reviens chercher des épines ? Deux cartes Récompense, comme la dernière fois."
+            "Tu reviens chercher des épines ? Une seule carte Récompense, comme la dernière fois."
           ],
           "do": [
             "duel:bramble"
@@ -2269,12 +2269,12 @@
           "lines": [
             "Mind the hedge, it bites. Only a little.",
             "I'm Bramble. I keep the hedges round the Ring tidy, and I keep a deck for visitors.",
-            "A short one, two prizes. Shall we?"
+            "A short one, a single prize. Shall we?"
           ],
           "lines_fr": [
             "Attention à la haie, elle mord. Juste un peu.",
             "Moi, c'est Bramble. J'entretiens les haies du Cercle, et je garde un deck pour les visiteurs.",
-            "Un duel court, deux cartes Récompense. On y va ?"
+            "Un duel court, une seule carte Récompense. On y va ?"
           ],
           "do": [
             "duel:bramble"
@@ -2411,12 +2411,12 @@
           "lines": [
             "Ah. You took your time. Good. Hedges like that.",
             "I'm Bramble. This stone has kept the Deepgrove's seal longer than I've kept the hedges.",
-            "Two prizes. Short, but the roots go deep. Shall we?"
+            "One prize. Short, but the roots go deep. Shall we?"
           ],
           "lines_fr": [
             "Ah. Tu as pris ton temps. Bien. Les haies aiment ça.",
             "Je suis Bramble. Cette pierre garde le sceau du Bois-Profond depuis plus longtemps que je ne taille les haies.",
-            "Deux cartes Récompense. C'est court, mais les racines sont profondes. On y va ?"
+            "Une seule carte Récompense. C'est court, mais les racines sont profondes. On y va ?"
           ]
         },
         {

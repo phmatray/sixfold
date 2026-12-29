@@ -849,3 +849,73 @@ list changes; before → after:
 - `balance_indicators`: the first player wins 53.2% → 52.7%; prebuilts within 45–55%, 4 → 5 of 6.
 
 The tuning is #297's.
+
+## The Open campaign with Crossroads (#297)
+
+The sweeps over the Open field (the base set and Crossroads: 19 decks), measured before and after on
+main at `f37f1a9`. No card stat changed.
+
+### What moved
+
+| Change | Why |
+|---|---|
+| Stone Fist: Warrenking out, a third Warrenbuck in | it beat Storm Front 77/100 (the limit is 75) |
+| Dream Veil: Fernwhisk out, a third Honeymane in | Tide Mind beat it 79/100 |
+| Thicket (Bramble): one Fernwhisk for a second Briarhog | Stall cost it 42% → 37% (`style_sweep` allows 2 points under 40%); now 47% → 43% |
+| Bramble 2 → 1 prize | the campaign ran long |
+| Orla 5 → 4 prizes | the same |
+| Sable 6 → 5 prizes | the same: the Warden was the wall on the slowest seeds |
+
+The prize changes lower those rivals' rematch purses (⬡ 10 a prize). Their spoken lines and the Warden's
+seal card say the new counts.
+
+### Indicators
+
+| Indicator | Band | Before | After |
+|---|---|---|---|
+| `campaign_sweep`, 16 seeds: median duels | 38–83 | 104 (69–121) | **75** (70–108) |
+| rival duels: median, slowest seed | ≤ 52 | 45, 62 (fails) | **16, 49** |
+| the same over 128 seeds: median duels, seeds over 52 rival duels | — | 93, 23 | **81, 7** |
+| always-on seeds 1, 2, 3 (duels) | 2 of 3 in budget | 82, 105, 105 | 70, 108, 72 |
+| `economy_sim`, packs an hour (first / exploring) | 3.5–6 | 5.28 / 5.23 | 5.28 / 5.23 |
+| prebuilts' overall rates (`deck_sweep`) | 42–58% | 49, 51, 55, 47, 58, 47 | 48, 50, 54, 47, 54, 48 |
+| widest prebuilt pairing | ≤ 75 | 79 (fails) | 71 |
+| first player's win rate (`balance_indicators`) | 50 ± 3% | 52.7% | 52.8% |
+| prebuilts within 45–55% | ≥ 4 of 6 | 5 | 6 |
+| post-game first player (`postgame_first_player_edge`) | — | 50.5% | 50.7% |
+| rivals against the starter, campaign order | rising | 15, 45, 60, 62, 77, 72, 77 | 17, 45, 60, 62, 75, 72, 75 |
+| Hard against Normal, mirrors (of 300) | every deck > 25/50 | — | 190; lowest Dream Veil 27/50 |
+
+The campaign numbers are chaotic: each duel's seed is its number in the run, so one duel more or less
+redraws every later game. A 16-seed median swings by about 10 duels on that alone (main measured 104
+here and 93 over 128 seeds), so judge a campaign change over more seeds than 16. Over 128 seeds 7 still
+need more than 52 rival duels; `RIVAL_DUELS` stays at 52 and the 16 pinned seeds fit it.
+
+`kit_sweep` and `rook_decks_sweep` do not move by more than 4 points (no kit over 60%; `rook_3` 57% and
+`rook_4` 66% against the playthrough's deck). `loan_sweep`: Open Road 55%, Six Faces 53%.
+
+### Full table
+
+Games won out of 100 by the row deck against the column deck (`deck_sweep`).
+
+| Row beat column | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | All |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 Ember Rush | - | 41 | 59 | 70 | 41 | 34 | 59 | 49 | 51 | 67 | 39 | 39 | 33 | 52 | 42 | 48 | 71 | 35 | 41 | 48% |
+| 2 Tide Mind | 59 | - | 46 | 45 | 39 | 70 | 60 | 57 | 52 | 40 | 36 | 67 | 51 | 49 | 62 | 51 | 39 | 26 | 59 | 50% |
+| 3 Grove Bloom | 41 | 54 | - | 61 | 47 | 61 | 50 | 72 | 40 | 56 | 64 | 57 | 66 | 42 | 60 | 34 | 57 | 63 | 59 | 54% |
+| 4 Storm Front | 30 | 55 | 39 | - | 29 | 59 | 58 | 75 | 33 | 59 | 17 | 59 | 62 | 38 | 76 | 33 | 57 | 21 | 51 | 47% |
+| 5 Stone Fist | 59 | 61 | 53 | 71 | - | 47 | 50 | 59 | 63 | 73 | 47 | 44 | 59 | 37 | 61 | 47 | 74 | 40 | 39 | 54% |
+| 6 Dream Veil | 66 | 30 | 39 | 41 | 53 | - | 46 | 43 | 58 | 39 | 79 | 29 | 60 | 41 | 35 | 63 | 37 | 77 | 37 | 48% |
+| 7 Thicket | 41 | 40 | 50 | 42 | 50 | 54 | - | 50 | 31 | 47 | 66 | 52 | 61 | 36 | 44 | 37 | 43 | 61 | 46 | 47% |
+| 8 Low Tide | 51 | 43 | 28 | 25 | 41 | 57 | 50 | - | 54 | 29 | 40 | 50 | 62 | 35 | 42 | 64 | 22 | 35 | 54 | 43% |
+| 9 Ember Rush | 49 | 48 | 60 | 67 | 37 | 42 | 69 | 46 | - | 62 | 45 | 41 | 36 | 48 | 30 | 47 | 67 | 33 | 37 | 48% |
+| 10 Storm Front | 33 | 60 | 44 | 41 | 27 | 61 | 53 | 71 | 38 | - | 20 | 54 | 58 | 44 | 74 | 40 | 51 | 20 | 57 | 47% |
+| 11 Bedrock | 61 | 64 | 36 | 83 | 53 | 21 | 34 | 60 | 55 | 80 | - | 46 | 49 | 20 | 64 | 73 | 84 | 44 | 31 | 53% |
+| 12 Moonlit Tide | 61 | 33 | 43 | 41 | 56 | 71 | 48 | 50 | 59 | 46 | 54 | - | 58 | 41 | 41 | 58 | 42 | 53 | 52 | 50% |
+| 13 Sixfold Crown | 67 | 49 | 34 | 38 | 41 | 40 | 39 | 38 | 64 | 42 | 51 | 42 | - | 31 | 36 | 68 | 49 | 37 | 39 | 44% |
+| 14 Deep Thicket | 48 | 51 | 58 | 62 | 63 | 59 | 64 | 65 | 52 | 56 | 80 | 59 | 69 | - | 52 | 38 | 54 | 82 | 66 | 59% |
+| 15 Spring Tide | 58 | 38 | 40 | 24 | 39 | 65 | 56 | 58 | 70 | 26 | 36 | 59 | 64 | 48 | - | 55 | 27 | 39 | 56 | 47% |
+| 16 White Heat | 52 | 49 | 66 | 67 | 53 | 37 | 63 | 36 | 53 | 60 | 27 | 42 | 32 | 62 | 45 | - | 66 | 28 | 37 | 48% |
+| 17 Eye of the Storm | 29 | 61 | 43 | 43 | 26 | 63 | 57 | 78 | 33 | 49 | 16 | 58 | 51 | 46 | 73 | 34 | - | 19 | 53 | 46% |
+| 18 Bedrock Deep | 65 | 74 | 37 | 79 | 60 | 23 | 39 | 65 | 67 | 80 | 56 | 47 | 63 | 18 | 61 | 72 | 81 | - | 39 | 57% |
+| 19 New Moon | 59 | 41 | 41 | 49 | 61 | 63 | 54 | 46 | 63 | 43 | 69 | 48 | 61 | 34 | 44 | 63 | 47 | 61 | - | 52% |

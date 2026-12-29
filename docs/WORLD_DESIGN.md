@@ -191,7 +191,7 @@ can't be sold.
 | Challenge-rule duelist (1.3) | ⬡ 120 + a named single | once |
 | Rival, first win | **⬡ 300** + their packs and promo (unchanged) | once |
 | Warden, first win | **⬡ 600** + 3 Wild packs (unchanged) | once |
-| Rival rematch win | **⬡ 10 × prizes** (Bramble 20 … Lumen 60), **no pack** | yes |
+| Rival rematch win | **⬡ 10 × prizes** (Bramble 10 … Lumen 60), **no pack** | yes |
 | Rival rematch as champion (1.3) | ⬡ 80: once the Warden falls, rivals rematch with their **Gauntlet deck and prizes** in the world | yes |
 | Rook (1.4) | ⬡ 100 / 150 / 200 / 300 by episode | once each |
 | Hidden find | ⬡ 20–100, or a card, curio or pack | once |

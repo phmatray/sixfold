@@ -182,12 +182,12 @@
           "lines": [
             "So you're the one who rang them. Sit; this table has waited a long time.",
             "No seal on this table. Only the title: Champion of Sixfold.",
-            "Six prizes. Show me what the keepers taught you."
+            "Five prizes. Show me what the keepers taught you."
           ],
           "lines_fr": [
             "C'est donc toi qui les as fait sonner. Assieds-toi ; cette table attend depuis longtemps.",
             "Pas de sceau sur cette table. Seulement le titre : Champion de Sixfold.",
-            "Six cartes Récompense. Montre-moi ce que les gardiens t'ont appris."
+            "Cinq cartes Récompense. Montre-moi ce que les gardiens t'ont appris."
           ],
           "do": [
             "flag:met_warden",
@@ -212,12 +212,12 @@
           "lines": [
             "Six seals. It has been a long time since the door opened.",
             "I am Sable, the Hex Warden. Every rival out there learned from me, or tried to.",
-            "Six prizes. Show me what they taught you."
+            "Five prizes. Show me what they taught you."
           ],
           "lines_fr": [
             "Six sceaux. Il y a bien longtemps que cette porte ne s'était pas ouverte.",
             "Je suis Sable, la Gardienne des Six. Tous les rivaux du dehors ont appris de moi, ou ont essayé.",
-            "Six cartes Récompense. Montre-moi ce qu'ils t'ont appris."
+            "Cinq cartes Récompense. Montre-moi ce qu'ils t'ont appris."
           ],
           "do": [
             "duel:warden"
@@ -384,12 +384,12 @@
           "lines": [
             "So you're the one who rang them. Sit; this table has waited a long time.",
             "No seal on this table. Only the title: Champion of Sixfold.",
-            "Six prizes. Show me what the keepers taught you."
+            "Five prizes. Show me what the keepers taught you."
           ],
           "lines_fr": [
             "C'est donc toi qui les as fait sonner. Assieds-toi ; cette table attend depuis longtemps.",
             "Pas de sceau sur cette table. Seulement le titre : Champion de Sixfold.",
-            "Six cartes Récompense. Montre-moi ce que les gardiens t'ont appris."
+            "Cinq cartes Récompense. Montre-moi ce que les gardiens t'ont appris."
           ]
         },
         {
