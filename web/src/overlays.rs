@@ -741,7 +741,11 @@ pub fn GameOver() -> impl IntoView {
                                         )}</b> }.into_any(),
                                         _ => view! {
                                             <b>{tr("The run ends here", "La série s'arrête ici")}</b>
-                                            <span>{tr("Start a new Gauntlet from the ladder.", "Relancez l'Épreuve depuis le tableau de la Gardienne.")}</span>
+                                            <span>{if rr.ladder == 1 {
+                                                tr("Start a new Gauntlet II from the ladder.", "Relancez l'Épreuve II depuis le tableau de la Gardienne.")
+                                            } else {
+                                                tr("Start a new Gauntlet from the ladder.", "Relancez l'Épreuve depuis le tableau de la Gardienne.")
+                                            }}</span>
                                         }.into_any(),
                                     }}
                                     {(n > 0).then(|| view! { <span>{format!("+{}", crate::campaign::packs_label(b, n))}</span> })}

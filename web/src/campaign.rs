@@ -511,7 +511,7 @@ pub fn Ladder(back: Screen, before: impl Fn() + Copy + Send + Sync + 'static) ->
                     }
                 }}
                 {move || progress.with(|p| p.has_flag(CLEAR_FLAG)).then(|| view! {
-                    <p class="rival-status">{tr("You have cleared the Gauntlet.", "Vous avez terminé l'Épreuve.")}</p>
+                    <p class="rival-status">{tr("You have cleared a Gauntlet.", "Vous avez terminé une Épreuve.")}</p>
                 })}
             </section>
             {if playable {
