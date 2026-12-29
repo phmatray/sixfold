@@ -627,7 +627,7 @@ pub static RIVALS: [Rival; 7] = [
         // Normal since 1.3: the Easy AI got weaker, and Bramble (Grass
         // against the starter's Fire) is the softest rival either way.
         difficulty: Difficulty::Normal,
-        prizes: 1,
+        prizes: 2,
         needs: 0,
         seal: true,
         region: T::new("the Deepgrove", "le Bois-Profond"),
@@ -1076,13 +1076,13 @@ mod tests {
         assert_eq!(seals(&p), 1);
 
         // A rematch: ⬡ 10 a prize, no pack, no second promo.
-        assert_eq!(r.purse(&p), 10);
+        assert_eq!(r.purse(&p), 20);
         let again = record(r, true, &mut p, &mut pr);
         assert!(!again.first && !again.seal && again.promo.is_none());
-        assert_eq!((again.packs, again.facets), ((3, 0), 10));
+        assert_eq!((again.packs, again.facets), ((3, 0), 20));
         assert_eq!((pr.wallet.packs(3), seals(&p)), (2, 1));
         assert_eq!(pr.collection.count(THISTLEWICK), 1, "one promo per rival");
-        assert_eq!(p.coins(), coins + 310);
+        assert_eq!(p.coins(), coins + 320);
     }
 
     #[test]
@@ -1094,7 +1094,7 @@ mod tests {
         let rematch: Vec<u32> = ["bramble", "lumen", "warden"]
             .map(|id| rival(id).unwrap().purse(&champ))
             .to_vec();
-        assert_eq!(rematch, [10, 60, 50]);
+        assert_eq!(rematch, [20, 60, 50]);
     }
 
     #[test]

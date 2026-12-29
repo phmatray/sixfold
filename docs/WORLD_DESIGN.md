@@ -209,7 +209,7 @@ finish (see §16, risk E1).
 
 ### 3.4 Expected Facets per hour
 
-Assumptions: a 1–3 prize route duel takes ~5 min with walking, a 4–6 prize rival duel ~12 min, a quick
+Assumptions: a 1–3 prize route duel takes ~5 min with walking, a 2–6 prize rival duel ~12 min, a quick
 6-prize duel ~11 min, a first-time map ~10 min to explore.
 
 | Play style | Breakdown | ⬡ / hour | Themed packs / hour |
@@ -1732,7 +1732,7 @@ reed fibre (Fernhollow) + ⬡100 + one night ── Rootholm cobbler ───�
         ─► Gauntlet, daily duel, champion rematches at every seal site, the rest of the finds
 ```
 
-**Intended order**: Grove → Tide → Ember (easiest first: Bramble Easy/2, Marlo Easy/3, Cinza Normal/4),
+**Intended order**: Grove → Tide → Ember (easiest first: Bramble Normal/2, Marlo Easy/3, Cinza Normal/3),
 picking up the Kiln Lantern in Cinderwick; then Storm and Stone in either order; then Dream at night. **Freedom**:
 every region but Stone is walkable from the first minute (Storm and Dream rivals just won't duel yet); the
 three opening seals can come in any order; the ring can be walked either way; only the Lantern is required, and

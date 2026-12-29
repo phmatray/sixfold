@@ -864,7 +864,7 @@ main with the Deep Seals pack and the Sleepers quest in. No card stat changed.
 | Thicket (Bramble): one Fernwhisk for a second Briarhog | Stall cost it 42% → 37% (`style_sweep` allows 2 points under 40%); now 47% → 43% |
 | Lumen: Hard → Normal, still 6 prizes | she was the campaign's wall |
 | Orla: Normal → Easy, still 5 prizes | with Lumen on Normal (55% against the starter), Orla could not stay at 77% |
-| Cinza 4 → 3 prizes | the campaign still ran 85 duels |
+| Cinza 4 → 3 prizes | without it the median stayed above the band (85 duels) |
 | Sable 6 → 5 prizes | the Warden was the wall on the slowest seeds |
 | Clean Sweep: a duel of 5 prizes or more (was 6) | so a flawless win over the Warden still counts |
 
@@ -876,15 +876,15 @@ lines and on the seal card.
 
 | Indicator | Band | Before | After |
 |---|---|---|---|
-| `campaign_sweep`, 16 seeds: median duels | 38–83 | 104 (69–121) | **80** (74–108) |
-| rival duels: median, slowest seed | ≤ 52 | 45, 62 (fails) | **21, 49** |
+| `campaign_sweep`, 16 seeds: median duels | 38–83 | 104 (69–121) | **83** (74–108) |
+| rival duels: median, slowest seed | ≤ 52 | 45, 62 (fails) | **24, 49** |
 | the same over 128 seeds: median duels, seeds over 52 rival duels | — | 93, 23 | **80, 2** |
 | `economy_sim`, packs an hour (first / exploring) | 3.5–6 | 5.28 / 5.23 | 5.28 / 5.23 |
 | prebuilts' overall rates (`deck_sweep`) | 42–58% | 49, 51, 55, 47, 57, 47 | 48, 50, 54, 47, 54, 48 |
 | widest prebuilt pairing | ≤ 75 | 79 (fails) | 71 |
 | first player's win rate (`balance_indicators`) | 50 ± 3% | 52.7% | 52.8% |
 | prebuilts within 45–55% | ≥ 4 of 6 | 5 | 6 |
-| post-game first player: daily duel / all (`postgame_first_player_edge`) | — | 52.7% / 50.5% | 54.5% / 51.2% |
+| post-game first player: daily duel / all (`postgame_first_player_edge`) | — | 52.7% / 50.5% | 54.1% / 51.0% |
 | rivals against the starter, campaign order | rising | 15, 45, 60, 62, 77, 72, 77 | 17, 45, 57, 62, 62, 55, 75 |
 
 The campaign numbers are chaotic: each duel's seed is its number in the run, so one duel more or less
