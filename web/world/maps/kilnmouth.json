@@ -5291,12 +5291,12 @@
           "if": "earned:cinza & open:cinza & !beat:cinza & !flag:met_cinza",
           "lines": [
             "Finally! I've run the kiln road twice while you were getting here.",
-            "Cinza. The Emberlands' seal is in that stone, and it's still warm. Four prizes, no warm-up.",
+            "Cinza. The Emberlands' seal is in that stone, and it's still warm. Three prizes, no warm-up.",
             "Three, two... no, just go!"
           ],
           "lines_fr": [
             "Enfin ! J'ai couru deux fois la route du four pendant que tu arrivais.",
-            "Cinza. Le sceau des Braisières est dans cette pierre, et il est encore chaud. Quatre cartes Récompense, sans échauffement.",
+            "Cinza. Le sceau des Braisières est dans cette pierre, et il est encore chaud. Trois cartes Récompense, sans échauffement.",
             "Trois, deux… non, on y va !"
           ],
           "do": [
@@ -5350,11 +5350,11 @@
           "if": "beat:warden",
           "lines": [
             "The champion, running the kiln road like the rest of us. Ha!",
-            "Four prizes. Let's see if the title made you any faster."
+            "Three prizes. Let's see if the title made you any faster."
           ],
           "lines_fr": [
             "Champion, et tu cours la route du four comme nous autres. Ha !",
-            "Quatre cartes Récompense. Voyons si le titre t'a donné des ailes."
+            "Trois cartes Récompense. Voyons si le titre t'a donné des ailes."
           ],
           "do": [
             "duel:cinza"
@@ -5376,12 +5376,12 @@
           "lines": [
             "You walk like someone who's never been in a hurry.",
             "I'm Cinza. I run the kiln road every morning and duel every afternoon.",
-            "Four prizes. Try to keep up."
+            "Three prizes. Try to keep up."
           ],
           "lines_fr": [
             "Tu marches comme quelqu'un qui n'a jamais été pressé.",
             "Moi, c'est Cinza. Je cours la route du four le matin et je fais des duels l'après-midi.",
-            "Quatre cartes Récompense. Essaie de suivre."
+            "Trois cartes Récompense. Essaie de suivre."
           ],
           "do": [
             "duel:cinza"
@@ -5531,12 +5531,12 @@
           "say": "cinza",
           "lines": [
             "Finally! I've run the kiln road twice while you were getting here.",
-            "Cinza. The Emberlands' seal is in that stone, and it's still warm. Four prizes, no warm-up.",
+            "Cinza. The Emberlands' seal is in that stone, and it's still warm. Three prizes, no warm-up.",
             "Three, two... no, just go!"
           ],
           "lines_fr": [
             "Enfin ! J'ai couru deux fois la route du four pendant que tu arrivais.",
-            "Cinza. Le sceau des Braisières est dans cette pierre, et il est encore chaud. Quatre cartes Récompense, sans échauffement.",
+            "Cinza. Le sceau des Braisières est dans cette pierre, et il est encore chaud. Trois cartes Récompense, sans échauffement.",
             "Trois, deux… non, on y va !"
           ]
         },

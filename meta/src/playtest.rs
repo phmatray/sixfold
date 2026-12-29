@@ -502,6 +502,9 @@ fn shop_packs(progress: &mut Progress, profile: &mut Profile, bought: &mut [u32]
 /// Re-measured for the two secret duelists (#230, `t_faye` and `t_barnaby` on
 /// the route, 59 in all): 12-52 rival duels, median 31; seed 10 (the Warden's
 /// wall) takes 52, so the budget is raised from 45 to 52.
+/// Re-measured for #297 (Crossroads, Open field): 15-49 rival duels, median
+/// 24, with Lumen on Normal, Orla on Easy, Cinza at 3 prizes and the Warden
+/// at 5 (10-62 and 45 before). The budget stays; 2 of 128 seeds go over it.
 const RIVAL_DUELS: u64 = 52;
 
 /// Open every pack, counting them for the stats.

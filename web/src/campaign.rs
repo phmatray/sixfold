@@ -58,7 +58,7 @@ fn play(d: Difficulty) -> String {
 }
 
 /// "4 prizes" / "1 carte Récompense", "4 cartes Récompense".
-fn prizes(n: u8) -> String {
+pub(crate) fn prizes(n: u8) -> String {
     match (n, fr()) {
         (1, false) => "1 prize".into(),
         (_, false) => format!("{n} prizes"),

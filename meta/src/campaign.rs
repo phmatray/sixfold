@@ -615,8 +615,8 @@ pub static RIVALS: [Rival; 7] = [
                 (BOGBLOSSOM, 2),
                 (POLLENPUP, 3),
                 (HONEYMANE, 2),
-                (FERNWHISK, 2),
-                (BRIARHOG, 1),
+                (FERNWHISK, 1),
+                (BRIARHOG, 2),
                 (LUCKY_SATCHEL, 2),
                 (MOSS_POULTICE, 2),
                 (CLEARWATER_VIAL, 2),
@@ -723,7 +723,7 @@ pub static RIVALS: [Rival; 7] = [
             ],
         },
         difficulty: Difficulty::Normal,
-        prizes: 4,
+        prizes: 3,
         needs: 0,
         seal: true,
         region: T::new("the Emberlands", "les Braisières"),
@@ -819,7 +819,8 @@ pub static RIVALS: [Rival; 7] = [
                 (TWOFOLD_ENERGY, 3),
             ],
         },
-        difficulty: Difficulty::Normal,
+        // Easy since #297: with Crossroads she was the second wall.
+        difficulty: Difficulty::Easy,
         prizes: 5,
         needs: 3,
         seal: true,
@@ -868,7 +869,8 @@ pub static RIVALS: [Rival; 7] = [
                 (WATER_ENERGY, 10),
             ],
         },
-        difficulty: Difficulty::Hard,
+        // Normal since #297: on Hard she was the campaign's wall.
+        difficulty: Difficulty::Normal,
         prizes: 6,
         needs: 5,
         seal: true,
@@ -917,7 +919,7 @@ pub static RIVALS: [Rival; 7] = [
             ],
         },
         difficulty: Difficulty::Hard,
-        prizes: 6,
+        prizes: 5,
         needs: SEALS,
         seal: false,
         region: T::new("", ""),
@@ -1092,7 +1094,7 @@ mod tests {
         let rematch: Vec<u32> = ["bramble", "lumen", "warden"]
             .map(|id| rival(id).unwrap().purse(&champ))
             .to_vec();
-        assert_eq!(rematch, [20, 60, 60]);
+        assert_eq!(rematch, [20, 60, 50]);
     }
 
     #[test]

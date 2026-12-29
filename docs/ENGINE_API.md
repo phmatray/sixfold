@@ -687,13 +687,13 @@ campaign::backfill_promos(&progress, &mut profile) -> Vec<CardId>  // older save
 
 | # | Rival | Colours | Deck | AI | Style | Prizes | Needs | First win | Rematch |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Bramble, Hedge Tender | Grove | Thicket | Easy | Stall | 2 | 0 | seal + 2 Grove + ⬡ 300 | ⬡ 20 |
+| 1 | Bramble, Hedge Tender | Grove | Thicket | Normal | Stall | 2 | 0 | seal + 2 Grove + ⬡ 300 | ⬡ 20 |
 | 2 | Marlo, Tide Reader | Tide / Dream | Low Tide | Easy | Stall | 3 | 0 | seal + 2 Tide + ⬡ 300 | ⬡ 30 |
-| 3 | Cinza, Kiln Runner | Ember / Stone | Ember Rush | Normal | Aggressive | 4 | 0 | seal + 2 Ember + ⬡ 300 | ⬡ 40 |
+| 3 | Cinza, Kiln Runner | Ember / Stone | Ember Rush | Normal | Aggressive | 3 | 0 | seal + 2 Ember + ⬡ 300 | ⬡ 30 |
 | 4 | Quill, Weather Watcher | Storm / Tide | Storm Front | Normal | Bench sniper | 4 | 3 | seal + 2 Storm + ⬡ 300 | ⬡ 40 |
-| 5 | Orla, Quarry Foreman | Stone | Bedrock | Normal | Aggressive | 5 | 3 | seal + 2 Stone + ⬡ 300 | ⬡ 50 |
-| 6 | Lumen, Night Gardener | Dream / Tide | Moonlit Tide | Hard | Bench sniper | 6 | 5 | seal + 2 Dream + ⬡ 300 | ⬡ 60 |
-| — | Sable, the Hex Warden | Tide / Stone | Sixfold Crown | Hard | Balanced | 6 | 6 | 3 Wild + ⬡ 600 | ⬡ 60 |
+| 5 | Orla, Quarry Foreman | Stone | Bedrock | Easy | Aggressive | 5 | 3 | seal + 2 Stone + ⬡ 300 | ⬡ 50 |
+| 6 | Lumen, Night Gardener | Dream / Tide | Moonlit Tide | Normal | Bench sniper | 6 | 5 | seal + 2 Dream + ⬡ 300 | ⬡ 60 |
+| — | Sable, the Hex Warden | Tide / Stone | Sixfold Crown | Hard | Balanced | 5 | 6 | 3 Wild + ⬡ 600 | ⬡ 50 |
 
 Every first win also adds that rival's promo card (Thistlewick, Brinemoth, Kilnfox, Squallkite,
 Slatebrow, Moonmoth; Hexcrest for the Warden) to the collection.

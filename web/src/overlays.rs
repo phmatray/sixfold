@@ -1029,7 +1029,10 @@ pub fn SealCard(
                             }).collect_view()}
                         </p>
                         // The stakes, as Marlo's card says his (#155).
-                        <p class="seal-card-stakes">{tr("Six prizes to take, and the title is yours", "Six cartes Récompense à prendre, et le titre est à vous")}</p>
+                        <p class="seal-card-stakes">{tr(
+                            format!("{} to take, and the title is yours", crate::campaign::prizes(r.prizes)),
+                            format!("{} à prendre, et le titre est à vous", crate::campaign::prizes(r.prizes)),
+                        )}</p>
                     }.into_any()
                 } else {
                     // What is at stake, under the name (#155): the region's colours and the prizes to take.
@@ -1038,8 +1041,8 @@ pub fn SealCard(
                             {r.colors.iter().map(|&c| view! { <Pip color=c /> }).collect_view()}
                         </p>
                         <p class="seal-card-stakes">{tr(
-                            format!("{} prizes to take, and the seal is yours", r.prizes),
-                            format!("{} cartes Récompense à prendre, et le sceau est à vous", r.prizes),
+                            format!("{} to take, and the seal is yours", crate::campaign::prizes(r.prizes)),
+                            format!("{} à prendre, et le sceau est à vous", crate::campaign::prizes(r.prizes)),
                         )}</p>
                     }.into_any()
                 }}
