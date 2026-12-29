@@ -1205,16 +1205,13 @@ fn stone_hit(x: &Ctx, def: &InPlay) -> u16 {
         })
         .filter(|(_, a)| !a.effects.contains(&Effect::IgnoreWeaknessResistance))
         .map(|(c, a)| {
-            let per_damage: u16 = a
-                .effects
-                .iter()
-                .map(|e| match *e {
-                    Effect::AddPerDamage { per, own } => {
-                        if own { c } else { def }.damage() / 10 * per
-                    }
-                    _ => 0,
-                })
-                .sum();
+            let per_damage = a.effects.iter().fold(0_u16, |sum, e| match *e {
+                Effect::AddPerDamage { per, own } => {
+                    let hurt = if own { c } else { def }.damage() / 10;
+                    sum.saturating_add(hurt.saturating_mul(per))
+                }
+                _ => sum,
+            });
             a.damage
                 .saturating_add(avg_heads(a))
                 .saturating_add(per_damage)
@@ -1488,7 +1485,8 @@ fn plus10_makes_ko(x: &Ctx) -> bool {
         && attacks(x).any(|i| {
             x.game.preview_attack(x.me, i).is_some_and(|h| {
                 // +10 can push a hit over a wall's threshold.
-                h.amount > 0 && h.amount + 10 >= def.hp && lands(ward(x), stage, h.amount + 10) > 0
+                let more = h.amount.saturating_add(10);
+                h.amount > 0 && more >= def.hp && lands(ward(x), stage, more) > 0
             })
         })
 }

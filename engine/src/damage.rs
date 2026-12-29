@@ -269,7 +269,7 @@ impl Game {
             d = self.reduction_power(q, slot, d);
         }
         Hit {
-            amount: d as u16,
+            amount: d.min(i32::from(u16::MAX)) as u16,
             ..Hit::default()
         }
     }
@@ -282,7 +282,7 @@ impl Game {
         self.apply_weakness(self.color_of(p, 0), p, 0, &mut d, &mut hit);
         d += self.plus10(p);
         d -= self.minus20(p, 0);
-        hit.amount = d.max(0) as u16;
+        hit.amount = d.clamp(0, i32::from(u16::MAX)) as u16;
         hit
     }
 
@@ -353,6 +353,10 @@ mod tests {
         let g = duel();
         let amount = g.attack_damage(0, 70_000, true, false).amount;
         assert_eq!(amount, u16::MAX);
+        let mut g = duel();
+        attach_gear(&mut g, 0, 0, WHETSTONE);
+        assert_eq!(g.effect_damage(0, 1, 0, u16::MAX, false).amount, u16::MAX);
+        assert_eq!(g.self_damage(0, u16::MAX).amount, u16::MAX);
     }
 
     /// R-DMG-01, R-DMG-11, R-DMG-12: the public preview runs the same
