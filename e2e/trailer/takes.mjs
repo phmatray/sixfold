@@ -8,6 +8,9 @@
 const T = 60_000;
 const menu = (page, label) => page.getByRole("navigation", { name: "Main menu" }).getByRole("button", { name: new RegExp(`^${label}`) });
 const mainMenu = (page) => page.getByRole("navigation", { name: "Main menu" }).waitFor({ timeout: T });
+// Menu screens sit over a still of the title's place, taken once its backdrop has built (world/title.js). Leave the
+// title sooner and they are flat navy, so a take that opens one waits for the still, or runs differ (#595).
+const still = (page) => page.locator("html[data-world-still]").waitFor({ state: "attached", timeout: T });
 
 // The chrome a take must not show: the Skip buttons, the "Saved" note and every toast. record.mjs injects CHROME
 // once, just before a take records, so the setups still see (and click through) the Skip buttons.
@@ -184,6 +187,7 @@ export const TAKES = {
     seconds: 10,
     async setup(page) {
       await mainMenu(page);
+      await still(page);
       await menu(page, "Open packs").click();
     },
     async play(page) {
@@ -195,6 +199,7 @@ export const TAKES = {
     seconds: 6,
     async setup(page) {
       await mainMenu(page);
+      await still(page);
       await menu(page, "Collection").click();
     },
     async play(page, wait) {
