@@ -136,8 +136,13 @@ jobs:
       - run: npm ci
       # A spec taking `test` from @playwright/test would skip the error guard in helpers.ts.
       - name: Specs import from ./helpers only
-        # Status 1 is "no match"; 2 (no spec to read) fails too.
-        run: rc=0; grep -n @playwright/test ./*.spec.ts || rc=$?; [ "$rc" -eq 1 ]
+        # Every spec playwright.config.ts runs, subfolders included. Fail closed: no spec to read, or a
+        # grep that errors (status 2), is not a pass.
+        run: |
+          specs=$(find . \( -name node_modules -o -name trailer \) -prune -o -name '*.spec.ts' -print)
+          [ -n "$specs" ]
+          rc=0; grep -rn --include='*.spec.ts' --exclude-dir=node_modules --exclude-dir=trailer @playwright/test . || rc=$?
+          [ "$rc" -eq 1 ]
       # The runner image already has the browser's system libraries (--with-deps spends minutes on apt).
       - run: npx playwright install --only-shell chromium
       # WebKit needs its own system libraries, which the runner image lacks: ~140 MB of .debs from a
