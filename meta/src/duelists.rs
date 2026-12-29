@@ -15,6 +15,7 @@
 //! at night): [`duelist`] finds them, but nothing that walks the roster does. A
 //! beaten one is the flag `sleeper_<region>`, its id.
 
+use crate::campaign::{rival, Rival};
 use crate::overworld::Progress;
 use sixfold_engine::ai::Difficulty;
 use sixfold_engine::set::*;
@@ -229,6 +230,19 @@ impl Duelist {
 
     pub fn beaten(&self, p: &Progress) -> bool {
         p.has_flag(&self.flag())
+    }
+
+    /// For a Sleeper, the rival who keeps the region its seal stone stands in.
+    pub fn sleeper_keeper(&self) -> Option<&'static Rival> {
+        rival(match self.id {
+            "sleeper_ember" => "cinza",
+            "sleeper_tide" => "marlo",
+            "sleeper_grove" => "bramble",
+            "sleeper_storm" => "quill",
+            "sleeper_stone" => "orla",
+            "sleeper_dream" => "lumen",
+            _ => return None,
+        })
     }
 
     /// One of Rook's story duels (`rook_<n>`), not a route duelist.
@@ -586,7 +600,19 @@ pub static SLEEPERS: [Duelist; 6] = [
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::campaign::{rival, seals};
+
+    #[test]
+    fn each_sleeper_has_its_own_region_and_no_one_else_does() {
+        let mut regions: Vec<_> = SLEEPERS
+            .iter()
+            .map(|t| t.sleeper_keeper().expect("a keeper").region.en)
+            .collect();
+        regions.sort_unstable();
+        regions.dedup();
+        assert_eq!(regions.len(), SLEEPERS.len());
+        assert!(DUELISTS.iter().all(|t| t.sleeper_keeper().is_none()));
+    }
+    use crate::campaign::seals;
     use sixfold_engine::set::{set_of, SetId};
     use sixfold_engine::validate_deck;
     use sixfold_engine::Stage;

@@ -105,6 +105,7 @@ Outdoor models live in `assets/`, interior ones in `assets/interior/`, NPCs in
 | `blossom_tree.glb` | A tree in pale pink blossom, fallen petals under it; varied like `tree` | 2 × 2 | ~3.6 m |
 | `well.glb` | A stone well with a little roof, winch and bucket (a dark disc inside, no animated water, so it stays instanced) | 2 × 2 | ~2.3 m |
 | `portraits/<rival id>.webp` | 512² bust portraits of the campaign rivals for the duel screen (`bramble`, `marlo`, `cinza`, `quill`, `orla`, `lumen`, `warden`), 3/4 view to each rival's own side and tilt, a rim light and a background motif in the rival's colour, ≤ 60 KB | — | — |
+| `portraits/sleeper_<colour>.webp` | The same busts for the six Sleepers (`sleeper_ember`, `_tide`, `_grove`, `_storm`, `_stone`, `_dream`), on a night-dark card of their seal; their models are built in a scratch folder by `rival_portraits.py`, so there is no `npc/sleeper_*.glb` | — | — |
 
 The house is 7 wide so the door sits on the centre column: door tile = footprint
 origin + (3, 4), the house's warp tile.

@@ -1328,6 +1328,99 @@ def rook(c):
     c.fuse("hair_tip", "Head", [sp(0.05, (0.06, -0.16, 1.43), (0.8, 1.8, 0.7), (-40, 0, -15))], 80, smooth=False)  # the pale streak
 
 
+# ---------------------------------------------------------------- the six Sleepers (#311): portraits only, no model ships
+
+def sleeper(c, lid=0.3, mouth_="flat"):
+    """What the six share: a long night robe with a six-sided clasp, and a heavy-lidded, just-woken face."""
+    torso(c, "robe")
+    skirt(c, "robe", 0.2, 0.6, 0.24, 0.175, target=200)
+    c.add(lathe([(0.1, 0.95), (0.24, 0.82), (0.27, 0.7), (0.25, 0.695), (0.22, 0.8), (0.09, 0.91)], seg=16, sy=0.82), "robe_dk", "Torso", smooth=False)
+    c.add(cyl(0.05, 0.05, 0.014, 6), "gem", "Torso", T((0, -0.17, 0.83), (90, 30, 0)), smooth=False)
+    arms(c, "robe", cuff="robe_dk", target=120)
+    head(c)
+    face(c, mouth_, brow=(0.065, 0.012, -0.004), lid=("skin", lid))
+
+
+def night(name, **pal):
+    return person(name, palette(**pal), bz=1.1, hs=0.96, swing=0.4)
+
+
+def crystal(c, key, at, h, r=0.05, rot=(0, 0, 0)):
+    c.add(lathe([(r * 0.7, 0.0), (r, h * 0.65), (0.0, h)], seg=6), key, "Head", T(at, rot), smooth=False)
+
+
+@night("sleeper_ember", skin="#d99a72", hair="#cfc4bc", robe="#8a2f24", robe_dk="#551c1a", gem="#ffb13a", tile="#d5622f", tile_dk="#9c3a24")
+def tephra(c):
+    """Tephra: ash-white hair under a cap of kiln tiles, six-sided, laid like a shell."""
+    sleeper(c)
+    shoulder_hair(c, 1.18)
+    c.fuse("tile_dk", "Head", [sp(0.215, (0, 0.03, 1.33), (1.06, 1.06, 0.72))], 200, smooth=False)
+    for el, n, turn in ((12, 9, 0), (42, 7, 20), (70, 4, 0)):
+        for i in range(n):
+            a, e = math.radians(i * 360 / n + turn), math.radians(el)
+            at = (0.235 * math.cos(e) * math.cos(a), 0.03 + 0.235 * math.cos(e) * math.sin(a), 1.33 + 0.165 * math.sin(e))
+            c.add(cyl(0.062, 0.05, 0.02, 6), "tile", "Head", T(at, (0, 90 - el, i * 360 / n + turn)), smooth=False)
+
+
+@night("sleeper_tide", skin="#f0c3a4", hair="#1f8f95", robe="#2b5f9e", robe_dk="#1c3a68", gem="#bfeaff", bell="#c9a246", bell_dk="#8a6a2a")
+def oona(c):
+    """Oona: sea-green locks to the shoulders under a brass bell of a hat."""
+    sleeper(c, 0.36, "smile")
+    c.fuse("hair", "Head", [sp(0.07, (s * 0.175, -0.04, 1.08), (0.7, 0.8, 2.3)) for s in (1, -1)] + [sp(0.16, (0, 0.1, 1.14), (1.3, 0.8, 1.2))], 320, smooth=False)
+    c.add(lathe([(0.3, 0.0), (0.24, 0.03), (0.215, 0.09), (0.17, 0.155), (0.07, 0.195), (0.0, 0.2)], seg=10), "bell", "Head", T((0, 0.015, 1.27), (-8, 7, 0)), smooth=False)
+    c.add(torus(0.29, 0.018, 10, 5), "bell_dk", "Head", T((0, 0.015, 1.27), (-8, 7, 0)), smooth=False)
+    c.add(torus(0.05, 0.018, 8, 5), "bell_dk", "Head", T((0.025, 0.04, 1.465), (90, 7, 0)), smooth=False)
+
+
+@night("sleeper_grove", skin="#c98f68", hair="#7a4a2c", robe="#3d6b45", robe_dk="#274a35", gem="#d9b46a", leaf="#7fc25a", leaf_dk="#3f7f3a", wood="#b08455")
+def ilex(c):
+    """Ilex: a crown of two wooden growth rings and new leaves, moss-brown hair to the jaw."""
+    sleeper(c, 0.24)
+    hair_cap(c, sq=0.8, extra=[sp(0.08, (s * 0.17, 0.02, 1.16), (0.6, 1.0, 1.5)) for s in (1, -1)], target=380)
+    for r, z in ((0.228, 1.3), (0.17, 1.38)):
+        c.add(torus(r, 0.022, 14, 5), "wood", "Head", T((0, 0.03, z), (-8, 0, 0)), smooth=False)
+    for i in range(9):
+        a = i / 9 * math.tau + 0.3
+        c.add(sphere(0.055, 6, 4), "leaf" if i % 2 else "leaf_dk", "Head",
+              T((0.24 * math.cos(a), 0.03 + 0.23 * math.sin(a), 1.31), (0, -35, math.degrees(a)), (1.5, 0.65, 0.3)), smooth=False)
+
+
+@night("sleeper_storm", skin="#f6cfae", hair="#e8e6ee", robe="#4a4478", robe_dk="#2f2a55", gem="#ffd93a", cap="#e8b620", rod="#b7bcc4")
+def ziv(c):
+    """Ziv: white hair standing on end, a long nightcap flopping to one side and a copper-grey rod through it."""
+    sleeper(c, 0.2, "smirk")
+    spikes = [sp(0.055, (s * x, -0.05, z), (0.7, 0.7, 2.0), (-10, s * 55, 0)) for s in (1, -1) for x, z in ((0.19, 1.3), (0.2, 1.2))]
+    hair_cap(c, z=1.25, sq=0.66, extra=spikes, target=420)
+    c.fuse("cap", "Head", [sp(0.19, (0, 0.03, 1.33), (1.14, 1.08, 0.55))] + limb((0.03, 0.03, 1.37), (0.23, 0.05, 1.41), 0.085, 0.06)
+           + limb((0.23, 0.05, 1.41), (0.33, 0.04, 1.22), 0.06, 0.035), 320, smooth=False)
+    c.add(sphere(0.05, 8, 5), "rod", "Head", T((0.34, 0.04, 1.19)), smooth=False)
+    c.add(tube([(-0.08, 0.02, 1.32), (-0.19, 0.02, 1.42)], 0.012, 5), "rod", "Head", smooth=False)
+    crystal(c, "gem", (-0.185, 0.02, 1.4), 0.085, 0.035, (0, -40, 0))
+
+
+@night("sleeper_stone", skin="#b97f5c", hair="#2a2024", robe="#6b6470", robe_dk="#474250", gem="#f2d9c4", slate="#5d6470", band="#c58b5a")
+def anka(c):
+    """Anka: a slate hood banded like a seam, quartz points grown along its ridge."""
+    sleeper(c, 0.32)
+    c.fuse("hair", "Head", [sp(0.18, (0, 0.05, 1.31), (1.05, 1.0, 0.7))] + [sp(0.055, (s * 0.16, -0.09, 1.08), (0.7, 0.6, 2.2)) for s in (1, -1)], 320, smooth=False)
+    hood = sphere(0.26, 12, 8)
+    cut(hood, (0, -0.15, 0), (0, -1, 0.25))
+    c.add(solid(hood, 0.035), "slate", "Head", T((0, 0.04, 1.2), (-4, 0, 0), (1.04, 1.0, 1.08)), smooth=False)
+    c.add(torus(0.232, 0.018, 16, 5), "band", "Head", T((0, -0.05, 1.22), (97, 0, 0), (1.03, 1.1, 1.0)), smooth=False)
+    for x, z, h, t in ((-0.1, 1.36, 0.09, -28), (0.0, 1.38, 0.12, 0), (0.1, 1.36, 0.09, 28)):
+        crystal(c, "gem", (x, -0.15, z), h, 0.042, (32, t, 0))
+
+
+@night("sleeper_dream", skin="#eac0b0", hair="#d8ccf4", robe="#3a3478", robe_dk="#262257", gem="#8fe0e8", band="#2f9fb0")
+def ulla(c):
+    """Ulla: cloud-pale hair in two great buns, a still-water band across the brow, eyes barely open."""
+    sleeper(c, 0.46, "smile")
+    c.fuse("hair", "Head", [sp(0.21, (0, 0.05, 1.3), (1.04, 1.0, 0.76))] + [sp(0.1, (s * 0.19, 0.04, 1.44)) for s in (1, -1)]
+           + [sp(0.055, (s * 0.165, -0.08, 1.06), (0.7, 0.6, 2.6)) for s in (1, -1)], 420, smooth=False)
+    c.add(torus(0.214, 0.014, 20, 5), "band", "Head", T((0, 0.0, 1.29), (-14, 0, 0), (1.02, 0.98, 1.0)), smooth=False)
+    c.add(cyl(0.042, 0.042, 0.014, 6), "gem", "Head", T((0, -0.21, 1.34), (76, 30, 0)), smooth=False)
+
+
 # ---------------------------------------------------------------- build and export
 
 def export(name, objs, out_dir):
@@ -1381,7 +1474,8 @@ def build(names, out_dir):
 def main(argv):
     arg = lambda k: argv[argv.index(k) + 1] if k in argv else None  # noqa: E731
     out = os.path.abspath(arg("--out")) if arg("--out") else None
-    names = arg("--only").split(",") if arg("--only") else list(CAST)
+    # The Sleepers have no model in the world: rival_portraits.py builds theirs in a scratch folder.
+    names = arg("--only").split(",") if arg("--only") else [n for n in CAST if not n.startswith("sleeper_")]
     build(names, out)
 
 

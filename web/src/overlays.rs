@@ -4,6 +4,7 @@
 use leptos::prelude::*;
 use sixfold_engine::{card, fr, tr, CardId, Color, Event};
 use sixfold_meta::campaign::{self, SealDuel};
+use sixfold_meta::duelists::Duelist;
 use sixfold_meta::endgame::{self, RungResult, CLEAR_PACKS, GAUNTLET};
 
 use crate::art::glyph_svg;
@@ -685,6 +686,7 @@ pub fn GameOver() -> impl IntoView {
                     {move || duelist_reward.get().zip(duelist).map(|(rw, t)| {
                         let before = progress.with_untracked(|p| p.coins()).saturating_sub(rw.facets);
                         let shown = count_up(rw.facets);
+                        let again = another_go(t);
                         view! {
                             <div class="reward" role="status">
                                 {(rw.facets > 0).then(|| view! { <span class="gem" aria-hidden="true"></span> })}
@@ -710,7 +712,7 @@ pub fn GameOver() -> impl IntoView {
                                 } else {
                                     view! {
                                         <b>{tr("No purse this time", "Pas de bourse cette fois")}</b>
-                                        <span>{tr(format!("Talk to {} for another go.", t.name), format!("Reparlez à {} pour retenter votre chance.", t.name))}</span>
+                                        <span>{tr(again.0, again.1)}</span>
                                     }.into_any()
                                 }}</p>
                             </div>
@@ -1273,8 +1275,71 @@ fn weakness_hint(opp: &str, w: &str, mine: usize, all: usize) -> Option<String> 
     ))
 }
 
+/// After a lost duel, where the next one is (EN, FR). A Sleeper has no one to
+/// talk to: it is challenged at its region's seal stone, by night.
+fn another_go(t: &Duelist) -> (String, String) {
+    let Some(keeper) = t.sleeper_keeper() else {
+        return (
+            format!("Talk to {} for another go.", t.name),
+            format!("Reparlez à {} pour retenter votre chance.", t.name),
+        );
+    };
+    (
+        format!(
+            "Come back by night to the seal stone of {}.",
+            keeper.region.en
+        ),
+        format!(
+            "Revenez de nuit à la pierre de sceau {}.",
+            keeper.region_de()
+        ),
+    )
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_lost_sleeper_duel_points_to_its_seal_stone_by_night() {
+        use super::another_go;
+        use sixfold_meta::duelists::{duelist, SLEEPERS};
+        let lines: Vec<_> = SLEEPERS.iter().map(another_go).collect();
+        assert_eq!(
+            lines[0].0,
+            "Come back by night to the seal stone of the Emberlands."
+        );
+        assert_eq!(
+            lines[0].1,
+            "Revenez de nuit à la pierre de sceau des Braisières."
+        );
+        assert_eq!(
+            lines[1].1,
+            "Revenez de nuit à la pierre de sceau de la Côte Salée."
+        );
+        assert_eq!(
+            lines[2].1,
+            "Revenez de nuit à la pierre de sceau du Bois-Profond."
+        );
+        let regions = [
+            "the Emberlands",
+            "the Saltreach",
+            "the Deepgrove",
+            "the Galewold",
+            "the Stonebacks",
+            "the Hushlands",
+        ];
+        for ((en, _), region) in lines.iter().zip(regions) {
+            assert!(en.ends_with(&format!("of {region}.")), "{en}");
+        }
+        assert!(lines
+            .iter()
+            .all(|(en, fr)| !en.contains("Talk") && !fr.contains("Reparlez")));
+        let route = duelist("t_finch").expect("a route duelist");
+        assert_eq!(
+            another_go(route).0,
+            format!("Talk to {} for another go.", route.name)
+        );
+    }
+
     use super::{prized_out, weakness_hint, won_heading};
     use sixfold_engine::T;
 

@@ -10,7 +10,7 @@ use sixfold_engine::ai::Difficulty;
 use sixfold_engine::{fr, tr, CardId};
 use sixfold_meta::booster::{BOOSTERS, WILD};
 use sixfold_meta::campaign::{champion, opponent, rival, seals, title, Rival, RIVALS, SEALS};
-use sixfold_meta::duelists::{duelist, Rule};
+use sixfold_meta::duelists::{duelist, Rule, SLEEPERS};
 use sixfold_meta::endgame::{self, Rung, CLEAR_FLAG, CLEAR_PACKS, GAUNTLET};
 use sixfold_meta::overworld::Progress;
 use sixfold_meta::profile::Profile;
@@ -107,10 +107,10 @@ pub fn reward_line(r: &Rival, p: &Progress) -> String {
 
 /// A duelist's painted portrait, relative to the page so it works under the
 /// deployed sub-path: a rival's (`world/assets/portraits/<id>.webp`, also
-/// for Sable as the hall's `sable`) or Rook's, one for his four duels; None
-/// for a route duelist.
+/// for Sable as the hall's `sable`), a Sleeper's, or Rook's, one for his four
+/// duels; None for a route duelist.
 pub fn portrait_url(id: &str) -> Option<String> {
-    let file = if rival(id).is_some() {
+    let file = if rival(id).is_some() || SLEEPERS.iter().any(|s| s.id == id) {
         id
     } else if id == "sable" {
         "warden" // Sable outside her duels (the hall scene)
@@ -969,6 +969,16 @@ pub fn Challenge(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn every_sleeper_has_its_own_painted_portrait() {
+        for s in &super::SLEEPERS {
+            let url = super::portrait_url(s.id).expect("a portrait");
+            assert!(url.ends_with(&format!("/{}.webp", s.id)), "{url}");
+            let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(url);
+            assert!(file.exists(), "{}", file.display());
+        }
+    }
+
     use super::confirm_ready;
 
     #[test]
