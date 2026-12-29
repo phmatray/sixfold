@@ -436,6 +436,23 @@ test("#602: a pocket whose only way out is an hour gate fails at the hour it shu
   assert.doesNotMatch(run(pocket("flag:x&hour:0-24"), "--strict").out, /no way out/, "flags are taken as held");
 });
 
+test("#606: a shut door is not a way out", () => {
+  // A walled pocket whose one way out is a door, behind a stile open 05:00-22:00.
+  const pocket = (door, gate = "hour:5-22") => world((m) => {
+    [[2, 9], [4, 9], [2, 10], [4, 10], [3, 11]].forEach(([x, z]) => (m.vale.tiles[z] = put(m.vale.tiles[z], x, "#")));
+    m.vale.warps.push({ x: 3, z: 10, to: "vale_in", label: "Go in", label_fr: "Entrer", spawn: { x: 5, z: 6, facing: "n" }, ...door });
+    if (!gate) m.vale.drops = [{ from: [3, 8], to: [3, 9], why: "a ledge" }]; // the only way in
+    else m.vale.gates = [{ id: "stile", tiles: [[3, 8]], if: gate, name: "the stile", name_fr: "l'échalier", text: "Shut.", text_fr: "Fermé." }];
+  });
+  const shut = run(pocket({ open: "hour:9-20" }), "--strict");
+  assert.match(shut.out, /vale: at 22:00, once the timed gates shut, 3,9 has no way out/);
+  assert.notEqual(shut.code, 0);
+  assert.match(run(pocket({ if: "hour:9-20" }), "--strict").out, /at 22:00, .* 3,9 has no way out/, "a door's `if` too");
+  assert.doesNotMatch(run(pocket({ open: "hour:21-6" }), "--strict").out, /no way out/, "open whenever the gate is shut");
+  assert.doesNotMatch(run(pocket({ if: "flag:x", open: "hour:21-6" }), "--strict").out, /no way out/, "flags are taken as held");
+  assert.match(run(pocket({ open: "hour:9-20" }, null), "--strict").out, /at 20:00, .* 3,9 has no way out/, "a door's hours, no timed gate");
+});
+
 test("#117: a shortcut gate is checked: its flag, its far-side tile and its labels", () => {
   const bar = (sc = {}, more = {}) => (m, a) => {
     m.vale.tiles[9] = put(m.vale.tiles[9], 1, "#".repeat(10));
