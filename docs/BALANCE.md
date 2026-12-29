@@ -853,7 +853,7 @@ The tuning is #297's.
 ## The Open campaign with Crossroads (#297)
 
 The sweeps over the Open field (the base set and Crossroads: 19 decks), measured before and after on
-main at `f37f1a9`. No card stat changed.
+main at `f37f1a9` (the same after the Deep Seals pack, #576, was merged in). No card stat changed.
 
 ### What moved
 
