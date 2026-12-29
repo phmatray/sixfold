@@ -1010,7 +1010,7 @@
             "Quill won't write up anyone carrying fewer than three seals. Come back with them."
           ],
           "lines_fr": [
-            "Quill ne consigne personne qui porte moins de trois sceaux. Reviens quand tu les auras."
+            "Quill n'écrit rien sur qui porte moins de trois sceaux. Reviens quand tu les auras."
           ]
         },
         {
@@ -1019,7 +1019,7 @@
             "Word came down the wire: the Galewold's duelists know your name now. Quill's ready to write you up: throw the three pylon switches and ride the lift."
           ],
           "lines_fr": [
-            "La nouvelle est descendue par le câble : les duellistes des Hautes-Rafales connaissent ton nom. Quill est prêt à te consigner : baisse les trois leviers des pylônes et prends l'ascenseur."
+            "La nouvelle est descendue par le câble : les duellistes des Hautes-Rafales connaissent ton nom. Quill est prêt à raconter ton duel : baisse les trois leviers des pylônes et prends l'ascenseur."
           ]
         },
         {
@@ -1122,7 +1122,7 @@
           ],
           "lines_fr": [
             "C'était serré. Je le note comme une bourrasque, pas une déroute.",
-            "Le sceau reste sur la flèche, et les duellistes des Hautes-Rafales que tu as battus comptent toujours. Reviens pour la page suivante."
+            "Le sceau reste sur l'aiguille, et les duellistes des Hautes-Rafales que tu as battus comptent toujours. Reviens pour la page suivante."
           ]
         },
         {
@@ -1217,7 +1217,7 @@
           ],
           "lines_fr": [
             "J'ai raconté ton duel contre la Gardienne. Trois pages, et un orage à chacune.",
-            "Tu m'en offres une quatrième ?"
+            "Tu m'en offres une quatrième ?"
           ],
           "do": [
             "duel:quill"
@@ -1229,7 +1229,7 @@
             "New page, same storm. Ready?"
           ],
           "lines_fr": [
-            "Nouvelle page, même orage. C'est parti ?"
+            "Nouvelle page, même orage. C'est parti ?"
           ],
           "do": [
             "duel:quill"
@@ -1465,7 +1465,7 @@
           ],
           "lines_fr": [
             "C'était serré. Je le note comme une bourrasque, pas une déroute.",
-            "Le sceau reste sur la flèche, et les duellistes des Hautes-Rafales que tu as battus comptent toujours. Reviens pour la page suivante."
+            "Le sceau reste sur l'aiguille, et les duellistes des Hautes-Rafales que tu as battus comptent toujours. Reviens pour la page suivante."
           ]
         },
         {

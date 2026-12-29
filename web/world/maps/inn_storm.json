@@ -107,7 +107,7 @@
       "z": 3,
       "kind": "sign",
       "text": "The storm log, chalked on the wall in Rhian's big hand: \"Third gale this week. Lightning on the Rodspire, twice. Bo says the ferry's still laid up. Bo says a lot.\"",
-      "text_fr": "Le journal des tempêtes, à la craie sur le mur, de la grosse écriture de Rhian : « Troisième coup de vent de la semaine. Foudre sur l'Aiguille, deux fois. Bo dit que le bac est toujours à quai. Bo dit beaucoup de choses. »"
+      "text_fr": "Le journal des tempêtes, à la craie sur le mur, de la grosse écriture de Rhian : « Troisième coup de vent de la semaine. Foudre sur l'Aiguille, deux fois. Bo dit que le bac est toujours à quai. Bo dit beaucoup de choses. »"
     }
   ],
   "warps": [
@@ -154,7 +154,7 @@
           "if": "!flag:talked_rhian",
           "lines": [
             "Welcome to the Weathervane! Shut the door, the wind's got opinions tonight.",
-            "Beds, a fire, and a storm log so you know what you slept through. Rest's free for duellists. Till when?",
+            "Beds, a fire, and a storm log so you know what you slept through. Rest's free for duelists. Till when?",
             "And if you're buying, the counter has Storm packs and a Fulgurex I keep polished."
           ],
           "lines_fr": [

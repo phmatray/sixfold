@@ -1301,7 +1301,7 @@
     {
       "kind": "sign",
       "text": "Stormwatch square. North: the Downs road. East: the causeway to The Rodspire. South: the harbour and the ferry. West: the lanes and the Weathervane.",
-      "text_fr": "Place de Guette-Orage. Nord : la route des Landes. Est : la chaussée de L'Aiguille-Foudre. Sud : le port et le bac. Ouest : les ruelles et la Girouette.",
+      "text_fr": "Place de Guette-Orage. Nord : la route des Landes. Est : la chaussée de l'Aiguille-Foudre. Sud : le port et le bac. Ouest : les ruelles et la Girouette.",
       "x": 22,
       "z": 12
     },
@@ -1391,7 +1391,7 @@
             "You lean on it. It grinds aside. Behind it, a ledge runs on along the foot of the headland, just above the waves."
           ],
           "lines_fr": [
-            "La dernière pierre du mur, juste au bord de l'eau, ne ressemble pas aux autres : plus carrée, plus chaude, du lichen sur sa seule face, comme si quelqu'un l'avait retournée il n'y a pas longtemps.",
+            "La dernière pierre du mur, juste au bord de l'eau, ne ressemble pas aux autres : plus carrée, plus chaude, du lichen sur sa face seulement, comme si quelqu'un l'avait retournée il n'y a pas longtemps.",
             "Vous vous appuyez dessus. Elle pivote en raclant. Derrière, une corniche court au pied du promontoire, juste au-dessus des vagues."
           ]
         }
@@ -1518,7 +1518,7 @@
           ],
           "lines_fr": [
             "Bonsoir ! Les lampes d'abord, la soupe après.",
-            "Quarante et une lampes à Guette-Orage, et le vent en souffle quarante. J'ai fait la paix avec ça."
+            "Quarante et une lampes à Guette-Orage, et le vent en souffle quarante. J'en ai pris mon parti."
           ]
         }
       ]
@@ -1601,7 +1601,7 @@
             "Oh. I wasn't supposed to say that. Forget I said that."
           ],
           "lines_fr": [
-            "Moi, c'est Pim ! L'apprenti de Quill. Enfin, le teneur de journal. Elle est là-haut sur l'Aiguille-Foudre, près de la pierre de sceau, en ce moment.",
+            "Moi, c'est Pim ! L'apprenti de Quill. Enfin, c'est moi qui tiens le journal. Elle est là-haut sur l'Aiguille-Foudre, près de la pierre de sceau, en ce moment.",
             "Elle dit que l'Aiguille-Foudre, c'est la meilleure place de la côte. Et que tout le monde oublie de surveiller son Banc.",
             "Oh. Je n'étais pas censé dire ça. Oublie que j'ai dit ça."
           ]
@@ -1675,7 +1675,7 @@
       "barks": [
         {
           "say": "Hold your hat, the wind's up.",
-          "say_fr": "Tenez votre chapeau, le vent se lève."
+          "say_fr": "Tiens ton chapeau, le vent se lève."
         }
       ],
       "routine": [

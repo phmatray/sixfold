@@ -86,7 +86,7 @@ pub static KEYS: [Key; 4] = [
         ),
         opens: &[
             at("hushlane", "hush_ford", "the ford on Hushwillow Lane", "le gué de l'Allée des Saules-Murmures"),
-            at("lanternmere", "islet_shallows", "the shallows out to Lanternmere's islet", "les hauts-fonds jusqu'à l'îlot du Lac-aux-Lanternes"),
+            at("lanternmere", "islet_shallows", "the shallows out to Lanternmere's islet", "les hauts-fonds jusqu'à l'îlot de Lac-aux-Lanternes"),
             at("bellflats", "t_pool_1", "the deep tide pools in the Bellflats", "les flaques profondes des Grèves de la Cloche"),
             at("bellflats", "t_pool_2", "the deep tide pools in the Bellflats", "les flaques profondes des Grèves de la Cloche"),
         ],

@@ -3011,7 +3011,7 @@
       "z": 8,
       "kind": "sign",
       "text": "Fork. West: Rootholm. South-east: Wick's camp and the new bridge, the way to the meadow. East: the old road to the narrows, where the rangers keep a plank. The short way to the lodge, if it's down.",
-      "text_fr": "Fourche. À l'ouest : Racinemont. Au sud-est : le camp de Wick et le nouveau pont, vers le pré. À l'est : la vieille route jusqu'aux étroits, où les gardes gardent une planche. Le chemin court vers le relais, si elle est posée."
+      "text_fr": "Fourche. À l'ouest : Racinemont. Au sud-est : le camp de Wick et le nouveau pont, vers le pré. À l'est : la vieille route jusqu'aux étroits, où les gardes laissent une planche. Le raccourci vers le relais, si elle est posée."
     },
     {
       "x": 4,
@@ -3025,7 +3025,7 @@
       "z": 9,
       "kind": "sign",
       "text": "Old road. The bridge went in the spring flood; the rangers keep a plank on the far bank. New bridge downstream, past the reed bed.",
-      "text_fr": "Vieille route. Le pont a été emporté par la crue du printemps ; les gardes gardent une planche sur l'autre rive. Nouveau pont en aval, après la roselière."
+      "text_fr": "Vieille route. Le pont a été emporté par la crue du printemps ; les gardes laissent une planche sur l'autre rive. Nouveau pont en aval, après la roselière."
     },
     {
       "x": 32,
@@ -3066,7 +3066,7 @@
             "The elder came down across the road in the spring gales. The rangers sawed a cart's width out of it and rolled that length clear of the road; the rest lies where it fell. The rings say it was older than Rootholm."
           ],
           "lines_fr": [
-            "L'ancien est tombé en travers de la route lors des coups de vent du printemps. Les gardes y ont scié la largeur d'une charrette et roulé ce tronçon hors de la route ; le reste gît là où il est tombé. Les cernes disent qu'il était plus vieux que Racinemont."
+            "Le vieil arbre est tombé en travers de la route lors des coups de vent du printemps. Les gardes y ont scié la largeur d'une charrette et roulé ce tronçon hors de la route ; le reste gît là où il est tombé. Les cernes disent qu'il était plus vieux que Racinemont."
           ]
         }
       ]
@@ -3168,7 +3168,7 @@
       "hidden": true,
       "give": "give:seed_packet_1",
       "text": "In the hollow of the stump, a twist of paper: \"Runner beans. Do NOT eat.\" Moss's handwriting.",
-      "text_fr": "Dans le creux de la souche, un cornet de papier : « Haricots grimpants. NE PAS MANGER. » L'écriture de Moss.",
+      "text_fr": "Dans le creux de la souche, un cornet de papier : « Haricots grimpants. NE PAS MANGER. » L'écriture de Moss.",
       "if": "flag:seeds_asked"
     },
     {
@@ -3222,7 +3222,7 @@
       "give": "coins:40",
       "hidden": true,
       "text": "Under the log by the cold camp, where someone sat to lace their boots: a few Facets.",
-      "text_fr": "Sous la bûche du campement froid, là où quelqu'un s'est assis pour lacer ses chaussures : quelques Facettes.",
+      "text_fr": "Sous le rondin près du campement éteint, là où quelqu'un s'est assis pour lacer ses chaussures : quelques Facettes.",
       "x": 33,
       "z": 21
     },
@@ -3323,7 +3323,7 @@
           "Twelve laps of the trail before breakfast. You should try it. Actually, don't. It's awful."
         ],
         "after_fr": [
-          "Douze tours du sentier avant le petit-déjeuner. Tu devrais essayer. Non, en fait. C'est horrible."
+          "Douze tours du sentier avant le petit-déjeuner. Tu devrais essayer. Non, en fait, évite. C'est horrible."
         ]
       },
       "if": "!time:night"
@@ -3460,7 +3460,7 @@
             "I saw a champion through my lens today! ...Oh, it was you. It still counts."
           ],
           "lines_fr": [
-            "J'ai repéré un champion à la longue-vue aujourd'hui ! …Ah, c'était toi. Ça compte quand même."
+            "J'ai repéré un champion à la longue-vue aujourd'hui ! …Ah, c'était toi. Ça compte quand même."
           ]
         },
         {
@@ -3470,7 +3470,7 @@
             "Thanks again for the lens. Everything is so close now."
           ],
           "lines_fr": [
-            "Un héron cendré ! Juste là ! …Tu l'as raté. C'est rien, il en passera un autre.",
+            "Un héron cendré ! Juste là ! …Tu l'as raté. C'est rien, il en passera un autre.",
             "Merci encore pour la longue-vue. Tout est si proche, maintenant."
           ]
         },
@@ -3482,8 +3482,8 @@
             "Please, take this pack. I'd only lose it too."
           ],
           "lines_fr": [
-            "C'est ma longue-vue ? Capuchon rayé, bague en laiton… c'est elle !",
-            "Tu l'as trouvée à la carrière ? J'ai dû la poser en regardant les faucons.",
+            "C'est ma longue-vue ? Capuchon rayé, bague en laiton… c'est elle !",
+            "Tu l'as trouvée à la carrière ? J'ai dû la poser en regardant les faucons.",
             "Tiens, prends ce booster. Je finirais par le perdre aussi."
           ],
           "do": [
@@ -3511,7 +3511,7 @@
           "lines_fr": [
             "Chut… non, envolé. Un martin-pêcheur, je crois. Sans ma longue-vue, tout est flou.",
             "Je l'ai perdue à la Carrière de Pas-de-Braise, au nord du pré, en guettant les faucons sur la haute corniche.",
-            "Si tu passes par là, tu ouvres l'œil ? Elle brille."
+            "Si tu passes par là, tu ouvres l'œil ? Elle brille."
           ],
           "do": [
             "flag:talked_fennel"
@@ -3579,7 +3579,7 @@
         ],
         "challenge_fr": [
           "(Chut. Chut ! Tu fais peur aux hérons.)",
-          "(S'il faut un duel, alors en silence. Mes Rafaléron préfèrent.)"
+          "(S'il faut un duel, alors en silence. Mes Rafaléron préfèrent ça.)"
         ],
         "win": [
           "(Well played. Quietly played, too.)",
@@ -3710,7 +3710,7 @@
       "if": "flag:fern_shortcut",
       "prop_open": "boardwalk",
       "text": "The stream runs deep and fast where the old bridge stood. A plank could cross it: the rangers keep one, drawn up on the west bank.",
-      "text_fr": "Le ruisseau est profond et rapide là où se dressait le vieux pont. Une planche pourrait le traverser : les gardes en gardent une, remontée sur la rive ouest."
+      "text_fr": "Le ruisseau est profond et rapide là où se dressait le vieux pont. Une planche pourrait le traverser : les gardes en ont une, remontée sur la rive ouest."
     }
   ],
   "fence": "hedge",

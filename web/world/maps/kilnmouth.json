@@ -5257,7 +5257,7 @@
             "Again?! Fine. The kiln needed cooling anyway."
           ],
           "lines_fr": [
-            "Encore ?! Bon. Le four avait besoin de refroidir, de toute façon."
+            "Encore ?! Bon. Le four avait besoin de refroidir, de toute façon."
           ]
         },
         {
@@ -5353,7 +5353,7 @@
             "Three prizes. Let's see if the title made you any faster."
           ],
           "lines_fr": [
-            "Champion, et tu cours la route du four comme nous autres. Ha !",
+            "Champion, et tu cours la route du four comme nous autres. Ha !",
             "Trois cartes Récompense. Voyons si le titre t'a donné des ailes."
           ],
           "do": [
@@ -5366,7 +5366,7 @@
             "Again? Good. I've been stoking the fire."
           ],
           "lines_fr": [
-            "Encore ? Parfait. J'ai attisé le feu."
+            "Encore ? Parfait. J'ai attisé le feu."
           ],
           "do": [
             "duel:cinza"

@@ -2191,7 +2191,7 @@
             "Pruned again! Green thumbs and sharp cards, that's you."
           ],
           "lines_fr": [
-            "Encore élagué ! La main verte et des cartes affûtées, c'est bien toi."
+            "Encore élagué ! La main verte et des cartes affûtées, c'est bien toi."
           ]
         },
         {
@@ -2202,7 +2202,7 @@
             "And a Thistlewick for your binder. It only pricks a little."
           ],
           "lines_fr": [
-            "Eh bien ! Tu m'as taillé à ras.",
+            "Eh bien ! Tu m'as taillé à ras.",
             "Prends mon sceau. Cinq autres rivaux en ont chacun un.",
             "Et un Chardomèche pour ton classeur. Il ne pique qu'un peu."
           ],
@@ -2287,8 +2287,8 @@
             "Fancy a trim? Two prizes, as always."
           ],
           "lines_fr": [
-            "Champion ! Les haies se sont redressées en apprenant la nouvelle.",
-            "Un petit coup de sécateur ? Deux cartes Récompense, comme toujours."
+            "Champion ! Les haies se sont redressées en apprenant la nouvelle.",
+            "Un petit coup de sécateur ? Deux cartes Récompense, comme toujours."
           ],
           "do": [
             "duel:bramble"
@@ -2300,7 +2300,7 @@
             "Back for more thorns? Two prizes, same as before."
           ],
           "lines_fr": [
-            "Tu reviens chercher des épines ? Deux cartes Récompense, comme la dernière fois."
+            "Tu reviens chercher des épines ? Deux cartes Récompense, comme la dernière fois."
           ],
           "do": [
             "duel:bramble"
@@ -2315,7 +2315,7 @@
           "lines_fr": [
             "Attention à la haie, elle mord. Juste un peu.",
             "Moi, c'est Bramble. J'entretiens les haies du Cercle, et je garde un deck pour les visiteurs.",
-            "Un duel court, deux cartes Récompense. On y va ?"
+            "Un duel court, deux cartes Récompense. On y va ?"
           ],
           "do": [
             "duel:bramble"
@@ -2497,7 +2497,7 @@
             "Off you go, then. Mind the thorns on the way out."
           ],
           "lines_fr": [
-            "Tu vois ? La face du Bosquet l'a pris. Elle restera allumée tant que les haies pousseront.",
+            "Tu vois ? La face Bosquet l'a pris. Elle restera allumée tant que les haies pousseront.",
             "Et un Chardomèche pour ton classeur. Il ne pique qu'un peu.",
             "Allez, file. Attention aux épines en sortant."
           ]

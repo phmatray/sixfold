@@ -138,7 +138,7 @@
             "Again, then. The chair stays yours."
           ],
           "lines_fr": [
-            "Encore, donc. Le fauteuil reste à toi."
+            "On recommence, alors. Le fauteuil reste à toi."
           ]
         },
         {
@@ -151,7 +151,7 @@
           "lines_fr": [
             "…Les sceaux ont donc bien choisi.",
             "Le fauteuil de la Gardienne est à toi quand tu veux. Je le garde au chaud, en attendant.",
-            "Prends Sorcrête. C'était ma première carte. Elle se moquait des altérations ; fais comme elle."
+            "Prends Sorcrête. C'était ma première carte. Elle se moquait des altérations ; fais comme elle."
           ],
           "do": [
             "flag:thanked_warden"
@@ -174,7 +174,7 @@
             "How did you get in here? Go on, back out you go."
           ],
           "lines_fr": [
-            "Qu'est-ce que tu fais ici ? Allez, dehors."
+            "Qu'est-ce que tu fais ici ? Allez, dehors."
           ]
         },
         {

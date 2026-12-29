@@ -2543,7 +2543,7 @@
       "hidden": true,
       "give": "give:seed_packet_2",
       "text": "In the bush at the square's edge, a twist of paper: \"Runner beans. Do NOT eat.\"",
-      "text_fr": "Dans le buisson, au bord de la place, un cornet de papier : « Haricots grimpants. NE PAS MANGER. »",
+      "text_fr": "Dans le buisson, au bord de la place, un cornet de papier : « Haricots grimpants. NE PAS MANGER. »",
       "if": "flag:seeds_asked"
     },
     {
@@ -2738,7 +2738,7 @@
             "Three seals! You'll want a buttonhole for the Warden. Kidding. Mostly."
           ],
           "lines_fr": [
-            "Trois sceaux ! Il te faudra une fleur à la boutonnière pour la Gardienne. Je rigole. Enfin, presque."
+            "Trois sceaux ! Il te faudra une fleur à la boutonnière pour la Gardienne. Je rigole. Enfin, presque."
           ]
         },
         {
