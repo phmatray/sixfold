@@ -45,7 +45,9 @@ jobs:
       # The engine's test cards (feature `testkit`) are for sixfold-meta's tests only, never the shipped game.
       - run: |
           tree=$(cargo tree -p sixfold-web -e features --target wasm32-unknown-unknown)
-          ! grep -q testkit <<<"$tree"
+          # Fail closed: an empty tree, or a grep that errors (status 2), is not a pass.
+          [ -n "$tree" ]
+          rc=0; grep -q testkit <<<"$tree" || rc=$?; [ "$rc" -eq 1 ]
       # The web crate's unit tests run on the host too (no browser, no wasm).
       - run: cargo test -p sixfold-web
 
@@ -69,6 +71,7 @@ jobs:
         run: |
           # shellcheck disable=SC2016
           {
+            [ -s web/dist/index.html ] # the grep below would pass on a missing or empty page
             if grep -q cdn.jsdelivr.net web/dist/index.html; then echo 'index.html still loads from a CDN'; exit 1; fi
             grep -q '"./vendor/three/build/three.module.min.js"' web/dist/sw.js
             grep -qx "$(sed -n 's/^THREE_VERSION=\${1:-\(.*\)}$/\1/p' tools/vendor-three.sh)" web/vendor/three/VERSION
@@ -80,18 +83,22 @@ jobs:
           }
       - name: Theatre.js core ships with the game (no CDN), is precached, and Studio (AGPL) never ships
         run: |
-          # shellcheck disable=SC2013,SC2016
+          # shellcheck disable=SC2016
           {
             grep -q '"./vendor/theatre/core.js"' web/dist/sw.js
             grep -qx "$(sed -n 's/^THEATRE_VERSION=\${1:-\(.*\)}$/\1/p' tools/vendor-theatre.sh)" web/vendor/theatre/VERSION
             # The MIT notices of the packages inlined in the Theatre bundle ship with it.
-            for p in $(sed -n 's/^MIT_PACKAGES="\(.*\)"$/\1/p' tools/vendor-theatre.sh); do
+            pkgs=$(sed -n 's/^MIT_PACKAGES="\(.*\)"$/\1/p' tools/vendor-theatre.sh)
+            [ -n "$pkgs" ] # an unreadable list would check no notice
+            for p in $pkgs; do
               grep -qxF "==== $p ====" web/dist/vendor/theatre/NOTICE
             done
-            if grep -rq "@theatre/studio" web/dist; then echo 'web/dist mentions @theatre/studio (AGPL)'; exit 1; fi
+            rc=0; grep -rq "@theatre/studio" web/dist || rc=$?
+            [ "$rc" -eq 1 ] || { echo 'web/dist mentions @theatre/studio (AGPL), or could not be searched'; exit 1; }
           }
       - name: The typefaces ship with the game (no CDN) and are precached
         run: |
+          [ -s web/dist/index.html ]
           if grep -q fonts.googleapis.com web/dist/index.html; then echo 'index.html still loads fonts from a CDN'; exit 1; fi
           grep -q '"./fonts/' web/dist/sw.js
       # The e2e job tests this very build rather than building again.
@@ -129,7 +136,8 @@ jobs:
       - run: npm ci
       # A spec taking `test` from @playwright/test would skip the error guard in helpers.ts.
       - name: Specs import from ./helpers only
-        run: "! grep -n @playwright/test ./*.spec.ts"
+        # Status 1 is "no match"; 2 (no spec to read) fails too.
+        run: rc=0; grep -n @playwright/test ./*.spec.ts || rc=$?; [ "$rc" -eq 1 ]
       # The runner image already has the browser's system libraries (--with-deps spends minutes on apt).
       - run: npx playwright install --only-shell chromium
       # WebKit needs its own system libraries, which the runner image lacks: ~140 MB of .debs from a
