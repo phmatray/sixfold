@@ -11,7 +11,7 @@ use sixfold_engine::{fr, tr, CardId};
 use sixfold_meta::booster::{BOOSTERS, WILD};
 use sixfold_meta::campaign::{champion, opponent, rival, seals, title, Rival, RIVALS, SEALS};
 use sixfold_meta::duelists::{duelist, Rule, SLEEPERS};
-use sixfold_meta::endgame::{self, Rung, CLEAR_FLAG, CLEAR_PACKS, GAUNTLET};
+use sixfold_meta::endgame::{self, Rung, CLEAR_FLAG, CLEAR_PACKS, GAUNTLET, GAUNTLET_II};
 use sixfold_meta::overworld::Progress;
 use sixfold_meta::profile::Profile;
 
@@ -266,7 +266,7 @@ pub fn Roster(#[prop(default = None)] replay: Option<Callback<String>>) -> impl 
                             </div>
                             <p class="rival-status">{status}</p>
                             <p class="rival-meta">
-                                {format!("{}, {}, {}. ", r.deck.name, prizes(r.prizes), play(r.difficulty))}
+                                {move || progress.with(|p| format!("{}, {}, {}. ", r.deck_now(p).name, prizes(r.prizes), play(r.difficulty)))}
                                 {r.place.get()}
                             </p>
                             <p class="rival-reward">{move || progress.with(|p| reward_line(r, p))}</p>
@@ -362,13 +362,18 @@ fn daily_setup(day: u32, name: String, cards: Vec<CardId>, back: Screen) -> Setu
 /// A Gauntlet rung with the run's deck.
 pub fn gauntlet_setup(rung: &Rung, name: String, cards: Vec<CardId>, back: Screen) -> Setup {
     let r = rung.rival();
+    let second = if GAUNTLET_II.iter().any(|g| std::ptr::eq(g, rung)) {
+        " II"
+    } else {
+        ""
+    };
     Setup {
         decks: [cards, rung.deck.cards()],
         names: [
             name,
             tr(
-                format!("{}, Gauntlet", r.name),
-                format!("{}, Épreuve", r.name),
+                format!("{}, Gauntlet{second}", r.name),
+                format!("{}, Épreuve{second}", r.name),
             ),
         ],
         prizes: rung.prizes,
@@ -433,9 +438,9 @@ pub fn Ladder(back: Screen, before: impl Fn() + Copy + Send + Sync + 'static) ->
             );
         }
     };
-    let start_run = move |_| {
+    let start_run = move |ladder| {
         if let Some(o) = chosen() {
-            progress.update(|p| _ = endgame::start_run(p, &o.cards));
+            progress.update(|p| _ = endgame::start_run(p, &o.cards, ladder));
             fight();
         }
     };
@@ -464,11 +469,12 @@ pub fn Ladder(back: Screen, before: impl Fn() + Copy + Send + Sync + 'static) ->
                 } else {
                     match (run(), progress.with(endgame::next_rung)) {
                         (Some(Some(o)), Some(rung)) => {
-                            let (beaten, _) = progress.with(|p| p.gauntlet()).unwrap_or_default();
+                            let (ladder, beaten) = progress.with(endgame::run_at).unwrap_or_default();
+                            let second = if ladder == 1 { " II" } else { "" };
                             view! {
                                 <p class="rival-status">{tr(
-                                    format!("Rung {} of {}: {} with {}, {}.", beaten + 1, GAUNTLET.len(), rung.rival().name, rung.deck.name, prizes(rung.prizes)),
-                                    format!("Palier {} sur {} : {} avec {}, {}.", beaten + 1, GAUNTLET.len(), rung.rival().name, rung.deck.name, prizes(rung.prizes)),
+                                    format!("Gauntlet{second}, rung {} of {}: {} with {}, {}.", beaten + 1, GAUNTLET.len(), rung.rival().name, rung.deck.name, prizes(rung.prizes)),
+                                    format!("Épreuve{second}, palier {} sur {} : {} avec {}, {}.", beaten + 1, GAUNTLET.len(), rung.rival().name, rung.deck.name, prizes(rung.prizes)),
                                 )}</p>
                                 <p class="rival-meta">{tr(format!("Your deck for this run: {}. One loss ends it.", o.name), format!("Votre deck pour ce parcours : {}. Une défaite y met fin.", o.name))}</p>
                             }.into_any()
@@ -486,6 +492,18 @@ pub fn Ladder(back: Screen, before: impl Fn() + Copy + Send + Sync + 'static) ->
                                     <li>{tr(
                                         format!("{}: {}, {}", g.rival().name, g.deck.name, prizes(g.prizes)),
                                         format!("{} : {}, {}", g.rival().name, g.deck.name, prizes(g.prizes)),
+                                    )}</li>
+                                }).collect_view()}
+                            </ol>
+                            <p class="rival-meta">{tr(
+                                "Gauntlet II: the same run with the six rivals' Deep Seals decks, all of them at their best.",
+                                "Épreuve II\u{a0}: le même parcours avec les decks Sceaux profonds des six rivaux, tous au meilleur de leur forme.",
+                            )}</p>
+                            <ol class="rungs">
+                                {GAUNTLET_II.iter().map(|g| view! {
+                                    <li>{tr(
+                                        format!("{}: {}, {}", g.rival().name, g.deck.name, prizes(g.prizes)),
+                                        format!("{}\u{a0}: {}, {}", g.rival().name, g.deck.name, prizes(g.prizes)),
                                     )}</li>
                                 }).collect_view()}
                             </ol>
@@ -513,7 +531,8 @@ pub fn Ladder(back: Screen, before: impl Fn() + Copy + Send + Sync + 'static) ->
                         <button type="button" class="btn" on:click=give_up>{tr("Give up the run", "Abandonner le parcours")}</button>
                     }.into_any(),
                     (true, None) => view! {
-                        <button type="button" class="btn" disabled=!playable on:click=start_run>{tr("Start the Gauntlet", "Lancer l'Épreuve")}</button>
+                        <button type="button" class="btn" disabled=!playable on:click=move |_| start_run(0)>{tr("Start the Gauntlet", "Lancer l'Épreuve")}</button>
+                        <button type="button" class="btn" disabled=!playable on:click=move |_| start_run(1)>{tr("Start Gauntlet II", "Lancer l'Épreuve II")}</button>
                     }.into_any(),
                     _ => ().into_any(),
                 }}
@@ -653,7 +672,10 @@ pub fn Challenge(
     let choice = RwSignal::new(pick);
     let opts = StoredValue::new(opts);
     let (name, title, prize_n, level) = (o.name, o.title, o.prizes, o.difficulty);
-    let theirs = StoredValue::new(o.deck.clone());
+    let theirs = StoredValue::new(r.map_or_else(
+        || o.deck.clone(),
+        |r| progress.with_untracked(|p| r.deck_now(p).cards()),
+    ));
     // The presses that ended the duelist's lines must not also accept the duel.
     // Each swallowed press starts the wait again, so mashing never gets through.
     let since = StoredValue::new(js_sys::Date::now());
@@ -754,11 +776,14 @@ pub fn Challenge(
                 });
         step(if back { -1 } else { 1 });
     };
-    let colors = crate::cards::deck_colors(&o.deck);
+    let colors = theirs.with_value(|d| crate::cards::deck_colors(d));
     // Who they are and what they play: a rival's deck by name, a route
     // duelist's by the creature it leads with.
-    let what = match (r, crate::cards::deck_star(&o.deck)) {
-        (Some(r), _) => format!("{title} · {}", r.deck.name),
+    let what = match (r, theirs.with_value(|d| crate::cards::deck_star(d))) {
+        (Some(r), _) => format!(
+            "{title} · {}",
+            progress.with_untracked(|p| r.deck_now(p).name)
+        ),
         (None, Some(s)) => tr(
             format!("{title} · plays {}", sixfold_engine::card(s).label()),
             format!("{title} · joue {}", sixfold_engine::card(s).label()),

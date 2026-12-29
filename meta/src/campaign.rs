@@ -97,6 +97,15 @@ impl Rival {
         format!("beat_{}", self.id)
     }
 
+    /// The list they play now: once the Warden falls, a keeper's rematch takes
+    /// their Deep Seals list ([`crate::endgame::GAUNTLET_II`]).
+    pub fn deck_now(&self, p: &Progress) -> &Prebuilt {
+        crate::endgame::GAUNTLET_II
+            .iter()
+            .find(|g| g.rival == self.id && champion(p))
+            .map_or(&self.deck, |g| &g.deck)
+    }
+
     pub fn beaten(&self, p: &Progress) -> bool {
         p.has_flag(&self.flag())
     }

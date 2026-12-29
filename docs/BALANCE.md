@@ -922,3 +922,22 @@ Games won out of 100 by the row deck against the column deck (`deck_sweep`).
 | 17 Eye of the Storm | 29 | 61 | 43 | 43 | 26 | 63 | 57 | 78 | 33 | 49 | 16 | 58 | 51 | 46 | 73 | 34 | - | 19 | 53 | 46% |
 | 18 Bedrock Deep | 65 | 74 | 37 | 79 | 60 | 23 | 39 | 65 | 67 | 80 | 56 | 47 | 63 | 18 | 61 | 72 | 81 | - | 39 | 57% |
 | 19 New Moon | 59 | 41 | 41 | 49 | 61 | 63 | 54 | 46 | 63 | 43 | 69 | 48 | 61 | 34 | 44 | 63 | 47 | 61 | - | 52% |
+
+## Gauntlet II and the Deep Seals rematch lists (#312)
+
+Six lists (`meta/src/endgame.rs` `GAUNTLET_II`) join the sweeps' field (19 → 25 decks). No card stat or base list
+changed. The sweeps' pairing seeds now keep a fixed stride (`pair_seed`), so the 19 older decks play the same games as
+before and only the new pairings are added, on seeds of their own. Before → after:
+
+| Indicator | Band | Before | After |
+|---|---|---|---|
+| `campaign_sweep`, 16 seeds: median duels; rival duels median, max | 38–83; ≤ 52 | 83; 24, 49 | 83; 24, 49 |
+| `economy_sim`, packs an hour (first / exploring) | 3.5–6 | 5.28 / 5.23 | 5.28 / 5.23 |
+| first player's win rate (`balance_indicators`) | 50 ± 3% | 52.8% | 52.9% |
+| prebuilts within 45–55% | ≥ 4 of 6 | 6 | 5 (Stone Fist 56%) |
+| prebuilts' overall rates (`deck_sweep`) | 42–58% | 48, 50, 54, 47, 54, 48 | 48, 51, 54, 48, 56, 48 |
+
+In the wider field the Gauntlet II lists win 57% (Old Roots), 50% (Drowned Bell), 40% (Banked Furnace), 40% (Deep
+Charge), 54% (Undermine Crew) and 48% (Still Waters) under the Normal AI at 6 prizes; in the Gauntlet they play on
+Hard. `postgame_first_player_edge`: 51.7% over the Gauntlet II rungs, 51.2% post-game (51.0% before). `loan_sweep`:
+Lantern Lock 46%, Deep Strata 59% of the field. #313 tunes the Open field.

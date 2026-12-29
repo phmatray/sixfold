@@ -23,9 +23,9 @@ use sixfold_engine::{card, CardId, CardKind, EnergyCard};
 use sixfold_engine::{End, GameSummary};
 
 /// Hidden finds in the world's maps (`meta/tests/world_data.rs` counts them).
-pub const FINDS: usize = 104;
+pub const FINDS: usize = 108;
 /// Secrets (`flag:secret_<id>`) in the world's maps (`meta/tests/world_data.rs` counts them).
-pub const SECRETS: usize = 35;
+pub const SECRETS: usize = 39;
 /// Curios (`curio_<name>` items) the maps give.
 pub const CURIOS: usize = 12;
 /// Waymarks charted in `web/world/atlas.json`.

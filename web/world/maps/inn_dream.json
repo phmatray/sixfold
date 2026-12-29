@@ -20,6 +20,12 @@
       "rot": 0
     },
     {
+      "asset": "shelf",
+      "x": 9,
+      "z": 2,
+      "rot": 90
+    },
+    {
       "asset": "bookcase",
       "x": 5,
       "z": 1,
@@ -109,6 +115,13 @@
     "facing": "n"
   },
   "interactions": [
+    {
+      "x": 9,
+      "z": 2,
+      "kind": "book",
+      "id": "deep_seals_lore",
+      "if": "beat:warden"
+    },
     {
       "x": 5,
       "z": 1,

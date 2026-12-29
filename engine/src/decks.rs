@@ -275,6 +275,63 @@ pub static SIX_FACES: Prebuilt = Prebuilt {
     ],
 };
 
+/// Deep Seals' lock: the Dream Sleeper's hush and damage that moves, lent once
+/// its duel is won (#312).
+pub static LANTERN_LOCK: Prebuilt = Prebuilt {
+    name: T::new("Lantern Lock", "Verrou des lanternes"),
+    description: T::new(
+        "The Dream Sleeper silences every Power while Ache Thread moves the damage.",
+        "Le Dormeur de Songe fait taire tous les Pouvoirs pendant que le Fil à douleur déplace les dégâts.",
+    ),
+    list: &[
+        (WELLDROWSE, 1),
+        (DOZEL, 3),
+        (SOMNITAR, 2),
+        (HEXLET, 4),
+        (HEXMAGE, 3),
+        (HEXARCH, 2),
+        (MURMURKIN, 3),
+        (MURMURMAW, 3),
+        (MUFFLING_MOSS, 2),
+        (ACHE_THREAD, 2),
+        (SMOKE_PELLET, 1),
+        (LUCKY_SATCHEL, 4),
+        (TRAIL_COMPASS, 2),
+        (RECALL_HORN, 1),
+        (STILLWATER_ENERGY, 2),
+        (PSYCHIC_ENERGY, 25),
+    ],
+};
+
+/// Deep Seals' wall: the Stone Sleeper's threshold and healing over the deep
+/// Stone lines, lent once its duel is won (#312).
+pub static DEEP_STRATA: Prebuilt = Prebuilt {
+    name: T::new("Deep Strata", "Strates profondes"),
+    description: T::new(
+        "A Stone wall that shrugs off big hits, healing while the deep lines rise behind it.",
+        "Un mur de Roc qui encaisse les gros coups et se soigne pendant que les lignées des profondeurs montent derrière.",
+    ),
+    list: &[
+        (BASTIONAP, 1),
+        (SEAMKIN, 4),
+        (SEAMBURROW, 3),
+        (STRATAKING, 2),
+        (ADITLING, 4),
+        (ADITGUARD, 3),
+        (BRAWLET, 3),
+        (IRONBRAWL, 2),
+        (SEALSTONE_SLAB, 2),
+        (PIT_PROP, 2),
+        (HEARTY_BROTH, 2),
+        (MOSS_POULTICE, 2),
+        (SURVEYORS_LENS, 2),
+        (LUCKY_SATCHEL, 3),
+        (TRAIL_COMPASS, 2),
+        (FIGHTING_ENERGY, 21),
+        (TWOFOLD_ENERGY, 2),
+    ],
+};
+
 /// Every prebuilt deck, for the deck picker.
 pub static PREBUILT: [&Prebuilt; 6] = [
     &EMBER_RUSH,

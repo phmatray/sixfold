@@ -56,7 +56,7 @@ test("read a book from the duel hall shelf by keyboard", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^Read “The Duel/ })).toBeVisible();
   await page.keyboard.press("j");
   const journal = page.getByRole("dialog", { name: "Journal" });
-  await expect(journal.getByText("1 of 13 found")).toBeVisible();
+  await expect(journal.getByText("1 of 15 found")).toBeVisible();
   await journal.getByRole("button", { name: /The Duel, Turn by Turn/ }).press("Enter");
   // It opens where it was left, on its last page, whose button puts it back.
   await expect(book).toBeVisible();

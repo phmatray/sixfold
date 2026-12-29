@@ -37,7 +37,7 @@ pub struct Unlockable {
     pub deck: &'static Prebuilt,
     /// The progress flag that unlocks it, set by what the game already
     /// records: `beat_<rival>`, `ach_<achievement>`, `gauntlet_clear`, `rook_4`,
-    /// or `six_faces` ([`grant_faces`]).
+    /// `sleeper_<region>` or `six_faces` ([`grant_faces`]).
     pub flag: &'static str,
     /// How to unlock it, for the locked card on the shelf.
     pub how: T,
@@ -49,11 +49,11 @@ impl Unlockable {
     }
 }
 
-/// The six prebuilts, the five rival decks that aren't one and the two
-/// Crossroads lists, each with one way to unlock it: the rival who plays it,
+/// The six prebuilts, the five rival decks that aren't one, the two Crossroads
+/// lists and the two Deep Seals ones, each with one way to unlock it: the rival who plays it,
 /// an achievement, Rook's story, the Gauntlet or the collection. In about the
 /// order a playthrough meets them.
-pub static UNLOCKABLE: [Unlockable; 13] = [
+pub static UNLOCKABLE: [Unlockable; 15] = [
     Unlockable {
         deck: &RIVALS[0].deck,
         flag: "beat_bramble",
@@ -155,6 +155,22 @@ pub static UNLOCKABLE: [Unlockable; 13] = [
         flag: crate::endgame::CLEAR_FLAG,
         how: T::new("Clear the Gauntlet.", "Venez à bout de l'Épreuve."),
     },
+    Unlockable {
+        deck: &LANTERN_LOCK,
+        flag: "sleeper_dream",
+        how: T::new(
+            "Wake the Sleeper of the Dream seal.",
+            "Éveillez le Dormeur du sceau de Songe.",
+        ),
+    },
+    Unlockable {
+        deck: &DEEP_STRATA,
+        flag: "sleeper_stone",
+        how: T::new(
+            "Wake the Sleeper of the Stone seal.",
+            "Éveillez le Dormeur du sceau de Roc.",
+        ),
+    },
 ];
 
 /// The decks unlocked so far, in shelf order.
@@ -184,7 +200,12 @@ mod tests {
         use crate::campaign::RIVALS;
         use crate::stats::ACHIEVEMENTS;
         let mut want: Vec<&str> = PREBUILT.iter().map(|d| d.name.en).collect();
-        want.extend([OPEN_ROAD.name.en, SIX_FACES.name.en]);
+        want.extend([
+            OPEN_ROAD.name.en,
+            SIX_FACES.name.en,
+            LANTERN_LOCK.name.en,
+            DEEP_STRATA.name.en,
+        ]);
         for r in &RIVALS {
             if !want.contains(&r.deck.name.en) {
                 want.push(r.deck.name.en);
@@ -202,6 +223,7 @@ mod tests {
                 || ACHIEVEMENTS.iter().any(|a| a.flag() == u.flag)
                 || u.flag == crate::endgame::CLEAR_FLAG
                 || u.flag == "rook_4"
+                || crate::duelists::SLEEPERS.iter().any(|s| s.id == u.flag)
                 || u.flag == FACES_FLAG;
             assert!(real, "{}: {}", u.deck.name, u.flag);
             assert!(!u.how.en.is_empty() && !u.how.fr.is_empty() && u.how.en != u.how.fr);
@@ -231,6 +253,30 @@ mod tests {
         // Sticky: the loan stays when a face is sold.
         owned.remove(FACES[0], 1);
         assert!(names(&p).contains(&"Six Faces"));
+    }
+
+    /// #312 AC2: the two Deep Seals lists unlock from their Sleeper duels.
+    #[test]
+    fn deep_seals_lists_unlock_after_their_sleeper_duels() {
+        for (id, deck) in [
+            ("sleeper_dream", "Lantern Lock"),
+            ("sleeper_stone", "Deep Strata"),
+        ] {
+            let (mut p, mut pf) = (Progress::default(), crate::profile::Profile::new_player());
+            crate::campaign::record_opponent(id, true, &mut p, &mut pf).unwrap();
+            let got: Vec<&str> = unlocked(&p).iter().map(|u| u.deck.name.en).collect();
+            assert_eq!(got, [deck]);
+            let u = unlocked(&p)[0];
+            let list = crate::decklist::DeckList {
+                name: deck.into(),
+                cards: u.deck.cards(),
+            };
+            let mut owned = crate::Collection::default();
+            for &c in &list.cards {
+                owned.add(c, 1);
+            }
+            assert_eq!(list.validate(&owned), Ok(()), "{deck}");
+        }
     }
 
     /// Both lists hold what their names promise.

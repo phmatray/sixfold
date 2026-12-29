@@ -109,6 +109,13 @@
   },
   "interactions": [
     {
+      "x": 6,
+      "z": 1,
+      "kind": "book",
+      "id": "deep_seals_rules",
+      "if": "beat:warden"
+    },
+    {
       "x": 1,
       "z": 1,
       "kind": "sign",

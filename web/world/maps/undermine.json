@@ -588,6 +588,58 @@
   },
   "interactions": [
     {
+      "kind": "find",
+      "id": "shard_cart",
+      "x": 15,
+      "z": 6,
+      "give": "card:ridged_shard",
+      "hidden": true,
+      "if": "beat:warden",
+      "text": "Spoil from a shift long gone, heaped in the cart. One piece is warm, and ridged like a little back. It does not seem to mind being picked up.",
+      "text_fr": "Des déblais d'une équipe disparue, entassés dans le wagonnet. L'un d'eux est tiède, strié comme un petit dos. Il n'a pas l'air de refuser qu'on le prenne.",
+      "poi": "secret",
+      "secret": {
+        "id": "shard_cart",
+        "kind": "environmental",
+        "clue": [
+          [
+            14,
+            7
+          ],
+          [
+            16,
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "kind": "find",
+      "id": "shard_glow",
+      "x": 27,
+      "z": 10,
+      "give": "card:glowing_shard",
+      "hidden": true,
+      "if": "beat:warden",
+      "text": "Turned earth under the rock, and a light in it the lamps did not put there.",
+      "text_fr": "De la terre retournée sous le rocher, et dedans une lueur que les lampes n'ont pas mise là.",
+      "poi": "secret",
+      "secret": {
+        "id": "shard_glow",
+        "kind": "environmental",
+        "clue": [
+          [
+            28,
+            10
+          ],
+          [
+            26,
+            10
+          ]
+        ]
+      }
+    },
+    {
       "x": 47,
       "z": 6,
       "kind": "sign",
