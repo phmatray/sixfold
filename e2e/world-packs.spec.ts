@@ -7,6 +7,8 @@ async function talkToWynne(page: Page) {
   await page.keyboard.press("e");
   const talk = page.locator(".talk-box");
   await expect(talk).toBeVisible({ timeout: 60_000 });
+  // Her face, portrait file or bust baked late: it reaches the box either way.
+  await expect(talk.locator("img.talk-face")).toBeVisible({ timeout: 30_000 });
   while (await talk.isVisible()) {
     await page.keyboard.press("Enter");
     await page.waitForTimeout(400);

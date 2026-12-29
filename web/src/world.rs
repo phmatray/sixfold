@@ -774,6 +774,8 @@ pub fn WorldScreen() -> impl IntoView {
                             (t.face, t.fade) = (Some(b), true);
                             (true, ())
                         }
+                        // A challenge card reads its face as it is built.
+                        Some(Sheet::Challenge(id)) => (*id == a, ()),
                         _ => (false, ()),
                     })
                 }
