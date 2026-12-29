@@ -882,13 +882,16 @@ All seven one-unit special energies (R-ENERGY-05..11) count against R-DECK-03's 
   4. Finally, a −20 or −10 that the defender placed on the attacker.
   5. Clamp to 0.
 
-  A shield or a reduction from a Gear card is held apart and applies as well (R-GEAR-06).
+  A shield or a reduction from a Gear card is held apart and applies as well (R-GEAR-06). A Gear
+  card's shield does not count as the step-2 effect: the reduction Power still applies, **before**
+  that shield (after it, a cut hit could slip under "prevent if damage ≥ 30"), so a shield Gear
+  never makes a hit worse. This part is a Sixfold rule.
 - **Parameters.** Defender `+E7`: `$0F/$10/$11/$17` → 0, `$1E` → −10, `$13` → −20, `$0E` → 0 if
   < 40, `$15` → halve. Attacker `+E8`: `$03` → −20, `$07/$12` → −10.
 - **Status.** CORRECTED. The steps exclude each other, and the reduction Power applies only when no
   `+E7` effect matched.
 - **Evidence.** `00:3220-32AD`, `00:31FB-321F`, `00:324E`.
-- **Test.** `defender_minus20_applies_after_weakness`
+- **Test.** `defender_minus20_applies_after_weakness`, `a_gear_shield_keeps_the_reduction_power`
 
 ### R-DMG-10: Ignoring weakness and resistance
 - **Rule.** An attack effect can mark its damage as unaffected by weakness and resistance. That
