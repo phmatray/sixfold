@@ -519,9 +519,11 @@ impl Draft<'_> {
     /// each stage is worth: 4-3-2, never more of a stage than the one below.
     fn lines(&self) -> Vec<(i32, Vec<(CardId, usize)>)> {
         let mut out: Vec<(i32, Vec<(CardId, usize)>)> = set::ids()
-            .filter(|&id| card(id).is_basic() && self.fits(id) && self.owned.count(id) > 0)
-            .map(|b| {
-                let line = self.line_from(b);
+            .filter(|&id| card(id).plays_as_basic() && self.fits(id) && self.owned.count(id) > 0)
+            .map(|b| self.line_from(b))
+            // A seal shard with nothing to awaken into is no line.
+            .filter(|line| card(line[0]).is_basic() || line.len() > 1)
+            .map(|line| {
                 let mut cap = usize::MAX;
                 let copies: Vec<(CardId, usize)> = line
                     .iter()
@@ -569,7 +571,9 @@ impl Draft<'_> {
                     .map(|&(id, k)| k.saturating_sub(self.count(id)).min(self.room(id)))
                     .sum()
             };
-            let variant = (1..=copies.len())
+            // A seal shard never goes in without something to awaken into.
+            let min = if card(copies[0].0).is_basic() { 1 } else { 2 };
+            let variant = (min..=copies.len())
                 .rev()
                 .map(|len| &copies[..len])
                 .find(|c| adds(c) <= slack && adds(c) > 0);
@@ -834,7 +838,7 @@ fn rating(b: &Built) -> i32 {
         .cards
         .iter()
         .map(|&id| match card(id).kind {
-            CardKind::Creature(_) => 40 + power(id, style),
+            CardKind::Creature(_) | CardKind::GearBasic(_) => 40 + power(id, style),
             _ => gear_power(id, style, stage2).unwrap_or(0) / 2,
         })
         .sum();
@@ -1002,7 +1006,7 @@ pub fn complete(deck: &[CardId], owned: &Collection, style: Style) -> Built {
         let mut at = id;
         loop {
             let d = card(at);
-            if d.is_basic() {
+            if d.plays_as_basic() {
                 return true;
             }
             match d.creature().and_then(|c| c.evolves_from).and_then(card_id) {
@@ -1528,6 +1532,42 @@ mod tests {
         assert!(bad.is_empty(), "{what}: {bad:?}");
         let listed: usize = b.reasons.iter().flat_map(|r| &r.cards).map(|c| c.1).sum();
         assert_eq!(listed, DECK_SIZE, "{what}: every card has a reason");
+    }
+
+    /// A seal shard roots its ancient line: completing a deck keeps it, and
+    /// building from the collection takes it.
+    #[test]
+    fn a_line_rooted_at_a_seal_shard_is_built_and_kept() {
+        let line = ["Ridged Shard", "Lodecrawl", "Lodecolossus"].map(|n| card_id(n).unwrap());
+        let mut owned = starter_collection();
+        line.iter().for_each(|&id| owned.add(id, 4));
+        let built = auto_build(&owned, &plan(&[Color::Fire], Style::Balanced));
+        for id in line {
+            assert!(built.cards.contains(&id), "{}", card(id).name);
+        }
+        check(&owned, &built, "shard line");
+        let kept = complete(&line, &owned, Style::Balanced);
+        for id in line {
+            assert!(kept.cards.contains(&id), "{} was dropped", card(id).name);
+        }
+    }
+
+    /// Short of room for the pair, the line is left out: not its shard alone.
+    #[test]
+    fn a_seal_shard_is_never_taken_without_its_awakening() {
+        let mut owned = Collection::new();
+        for name in ["Ridged Shard", "Lodecrawl"] {
+            owned.add(card_id(name).unwrap(), 4);
+        }
+        let mut d = Draft {
+            owned: &owned,
+            style: Style::Balanced,
+            colors: vec![Color::Fire],
+            n: BTreeMap::new(),
+            reasons: vec![],
+        };
+        d.take_lines(3);
+        assert_eq!(d.len(), 0);
     }
 
     #[test]
