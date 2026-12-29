@@ -462,6 +462,34 @@ test("#606: a shut door is not a way out", () => {
   assert.match(run(rope, "--strict").out, /at 20:00, .* 3,9 has no way out/, "a spot's `if`");
 });
 
+test("#610: a same-map door is taken backward, under its `if` and `open`", () => {
+  // A walled pocket, a stile the only way in; a door on its south wall leads back out onto open ground.
+  const pocket = (door, gate = "hour:5-22") => world((m) => {
+    [[2, 9], [4, 9], [2, 10], [4, 10], [3, 11]].forEach(([x, z]) => (m.vale.tiles[z] = put(m.vale.tiles[z], x, "#")));
+    m.vale.warps.push({ x: 3, z: 10, to: "vale", label: "Climb", label_fr: "Grimper", spawn: { x: 7, z: 9, facing: "s" }, ...door });
+    if (!gate) m.vale.drops = [{ from: [3, 8], to: [3, 9], why: "a ledge" }]; // the only way in
+    else m.vale.gates = [{ id: "stile", tiles: [[3, 8]], if: gate, name: "the stile", name_fr: "l'échalier", text: "Shut.", text_fr: "Fermé." }];
+  });
+  const out = (door, gate) => run(pocket(door, gate), "--strict").out;
+  assert.doesNotMatch(out({}), /no way out/, "the door leads out");
+  assert.match(out({ if: "hour:9-20" }), /at 22:00, .* 3,9 has no way out/, "a door's `if`");
+  assert.match(out({ open: "hour:9-20" }), /at 22:00, .* 3,9 has no way out/, "a door's `open`");
+  assert.match(out({ open: "hour:9-20" }, null), /at 20:00, .* 3,9 has no way out/, "a same-map door's hours are sampled");
+});
+
+test("#610: a warp person is a way out, where and when they are there", () => {
+  // The same pocket, a ferryman in it (across a counter two tiles off).
+  const pocket = (npc) => world((m) => {
+    [[2, 9], [4, 9], [2, 10], [4, 10], [2, 11], [4, 11], [3, 12]].forEach(([x, z]) => (m.vale.tiles[z] = put(m.vale.tiles[z], x, "#")));
+    m.vale.gates = [{ id: "stile", tiles: [[3, 8]], if: "hour:5-22", name: "the stile", name_fr: "l'échalier", text: "Shut.", text_fr: "Fermé." }];
+    m.vale.npcs = [{ id: "bo", model: "npc_sailor", x: 3, z: 11, facing: "n", dialogue: [{ lines: ["Sail"], lines_fr: ["Voile"], do: ["warp:vale_in:5:6:n"] }], ...npc }];
+  });
+  const out = (npc) => run(pocket(npc), "--strict").out;
+  assert.doesNotMatch(out({}), /no way out/);
+  assert.match(out({ if: "hour:9-20" }), /at 22:00, .* 3,9 has no way out/, "a person's `if`");
+  assert.match(out({ routine: [{ from: "06:00", at: [3, 11] }, { from: "21:00", at: [7, 9] }] }), /at 22:00, .* 3,9 has no way out/, "gone elsewhere");
+});
+
 test("#117: a shortcut gate is checked: its flag, its far-side tile and its labels", () => {
   const bar = (sc = {}, more = {}) => (m, a) => {
     m.vale.tiles[9] = put(m.vale.tiles[9], 1, "#".repeat(10));
