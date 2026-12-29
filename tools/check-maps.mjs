@@ -598,7 +598,7 @@ function reach(name, m, solid0, height0) {
   // are shut at a phase start or an hour window's edge have shut (items and flags never take one back), the way out
   // must still be there: an edge exit, an open door, or a spot whose dialogue warps (a rope down). A gate never shuts under the hero, so its own tiles are
   // skipped; the hero steps off them onto one of the tiles tested here.
-  const ways = [ // a door keeps its `if` and its `open` hours (world.js `opens`), a spot its `if`
+  const ways = [ // a door keeps its `if` and its `open` hours (world.js `opens`), a spot its `if`; a `dir` warp, neither
     ...(m.warps ?? []).filter((w) => w.to !== name || w.dir),
     ...(m.interactions ?? []).filter((i) => JSON.stringify(i.dialogue ?? []).includes('"warp:')),
   ];
@@ -607,12 +607,12 @@ function reach(name, m, solid0, height0) {
     const held = (cond, minute) => holds(cond, minute, () => true); // items and flags taken as held
     const onGate = new Set(gates.flatMap((g) => (g.tiles ?? []).map(([x, z]) => `${x},${z}`)));
     for (const minute of new Set([...Object.values(PHASE_START), ...hourBounds(hours)].map((t) => t % 1440))) { // 24:00 is 00:00
-      const outs = [...exitTiles, ...ways.filter((w) => held(w.if, minute) && held(w.open, minute))
+      const outs = [...exitTiles, ...ways.filter((w) => w.dir || (held(w.if, minute) && held(w.open, minute)))
         .flatMap((w) => Object.values(DIR).map(([dx, dz]) => [w.x + dx, w.z + dz]))];
       const back = flood((g) => held(g.if, minute), outs.filter(([x, z]) => inMap(x, z)), "back");
       const stuck = [...all].find((t) => !onGate.has(t) && !back.has(t));
       const when = Object.keys(PHASE_START).find((p) => PHASE_START[p] === minute) ?? `${String((minute / 60) % 24).padStart(2, "0")}:00`;
-      if (stuck) fail.push(`${name}: at ${when}, once the timed gates shut, ${stuck} has no way out (give it one: a rope with a warp:, a door)`);
+      if (stuck) fail.push(`${name}: at ${when}, once the timed gates and doors shut, ${stuck} has no way out (give it one: a rope with a warp:, a door)`);
     }
   }
   sealed(name, m, flood, exitTiles, near);
