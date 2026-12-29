@@ -509,7 +509,7 @@ FR : « Il niche au pied de l'Aiguille-Foudre, dans son propre crépitement. La 
 
 **9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: A Basic. It can awaken into Seamburrow. *FR : Un Hexon de Base. Il peut s'éveiller en Veinterrier.*
 
-**10. Abilities / Capacités.** EN: **Chip**, **Shoulder In**: it chips with a claw, then shoulders in. *FR : **Éclat**, **Coup d'épaule** : il éclate d'une griffe puis donne de l'épaule.*
+**10. Abilities / Capacités.** EN: **Chip**, **Shoulder In**: it chips with a claw, then shoulders in. *FR : **Éclat**, **Épaulée** : il éclate d'une griffe puis donne de l'épaule.*
 
 **11. People and duelists / Relations avec les humains.** EN: Miners follow its holes to good stone. *FR : Les mineurs suivent ses trous vers la bonne pierre.*
 
@@ -797,7 +797,7 @@ FR : « Il s'entraîne sur les vieilles enclumes du Sous-Puits jusqu'à ce que l
 
 **9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: Awaken 1, from Bouldergut. It does not awaken again. *FR : Éveil 1 de Rocpanse. Il ne s'éveille plus ensuite.*
 
-**10. Abilities / Capacités.** EN: **Rock Gulp**, **Gut Roll**: it gulps rock and heals, then rolls its crystal gut. *FR : **Bouchée de roche**, **Roulé-boulé** : il avale la roche et se répare puis roule son ventre.*
+**10. Abilities / Capacités.** EN: **Rock Gulp**, **Gut Roll**: it gulps rock and heals, then rolls its crystal gut. *FR : **Bouchée de roche**, **Roule-bedaine** : il avale la roche et se répare puis roule son ventre.*
 
 **11. People and duelists / Relations avec les humains.** EN: Children press an ear to its belly. *FR : Les enfants collent l'oreille à son ventre.*
 
@@ -1167,7 +1167,7 @@ FR : « Il éclot dans la vase sous la chaussée et prend la couleur de la pierr
 
 **9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: Awaken 1, from Siltfry. It can awaken into Siltlord. *FR : Éveil 1 de Vasillon. Il peut s'éveiller en Vasarque.*
 
-**10. Abilities / Capacités.** EN: **Undertow**, **Churn**: it drags an undertow, then churns the water. *FR : **Contre-courant**, **Barattage** : il tire un contre-courant puis brasse l'eau.*
+**10. Abilities / Capacités.** EN: **Silt Rush**, **Churn**: it drives a rush of silt, then churns the water. *FR : **Coulée de vase**, **Barattage** : il lâche une coulée de vase puis brasse l'eau.*
 
 **11. People and duelists / Relations avec les humains.** EN: Shard hunters watch where it feeds. *FR : Les chercheurs d'éclats guettent ses repas.*
 
@@ -1203,7 +1203,7 @@ FR : « Ses ouïes filtrent la vase à la recherche d'éclats. Un gué trouble s
 
 **9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: Awaken 2, from Siltgill. It does not awaken again. *FR : Éveil 2 de Vasouïe. Il ne s'éveille plus ensuite.*
 
-**10. Abilities / Capacités.** EN: **Backwash**, **Drowned Surge**, **Causeway Current**: it sends a backwash, then a drowned surge. *FR : **Ressac**, **Crue engloutissante**, **Courant de chaussée** : il envoie un ressac puis une lame noyée.*
+**10. Abilities / Capacités.** EN: **Backwash**, **Drowned Surge**, **Causeway Current**: it sends a backwash, then a drowned surge. *FR : **Reflux**, **Crue engloutissante**, **Courant de chaussée** : il envoie un reflux puis une lame noyée.*
 
 **11. People and duelists / Relations avec les humains.** EN: The causeway was built around it. *FR : La chaussée fut bâtie autour de lui.*
 
@@ -1347,7 +1347,7 @@ FR : « Il dévale sans fin la chute des barrages, apparemment pour le plaisir. 
 
 **9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: Awaken 1, from Weirlet. It does not awaken again. *FR : Éveil 1 de Bondine. Il ne s'éveille plus ensuite.*
 
-**10. Abilities / Capacités.** EN: **Slipstream**, **Twin Ripple**: it takes the slipstream away, or ripples twice. *FR : **Filer l'eau**, **Double ride** : il file dans le courant ou fait deux ronds.*
+**10. Abilities / Capacités.** EN: **Slip Away**, **Twin Ripple**: it slips away, or ripples twice. *FR : **Filer l'eau**, **Double ride** : il file dans le courant ou fait deux ronds.*
 
 **11. People and duelists / Relations avec les humains.** EN: Lock keepers never catch it. *FR : Les éclusiers ne l'attrapent jamais.*
 
@@ -1722,7 +1722,7 @@ FR : « Il niche dans les lampes mortes de la mine et en rallume une pour voir q
 
 **9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: Awaken 1, from Galvit. It does not awaken again. *FR : Éveil 1 de Galvin. Il ne s'éveille plus ensuite.*
 
-**10. Abilities / Capacités.** EN: **Arc Fork**, **Overload**: it forks an arc, or overloads. *FR : **Arc fourchu**, **Surcharge** : il fourche un arc ou se surcharge.*
+**10. Abilities / Capacités.** EN: **Arc Fork**, **Discharge**: it forks an arc, or discharges. *FR : **Arc fourchu**, **Décharge** : il fourche un arc ou se décharge.*
 
 **11. People and duelists / Relations avec les humains.** EN: Carters feel it in their teeth. *FR : Les rouliers le sentent dans leurs dents.*
 

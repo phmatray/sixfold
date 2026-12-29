@@ -2055,7 +2055,7 @@ pub static CARDS: &[CardDef] = &[
         attacks: &[atk("Banked Coal", "", &[Fire, Colorless], 20, &[])],
         power: Some(Power {
             name: "Old Glaze",
-            text: "Awakened Hexons' attacks can't damage this Hexon, and their damaging attacks have no other effect on it. While your opponent's Active Hexon is awakened, their Gear cards can't damage it either.",
+            text: "Your opponent's awakened Hexons can't damage this Hexon with attacks. While this Hexon is Active, their damaging attacks have no other effect on it either. While your opponent's Active Hexon is awakened, their Gear cards can't damage it either.",
             kind: PowerKind::ShieldFromEvolved,
         }),
     }),
@@ -2457,7 +2457,7 @@ pub static CARDS: &[CardDef] = &[
             "During your opponent's next turn, attacks doing less than 40 damage to your Active Hexon do no damage to it.",
             &[Protect { shield: Shield::PreventBelow(40), coin: false }]),
     gear("Ache Thread", Rare,
-            "Move up to 20 damage from 1 of your opponent's Hexons to another of their Hexons. This can't knock it out.",
+            "Move 20 damage from 1 of your opponent's Hexons to another of their Hexons. This can't knock it out.",
             &[MoveDamage { amount: 20 }]),
     gear("Digger's Haversack", Uncommon,
             "Search your deck for a basic energy card, put it into your hand, shuffle your deck, then draw a card.",

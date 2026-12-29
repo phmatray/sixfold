@@ -348,7 +348,7 @@ pub static FR: &[CardFr] = &[
     c("Warrenking", "Garenroi", &[
         ("Débandade", ""),
         ("Séisme de garenne", ""),
-    ], Some(("Bienvenue au terrier", "Quand vous jouez ce Hexon de votre main pour éveiller un Hexon, piochez 2 cartes. Rien ne se passe si c'est une carte Objet qui le met en jeu."))),
+    ], Some(("Bienvenue au terrier", "Quand vous jouez ce Hexon de votre main pour éveiller un Hexon, piochez 2 cartes. Cet effet ne se déclenche pas si c'est une carte Objet qui le met en jeu."))),
     c("Pecklet", "Picorin", &[
         ("Coup de bec", ""),
         ("Battement d'ailes", "Votre adversaire échange le Hexon en défense contre 1 des Hexons de son Banc."),
@@ -692,7 +692,7 @@ pub static FR: &[CardFr] = &[
     ], Some(("Carapace sonnante", "Les dégâts infligés à ce Hexon sont réduits de moitié, arrondis à la dizaine inférieure, sauf s'ils viennent d'un Pouvoir."))),
     c("Kilndoze", "Somnefour", &[
         ("Braise couvée", ""),
-    ], Some(("Vieil émail", "Les attaques des Hexons éveillés n'infligent aucun dégât à ce Hexon, et leurs attaques à dégâts n'ont aucun autre effet sur lui. Tant que le Hexon Actif de votre adversaire est éveillé, ses cartes Objet ne peuvent pas non plus infliger de dégâts à ce Hexon."))),
+    ], Some(("Vieil émail", "Les attaques des Hexons éveillés adverses n'infligent aucun dégât à ce Hexon. Tant qu'il est votre Hexon Actif, leurs attaques à dégâts n'ont aucun autre effet sur lui. Tant que le Hexon Actif de votre adversaire est éveillé, les cartes Objet de cet adversaire ne peuvent pas non plus infliger de dégâts à ce Hexon."))),
     c("Ringsleep", "Dorcerne", &[
         ("Racine remuée", ""),
     ], Some(("Heure en bourgeon", "Tant que ce Hexon est en jeu, aucun joueur ne peut éveiller de Hexon."))),
@@ -851,7 +851,7 @@ pub static FR: &[CardFr] = &[
     t("Salvage Winch", "Treuil de récupération", "Défaussez la dernière carte Énergie attachée à votre Hexon Actif. Placez dans votre main jusqu'à 2 cartes Énergie de base de votre défausse."),
     t("Pit Prop", "Étai de mine", "Pendant le prochain tour de votre adversaire, votre Hexon Actif subit 30 dégâts de moins des attaques."),
     t("Sealstone Slab", "Dalle de sceau", "Pendant le prochain tour de votre adversaire, les attaques infligeant moins de 40 dégâts à votre Hexon Actif ne lui en infligent aucun."),
-    t("Ache Thread", "Fil à douleur", "Déplacez jusqu'à 20 dégâts d'un Hexon de votre adversaire vers un autre. Cela ne peut pas le mettre K.O."),
+    t("Ache Thread", "Fil à douleur", "Déplacez 20 dégâts d'un Hexon de votre adversaire vers un autre. Cela ne peut pas le mettre K.O."),
     t("Digger's Haversack", "Besace de fouille", "Cherchez dans votre deck une carte Énergie de base, ajoutez-la à votre main, mélangez votre deck, puis piochez une carte."),
     e("Faultline Energy", "Énergie Faille"),
     e("Stillwater Energy", "Énergie Eau Dormante"),

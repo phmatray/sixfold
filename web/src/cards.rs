@@ -453,7 +453,7 @@ pub fn CardDetails(id: CardId) -> impl IntoView {
                 {matches!(def.kind, CardKind::GearBasic(_)).then(|| view! {
                     <p class="note">{tr(
                         "Played as a Basic Hexon. It can't retreat, can't be affected by conditions and gives no prize card when knocked out.",
-                        "Se joue comme un Hexon de Base. Il ne peut pas battre en retraite, ne peut pas être affecté par les altérations et ne rapporte aucune Récompense quand il est K.O.",
+                        "Se joue comme un Hexon de Base. Il ne peut pas battre en retraite, ne peut subir aucune altération et ne rapporte aucune Récompense quand il est K.O.",
                     )}</p>
                 })}
             }

@@ -332,7 +332,7 @@ impl fmt::Display for Effect {
             ),
             MoveDamage { amount } => write!(
                 f,
-                "Move up to {amount} damage from 1 of your opponent's Hexons to another one. This can't knock it out."
+                "Move {amount} damage from 1 of your opponent's Hexons to another one. This can't knock it out."
             ),
             MoveEnergy => write!(f, "Move 1 energy from 1 of your Hexons to another one."),
             RevealHand => write!(f, "Look at your opponent's hand until the end of your turn."),
@@ -541,7 +541,7 @@ fn effect_fr(e: &Effect, f: &mut fmt::Formatter) -> fmt::Result {
         ),
         MoveDamage { amount } => write!(
             f,
-            "Déplacez jusqu'à {amount} dégâts d'un Hexon adverse vers un autre. Cela ne peut pas le mettre K.O."
+            "Déplacez {amount} dégâts d'un Hexon adverse vers un autre. Cela ne peut pas le mettre K.O."
         ),
         MoveEnergy => write!(f, "Déplacez 1 énergie d'un de vos Hexons vers un autre."),
         RevealHand => write!(f, "Regardez la main de votre adversaire jusqu'à la fin de votre tour."),
