@@ -1248,8 +1248,20 @@ fn wasted(x: &Ctx, active: &InPlay, effects: &[Effect]) -> bool {
     // A cost is paid whatever the rest gains: not with energy the Active needs.
     effects.iter().any(|e| spends_needed_energy(active, e))
         || effects.iter().all(|e| match e {
-            // A second shield would only replace the first.
-            Effect::Protect { .. } => x.mine().effects.shield.is_some(),
+            // A second shield Gear would only replace the first.
+            Effect::Protect { .. } => x.mine().effects.gear_shield.is_some(),
+            // Gloves already on, or no attack of their Active to soften: it
+            // can't pay one next turn, is Paralyzed, or goes down first.
+            Effect::Place {
+                placed: placed @ Placed::Weaken(_),
+                ..
+            } => {
+                let opp = x.theirs();
+                opp.effects.has(*placed)
+                    || opp.condition.special == Some(Special::Paralyzed)
+                    || (sure_ko(x) && !may_miss(x))
+                    || threat(x) == 0
+            }
             // Nothing to hush: no Power, or one a condition or hush has off.
             Effect::Place {
                 placed: Placed::PowersOff,
@@ -1257,7 +1269,7 @@ fn wasted(x: &Ctx, active: &InPlay, effects: &[Effect]) -> bool {
             } => {
                 let opp = x.theirs();
                 opp.condition.special.is_some()
-                    || opp.effects.placed == Some(Placed::PowersOff)
+                    || opp.effects.has(Placed::PowersOff)
                     || opp.active.is_none_or(|d| d.creature().power.is_none())
             }
             _ => false,
@@ -1308,6 +1320,12 @@ fn effect_step(x: &Ctx, active: &InPlay, effect: Effect) -> Option<Step> {
             let t = threat(x) + poison(x);
             yes(Step::PreAttack, t >= active.hp && t < active.hp + 20)
         }
+        // Once the energy is down, right before the attack; `wasted` holds it
+        // back when no attack is coming.
+        Place {
+            placed: Placed::Weaken(_),
+            ..
+        } => Some(Step::PreAttack),
         // Only when it brings damage onto their Active.
         MoveDamage { .. } => yes(Step::Support, damage_to_pile(x)),
         MoveEnergy => yes(Step::Support, energy_move_wanted(x)),
@@ -1497,6 +1515,14 @@ fn sure_ko(x: &Ctx) -> bool {
     })
 }
 
+/// A coin can still stop my attack: Confusion, the accuracy flip or the
+/// defender's coin prevention.
+fn may_miss(x: &Ctx) -> bool {
+    x.mine().condition.is_confused()
+        || x.mine().effects.has(Placed::Accuracy)
+        || x.game.passive(x.opp(), 0) == Some(PowerKind::CoinPrevention)
+}
+
 /// My usable attacks, by index.
 fn attacks<'b>(x: &'b Ctx) -> impl Iterator<Item = usize> + 'b {
     x.legal.iter().filter_map(|&a| match a {
@@ -1580,7 +1606,7 @@ fn attack_score(x: &Ctx, i: usize) -> f32 {
         };
     }
     // R-STATUS-06: a Confused attacker fails on tails and hurts itself.
-    if x.mine().condition.is_confused() || x.mine().effects.placed == Some(Placed::Accuracy) {
+    if x.mine().condition.is_confused() || x.mine().effects.has(Placed::Accuracy) {
         s = s / 2.0 - 10.0;
     }
     s
@@ -3148,7 +3174,7 @@ mod tests {
             let mut g = main_phase(0);
             set_hand(&mut g, 0, &[gear]);
             assert_eq!(pick(&g), Action::PlayGear(0));
-            g.players[0].effects.shield = Some(Shield::Reduce(30));
+            g.players[0].effects.gear_shield = Some(Shield::Reduce(30));
             assert_ne!(pick(&g), Action::PlayGear(0));
         }
     }
@@ -3221,8 +3247,66 @@ mod tests {
                 .contains(&Action::PlayGear(0))
         };
         assert!(tried(&g));
-        g.players[0].effects.shield = Some(Shield::Halve);
+        g.players[0].effects.gear_shield = Some(Shield::Halve);
         assert!(!tried(&g));
+    }
+
+    /// #550: Padded Gloves wait for an attack that can reach my Active, at
+    /// every difficulty.
+    #[test]
+    fn ai_plays_padded_gloves_only_against_a_coming_attack() {
+        let ready = || {
+            let mut g = main_phase(2);
+            set_hand(&mut g, 0, &[set::PADDED_GLOVES]);
+            g.players[1].active = Some(creature(PEBBLET, &[FIGHTING_E, FIGHTING_E]));
+            g
+        };
+        let tried = |g: &Game| {
+            let x = Ctx {
+                game: g,
+                v: g.view(0),
+                me: 0,
+                legal: g.legal_actions(),
+                style: Style::Balanced,
+            };
+            normal()
+                .candidates(&x, Action::Done)
+                .contains(&Action::PlayGear(0))
+        };
+        let g = ready();
+        assert_eq!(pick(&g), Action::PlayGear(0));
+        assert!(tried(&g));
+
+        let mut unpaid = ready();
+        unpaid.players[1].active = Some(creature(PEBBLET, &[]));
+        let mut paralyzed = ready();
+        paralyzed.players[1].condition.special = Some(Special::Paralyzed);
+        let mut already_on = ready();
+        already_on.players[1]
+            .effects
+            .place_by_gear(Placed::Weaken(20));
+        let mut falls_first = ready();
+        falls_first.players[0].active = Some(creature(MOSSLING, &[GRASS_E]));
+        falls_first.players[1].active.as_mut().unwrap().hp = 10;
+        let mut confused = ready();
+        confused.players[0].active = Some(creature(MOSSLING, &[GRASS_E]));
+        confused.players[1].active.as_mut().unwrap().hp = 10;
+        confused.players[0].condition.special = Some(Special::Confused);
+        assert_eq!(
+            pick(&confused),
+            Action::PlayGear(0),
+            "the knock-out may fail"
+        );
+
+        for (why, g) in [
+            ("they can't pay an attack", unpaid),
+            ("they are Paralyzed", paralyzed),
+            ("the Gloves are already on", already_on),
+            ("my attack knocks it out", falls_first),
+        ] {
+            assert_ne!(pick(&g), Action::PlayGear(0), "{why}");
+            assert!(!tried(&g), "{why}");
+        }
     }
 
     /// R-AI-12: draw-2 needs at least 10 cards left in the deck.

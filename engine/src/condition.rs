@@ -85,6 +85,13 @@ pub struct ActiveEffects {
     /// player's next turn (R-TURN-03 step 1), so it lasts through the
     /// opponent's turn.
     pub shield: Option<Shield>,
+    /// R-GEAR-06: what the opponent's Gear cards placed, one slot per kind of
+    /// effect, held apart from `placed` so an attack doesn't replace it (nor
+    /// another Gear). Read both through [`ActiveEffects::all_placed`].
+    pub gear_placed: [Option<Placed>; Placed::KINDS],
+    /// R-GEAR-06: the shield this player's own Gear card set, held apart from
+    /// `shield` and cleared with it.
+    pub gear_shield: Option<Shield>,
     /// `+E9` / `+EA`: changed weakness and resistance, used instead of the
     /// printed ones while set (R-DMG-03).
     pub weakness: Option<Color>,
@@ -100,7 +107,30 @@ pub struct ActiveEffects {
     pub last_inflicted: Condition,
 }
 
-/// Effects the opponent's attack placed on this Active (`+E8`).
+impl ActiveEffects {
+    /// Every effect the opponent placed on this Active, by attack, Power or Gear.
+    pub fn all_placed(&self) -> impl Iterator<Item = Placed> {
+        self.placed
+            .into_iter()
+            .chain(self.gear_placed.into_iter().flatten())
+    }
+
+    pub fn has(&self, placed: Placed) -> bool {
+        self.all_placed().any(|p| p == placed)
+    }
+
+    /// This player's protections: the attack's, then the Gear card's.
+    pub fn shields(&self) -> impl Iterator<Item = Shield> {
+        self.shield.into_iter().chain(self.gear_shield)
+    }
+
+    /// R-GEAR-06: a Gear card only replaces what a Gear of its kind placed.
+    pub fn place_by_gear(&mut self, placed: Placed) {
+        self.gear_placed[placed.kind()] = Some(placed);
+    }
+}
+
+/// Effects the opponent placed on this Active (`+E8`, and `gear_placed`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Placed {
     /// R-RETREAT-01 (1)
@@ -118,6 +148,20 @@ pub enum Placed {
 }
 
 impl Placed {
+    /// How many variants there are.
+    pub const KINDS: usize = 6;
+
+    fn kind(self) -> usize {
+        match self {
+            Placed::CantRetreat => 0,
+            Placed::CantAttack => 1,
+            Placed::DisabledAttack(_) => 2,
+            Placed::Accuracy => 3,
+            Placed::Weaken(_) => 4,
+            Placed::PowersOff => 5,
+        }
+    }
+
     /// R-KO-10: effects that end when the Active that placed them is knocked out.
     /// RULES: R-KO-10 — `+E8` 5/6 map to `CantAttack`, 3/7/$12 to `Weaken`.
     pub fn linked_to_placer(self) -> bool {

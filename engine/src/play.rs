@@ -282,7 +282,7 @@ impl Game {
         if self.turn == 0 {
             return Err(RuleError::FirstTurn);
         }
-        if pl.effects.placed == Some(Placed::CantAttack) {
+        if pl.effects.has(Placed::CantAttack) {
             return Err(RuleError::CantAttack);
         }
         if pl.condition.blocks_actions() {
@@ -296,7 +296,7 @@ impl Game {
         if !can_pay(&active.units(), attack.cost) {
             return Err(RuleError::NotEnoughEnergy);
         }
-        if pl.effects.placed == Some(Placed::DisabledAttack(i)) {
+        if pl.effects.has(Placed::DisabledAttack(i)) {
             return Err(RuleError::AttackDisabled);
         }
         attack
@@ -313,7 +313,7 @@ impl Game {
         // last-attack record first (00:1691 → 01:7227), so a miss or a
         // confusion tails leaves it empty too.
         self.players[1 - p].effects.last_inflicted = Default::default();
-        if self.players[p].effects.placed == Some(Placed::Accuracy) {
+        if self.players[p].effects.has(Placed::Accuracy) {
             let heads = match self.accuracy {
                 Some(heads) => heads,
                 None => {
