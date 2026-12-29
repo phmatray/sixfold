@@ -2,7 +2,7 @@
 //! battle log, discard viewer and the game-over screen.
 
 use leptos::prelude::*;
-use sixfold_engine::{card, fr, tr, CardId, Color, Event, T};
+use sixfold_engine::{card, fr, tr, CardId, Color, Event};
 use sixfold_meta::campaign::{self, SealDuel};
 use sixfold_meta::duelists::Duelist;
 use sixfold_meta::endgame::{self, RungResult, CLEAR_PACKS, GAUNTLET};
@@ -1284,17 +1284,15 @@ fn another_go(t: &Duelist) -> (String, String) {
             format!("Reparlez à {} pour retenter votre chance.", t.name),
         );
     };
-    let T { en, fr } = keeper.region;
-    let of = if let Some(rest) = fr.strip_prefix("le ") {
-        format!("du {rest}")
-    } else if let Some(rest) = fr.strip_prefix("les ") {
-        format!("des {rest}")
-    } else {
-        format!("de {fr}")
-    };
     (
-        format!("Come back by night to the seal stone of {en}."),
-        format!("Revenez de nuit à la pierre de sceau {of}."),
+        format!(
+            "Come back by night to the seal stone of {}.",
+            keeper.region.en
+        ),
+        format!(
+            "Revenez de nuit à la pierre de sceau {}.",
+            keeper.region_de()
+        ),
     )
 }
 
@@ -1321,6 +1319,17 @@ mod tests {
             lines[2].1,
             "Revenez de nuit à la pierre de sceau du Bois-Profond."
         );
+        let regions = [
+            "the Emberlands",
+            "the Saltreach",
+            "the Deepgrove",
+            "the Galewold",
+            "the Stonebacks",
+            "the Hushlands",
+        ];
+        for ((en, _), region) in lines.iter().zip(regions) {
+            assert!(en.ends_with(&format!("of {region}.")), "{en}");
+        }
         assert!(lines
             .iter()
             .all(|(en, fr)| !en.contains("Talk") && !fr.contains("Reparlez")));
