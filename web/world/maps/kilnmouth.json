@@ -4781,6 +4781,36 @@
       "name_fr": "La pierre de sceau",
       "dialogue": [
         {
+          "if": "beat:warden & time:night & !flag:sleeper_ember",
+          "lines": [
+            "The Ember face is warm as a banked kiln, and under it something breathes, slow and heavy. It stirs."
+          ],
+          "lines_fr": [
+            "La face Braise est tiède comme un four couvert, et dessous, quelque chose respire, lent et lourd. Ça remue."
+          ],
+          "do": [
+            "duel:sleeper_ember"
+          ]
+        },
+        {
+          "if": "beat:warden & !flag:sleeper_ember",
+          "lines": [
+            "Something under the stone breathes, very slowly. It sleeps through the day: come back at night."
+          ],
+          "lines_fr": [
+            "Quelque chose respire sous la pierre, très lentement. Ça dort le jour : revenez la nuit."
+          ]
+        },
+        {
+          "if": "flag:sleeper_ember",
+          "lines": [
+            "The stone is quiet, and warmer than before. Whoever slept here is awake now."
+          ],
+          "lines_fr": [
+            "La pierre est calme, et plus chaude qu'avant. Ce qui dormait ici est réveillé."
+          ]
+        },
+        {
           "lines": [
             "A hexagonal stone, warm to the touch. Each of its six faces is a colour: the Ember face, toward the kiln road, glows faintly.",
             "The top is smooth, pale and blank, as if something was meant to be cut there and never was."
@@ -5588,6 +5618,36 @@
         {
           "do": [
             "cam:hero"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wake_sleeper_ember",
+      "if": "flag:sleeper_ember & !flag:woke_ember",
+      "on": "enter",
+      "steps": [
+        {
+          "do": [
+            "cam:19:11",
+            "stone:wake",
+            "wait:900"
+          ]
+        },
+        {
+          "say": "hero",
+          "lines": [
+            "Old glaze cracks. A round back of tiles uncurls, yawns out a puff of soot, and looks at you: Kilndoze is awake."
+          ],
+          "lines_fr": [
+            "Le vieil émail craque. Un dos rond couvert de tuiles se déroule, bâille un nuage de suie et vous regarde : Somnefour est réveillé."
+          ]
+        },
+        {
+          "do": [
+            "cam:hero",
+            "card:kilndoze",
+            "flag:woke_ember"
           ]
         }
       ]

@@ -765,6 +765,28 @@ the end state, applying every state effect and skipping cues; walks still arrive
 
 Scripts are map data (§9.1), triggered `on: "enter"` or by stepping on `at` tiles.
 
+### 8.4 The Sleepers (post-game quest, #311)
+
+After the champion's title (`beat:warden`), each seal stone offers its **Sleeper** at night. By day it only says
+something breathes underneath. A win sets `sleeper_<region>` (the duel's id); back on the site, the map's
+`wake_sleeper_<region>` scene wakes the stone, gives one copy of the Sleeper and sets `woke_<region>`, so it is
+given once. A loss changes nothing: ask again the same night or the next. With all six `woke_` flags, Sable says
+her line on entering the duel hall (`sleepers_sable`). The Journal lists it as *The Sleepers*.
+
+The duels are `duelists::SLEEPERS`, apart from the roster (no seal, no route counts): 4 prizes, Hard, the night
+purse (⬡ 112), each deck a kit plus its Deep Seals line and the Sleeper. Win rates of the player's side (Normal,
+seats alternating) against the champion's auto-built deck of three scripted playthroughs (100 games each), and
+against the prebuilt lists (40 games each):
+
+| Sleeper | Site | Champion's deck | Prebuilts |
+|---|---|---|---|
+| `sleeper_ember` Cindra (Kilndoze) | Kilnmouth | 57% | 60% |
+| `sleeper_tide` Oona (Bellslumber) | Bellflats | 47% | 59% |
+| `sleeper_grove` Ilex (Ringsleep) | Elder Ring | 46% | 84% |
+| `sleeper_storm` Ziv (Rodroost) | Rodspire | 81% | 63% |
+| `sleeper_stone` Anka (Bastionap) | Bastion | 32% | 58% |
+| `sleeper_dream` Vesna (Welldrowse) | Moonwell | 52% | 80% |
+
 ---
 
 ## 9. Data, grammar and save format

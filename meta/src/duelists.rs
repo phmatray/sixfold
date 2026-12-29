@@ -10,6 +10,10 @@
 //! hand-written decks of Neutral Hexons: they pay a purse like a duelist,
 //! never a seal, and a cutscene moves the story on whether the player wins or
 //! loses ([`Duelist::story`]).
+//!
+//! The six [`SLEEPERS`] are a table of their own (post-game, at the seal stones
+//! at night): [`duelist`] finds them, but nothing that walks the roster does. A
+//! beaten one is the flag `sleeper_<region>`, its id.
 
 use crate::overworld::Progress;
 use sixfold_engine::ai::Difficulty;
@@ -216,7 +220,11 @@ impl Duelist {
     }
 
     pub fn flag(&self) -> String {
-        format!("beat_{}", self.id)
+        if self.id.starts_with("sleeper_") {
+            self.id.into()
+        } else {
+            format!("beat_{}", self.id)
+        }
     }
 
     pub fn beaten(&self, p: &Progress) -> bool {
@@ -254,7 +262,7 @@ impl Duelist {
 
 /// Route duelist by id.
 pub fn duelist(id: &str) -> Option<&'static Duelist> {
-    DUELISTS.iter().find(|t| t.id == id)
+    DUELISTS.iter().chain(&SLEEPERS).find(|t| t.id == id)
 }
 
 /// Record a finished duel against `t`: remember the result for the post-duel
@@ -501,6 +509,76 @@ pub static DUELISTS: [Duelist; 59] = [
     rook!("rook_4", &SEVENTH_FACE, 6, Hard, 300),
 ];
 
+// The Sleepers' decks: a colour's middle kit and its Deep Seals lines, with the
+// Sleeper on top. Ringsleep lets no one awaken, so its deck is all Basics.
+static BANKED_COAL: Recipe =
+    recipe!("Banked Coal", Some(&BELLOWS), [COALPIP 3, COALBRUTE 2, FLUELING 2, FLUESTACK 2]);
+static EBB_BELL: Recipe =
+    recipe!("Ebb Bell", Some(&CURRENT), [SILTFRY 3, SILTGILL 2, CLAMLET 2, CLAMVAULT 2]);
+static UNRIPE_RING: Recipe = recipe!("Unripe Ring", Some(&SEEDLING), [FERNSTALKER 4, SPORELING 4]);
+static ROOST_COIL: Recipe =
+    recipe!("Roost Coil", Some(&TEMPEST), [COILET 3, COILSERPENT 2, GALVIT 2, GALVANOX 2]);
+static DEEP_BED: Recipe =
+    recipe!("Deep Bed", Some(&PEBBLE), [SEAMKIN 3, SEAMBURROW 2, ADITLING 2, ADITGUARD 2]);
+static STILL_WELL: Recipe =
+    recipe!("Still Well", Some(&MURMUR), [LUMLET 3, LUMSHADE 2, MURMURKIN 2, MURMURMAW 2]);
+
+macro_rules! sleeper {
+    ($id:literal, $name:literal, $en:literal / $fr:literal, $kit:expr, $card:ident) => {
+        Duelist {
+            night: true,
+            ..duelist!($id, $name, $en / $fr, One(&$kit), $card 1, 4, Hard)
+        }
+    };
+}
+
+/// The six Sleepers, one under each region's seal stone: each duel's deck holds
+/// its Sleeper, and the first win lets the stone's scene give a copy of it.
+pub static SLEEPERS: [Duelist; 6] = [
+    sleeper!(
+        "sleeper_ember",
+        "Cindra",
+        "Sleeper of the Ember seal" / "Dormeur du sceau de Braise",
+        BANKED_COAL,
+        KILNDOZE
+    ),
+    sleeper!(
+        "sleeper_tide",
+        "Oona",
+        "Sleeper of the Tide seal" / "Dormeur du sceau de Marée",
+        EBB_BELL,
+        BELLSLUMBER
+    ),
+    sleeper!(
+        "sleeper_grove",
+        "Ilex",
+        "Sleeper of the Grove seal" / "Dormeur du sceau du Bosquet",
+        UNRIPE_RING,
+        RINGSLEEP
+    ),
+    sleeper!(
+        "sleeper_storm",
+        "Ziv",
+        "Sleeper of the Storm seal" / "Dormeur du sceau d'Orage",
+        ROOST_COIL,
+        RODROOST
+    ),
+    sleeper!(
+        "sleeper_stone",
+        "Anka",
+        "Sleeper of the Stone seal" / "Dormeur du sceau de Roc",
+        DEEP_BED,
+        BASTIONAP
+    ),
+    sleeper!(
+        "sleeper_dream",
+        "Vesna",
+        "Sleeper of the Dream seal" / "Dormeur du sceau de Songe",
+        STILL_WELL,
+        WELLDROWSE
+    ),
+];
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -534,6 +612,40 @@ mod tests {
                 "{}",
                 r.name
             );
+        }
+    }
+
+    /// #311: six Sleeper duels, each a legal deck with its Sleeper and whole
+    /// lines; a win sets `sleeper_<region>` and pays once.
+    #[test]
+    fn the_sleeper_duels_are_legal_and_won_once() {
+        let cards = [
+            ("sleeper_ember", KILNDOZE),
+            ("sleeper_tide", BELLSLUMBER),
+            ("sleeper_grove", RINGSLEEP),
+            ("sleeper_storm", RODROOST),
+            ("sleeper_stone", BASTIONAP),
+            ("sleeper_dream", WELLDROWSE),
+        ];
+        assert_eq!(SLEEPERS.len(), cards.len());
+        for (id, c) in cards {
+            let t = duelist(id).unwrap_or_else(|| panic!("{id} is not a duel"));
+            let d = t.deck();
+            assert_eq!(validate_deck(&d), Ok(()), "{id}");
+            assert_eq!(d.iter().filter(|&&x| x == c).count(), 1, "{id}");
+            for cr in d.iter().filter_map(|&x| card(x).creature()) {
+                if let Some(from) = cr.evolves_from {
+                    assert!(d.iter().any(|&x| card(x).name == from), "{id}: {from}");
+                }
+            }
+            assert!(t.night && t.difficulty == Difficulty::Hard && !t.story());
+            let mut p = Progress::default();
+            assert_eq!(record(t, false, &mut p), 0);
+            assert!(!p.has_flag(id));
+            assert_eq!(record(t, true, &mut p), t.purse(), "{id}");
+            assert!(p.has_flag(id) && p.check(&format!("beat:{id}")));
+            assert_eq!(record(t, true, &mut p), 0, "{id}: once");
+            assert_eq!(seals(&p), 0);
         }
     }
 
