@@ -84,16 +84,22 @@ export const REGIONS = {
 };
 
 // The spots of one region ("all": every one), each with its region and its number there, so a retake with
-// ONLY=<map,map> keeps the file names.
+// ONLY=<map,map> keeps the file names. An ONLY name with no spot there is an error, not a run with no shot (#581).
 export function pick(region, only) {
   const names = region === "all" ? Object.keys(REGIONS) : [region];
-  return names.flatMap((name) => {
+  const spots = names.flatMap((name) => {
     if (!Object.hasOwn(REGIONS, name)) throw new Error(`unknown region "${name}": all, ${Object.keys(REGIONS).join(", ")}`);
-    return REGIONS[name].spots
-      .map((s, i) => ({ ...s, region: name, i }))
-      .filter((s) => !only || only.split(",").includes(s.map));
+    return REGIONS[name].spots.map((s, i) => ({ ...s, region: name, i }));
   });
+  if (!only) return spots;
+  const maps = only.split(",").map((m) => m.trim());
+  const unknown = maps.filter((m) => !spots.some((s) => s.map === m));
+  if (unknown.length) throw new Error(`ONLY: no spot of ${region} on "${unknown.join('", "')}"`);
+  return spots.filter((s) => maps.includes(s.map));
 }
+
+// Whether `sixfoldStats()` shows the spot: its map, the hero on its tile facing its way, no authored shot live.
+export const onSpot = (stats, s) => stats.area === s.map && String(stats.at) === String([...s.at, s.facing]) && !stats.camera.shot;
 
 export const outPath = (out, spot, hour, device) => join(out, `${spot.map}-${spot.i}-${hour}-${device}.jpg`);
 

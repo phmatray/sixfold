@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { REGIONS, pick, outPath, defaultOut } from "./shot-plan.mjs";
+import { REGIONS, pick, onSpot, outPath, defaultOut } from "./shot-plan.mjs";
 
 const mapUrl = (map) => new URL(`../web/world/maps/${map}.json`, import.meta.url);
 
@@ -35,6 +35,21 @@ test("pick keeps each spot's number in a retake", () => {
   assert.deepEqual(pick("dream", "hushlane,moonwell").map((s) => s.i), [0, 1, 2, 5, 6]);
   assert.deepEqual([...new Set(pick("all").map((s) => s.region))], Object.keys(REGIONS));
   assert.throws(() => pick("nowhere"), /unknown region "nowhere".*hub.*dream/);
+});
+
+test("pick trims ONLY names and refuses one with no spot in the region", () => {
+  assert.deepEqual(pick("dream", "hushlane, moonwell").map((s) => s.i), [0, 1, 2, 5, 6]);
+  assert.throws(() => pick("dream", "moonwel"), /no spot of dream on "moonwel"/);
+  assert.throws(() => pick("dream", "hushlane,quarry"), /"quarry"/);
+  assert.throws(() => pick("dream", "hushlane,"), /no spot/);
+});
+
+test("onSpot wants the map, the tile, the facing and the camera off any authored shot", () => {
+  const spot = { map: "a", at: [3, 7], facing: "e" };
+  const stats = { area: "a", at: [3, 7, "e"], camera: { shot: false } };
+  assert.ok(onSpot(stats, spot));
+  for (const off of [{ area: "b" }, { at: [3, 8, "e"] }, { at: [3, 7, "n"] }, { at: null }, { camera: { shot: true } }])
+    assert.ok(!onSpot({ ...stats, ...off }, spot), JSON.stringify(off));
 });
 
 test("shots land inside the out-dir, with or without a trailing slash", () => {
