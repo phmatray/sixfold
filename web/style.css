@@ -2918,9 +2918,9 @@ html[lang="fr"] .p-deepseals .pack-name { font-size: 11.5cqw; }
 .credits-pips li.on { background: var(--brass-hi); }
 .btn.icon { min-width: 44px; padding-inline: 10px; }
 .credits-foot { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 11; display: flex; gap: 8px; align-items: center; }
-/* Five controls on one line of a phone; the key hint is no use to a thumb (#371). */
+/* Five controls on one line of a phone (large text wraps, never off screen); the key hint is no use to a thumb (#371). */
 @media (max-width: 520px) {
-  .credits-foot { left: 8px; right: 8px; justify-content: center; gap: 6px; }
+  .credits-foot { left: 8px; right: 8px; flex-wrap: wrap; justify-content: center; gap: 6px; }
   .credits-foot kbd { display: none; }
   .credits-foot .btn { padding-inline: 10px; white-space: nowrap; }
 }
@@ -3349,8 +3349,8 @@ p.atlas-pick { color: var(--muted); }
   .atlas-chart { transform: none; }
   .world-sheet:has(.atlas) .sheet-head { flex-wrap: wrap; }
   /* Close stays top right; the day dial takes the second line (#371). */
-  .world-sheet:has(.atlas) .sheet-head .day-dial { order: 3; width: 100%; min-height: 0; margin: 0; }
-  .world-sheet:has(.atlas) .sheet-head .btn { margin-left: auto; }
+  .world-sheet:has(.atlas) .sheet-head:not(.menu-head) .day-dial { order: 3; width: 100%; min-height: 0; margin: 0; }
+  .world-sheet:has(.atlas) .sheet-head:not(.menu-head) .btn { margin-left: auto; }
   .btn.inn-choice { padding-left: 50px; min-height: 60px; }
   .inn-choice::before { left: 10px; }
 }
