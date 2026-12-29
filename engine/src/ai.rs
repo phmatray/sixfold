@@ -1960,14 +1960,16 @@ fn card_score(x: &Ctx, id: CardId) -> i32 {
             }
         }
         CardKind::Creature(c) => 30 + if x.in_play() < 4 { 20 } else { 0 } + c.hp as i32 / 10,
-        // A seal shard, while an Awaken 1 in hand has no shard in play to go
-        // on (R-EVO-01).
-        // ponytail: a shard already in hand is not counted, so a second may be
-        // fetched; counting it would score the held one as spare.
+        // A seal shard, while an Awaken 1 in hand has no shard, in play or in
+        // hand, to go on (R-EVO-01).
         CardKind::GearBasic(c) => {
             let name = Some(card(id).name);
             let wanting = x.v.hand.iter().filter(|&&h| evolves_from(h) == name);
-            let shards = in_play.iter().filter(|p| Some(card(p.top()).name) == name);
+            let shards = in_play
+                .iter()
+                .map(|p| p.top())
+                .chain(x.v.hand.iter().copied())
+                .filter(|&s| Some(card(s).name) == name);
             if wanting.count() > shards.count() {
                 50 + c.hp as i32 / 10
             } else {
@@ -2348,8 +2350,18 @@ mod tests {
             legal: (0..options.len()).map(Action::Choose).collect(),
             style: Style::Balanced,
         };
-        let picked = normal().choose(&x, Effect::Search(Find::Any), &options);
+        let picked = normal().choose(&x, Effect::Recover(Find::Gear), &options);
         assert_eq!(picked, Action::Choose(0));
+        // One already in hand: another is spare.
+        set_hand(&mut g, 0, &[id("Lodecrawl"), id("Ridged Shard")]);
+        let x = Ctx {
+            game: &g,
+            v: g.view(0),
+            me: 0,
+            legal: Vec::new(),
+            style: Style::Balanced,
+        };
+        assert_eq!(card_score(&x, id("Ridged Shard")), 5);
     }
 
     /// A branching line: with two awakenings in hand, the AI takes the one its

@@ -571,7 +571,9 @@ impl Draft<'_> {
                     .map(|&(id, k)| k.saturating_sub(self.count(id)).min(self.room(id)))
                     .sum()
             };
-            let variant = (1..=copies.len())
+            // A seal shard never goes in without something to awaken into.
+            let min = if card(copies[0].0).is_basic() { 1 } else { 2 };
+            let variant = (min..=copies.len())
                 .rev()
                 .map(|len| &copies[..len])
                 .find(|c| adds(c) <= slack && adds(c) > 0);
@@ -1548,6 +1550,24 @@ mod tests {
         for id in line {
             assert!(kept.cards.contains(&id), "{} was dropped", card(id).name);
         }
+    }
+
+    /// Short of room for the pair, the line is left out: not its shard alone.
+    #[test]
+    fn a_seal_shard_is_never_taken_without_its_awakening() {
+        let mut owned = Collection::new();
+        for name in ["Ridged Shard", "Lodecrawl"] {
+            owned.add(card_id(name).unwrap(), 4);
+        }
+        let mut d = Draft {
+            owned: &owned,
+            style: Style::Balanced,
+            colors: vec![Color::Fire],
+            n: BTreeMap::new(),
+            reasons: vec![],
+        };
+        d.take_lines(3);
+        assert_eq!(d.len(), 0);
     }
 
     #[test]
