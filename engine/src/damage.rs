@@ -668,6 +668,16 @@ mod tests {
         // The Power goes first: 50 is still prevented, not cut to 20 and let through.
         assert_eq!(hit(Some(Shield::Reduce(30)), BULWARK, 50), 0);
         assert_eq!(hit(Some(Shield::Reduce(30)), HALVER, 100), 20);
+        // With an attack's shield too, the Power stays off.
+        let mut g = duel();
+        g.players[1].active = Some(creature(BULWARK, &[]));
+        g.players[1].effects.gear_shield = Some(Shield::Reduce(30));
+        g.players[1].effects.shield = Some(Shield::Reduce(10));
+        assert_eq!(g.attack_damage(0, 50, true, false).amount, 10);
+        // Effect damage: the same order; Power damage skips the Power only.
+        g.players[1].effects.shield = None;
+        assert_eq!(g.effect_damage(0, 1, 0, 50, false).amount, 0);
+        assert_eq!(g.effect_damage(0, 1, 0, 50, true).amount, 20);
     }
 
     /// R-DMG-10
