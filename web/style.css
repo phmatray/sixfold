@@ -3344,6 +3344,9 @@ p.atlas-pick { color: var(--muted); }
 @media (max-width: 520px) {
   .atlas-chart { transform: none; }
   .world-sheet:has(.atlas) .sheet-head { flex-wrap: wrap; }
+  /* Close stays top right; the day dial takes the second line (#371). */
+  .world-sheet:has(.atlas) .sheet-head .day-dial { order: 3; width: 100%; min-height: 0; margin: 0; }
+  .world-sheet:has(.atlas) .sheet-head .btn { margin-left: auto; }
   .btn.inn-choice { padding-left: 50px; min-height: 60px; }
   .inn-choice::before { left: 10px; }
 }
