@@ -490,6 +490,16 @@ test("#610: a warp person is a way out, where and when they are there", () => {
   assert.match(out({ routine: [{ from: "06:00", at: [3, 11] }, { from: "21:00", at: [7, 9] }] }), /at 22:00, .* 3,9 has no way out/, "gone elsewhere");
 });
 
+test("#610: a way out does not carry through the wall it is used beside", () => {
+  // The pocket's south wall has a sign with a rope on the far side of it, out of reach from within.
+  const dir = world((m) => {
+    [[2, 9], [4, 9], [3, 10]].forEach(([x, z]) => (m.vale.tiles[z] = put(m.vale.tiles[z], x, "#")));
+    m.vale.gates = [{ id: "stile", tiles: [[3, 8]], if: "hour:5-22", name: "the stile", name_fr: "l'échalier", text: "Shut.", text_fr: "Fermé." }];
+    m.vale.interactions.push({ kind: "sign", x: 3, z: 11, dialogue: [{ do: ["warp:vale_in:5:6:n"] }] });
+  });
+  assert.match(run(dir, "--strict").out, /at 22:00, .* 3,9 has no way out/);
+});
+
 test("#117: a shortcut gate is checked: its flag, its far-side tile and its labels", () => {
   const bar = (sc = {}, more = {}) => (m, a) => {
     m.vale.tiles[9] = put(m.vale.tiles[9], 1, "#".repeat(10));

@@ -564,6 +564,8 @@ function reach(name, m, solid0, height0) {
       const axis = ax !== bx ? "x" : "z";
       return ladders.get(`${ax},${az}`) === axis || ladders.get(`${bx},${bz}`) === axis;
     };
+    // Backward, a way out used from a wall's side starts nothing there, or the fill would spread from inside the wall.
+    if (down === "back") starts = starts.filter(([x, z]) => !solid.has(`${x},${z}`));
     const seen = new Set(starts.map(([x, z]) => `${x},${z}`)), queue = starts.map((t) => [...t]);
     // A door warp to this same map (a lift) carries the fill on to its landing; backward, from the landing to the door.
     const lifts = (m.warps ?? []).filter((w) => w.to === name && !w.dir);
