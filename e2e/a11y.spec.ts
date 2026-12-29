@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, menuItem, title, type Page } from "./helpers";
+import { expect, test, menuItem, title, type Page, titleSettled } from "./helpers";
 
 /**
  * axe-core on every screen: no serious or critical WCAG 2.2 A/AA violation.
@@ -113,6 +113,7 @@ for (const [locale, menu, word] of [["en-US", "Main menu", "of"], ["fr-FR", "Men
     test(`the binder's pager shows its whole label and keeps to the screen @phone @webkit`, async ({ page }) => {
       await page.addInitScript(() => sessionStorage.setItem("sixfold.splashed", "1"));
       await page.goto("/");
+      await titleSettled(page);
       await page.getByRole("navigation", { name: menu }).getByRole("button", { name: /^Collection/ }).click();
       const label = page.locator(".page-of");
       // The last page: two digits on both sides, the widest label. The set's size is not this test's business.

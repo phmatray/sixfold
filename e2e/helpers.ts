@@ -84,7 +84,7 @@ export async function skipSplash(page: Page) {
  */
 export async function titleSettled(page: Page) {
   await expect(page.locator(".title-backdrop")).toHaveClass(/\b(live|flat)\b/, { timeout: 30_000 });
-  await frames(page); // with reduced motion, two more draws follow `live`
+  await frames(page); // with reduced motion the redraws follow `live` (on High, only once its libraries are in)
 }
 
 /** Open the game on its title screen (a new player unless the context already has a save). */

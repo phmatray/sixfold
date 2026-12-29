@@ -1,4 +1,4 @@
-import { expect, test, editSave, loaded, menuItem, readSave, title } from "./helpers";
+import { expect, test, editSave, loaded, menuItem, readSave, title, titleSettled } from "./helpers";
 
 test("a new player opens the game, plays the guided duel and comes back to Continue @webkit", async ({ page }) => {
   // A fresh browser: the studio opening first.
@@ -7,6 +7,7 @@ test("a new player opens the game, plays the guided duel and comes back to Conti
   const press = page.getByRole("button", { name: "Press to start" });
   await expect(press).toBeFocused();
   await press.click();
+  await titleSettled(page);
   await menuItem(page, "Learn to play").click();
 
   // The guided duel: the coach rings one control per step; "Show me" focuses it, Enter plays it.

@@ -78,6 +78,7 @@ test("the world: walk, take a door and back, open the menu, and Continue resumes
   // intro didn't play again.
   const saved = await at(page);
   await page.reload();
+  await titleSettled(page);
   await menuItem(page, "Continue").click();
   await loaded(page);
   await expect(page.locator("[data-hero]")).toHaveAttribute("data-hero", saved.split(",").slice(1).join(","));
