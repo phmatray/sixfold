@@ -591,8 +591,8 @@ mod tests {
         }
     }
 
-    /// SET_DESIGN §5.4: the first ladder is rebuilt with Crossroads, at
-    /// least 2 cards a list.
+    /// SET_DESIGN §5.4: the first ladder is rebuilt with Crossroads. At
+    /// least 2 cards a list, the floor it gives a campaign rival.
     #[test]
     fn gauntlet_lists_hold_crossroads_cards() {
         for g in &GAUNTLET {

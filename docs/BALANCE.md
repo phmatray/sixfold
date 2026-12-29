@@ -998,8 +998,8 @@ Games won out of 100 by the row deck against the column deck (`deck_sweep`).
 
 ## Crossroads in the first Gauntlet (#640)
 
-The six first-Gauntlet lists (`meta/src/endgame.rs` `GAUNTLET`) get two Crossroads cards each, as `docs/SET_DESIGN.md`
-§5.4 asks. Swaps only: no card stat, prize count, AI level, campaign list or Gauntlet II list changed.
+The six first-Gauntlet lists (`meta/src/endgame.rs` `GAUNTLET`) get two Crossroads cards each: `docs/SET_DESIGN.md`
+§5.4 rebuilds them on the sets owned by then (two is the floor it gives a campaign rival). Swaps only: no card stat, prize count, AI level, campaign list or Gauntlet II list changed.
 
 | List | Out | In |
 |---|---|---|
