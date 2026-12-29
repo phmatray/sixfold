@@ -13,7 +13,7 @@ use leptos::web_sys;
 use sixfold_engine::{fr, tr};
 use sixfold_meta::clock;
 use sixfold_meta::overworld::Progress;
-use wasm_bindgen::{JsCast, JsValue};
+use wasm_bindgen::{closure::Closure, JsCast, JsValue};
 
 use crate::world::{field, item_info};
 
@@ -280,43 +280,48 @@ pub fn WorldMap(
     // (the width and whether it panned, last time)
     let was = StoredValue::new((0, false));
     let centre = move || {
-        request_animation_frame(move || {
-            // (the map may have closed since)
-            let Some(Some(pan)) = pan.try_get_untracked() else {
-                return;
-            };
-            let width = pan.client_width();
-            // (more than the few pixels the tilted, unpanned chart overflows by)
-            let pans =
-                pan.scroll_width() > width + 8 || pan.scroll_height() > pan.client_height() + 8;
-            let (old_width, panned) = was.get_value();
-            was.set_value((width, pans));
-            if width == old_width && (panned || !pans) {
-                return;
-            }
-            let at = pan
-                .query_selector(".atlas-you")
-                .ok()
-                .flatten()
-                .or_else(|| {
-                    pan.query_selector(".atlas-post[aria-pressed='true']")
-                        .ok()
-                        .flatten()
-                })
-                .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok());
-            if let Some(el) = at {
-                pan.set_scroll_left(el.offset_left() - width / 2);
-                pan.set_scroll_top(el.offset_top() - pan.client_height() / 2);
-            }
-        });
-    };
-    Effect::new(move || {
-        if pan.get().is_some() {
-            centre();
+        // (the map may have closed since)
+        let Some(Some(pan)) = pan.try_get_untracked() else {
+            return;
+        };
+        let width = pan.client_width();
+        // (more than the few pixels the tilted, unpanned chart overflows by)
+        let pans = pan.scroll_width() > width + 8 || pan.scroll_height() > pan.client_height() + 8;
+        let (old_width, panned) = was.get_value();
+        was.set_value((width, pans));
+        if width == old_width && (panned || !pans) {
+            return;
         }
+        let at = pan
+            .query_selector(".atlas-you")
+            .ok()
+            .flatten()
+            .or_else(|| {
+                pan.query_selector(".atlas-post[aria-pressed='true']")
+                    .ok()
+                    .flatten()
+            })
+            .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok());
+        if let Some(el) = at {
+            pan.set_scroll_left(el.offset_left() - width / 2);
+            pan.set_scroll_top(el.offset_top() - pan.client_height() / 2);
+        }
+    };
+    // The pan's own box, not the window's resize: WebKit can send that one before the new size is laid out (#589).
+    // The observer calls after layout, so measure at once (a frame later may already be the next size); observing also
+    // calls it once, as the map opens.
+    Effect::new(move || {
+        let Some(el) = pan.get() else {
+            return;
+        };
+        let on_size = Closure::<dyn FnMut()>::new(centre);
+        let Ok(observer) = web_sys::ResizeObserver::new(on_size.as_ref().unchecked_ref()) else {
+            return;
+        };
+        observer.observe(&el);
+        let held = StoredValue::new_local((observer, on_size));
+        on_cleanup(move || held.with_value(|(observer, _)| observer.disconnect()));
     });
-    let resize = window_event_listener(leptos::ev::resize, move |_| centre());
-    on_cleanup(move || resize.remove());
 
     // Why the picked waymark can't be travelled to, if it can't.
     let at = StoredValue::new(map_now.clone());
