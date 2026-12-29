@@ -961,7 +961,7 @@ HERO_CLIPS = ["Idle", "Walk", "Run", "Fidget", "Sit", "SitDown", "StandUp", "Rea
 
 def is_npc(name):
     """NPC and rival characters: the hero's rig with Idle/Walk/Fidget (people also Sit), exported to assets/npc/."""
-    return name.startswith(("npc_", "rival_"))
+    return name.startswith(("npc_", "rival_", "sleeper_"))
 
 NPC_CLIPS = ["Idle", "Walk", "Fidget"]
 

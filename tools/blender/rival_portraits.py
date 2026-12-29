@@ -9,13 +9,16 @@ hat or hair, and framed low enough that the tallest hat or antenna still fits. E
 own way and tilts to its temper (`POSE`); a key light, a rim light in the rival's colour, then a
 background in that colour carrying a motif of its own (`MOTIF`: leaves, waves, flame rays, a
 lightning zigzag, strata, stars, the six-sided seal pattern for the Warden, chalk tally marks for Rook).
-Writes <out>/<rival id>.webp (cwebp, must be on PATH); ids as in meta/src/campaign.rs.
+The six Sleepers have no model in the world: theirs is built from build_characters.py in a scratch folder, on a
+night-dark card of their seal's colour.
+Writes <out>/<id>.webp (cwebp, must be on PATH); ids as in meta/src/campaign.rs and meta/src/duelists.rs.
 """
 import json
 import math
 import os
 import subprocess
 import sys
+import tempfile
 
 import bpy
 import numpy as np
@@ -30,6 +33,12 @@ RIVALS = {  # id: (model, centre tint, edge colour) — the card colours of web/
     "lumen": ("rival_psychic", "#e5c7ff", "#8a4fc9"),
     "warden": ("rival_champion", "#efe0b0", "#3a3f5c"),
     "rook": ("rival_colorless", "#eeece6", "#8c8a86"),  # Rook (1.7): Neutral, no colour
+    "sleeper_ember": ("sleeper_ember", "#f0a878", "#5a2338"),
+    "sleeper_tide": ("sleeper_tide", "#9fd0ee", "#1f3566"),
+    "sleeper_grove": ("sleeper_grove", "#aadcaa", "#1d4a3e"),
+    "sleeper_storm": ("sleeper_storm", "#efe29a", "#45406e"),
+    "sleeper_stone": ("sleeper_stone", "#dcbc98", "#4a3540"),
+    "sleeper_dream": ("sleeper_dream", "#cbb8f4", "#2b2566"),
 }
 
 
@@ -38,6 +47,8 @@ POSE = {
     "bramble": (1, 0, "leaves"), "marlo": (-1, -3, "waves"), "cinza": (1, 6, "rays"), "quill": (1, 4, "zigzag"),
     "orla": (1, -2, "strata"), "lumen": (-1, -5, "stars"), "warden": (1, 0, "hexes"),
     "rook": (-1, -4, "tally"),
+    "sleeper_ember": (1, 5, "rays"), "sleeper_tide": (-1, -6, "waves"), "sleeper_grove": (-1, 4, "leaves"),
+    "sleeper_storm": (-1, 5, "zigzag"), "sleeper_stone": (1, -3, "strata"), "sleeper_dream": (1, -7, "stars"),
 }
 
 
@@ -237,8 +248,18 @@ def main(argv):
     size = int(arg("--size", "512"))
     only = arg("--only")
     os.makedirs(out, exist_ok=True)
-    for rid in (only.split(",") if only else RIVALS):
-        render(rid, assets, out, size)
+    ids = only.split(",") if only else list(RIVALS)
+    for rid in ids:
+        if not rid.startswith("sleeper_"):
+            render(rid, assets, out, size)
+    sleepers = [r for r in ids if r.startswith("sleeper_")]
+    if sleepers:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import build_characters
+        with tempfile.TemporaryDirectory() as tmp:
+            build_characters.build(sleepers, tmp)
+            for rid in sleepers:
+                render(rid, tmp, out, size)
 
 
 if __name__ == "__main__":
