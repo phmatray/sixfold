@@ -1,33 +1,33 @@
-// Screenshots of the Ember maps (quarry, cinderwick, kilnmouth) by day and by night, on a desktop and a phone (#261).
+// Screenshots of the world's regions by day and by night, on a desktop and a phone (#350).
 //
-//   cd e2e && npm ci && node serve.mjs 4410 &   node ember-shots.mjs http://127.0.0.1:4410/ [out-dir]
+//   cd e2e && npm ci && node serve.mjs 4410 &   node world-shots.mjs <region|all> [url] [out-dir]
 //
+// Regions and their spots are in shot-plan.mjs. ONLY=<map,map> takes just those maps' shots (a retake).
 // Warps the hero (`el.sixfoldWarp`) and sets the hour (`el.sixfoldClock`), so the shots are repeatable.
 // `out-dir` defaults to e2e/shots/ (git-ignored). Like readme-shots.mjs it drives the installed Chrome in a
-// visible window: headless draws the world blank.
+// visible window: headless draws the world blank. HEADLESS=1 runs headless on SwiftShader instead (CI, no display).
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { REGIONS, pick, outPath, defaultOut } from "./shot-plan.mjs";
 
-const URL_ = process.argv[2] ?? "http://127.0.0.1:4410/";
-const OUT = process.argv[3] ?? new URL("./shots/", import.meta.url).pathname;
+if (!process.argv[2]) {
+  console.error(`usage: node world-shots.mjs <all|${Object.keys(REGIONS).join("|")}> [url] [out-dir]`);
+  process.exit(1);
+}
+const SPOTS = pick(process.argv[2], process.env.ONLY);
+const URL_ = process.argv[3] ?? "http://127.0.0.1:4410/";
+const OUT = process.argv[4] ?? defaultOut();
 mkdirSync(OUT, { recursive: true });
 
 const DEVICES = {
   desktop: { viewport: { width: 1440, height: 900 } },
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
 };
-const SPOTS = [
-  { map: "quarry", at: [16, 40], facing: "n" }, // the south approach, the headframe over the road
-  { map: "quarry", at: [16, 12], facing: "n" }, // under the headframe
-  { map: "cinderwick", at: [25, 30], facing: "n" }, // the high road in, the Great Kiln ahead
-  { map: "cinderwick", at: [25, 15], facing: "n" }, // the kiln plaza
-  { map: "kilnmouth", at: [20, 27], facing: "n" }, // the rim, the bowl below
-  { map: "kilnmouth", at: [20, 16], facing: "n" }, // the bowl, the seal stone
-];
-const HOURS = { day: 12 * 60, night: 22 * 60 };
 const HIDE = ".world-top,.world-prompt,.world-controls,.world-legend,.world-pad,.world-run,.scene-caption,.coach-hint,.debug-panel{visibility:hidden!important}";
 
-const browser = await chromium.launch({ channel: "chrome", headless: false });
+const browser = process.env.HEADLESS
+  ? await chromium.launch({ headless: true, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] })
+  : await chromium.launch({ channel: "chrome", headless: false });
 let failed = 0;
 for (const [device, opts] of Object.entries(DEVICES)) {
   const ctx = await browser.newContext({ ...opts, locale: "en-US", serviceWorkers: "block" });
@@ -41,8 +41,8 @@ for (const [device, opts] of Object.entries(DEVICES)) {
   await page.waitForFunction(() => document.querySelector(".world-host")?.sixfoldWarp, null, { timeout: 120_000 });
   await page.addStyleTag({ content: HIDE });
   const host = (f, ...a) => page.evaluate(([f, a]) => document.querySelector(".world-host")[f](...a), [f, a]);
-  for (const [i, s] of SPOTS.entries()) {
-    for (const [hour, minute] of Object.entries(HOURS)) {
+  for (const s of SPOTS) {
+    for (const [hour, minute] of Object.entries(REGIONS[s.region].hours)) {
       try {
         // Asked again until it lands: a warp asked during a scene or another warp's fade is ignored.
         for (let t = 0; (await host("sixfoldStats")).area !== s.map; t++) {
@@ -53,12 +53,14 @@ for (const [device, opts] of Object.entries(DEVICES)) {
         }
         await host("sixfoldWarp", s.map, s.at[0], s.at[1], s.facing);
         await host("sixfoldClock", minute);
+        for (let t = 0; t < 6 && (await skip.isVisible().catch(() => false)); t++) await skip.click().catch(() => {}), await page.waitForTimeout(1200); // the intro scene
+        await host("sixfoldClock", minute);
         await page.waitForTimeout(3000); // shaders compiled, the fade gone
-        await page.screenshot({ path: `${OUT}${s.map}-${i}-${hour}-${device}.jpg`, type: "jpeg", quality: 80 });
-        console.log("ok  ", s.map, i, hour, device);
+        await page.screenshot({ path: outPath(OUT, s, hour, device), type: "jpeg", quality: 80 });
+        console.log("ok  ", s.map, s.i, hour, device);
       } catch (e) {
         failed++;
-        console.log("FAIL", s.map, i, hour, device, e.message.split("\n")[0]);
+        console.log("FAIL", s.map, s.i, hour, device, e.message.split("\n")[0]);
       }
     }
   }
