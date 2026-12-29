@@ -478,7 +478,7 @@ test("#610: a same-map door is taken backward, under its `if` and `open`", () =>
 });
 
 test("#610: a warp person is a way out, where and when they are there", () => {
-  // The same pocket, a ferryman in it (across a counter two tiles off).
+  // The same pocket, a ferryman in it.
   const pocket = (npc) => world((m) => {
     [[2, 9], [4, 9], [2, 10], [4, 10], [2, 11], [4, 11], [3, 12]].forEach(([x, z]) => (m.vale.tiles[z] = put(m.vale.tiles[z], x, "#")));
     m.vale.gates = [{ id: "stile", tiles: [[3, 8]], if: "hour:5-22", name: "the stile", name_fr: "l'échalier", text: "Shut.", text_fr: "Fermé." }];
@@ -487,7 +487,19 @@ test("#610: a warp person is a way out, where and when they are there", () => {
   const out = (npc) => run(pocket(npc), "--strict").out;
   assert.doesNotMatch(out({}), /no way out/);
   assert.match(out({ if: "hour:9-20" }), /at 22:00, .* 3,9 has no way out/, "a person's `if`");
-  assert.match(out({ routine: [{ from: "06:00", at: [3, 11] }, { from: "21:00", at: [7, 9] }] }), /at 22:00, .* 3,9 has no way out/, "gone elsewhere");
+  assert.match(out({ routine: [{ from: "06:00", at: [3, 11] }, { from: "23:00", at: [7, 9] }] }), /at 23:00, .* 3,9 has no way out/, "gone elsewhere: the move is sampled");
+});
+
+test("#610: a ferryman is talked to over a counter, not through a wall", () => {
+  const pocket = (counter) => world((m) => {
+    [[2, 9], [4, 9], [2, 11], [4, 11], [3, 12]].forEach(([x, z]) => (m.vale.tiles[z] = put(m.vale.tiles[z], x, "#")));
+    if (counter) m.vale.props.push({ asset: "counter", x: 2, z: 10, rot: 0 });
+    else [2, 3, 4].forEach((x) => (m.vale.tiles[10] = put(m.vale.tiles[10], x, "#")));
+    m.vale.gates = [{ id: "stile", tiles: [[3, 8]], if: "hour:5-22", name: "the stile", name_fr: "l'échalier", text: "Shut.", text_fr: "Fermé." }];
+    m.vale.npcs = [{ id: "bo", model: "npc_sailor", x: 3, z: 11, facing: "n", dialogue: [{ lines: ["Sail"], lines_fr: ["Voile"], do: ["warp:vale_in:5:6:n"] }] }];
+  });
+  assert.doesNotMatch(run(pocket(true), "--strict").out, /no way out/, "over the counter");
+  assert.match(run(pocket(false), "--strict").out, /at 22:00, .* 3,9 has no way out/, "through a wall");
 });
 
 test("#610: a way out does not carry through the wall it is used beside", () => {

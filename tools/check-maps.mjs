@@ -625,16 +625,23 @@ function reach(name, m, solid0, height0) {
   if (hours.length || moves.length) {
     const held = (cond, minute) => holds(cond, minute, () => true); // items and flags taken as held
     const onGate = new Set(gates.flatMap((g) => (g.tiles ?? []).map(([x, z]) => `${x},${z}`)));
+    const counters = new Set((m.props ?? []).filter((p) => ACROSS.has(p.asset)).flatMap((p) => {
+      let [w, d] = FOOT[p.asset] ?? [1, 1];
+      if (p.rot % 180 === 90) [w, d] = [d, w];
+      return Array.from({ length: w * d }, (_, i) => `${p.x + (i % w)},${p.z + Math.floor(i / w)}`);
+    }));
     for (const minute of new Set([...Object.values(PHASE_START), ...hourBounds(hours), ...moves].map((t) => t % 1440))) { // 24:00 is 00:00
       const open = (w) => w.dir || (held(w.if, minute) && held(w.open, minute));
       const outs = [...exitTiles, ...ways.filter(open).flatMap((w) => {
         const at = standsAt(w, minute);
-        return at ? around(...at, !!w.model) : [];
+        // Two away only over a counter (npc.js `facing`), never through a wall.
+        const far = ([x, z]) => Math.abs(x - at[0]) + Math.abs(z - at[1]) > 1;
+        return at ? around(...at, !!w.model).filter((t) => !far(t) || counters.has(`${(t[0] + at[0]) / 2},${(t[1] + at[1]) / 2}`)) : [];
       })];
       const back = flood((g) => held(g.if, minute), outs.filter(([x, z]) => inMap(x, z)), "back", [], open);
       const stuck = [...all].find((t) => !onGate.has(t) && !back.has(t));
       const when = Object.keys(PHASE_START).find((p) => PHASE_START[p] === minute) ?? `${String((minute / 60) % 24).padStart(2, "0")}:00`;
-      if (stuck) fail.push(`${name}: at ${when}, once the timed gates and doors shut, ${stuck} has no way out (give it one: a rope with a warp:, a door)`);
+      if (stuck) fail.push(`${name}: at ${when}, once the timed gates and doors shut, ${stuck} has no way out (give it one: a rope or a ferryman with a warp:, a door)`);
     }
   }
   sealed(name, m, flood, exitTiles, near);
