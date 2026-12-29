@@ -80,7 +80,7 @@ pub static FR: &[CardFr] = &[
     c("Knollgrim", "Mottegrogne", &[
         ("Garde de granit", "Pendant le prochain tour de votre adversaire, les attaques infligent 20 dégâts de moins à ce Hexon."),
         ("Charge furieuse", "Ce Hexon est maintenant Confus."),
-    ], Some(("Croûte acérée", "Chaque fois que ce Hexon subit des dégâts qui ne viennent pas d'un Pouvoir, le Hexon Actif de votre adversaire subit 10 dégâts."))),
+    ], Some(("Croûte acérée", "Chaque fois qu'une attaque ou une carte Objet de votre adversaire inflige des dégâts à ce Hexon, son Hexon Actif subit 10 dégâts."))),
     c("Tusklet", "Défensin", &[
         ("Coup de défense", "Lancez 2 pièces. Cette attaque inflige 20 dégâts pour chaque face."),
         ("Charge sauvage", "Ce Hexon s'inflige 10 dégâts."),
@@ -180,7 +180,7 @@ pub static FR: &[CardFr] = &[
     c("Briarhog", "Roncisson", &[
         ("Roulé-boulé", ""),
         ("Barrage de ronces", ""),
-    ], Some(("Peau piquante", "Chaque fois que ce Hexon subit des dégâts qui ne viennent pas d'un Pouvoir, le Hexon Actif de votre adversaire subit 10 dégâts."))),
+    ], Some(("Peau piquante", "Chaque fois qu'une attaque ou une carte Objet de votre adversaire inflige des dégâts à ce Hexon, son Hexon Actif subit 10 dégâts."))),
     c("Fernwhisk", "Fougerette", &[
         ("Coup d'éventail", "Échangez ce Hexon contre 1 des Hexons de votre Banc."),
         ("Tir de graine", ""),
@@ -593,7 +593,7 @@ pub static FR: &[CardFr] = &[
     c("Milestrode", "Bornarpent", &[
         ("Tremblement de chaussée", "Inflige 10 dégâts à chaque Hexon de Banc, les vôtres comme ceux de votre adversaire."),
         ("Grande enjambée", ""),
-    ], Some(("Peau de gravier", "Chaque fois que ce Hexon subit des dégâts qui ne viennent pas d'un Pouvoir, le Hexon Actif de votre adversaire subit 10 dégâts."))),
+    ], Some(("Peau de gravier", "Chaque fois qu'une attaque ou une carte Objet de votre adversaire inflige des dégâts à ce Hexon, son Hexon Actif subit 10 dégâts."))),
     c("Hedgeling", "Haiecerf", &[
         ("Picotis", ""),
         ("Ruée du fourré", ""),
@@ -647,7 +647,7 @@ pub static FR: &[CardFr] = &[
     t("Barter Blanket", "Tapis de troc", "Échangez une carte Hexon de votre main contre une carte Hexon de votre deck, puis mélangez votre deck."),
     t("Homeward Lantern", "Lanterne du retour", "Reprenez en main la carte de Base de 1 de vos Hexons de Banc et défaussez toutes ses autres cartes."),
     t("Second Wind Flask", "Gourde du second souffle", "Piochez 2 cartes, plus 1 carte par Récompense prise par votre adversaire."),
-    t("Roadside Salve", "Baume des chemins", "Votre Hexon Actif guérit de toutes ses altérations et retirez-lui jusqu'à 40 dégâts. Il lui faut à la fois des dégâts et une altération."),
+    t("Roadside Salve", "Baume des chemins", "Votre Hexon Actif guérit de toutes ses altérations. Retirez-lui jusqu'à 40 dégâts. Il lui faut à la fois des dégâts et une altération."),
     t("Pilgrim's Atlas", "Atlas du pèlerin", "Cherchez une carte Hexon Éveil 1 ou Éveil 2 dans votre deck, ajoutez-la à votre main, puis mélangez votre deck."),
     t("Folded Road Map", "Carte routière pliée", "Regardez les 3 cartes du dessus de votre deck, reposez-les dans l'ordre de votre choix, puis piochez une carte."),
     t("Camp Stew", "Ragoût de halte", "Retirez jusqu'à 10 dégâts de chacun de vos Hexons."),
@@ -816,7 +816,7 @@ pub static FR: &[CardFr] = &[
         ("Bouffée moisie", "Lancez une pièce. Si c'est face, le Hexon en défense est maintenant Empoisonné."),
     ], None),
     c("Sporecap", "Sporecoiffe", &[
-        ("Nuée de spores", "Le Hexon défenseur est maintenant Empoisonné."),
+        ("Nuée de spores", "Le Hexon en défense est maintenant Empoisonné."),
         ("Coup de chapeau", ""),
     ], None),
     c("Sporethrone", "Sporetrône", &[
