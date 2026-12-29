@@ -941,3 +941,57 @@ In the wider field the Gauntlet II lists win 57% (Old Roots), 50% (Drowned Bell)
 Charge), 54% (Undermine Crew) and 48% (Still Waters) under the Normal AI at 6 prizes; in the Gauntlet they play on
 Hard. `postgame_first_player_edge`: 51.7% over the Gauntlet II rungs, 51.2% post-game (51.0% before). `loan_sweep`:
 Lantern Lock 46%, Deep Strata 59% of the field. #313 tunes the Open field.
+
+## The Open field with Deep Seals: the closing sweeps (#313)
+
+The four sweeps over the whole Open field (25 decks: the base set, Crossroads, the Deep Seals rematch lists and
+Gauntlet II), run on main after #312. Every band holds, so no list, prize count or card stat changed: "before" (the
+table above) and "after" are the same games.
+
+| Indicator | Band | Before | After |
+|---|---|---|---|
+| prebuilts' overall rates (`deck_sweep`) | 42–58% | 48, 51, 54, 48, 56, 48 | 48, 51, 54, 48, 56, 48 |
+| first player's win rate (`balance_indicators`, 30,000 games) | 50 ± 3% | 52.9% | 52.9% |
+| `economy_sim`, packs an hour (first / exploring) | 3.5–6 | 5.28 / 5.23 | 5.28 / 5.23 |
+| `campaign_sweep`, 16 seeds: median duels (spread); rival duels median, max | unchanged | 83 (74–108); 24, 49 | 83 (74–108); 24, 49 |
+
+The first player is 0.1 point under the band's edge: measure it again with any new card or list. The widest pairing of
+the field is Bedrock 91–9 Deep Charge (the 75/25 limit is for pairs of prebuilts only). The Sleepers' decks are not
+part of the field.
+
+```bash
+cargo test --release -p sixfold-meta deck_sweep -- --ignored --nocapture
+cargo test --release -p sixfold-meta balance_indicators -- --ignored --nocapture
+cargo test --release -p sixfold-meta economy_sim -- --nocapture
+cargo test --release -p sixfold-meta campaign_sweep -- --ignored --nocapture
+```
+
+Games won out of 100 by the row deck against the column deck (`deck_sweep`).
+
+| Row beat column | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | All |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 Ember Rush | - | 41 | 59 | 70 | 41 | 34 | 59 | 49 | 51 | 67 | 39 | 39 | 33 | 52 | 42 | 48 | 71 | 35 | 41 | 48 | 31 | 65 | 71 | 34 | 38 | 48% |
+| 2 Tide Mind | 59 | - | 46 | 45 | 39 | 70 | 60 | 57 | 52 | 40 | 36 | 67 | 51 | 49 | 62 | 51 | 39 | 26 | 59 | 48 | 55 | 69 | 57 | 39 | 61 | 51% |
+| 3 Grove Bloom | 41 | 54 | - | 61 | 47 | 61 | 50 | 72 | 40 | 56 | 64 | 57 | 66 | 42 | 60 | 34 | 57 | 63 | 59 | 51 | 66 | 31 | 71 | 57 | 55 | 54% |
+| 4 Storm Front | 30 | 55 | 39 | - | 29 | 59 | 58 | 75 | 33 | 59 | 17 | 59 | 62 | 38 | 76 | 33 | 57 | 21 | 51 | 48 | 75 | 47 | 44 | 22 | 68 | 48% |
+| 5 Stone Fist | 59 | 61 | 53 | 71 | - | 47 | 50 | 59 | 63 | 73 | 47 | 44 | 59 | 37 | 61 | 47 | 74 | 40 | 39 | 43 | 52 | 72 | 87 | 51 | 63 | 56% |
+| 6 Dream Veil | 66 | 30 | 39 | 41 | 53 | - | 46 | 43 | 58 | 39 | 79 | 29 | 60 | 41 | 35 | 63 | 37 | 77 | 37 | 30 | 35 | 56 | 48 | 75 | 39 | 48% |
+| 7 Thicket | 41 | 40 | 50 | 42 | 50 | 54 | - | 50 | 31 | 47 | 66 | 52 | 61 | 36 | 44 | 37 | 43 | 61 | 46 | 37 | 50 | 27 | 48 | 70 | 55 | 47% |
+| 8 Low Tide | 51 | 43 | 28 | 25 | 41 | 57 | 50 | - | 54 | 29 | 40 | 50 | 62 | 35 | 42 | 64 | 22 | 35 | 54 | 38 | 47 | 72 | 35 | 38 | 55 | 44% |
+| 9 Ember Rush | 49 | 48 | 60 | 67 | 37 | 42 | 69 | 46 | - | 62 | 45 | 41 | 36 | 48 | 30 | 47 | 67 | 33 | 37 | 60 | 31 | 58 | 69 | 26 | 48 | 48% |
+| 10 Storm Front | 33 | 60 | 44 | 41 | 27 | 61 | 53 | 71 | 38 | - | 20 | 54 | 58 | 44 | 74 | 40 | 51 | 20 | 57 | 45 | 71 | 54 | 59 | 24 | 56 | 48% |
+| 11 Bedrock | 61 | 64 | 36 | 83 | 53 | 21 | 34 | 60 | 55 | 80 | - | 46 | 49 | 20 | 64 | 73 | 84 | 44 | 31 | 29 | 44 | 77 | 91 | 48 | 44 | 53% |
+| 12 Moonlit Tide | 61 | 33 | 43 | 41 | 56 | 71 | 48 | 50 | 59 | 46 | 54 | - | 58 | 41 | 41 | 58 | 42 | 53 | 52 | 39 | 50 | 70 | 58 | 66 | 39 | 51% |
+| 13 Sixfold Crown | 67 | 49 | 34 | 38 | 41 | 40 | 39 | 38 | 64 | 42 | 51 | 42 | - | 31 | 36 | 68 | 49 | 37 | 39 | 24 | 36 | 75 | 46 | 39 | 49 | 44% |
+| 14 Deep Thicket | 48 | 51 | 58 | 62 | 63 | 59 | 64 | 65 | 52 | 56 | 80 | 59 | 69 | - | 52 | 38 | 54 | 82 | 66 | 55 | 48 | 34 | 67 | 75 | 65 | 59% |
+| 15 Spring Tide | 58 | 38 | 40 | 24 | 39 | 65 | 56 | 58 | 70 | 26 | 36 | 59 | 64 | 48 | - | 55 | 27 | 39 | 56 | 41 | 56 | 79 | 44 | 31 | 63 | 48% |
+| 16 White Heat | 52 | 49 | 66 | 67 | 53 | 37 | 63 | 36 | 53 | 60 | 27 | 42 | 32 | 62 | 45 | - | 66 | 28 | 37 | 59 | 28 | 66 | 68 | 29 | 37 | 48% |
+| 17 Eye of the Storm | 29 | 61 | 43 | 43 | 26 | 63 | 57 | 78 | 33 | 49 | 16 | 58 | 51 | 46 | 73 | 34 | - | 19 | 53 | 51 | 82 | 42 | 56 | 14 | 64 | 47% |
+| 18 Bedrock Deep | 65 | 74 | 37 | 79 | 60 | 23 | 39 | 65 | 67 | 80 | 56 | 47 | 63 | 18 | 61 | 72 | 81 | - | 39 | 32 | 46 | 73 | 88 | 61 | 43 | 57% |
+| 19 New Moon | 59 | 41 | 41 | 49 | 61 | 63 | 54 | 46 | 63 | 43 | 69 | 48 | 61 | 34 | 44 | 63 | 47 | 61 | - | 44 | 47 | 67 | 50 | 62 | 45 | 52% |
+| 20 Old Roots | 52 | 52 | 49 | 52 | 57 | 70 | 63 | 62 | 40 | 55 | 71 | 61 | 76 | 45 | 59 | 41 | 49 | 68 | 56 | - | 51 | 36 | 58 | 77 | 69 | 57% |
+| 21 Drowned Bell | 69 | 45 | 34 | 25 | 48 | 65 | 50 | 53 | 69 | 29 | 56 | 50 | 64 | 52 | 44 | 72 | 18 | 54 | 53 | 49 | - | 86 | 31 | 50 | 47 | 50% |
+| 22 Banked Furnace | 35 | 31 | 69 | 53 | 28 | 44 | 73 | 28 | 42 | 46 | 23 | 30 | 25 | 66 | 21 | 34 | 58 | 27 | 33 | 64 | 14 | - | 58 | 19 | 40 | 40% |
+| 23 Deep Charge | 29 | 43 | 29 | 56 | 13 | 52 | 52 | 65 | 31 | 41 | 9 | 42 | 54 | 33 | 56 | 32 | 44 | 12 | 50 | 42 | 69 | 42 | - | 24 | 46 | 40% |
+| 24 Undermine Crew | 66 | 61 | 43 | 78 | 49 | 25 | 30 | 62 | 74 | 76 | 52 | 34 | 61 | 25 | 69 | 71 | 86 | 39 | 38 | 23 | 50 | 81 | 76 | - | 46 | 54% |
+| 25 Still Waters | 62 | 39 | 45 | 32 | 37 | 61 | 45 | 45 | 52 | 44 | 56 | 61 | 51 | 35 | 37 | 63 | 36 | 57 | 55 | 31 | 53 | 60 | 54 | 54 | - | 48% |
