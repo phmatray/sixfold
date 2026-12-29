@@ -313,7 +313,7 @@ challenge sheet and the duel screen for rivals, duelists and Rook alike.
 
 ### 4.3 Deck kits
 
-Fifty hand-written 60-card lists is a maintenance trap. Duelists draw from **20 kits**: a short list of
+Fifty hand-written 60-card lists is a maintenance trap. Duelists draw from **23 kits** (20 by colour and three Crossroads ones below): a short list of
 Hexons and Gear cards, padded to 60 with basic energy of the kit's colour(s) by `Kit::deck()` (which also
 asserts the 4-copy limit). `Kit::Mix(a, b)` takes the first half of each list. Each duelist adds one **signature card** (Hazel always has
 two Hivevolt, Pell a Streamfin, Cole a Furnaceback …) so two duelists on the same kit still feel different;
@@ -329,6 +329,10 @@ only), **Bud** (+ Awaken 1), **Bloom** (+ Awaken 2; night and late duelists).
 | Stone | **Pebble**: Knollop 4, Tusklet 4, Brawlet 3, Shalepup 3 | **Rubble**: + Knollgrim 3, Ironbrawl 2, Shalehound 2, Gritfang 1, Bouldergut 1 | **Landslide**: + Knollossus 1, Cragmastiff 1, Spike Charm 1 |
 | Dream | **Murmur**: Wispun 4, Dozel 4, Hexlet 4, Smoke Pellet 2 | **Reverie**: + Wispelle 3, Somnitar 2, Hexmage 2, Glimmox 1, Gloamowl 1 | **Trance**: + Wraithelle 1, Hexarch 1, Unwind Spray 1 |
 | Neutral | **Scrap**: Burrowbit 4, Pecklet 4, Pocketmouse 3, Scampit 3, Relay Baton 2 | **Flock**: + Warrenbuck 3, Galeheron 2, Echopup 2, Haulox 1, Mendlark 1 | — |
+
+Three **Crossroads kits** (#294) grow on a Bud kit, for duelists past Rook's first duel: **Squall** = Static
++ Wirewren 3, Pylonhawk 2 (`t_corra`, Galewold), **Nightfall** = Reverie + Yawnling 3, Noddervane 2
+(`t_maud`, Hushlands), **Scree** = Rubble + Gravelkid 3, Scarpram 2 (`t_ida`, Stonebacks).
 
 Every Bud and Bloom kit also carries Lucky Satchel 2 and Trail Compass 1. Neutral kits run Twofold
 Energy 2 and split their energy between Ember and Tide (they need none of either; it keeps the
@@ -373,6 +377,20 @@ boathouse front, Skye the east boardwalk; Hazel the trail's middle, Ossian the s
 path, Sorrel the north path.
 
 ### 4.5 Rival identity (1.2)
+
+**Crossroads in the rival lists (#294).** Every rival after Bramble plays 2 to 4 Crossroads Hexons of their
+colours; Bramble's list is unchanged. Cinza and Quill keep the names Ember Rush and Storm Front but now
+have their own lists (the prebuilts are unchanged, and those are still what beating them unlocks). Marlo's,
+Orla's, Lumen's and the Warden's unlockable decks are their rival lists, so they carry these cards too.
+
+| Rival | Crossroads cards | Out |
+|---|---|---|
+| Marlo | Dripsnail 1, Spatesnail 1 | Rillet 1, Streamfin 1 |
+| Cinza | Chertkit 2, Chertmane 2 (on Ember Rush) | Tusklet 1, Clearwater Vial 2, Bloom Seed 1 |
+| Quill | Stormcourier 2, Ferrycrane 1 (on Storm Front) | Stormox 2, Rillet 1 |
+| Orla | Gravelkid 2, Scarpram 2 | Knollossus 1, Bouldergut 2, Field Guide 1 |
+| Lumen | Reveriarch 2 | Unwind Spray 1, Drain Brush 1 |
+| Sable | Ferrycrane 2, Cairnpilgrim 2 | Shellmote 2, Bouldergut 2 |
 
 Each rival gets a **portrait** (256² webp bust rendered from its `rival_*.glb` by `tools/blender/npc_lineup.py`
 with a new `--portrait` flag; shown in the challenge sheet, the duel header and the roster), their
@@ -710,15 +728,16 @@ achievements), so the story never blocks the campaign.
 ### 8.2 Encounters
 
 Rook is in `DUELISTS` (not `RIVALS`: he must never count as a seal or as the champion), four entries with a
-growing hand-written deck. Each later list is the one before plus the cards shown, with basic energy trimmed to
-keep 60; the last is given in full:
+growing hand-written deck. From the second duel his Hexons are mostly Crossroads' Neutral ones (#294);
+Hollow Crown is Open Sky plus the cards shown, the others are given in full. Basic Ember and Tide energy,
+split evenly, fills each to 60:
 
 | # | Id | Where, trigger | Deck (prizes, AI) | Beat |
 |---|---|---|---|---|
 | 1 | `rook_1` | Meadow, stepping onto the hall's plaza with `seals:1 & !flag:rook_1` | **Blank Slate**: Burrowbit 4, Pecklet 4, Pocketmouse 4, Scampit 3, Relay Baton 2, Lucky Satchel 2, Ember 21, Tide 20 (2, Normal) | He walks down from the north path, blocks the hall door, looks at your seal. "One. They gave me none, the year I tried." |
-| 2 | `rook_2` | Stormwatch, below the observatory bluff where the road leaves for the Rodspire (built in 1.7; the roof deck stays an idea), crossing that road with `seals:3 & flag:rook_1 & !flag:rook_2` | **Open Sky**: + Warrenbuck 3, Galeheron 3, Echopup 2, Haulox 2, Twofold Energy 2 (4, Normal) | Cam pans to the Rodspire; he's mapping the seal sites. "Six stones. Six faces each. And one nobody carves." |
-| 3 | `rook_3` | Lanternmere's lantern path at night, from either end, `seals:5 & flag:rook_2 & time:night & !flag:rook_4 & !flag:rook_3` (the hero walks out to the pier halfway; skipped once the hall scene has played) | **Hollow Crown**: + Warrenking 2, Mendlark 3, Wide Satchel 1, Snare Hook 1 (5, Hard) | Halfway across the lake, lanterns bobbing; he's tired, almost friendly. "You're the only one who's ever caught up." |
-| 4 | `rook_4` | Duel hall, stepping toward the sealed door with `seals:6 & flag:rook_2 & !flag:rook_4` (not waiting for the night scene, so the ending is never out of reach) | **Seventh Face**: Burrowbit 4, Warrenbuck 3, Warrenking 2, Pecklet 4, Galeheron 3, Mendlark 3, Echopup 2, Haulox 2, Pocketmouse 2, Lucky Satchel 3, Trail Compass 2, Snare Hook 2, Hearty Broth 2, Wide Satchel 1, Relay Baton 1, Twofold Energy 4, Ember 10, Tide 10 (6, Hard) | He's already at the door. The duel; then the door opens on its own, Sable walks out. |
+| 2 | `rook_2` | Stormwatch, below the observatory bluff where the road leaves for the Rodspire (built in 1.7; the roof deck stays an idea), crossing that road with `seals:3 & flag:rook_1 & !flag:rook_2` | **Open Sky**: Hailpup 4, Hornhound 4, Bundlet 3, Packram 3, Burrowbit 3, Warrenbuck 3, Pecklet 3, Galeheron 3, Lucky Satchel 3, Trail Compass 2, Caravan Whistle 2, Twofold Energy 4, Ember 11, Tide 12 (4, Normal) | Cam pans to the Rodspire; he's mapping the seal sites. "Six stones. Six faces each. And one nobody carves." |
+| 3 | `rook_3` | Lanternmere's lantern path at night, from either end, `seals:5 & flag:rook_2 & time:night & !flag:rook_4 & !flag:rook_3` (the hero walks out to the pier halfway; skipped once the hall scene has played) | **Hollow Crown**: + Caravox 2, Warrenking 2, Second Wind Flask 2, Snare Hook 2 (5, Hard) | Halfway across the lake, lanterns bobbing; he's tired, almost friendly. "You're the only one who's ever caught up." |
+| 4 | `rook_4` | Duel hall, stepping toward the sealed door with `seals:6 & flag:rook_2 & !flag:rook_4` (not waiting for the night scene, so the ending is never out of reach) | **Seventh Face**: Hailpup 4, Hornhound 4, Bundlet 3, Packram 3, Caravox 2, Burrowbit 4, Warrenbuck 3, Warrenking 2, Pecklet 3, Galeheron 3, Lucky Satchel 3, Trail Compass 2, Pilgrim's Atlas 2, Second Wind Flask 2, Snare Hook 2, Twofold Energy 4, Ember 7, Tide 7 (6, Hard) | He's already at the door. The duel; then the door opens on its own, Sable walks out. |
 | — | epilogue | after `beat:warden` | Rook stands in the hall; rematch `rook_4` for ⬡ 60 | Sable has carved a seventh face on the hall's stone: blank still, "for whoever brings someone else along". Rook takes Wynne's apprentice job. Champion title becomes "Champion of the Seventh Face" once `flag:rook_4`. |
 
 ### 8.3 Cutscenes
@@ -1139,7 +1158,7 @@ lamps at dusk; his route is a script-free NPC route only present at dusk).
 | `t_hew` | Hew, Shepherd / *Berger* | downs | Mix(Spark, Scrap) | 1 | Easy | 30 |
 | `t_maren` | Maren, Wind Surveyor / *Arpenteuse des vents* | downs | Spark | 2 | Normal | 45 |
 | `t_tull` | Tull, Chime Tuner / *Accordeur de carillons* | downs | Static | 2 | Normal | 45 |
-| `t_corra` | Corra, Lineworker / *Monteuse de lignes* | rodspire | Static | 3 | Normal | 60 |
+| `t_corra` | Corra, Lineworker / *Monteuse de lignes* | rodspire | Squall | 3 | Normal | 60 |
 | `t_ves` | Ves, Signal Keeper / *Gardienne des signaux* | rodspire | Mix(Static, Current) | 3 | Normal | 60 |
 | `t_odo` ☾ | Odo, Storm Chaser / *Chasseur d'orages* | downs | Tempest | 3 | Hard | 90 |
 | `t_greer` ⚖ | Greer, Featherweight / *Poids plume* — `LightEnergy` | stormwatch (talk) | Tempest | 3 | Normal | 120 + `fulgurex` |
@@ -1385,7 +1404,7 @@ each night find). **Esme**, a child who only appears at dawn ("Everyone's asleep
 | `t_iver` | Iver, Poet / *Poète* | hushlane | Reverie | 2 | Normal | 45 |
 | `t_clem` | Clem, Lantern Carrier / *Porteur de lanternes* | lanternmere east shore 31,18 (n, 4) | Murmur | 2 | Normal | 45 |
 | `t_faye` | Faye, Dusk Dancer / *Danseuse du crépuscule* — secret (#116): at dusk, once Lisette has told of her | lanternmere west-shore willows 6,24 (s, 2) | Reverie + Wispelle 1 | 2 | Normal | 45 |
-| `t_maud` | Maud, Moth Catcher / *Chasseuse de phalènes* | moonwell 22,4 (s, 3) | Reverie | 3 | Normal | 60 |
+| `t_maud` | Maud, Moth Catcher / *Chasseuse de phalènes* | moonwell 22,4 (s, 3) | Nightfall | 3 | Normal | 60 |
 | `t_noor` | Noor, Dream Reader / *Liseuse de rêves* | moonwell 4,12 (e, 4) | Mix(Reverie, Seedling) | 3 | Normal | 60 |
 | `t_ambrose` ☾ | Ambrose, Night Rower / *Rameur de nuit* | the lantern path, mid-lake (talk) | Trance | 3 | Hard | 90 |
 | `t_yara` ⚖ | Yara, Awakener / *Éveilleuse* — `TwoStage2` | lanternmere (talk) | Trance | 3 | Normal | 120 + `wraithelle` |
@@ -1615,7 +1634,7 @@ night; tells the Undermine's story; hints the cave finds).
 | `t_jet` | Jet, Cart Pusher / *Pousseur de wagonnet* | undermine | Pebble | 1 | Easy | 30 |
 | `t_mica` | Mica, Prospector / *Prospectrice* | screepass | Rubble | 2 | Normal | 45 |
 | `t_ulric` | Ulric, Cairn Builder / *Bâtisseur de cairns* | screepass | Pebble | 2 | Normal | 45 |
-| `t_ida` | Ida, Climbing Instructor / *Monitrice d'escalade* | climb_school (talk) | Rubble | 2 | Normal | 45 |
+| `t_ida` | Ida, Climbing Instructor / *Monitrice d'escalade* | climb_school (talk) | Scree | 2 | Normal | 45 |
 | `t_garth` | Garth, Rope Instructor / *Moniteur de corde* | climb_school (talk) | Mix(Rubble, Flock) | 2 | Normal | 45 |
 | `t_petra` | Petra, Quarrier / *Carrière* | bastion | Landslide | 3 | Normal | 60 |
 | `t_morwen` ☾ | Morwen, Night Shift / *Équipe de nuit* | bastion | Landslide | 3 | Hard | 90 |
@@ -1810,7 +1829,7 @@ so each gets a one-line unit test.
 | Module | Release | Holds |
 |---|---|---|
 | `overworld.rs` | 1.2 → 1.4 | grammar (§9.2): `parse_cond`, `parse_effect`, `apply_all`, `Applied::Cue`; Facets, clock minute, stock mask in `Progress` |
-| `duelists.rs` | 1.2 | `Duelist`, `DUELISTS`, `Kit` and the 20 kits, `Rule` (1.3), Rook's four entries (1.4) |
+| `duelists.rs` | 1.2 | `Duelist`, `DUELISTS`, `Kit` and the 23 kits, `Rule` (1.3), Rook's four entries (1.4) |
 | `campaign.rs` | 1.2 | `RivalLines`, `Style` per rival, `opponent(id)` for rivals/duelists, Facet rewards, champion rematch decks (1.3) |
 | `ai.rs` | 1.2 | `Style` weights |
 | `shop.rs` | 1.2 | prices, `daily_stock(day)`, buy/sell/craft, voucher, `economy_sim` test |
