@@ -194,7 +194,7 @@ impl Player {
 
     /// R-STATUS-05, R-POWER-08: the Active's Power is off.
     pub fn active_silenced(&self) -> bool {
-        self.condition.special.is_some() || self.effects.placed == Some(Placed::PowersOff)
+        self.condition.special.is_some() || self.effects.has(Placed::PowersOff)
     }
 
     /// R-STATUS-12: wipe the Active's conditions and attack effects.

@@ -81,7 +81,10 @@ impl Game {
             .active
             .as_ref()
             .is_some_and(|a| a.creature().stage != Stage::Basic);
-        self.players[q].effects.shield == Some(Shield::PreventAll)
+        self.players[q]
+            .effects
+            .shields()
+            .any(|s| s == Shield::PreventAll)
             || (evolved && self.passive(q, 0) == Some(PowerKind::ShieldFromEvolved))
     }
 
@@ -195,32 +198,37 @@ impl Game {
         if negated {
             return 0;
         }
-        let shield = if slot == 0 {
-            self.players[q].effects.shield
-        } else {
-            None
-        };
-        match shield {
-            Some(Shield::PreventDamage) => d = 0,
-            Some(Shield::Reduce(n)) => d -= n as i32,
-            Some(Shield::PreventBelow(n)) => {
-                if d < n as i32 {
-                    d = 0
+        let effects = self.players[q].effects;
+        // An attack's or Power's shield switches the reduction Power off; a
+        // Gear's doesn't (R-GEAR-06). Never to Power damage.
+        // RULES: R-DMG-09 — the whole-attack shield isn't one of the step-2
+        // values, so the reduction Power may still apply under it.
+        let shielded = slot == 0
+            && effects
+                .shield
+                .is_some_and(|s| !matches!(s, Shield::PreventAll | Shield::CounterKo));
+        // The Power goes before the Gear's shield, or a cut hit could slip
+        // under its threshold.
+        if !shielded && !power {
+            d = self.reduction_power(q, slot, d);
+        }
+        for shield in effects.shields().filter(|_| slot == 0) {
+            match shield {
+                Shield::PreventDamage => d = 0,
+                Shield::Reduce(n) => d -= n as i32,
+                Shield::PreventBelow(n) => {
+                    if d < n as i32 {
+                        d = 0
+                    }
                 }
-            }
-            Some(Shield::Halve) => d = halve(d),
-            // Only without one of those does the reduction Power apply; never
-            // to Power damage.
-            // RULES: R-DMG-09 — the whole-attack shield isn't one of the step-2
-            // values, so the reduction Power may still apply under it.
-            Some(Shield::PreventAll | Shield::CounterKo) | None => {
-                if !power {
-                    d = self.reduction_power(q, slot, d)
-                }
+                Shield::Halve => d = halve(d),
+                Shield::PreventAll | Shield::CounterKo => {}
             }
         }
-        if let Some(Placed::Weaken(n)) = self.players[p].effects.placed {
-            d -= n as i32;
+        for placed in self.players[p].effects.all_placed() {
+            if let Placed::Weaken(n) = placed {
+                d -= n as i32;
+            }
         }
         d
     }
@@ -614,7 +622,7 @@ mod tests {
         assert_eq!(damage_to(&ev, 1, 0), vec![20], "20 ×2 −20");
     }
 
-    /// R-DMG-09: one shield, else the reduction Power, then the attacker's weaken.
+    /// R-DMG-09: an attack's shield, else the reduction Power, then the attacker's weaken.
     #[test]
     fn defender_reductions_exclude_each_other() {
         let hit = |shield: Option<Shield>, defender, base| {
@@ -637,6 +645,39 @@ mod tests {
         let mut g = duel();
         g.players[0].effects.placed = Some(Placed::Weaken(20));
         assert_eq!(g.attack_damage(0, 30, true, false).amount, 10);
+    }
+
+    /// R-DMG-09, #582: a shield Gear (Pit Prop, Sealstone Slab) keeps the
+    /// holder's reduction Power on, so it never makes a hit worse.
+    #[test]
+    fn a_gear_shield_keeps_the_reduction_power() {
+        let hit = |gear: Option<Shield>, defender, base| {
+            let mut g = duel();
+            g.players[1].active = Some(creature(defender, &[]));
+            g.players[1].effects.gear_shield = gear;
+            g.attack_damage(0, base, true, false).amount
+        };
+        for defender in [BULWARK, HALVER] {
+            for gear in [Shield::Reduce(30), Shield::PreventBelow(40)] {
+                for base in (10..=120).step_by(10) {
+                    let alone = hit(None, defender, base);
+                    assert!(hit(Some(gear), defender, base) <= alone, "{gear:?} {base}");
+                }
+            }
+        }
+        // The Power goes first: 50 is still prevented, not cut to 20 and let through.
+        assert_eq!(hit(Some(Shield::Reduce(30)), BULWARK, 50), 0);
+        assert_eq!(hit(Some(Shield::Reduce(30)), HALVER, 100), 20);
+        // With an attack's shield too, the Power stays off.
+        let mut g = duel();
+        g.players[1].active = Some(creature(BULWARK, &[]));
+        g.players[1].effects.gear_shield = Some(Shield::Reduce(30));
+        g.players[1].effects.shield = Some(Shield::Reduce(10));
+        assert_eq!(g.attack_damage(0, 50, true, false).amount, 10);
+        // Effect damage: the same order; Power damage skips the Power only.
+        g.players[1].effects.shield = None;
+        assert_eq!(g.effect_damage(0, 1, 0, 50, false).amount, 0);
+        assert_eq!(g.effect_damage(0, 1, 0, 50, true).amount, 20);
     }
 
     /// R-DMG-10

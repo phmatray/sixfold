@@ -13,6 +13,7 @@ impl Game {
         // becomes this turn's doubling (+EB bit 0, 00:35A6, R-DMG-08).
         let e = &mut self.players[t].effects;
         e.shield = None;
+        e.gear_shield = None;
         if std::mem::take(&mut e.doubling_pending) {
             e.doubled = true;
         }
@@ -48,6 +49,7 @@ impl Game {
         let pl = &mut self.players[t];
         pl.gear_locked = false;
         pl.effects.placed = None;
+        pl.effects.gear_placed = Default::default();
         for pl in &mut self.players {
             pl.hand_revealed = false;
         }
