@@ -204,7 +204,7 @@ export function animateProps(w, dt, reduced) {
     for (const n of d.nodes) n.node.rotation.y = n.rest + n.turn * d.open * DOOR_SWING;
   }
   for (const it of w.talk.values()) {
-    const o = it.obj;
+    const o = w.objs.get(it);
     if (!o?.userData.wobble) continue;
     o.userData.wobble = Math.max(0, o.userData.wobble - dt * 1.4);
     o.rotation.z = Math.sin(w.now * 22) * 0.07 * o.userData.wobble;
@@ -462,6 +462,7 @@ export async function build(map, got, reduced) {
   const props = [];
   const propAt = new Map();
   const shown = [];
+  const objs = new Map(); // interaction -> the prop it stands on (not stored on it: `map` is cached, #590)
   const lit = []; // props whose windows keep their own hours (`lit`, #114): daylight.js fades each one's panes
   for (const p of map.props) {
     let [fw, fd] = FOOT[p.asset] ?? [1, 1];
@@ -520,7 +521,7 @@ export async function build(map, got, reduced) {
     const rec = { ...p, obj, cx, cz, y };
     props.push(rec);
     if (obj?.userData.panes?.length) obj.userData.panes.forEach((m) => (m.userData.litBy = rec)), lit.push(rec);
-    for (const i of map.interactions) if (i.x >= p.x && i.x < p.x + fw && i.z >= p.z && i.z < p.z + fd) i.obj = obj;
+    for (const i of map.interactions) if (i.x >= p.x && i.x < p.x + fw && i.z >= p.z && i.z < p.z + fd) objs.set(i, obj);
     const deck = DECK[p.asset];
     const cond = p.if ? { p, obj, tiles: [] } : null;
     if (cond) shown.push(cond);
@@ -744,9 +745,9 @@ export async function build(map, got, reduced) {
     if (o) for (const t of g.tiles) glimmers.push({ at: o.clone().add(new THREE.Vector3(t.x + 0.5, t.y, t.z + 0.5)), color: look[0], size: look[1], pool: look[2], gate: g, on: false });
   }
   // Waymarks: the crystal is dim until touched (`flag:way_<id>`), then lit.
-  const waymarks = map.interactions.filter((i) => i.kind === "waymark" && i.obj).map((it) => {
+  const waymarks = map.interactions.filter((i) => i.kind === "waymark" && objs.get(i)).map((it) => {
     const mats = [];
-    it.obj.traverse((o) => o.isMesh && /glow/i.test(o.material.name) && mats.push(o.material));
+    objs.get(it).traverse((o) => o.isMesh && /glow/i.test(o.material.name) && mats.push(o.material));
     return { it, mats, lit: null, flash: 0 };
   });
 
@@ -844,7 +845,7 @@ export async function build(map, got, reduced) {
   };
   const life = ambience(root, { flowers, smoke, lamps: [...lamps, ...glimmers.map((g) => g.at)], gulls: map.gulls ?? 0, life: lv, calm: map.calm }, reduced);
   return { map, root, blocked, floorAt, climb, drop, levels, exitAt, npcAt, propAt, talk, warps, npcs, grid, sun, hemi, doors, life, boats, glows, fireflies: flies,
-    gates, gateAt, shown, lit, openers, loops, waymarks, lamps, glimmers, blooms: bloomSets, pulses, dynamic, grid0, reduced, spawnAt: map.spawn, path: [], now: 0, nearKey: null, lean };
+    gates, gateAt, objs, shown, lit, openers, loops, waymarks, lamps, glimmers, blooms: bloomSets, pulses, dynamic, grid0, reduced, spawnAt: map.spawn, path: [], now: 0, nearKey: null, lean };
 }
 
 // G toggles this: tile lines; red = blocked, gold = look/use, blue = door, green = person.
