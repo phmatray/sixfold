@@ -85,6 +85,26 @@ async function newSave(page: Page) {
 const walk = (page: Page, x: number, z: number) =>
   page.evaluate(([x, z]) => (document.querySelector(".world-host") as any).sixfoldWalk(x, z).length, [x, z]);
 
+/**
+ * Wait, one drawn frame after another, until the walk has landed on (x, z). A step is game time, and a frame carries
+ * at most 0.05 s of it, so it lasts a number of frames, not of seconds: several seconds a frame on a loaded software GL
+ * (#629). Gives up after 120 drawn frames and leaves the caller's assertion to say where the hero is.
+ */
+const landed = (page: Page, x: number, z: number) =>
+  page.evaluate(
+    ([x, z]) =>
+      new Promise<void>((done) => {
+        let left = 120;
+        const tick = () => {
+          const at = (document.querySelector(".world-host") as any).sixfoldStats().at;
+          if ((at?.[0] === x && at?.[1] === z) || !--left) done();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+    [x, z],
+  );
+
 // #152: once earned, stepping toward Marlo stages his entrance; a skip still lands on the challenge.
 test("Marlo's entrance plays as you step toward him, and Escape lands on his challenge", async ({ page }) => {
   await newSave(page);
@@ -377,6 +397,7 @@ test("after losing to Marlo, he encourages, and the challenge is still open", as
   // Once only: the scene settled the loss. A step back to him, and the challenge is still open.
   await expect(page.locator("[data-hero]")).toHaveAttribute("data-hero", /^22,17/, { timeout: 15_000 });
   expect(await walk(page, 22, 16)).toBeGreaterThan(0);
+  await landed(page, 22, 16);
   const offer = await talkToMarlo(page);
   await expect(offer.getByRole("button", { name: /^Challenge/ })).toBeEnabled();
   await expect(offer).not.toContainText("will sit down");
