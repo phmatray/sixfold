@@ -147,6 +147,7 @@ export const TAKES = {
     seconds: 8,
     async setup(page) {
       await mainMenu(page);
+      await still(page); // the first place is built: the 5 s count from its shot, not from a load of any length
       await page.waitForTimeout(5000);
     },
     async play() {},
