@@ -880,9 +880,9 @@ All seven one-unit special energies (R-ENERGY-05..11) count against R-DECK-03's 
      damage ≥ 30, or halve. That Power is gated by the conditions and the blocker check, and does not
      apply to Power damage.
   4. Finally, a −20 or −10 that the defender placed on the attacker.
+  5. Clamp to 0.
 
   A shield or a reduction from a Gear card is held apart and applies as well (R-GEAR-06).
-  5. Clamp to 0.
 - **Parameters.** Defender `+E7`: `$0F/$10/$11/$17` → 0, `$1E` → −10, `$13` → −20, `$0E` → 0 if
   < 40, `$15` → halve. Attacker `+E8`: `$03` → −20, `$07/$12` → −10.
 - **Status.** CORRECTED. The steps exclude each other, and the reduction Power applies only when no

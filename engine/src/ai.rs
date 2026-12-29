@@ -1259,7 +1259,7 @@ fn wasted(x: &Ctx, active: &InPlay, effects: &[Effect]) -> bool {
                 let opp = x.theirs();
                 opp.effects.has(*placed)
                     || opp.condition.special == Some(Special::Paralyzed)
-                    || sure_ko(x)
+                    || (sure_ko(x) && !may_miss(x))
                     || threat(x) == 0
             }
             // Nothing to hush: no Power, or one a condition or hush has off.
@@ -1513,6 +1513,14 @@ fn sure_ko(x: &Ctx) -> bool {
             .preview_attack(x.me, i)
             .is_some_and(|h| h.amount >= def.hp)
     })
+}
+
+/// A coin can still stop my attack: Confusion, the accuracy flip or the
+/// defender's coin prevention.
+fn may_miss(x: &Ctx) -> bool {
+    x.mine().condition.is_confused()
+        || x.mine().effects.has(Placed::Accuracy)
+        || x.game.passive(x.opp(), 0) == Some(PowerKind::CoinPrevention)
 }
 
 /// My usable attacks, by index.
@@ -3280,6 +3288,16 @@ mod tests {
         let mut falls_first = ready();
         falls_first.players[0].active = Some(creature(MOSSLING, &[GRASS_E]));
         falls_first.players[1].active.as_mut().unwrap().hp = 10;
+        let mut confused = ready();
+        confused.players[0].active = Some(creature(MOSSLING, &[GRASS_E]));
+        confused.players[1].active.as_mut().unwrap().hp = 10;
+        confused.players[0].condition.special = Some(Special::Confused);
+        assert_eq!(
+            pick(&confused),
+            Action::PlayGear(0),
+            "the knock-out may fail"
+        );
+
         for (why, g) in [
             ("they can't pay an attack", unpaid),
             ("they are Paralyzed", paralyzed),

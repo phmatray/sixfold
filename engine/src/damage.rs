@@ -81,7 +81,10 @@ impl Game {
             .active
             .as_ref()
             .is_some_and(|a| a.creature().stage != Stage::Basic);
-        self.players[q].effects.shield == Some(Shield::PreventAll)
+        self.players[q]
+            .effects
+            .shields()
+            .any(|s| s == Shield::PreventAll)
             || (evolved && self.passive(q, 0) == Some(PowerKind::ShieldFromEvolved))
     }
 

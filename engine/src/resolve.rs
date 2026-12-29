@@ -609,7 +609,8 @@ impl Game {
         // R-DMG-13: skipped once negated; otherwise it flips for damage, a
         // queued condition or an effect placed on the defender (00:17FD-1818).
         // Heads drops all three (00:1829-1833).
-        let something = hit.amount > 0 || queued || self.players[q].effects.placed.is_some();
+        let something =
+            hit.amount > 0 || queued || self.players[q].effects.all_placed().next().is_some();
         if !negated
             && something
             && self.passive(q, 0) == Some(PowerKind::CoinPrevention)

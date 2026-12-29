@@ -23,7 +23,10 @@ impl Game {
         // Step 1, R-KO-09: the knocked-out defender's counter-KO takes T's Active with it.
         if counter_ko
             && active_out(self, n)
-            && self.players[n].effects.shield == Some(Shield::CounterKo)
+            && self.players[n]
+                .effects
+                .shields()
+                .any(|s| s == Shield::CounterKo)
         {
             if let Some(a) = self.players[t].active.as_mut() {
                 a.hp = 0;
@@ -690,9 +693,12 @@ mod tests {
             let mut g = main_phase(0);
             g.players[1].bench = vec![creature(EMBERKIT, &[])];
             g.players[0].effects.placed = Some(placed);
+            g.players[0].effects.place_by_gear(placed);
             ko(&mut g, 1, 0);
             resolve(&mut g);
             assert_eq!(g.players[0].effects.placed.is_none(), cleared, "{placed:?}");
+            let left = g.players[0].effects.all_placed().count();
+            assert_eq!(left, if cleared { 0 } else { 2 }, "{placed:?}");
         }
     }
 
