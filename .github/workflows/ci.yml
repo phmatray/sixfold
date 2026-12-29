@@ -67,7 +67,7 @@ jobs:
         run: trunk build --release
       - name: three.js ships with the game (no CDN) and is precached
         run: |
-          # shellcheck disable=SC2013,SC2016
+          # shellcheck disable=SC2016
           {
             if grep -q cdn.jsdelivr.net web/dist/index.html; then echo 'index.html still loads from a CDN'; exit 1; fi
             grep -q '"./vendor/three/build/three.module.min.js"' web/dist/sw.js
