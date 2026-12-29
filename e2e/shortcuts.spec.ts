@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
-import { expect, test, editSave, loaded, menuItem, readSave, title, warpTo, type Locator, type Page } from "./helpers";
+import { expect, test, editSave, frames, loaded, menuItem, readSave, title, titleSettled, warpTo, type Locator, type Page } from "./helpers";
 
 // #117 on Scree Pass: the barred stair (gate scree_bar at 10,25, lifted from 10,24 above) and the drop at the broken
 // fence (18,18 down to 18,19).
@@ -97,6 +97,7 @@ test("AC4 (#117): a shortcut is barred from the near side, lifted from the far s
 
   // Saved: after a reload the way down the stair is open.
   await page.reload();
+  await titleSettled(page);
   await menuItem(page, "Continue").click();
   await loaded(page);
   expect(await at(page)).toBe("screepass,10,24,s");
@@ -166,6 +167,7 @@ test("#341: no name on the charted world map runs into another @phone @webkit", 
     for (const [width, height] of [[390, 844], [844, 390], [960, 600], [1100, 700], [1440, 900]]) {
       await page.setViewportSize({ width, height });
       await page.goto("/");
+      await titleSettled(page);
       await page.getByRole("button", { name: new RegExp(`^${resume}`) }).click();
       await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
       await expect(page.getByRole("status").filter({ hasText: /Loading the world|Chargement du monde/ })).toBeHidden({ timeout: 60_000 });
@@ -209,6 +211,11 @@ test("#341: no name on the charted world map runs into another @phone @webkit", 
     }
     // A desktop map resized into the panned layout, still open, comes to "You are here" (#461).
     // (a shorter window starts the panning with the width unchanged)
+    // The premise: the chart has been seen unpanned. Under load the resize to 1280 x 800 (which pans, at the same
+    // width) and back can leave no frame for the chart to see it is whole again, and it keeps the reader's pan (#620).
+    const pan = page.locator(".world-sheet .atlas-pan");
+    await expect.poll(() => pan.evaluate((e) => e.scrollHeight <= e.clientHeight + 8), { message: `${lang} whole` }).toBe(true);
+    await frames(page);
     await page.setViewportSize({ width: 1440, height: 600 });
     await expect.poll(() => page.locator(".world-sheet .atlas-pan").evaluate((e) => e.scrollTop), { message: `${lang} shorter` }).toBeGreaterThan(0);
     await page.setViewportSize({ width: 390, height: 844 });

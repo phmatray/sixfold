@@ -1,4 +1,4 @@
-import { expect, test, editSave, loaded, menuItem, readSave, title } from "./helpers";
+import { expect, test, editSave, loaded, menuItem, readSave, title, titleSettled } from "./helpers";
 
 test("the finale: back from the first Warden win, the scene, the credits, and the champion in the hall @webkit", async ({ page }) => {
   page.on("dialog", (d) => d.accept());
@@ -14,6 +14,7 @@ test("the finale: back from the first Warden win, the scene, the credits, and th
     `secs.progress = [(secs.progress?.[0] ?? "") + ",${seals.join(",")},f:intro,won:warden"]; secs.world_at = ["warden,5,4,n"];`,
   );
   await page.reload();
+  await titleSettled(page);
   await menuItem(page, "Continue").click();
   await loaded(page);
 
@@ -40,6 +41,7 @@ test("the finale: back from the first Warden win, the scene, the credits, and th
 
   // Once only: a reload comes back to the hall with no scene.
   await page.reload();
+  await titleSettled(page);
   await menuItem(page, "Continue").click();
   await loaded(page);
   await expect(page.locator("[data-hero]")).toHaveAttribute("data-hero", "1,6,e");
