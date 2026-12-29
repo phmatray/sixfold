@@ -3404,6 +3404,9 @@ p.atlas-pick { color: var(--muted); }
   .menu-tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(100px * var(--ts)), 1fr)); }
   .menu-tabs button { padding: 0 6px; }
   .menu-tabs .tab-key { display: none; }
+  /* Records has two tabs: each sized to its label, or "Achievements" outgrows its column (#371). */
+  .menu-tabs.records-tabs { display: flex; }
+  .menu-tabs.records-tabs button { padding-inline: var(--space-4); }
 }
 
 /* Options: the controls (input.rs). */
