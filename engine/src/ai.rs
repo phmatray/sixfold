@@ -1215,7 +1215,9 @@ fn stone_hit(x: &Ctx, def: &InPlay) -> u16 {
                     _ => 0,
                 })
                 .sum();
-            a.damage + avg_heads(a) + per_damage
+            a.damage
+                .saturating_add(avg_heads(a))
+                .saturating_add(per_damage)
         })
         .max()
         .unwrap_or(0)
@@ -1317,7 +1319,7 @@ fn effect_step(x: &Ctx, active: &InPlay, effect: Effect) -> Option<Step> {
         // R-AI-11
         AttachPlus10 => yes(Step::PreAttack, plus10_makes_ko(x)),
         AttachMinus20 => {
-            let t = threat(x) + poison(x);
+            let t = threat(x).saturating_add(poison(x));
             yes(Step::PreAttack, t >= active.hp && t < active.hp + 20)
         }
         // Once the energy is down, right before the attack; `wasted` holds it
@@ -1744,7 +1746,7 @@ fn effect_value(x: &Ctx, me: &InPlay, def: &InPlay, e: &Effect) -> f32 {
             .creature()
             .attacks
             .iter()
-            .map(|a| a.damage + avg_heads(a))
+            .map(|a| a.damage.saturating_add(avg_heads(a)))
             .max()
             .unwrap_or(0) as f32,
         OwnResistance(c) => {
@@ -1860,7 +1862,7 @@ fn poison(x: &Ctx) -> u16 {
 fn in_danger(x: &Ctx) -> bool {
     x.mine()
         .active
-        .is_some_and(|a| threat(x) + poison(x) >= a.hp)
+        .is_some_and(|a| threat(x).saturating_add(poison(x)) >= a.hp)
 }
 
 // ----- Choices -----
@@ -1947,7 +1949,7 @@ fn choice_score(x: &Ctx, effect: Effect, choice: Choice) -> i32 {
             };
             let a = &def.creature().attacks[j];
             let ready = missing(&def.units(), a.cost) <= 1;
-            (a.damage + avg_heads(a)) as i32
+            a.damage.saturating_add(avg_heads(a)) as i32
                 + if effect == DisableAttack && ready {
                     50
                 } else {
@@ -2071,8 +2073,12 @@ fn heads_split(effects: &[Effect]) -> Vec<(f32, i32)> {
             split = split
                 .iter()
                 .flat_map(|&(c, d)| {
+                    // Built term by term in `f64`: `2^n` and `n!` outgrow the
+                    // integers long before `coins` does.
+                    let mut p = 0.5_f64.powi(n as i32);
                     (0..=n).map(move |h| {
-                        let chance = c * binomial(n, h) as f32 / (1u32 << n) as f32;
+                        let chance = (f64::from(c) * p) as f32;
+                        p *= f64::from(n - h) / f64::from(h + 1);
                         (chance, d + h as i32 * per as i32)
                     })
                 })
@@ -2085,19 +2091,11 @@ fn heads_split(effects: &[Effect]) -> Vec<(f32, i32)> {
 /// The average heads damage of an attack: every `AddPerHeads` effect's coins
 /// times its damage per heads, summed, then halved once.
 fn avg_heads(a: &Attack) -> u16 {
-    let total: u16 = a
-        .effects
-        .iter()
-        .map(|e| match *e {
-            Effect::AddPerHeads { coins, per } => coins as u16 * per,
-            _ => 0,
-        })
-        .sum();
-    total / 2
-}
-
-fn binomial(n: u32, k: u32) -> u32 {
-    (0..k).fold(1, |acc, j| acc * (n - j) / (j + 1))
+    let total = a.effects.iter().fold(0_u32, |sum, e| match *e {
+        Effect::AddPerHeads { coins, per } => sum.saturating_add(u32::from(coins) * u32::from(per)),
+        _ => sum,
+    });
+    (total / 2).min(u32::from(u16::MAX)) as u16
 }
 
 /// A creature's colour for weakness and resistance (R-DMG-03), roughly: a
@@ -2120,7 +2118,7 @@ fn weak_to(side: &Side, c: &InPlay, by: Color) -> bool {
 /// An attack's average damage on `def` from a creature of colour `col`, by
 /// its printed weakness and resistance.
 fn rough(col: Color, a: &Attack, def: &InPlay) -> u16 {
-    let mut d = (a.damage + avg_heads(a)) as i32;
+    let mut d = a.damage.saturating_add(avg_heads(a)) as i32;
     if d > 0 && !a.effects.contains(&Effect::IgnoreWeaknessResistance) {
         if def.weak_to(def.creature().weakness, col) {
             d *= 2;
@@ -2129,7 +2127,7 @@ fn rough(col: Color, a: &Attack, def: &InPlay) -> u16 {
             d -= 30;
         }
     }
-    d.max(0) as u16
+    d.clamp(0, i32::from(u16::MAX)) as u16
 }
 
 /// The most `att` could do to `def`, whose Power is `ward`, with an attack at
@@ -3021,6 +3019,41 @@ mod tests {
             effects: TWO,
         };
         assert_eq!(avg_heads(&atk), 15, "the attack-level average sums both");
+    }
+
+    /// Any coin count and damage per heads: no overflow, chances still sum to 1.
+    #[test]
+    fn heads_estimate_does_not_overflow() {
+        use Effect::AddPerHeads;
+        let split = heads_split(&[AddPerHeads { coins: 40, per: 10 }]);
+        assert_eq!(split.len(), 41);
+        let total: f32 = split.iter().map(|&(c, _)| c).sum();
+        assert!((total - 1.0).abs() < 1e-5, "chances sum to 1, got {total}");
+        let expected: f32 = split.iter().map(|&(c, d)| c * d as f32).sum();
+        assert!((expected - 200.0).abs() < 0.01, "got {expected}");
+
+        const HUGE: &[Effect] = &[
+            AddPerHeads {
+                coins: 255,
+                per: u16::MAX,
+            },
+            AddPerHeads {
+                coins: 1,
+                per: u16::MAX,
+            },
+        ];
+        assert_eq!(heads_split(&HUGE[..1]).len(), 256);
+        let atk = Attack {
+            name: "",
+            text: "",
+            cost: &[],
+            damage: u16::MAX,
+            effects: HUGE,
+        };
+        assert_eq!(avg_heads(&atk), u16::MAX);
+        let def = creature(MOSSLING, &[]);
+        let weak_to = def.creature().weakness.expect("a weakness");
+        assert_eq!(rough(weak_to, &atk, &def), u16::MAX);
     }
 
     /// The estimate's expected damage: each (chance, damage) weighed.
