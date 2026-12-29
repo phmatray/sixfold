@@ -8,7 +8,7 @@
 // visible window: headless draws the world blank. HEADLESS=1 runs headless on SwiftShader instead (CI, no display).
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { REGIONS, pick, outPath, defaultOut } from "./shot-plan.mjs";
+import { REGIONS, pick, onSpot, outPath, defaultOut } from "./shot-plan.mjs";
 
 if (!process.argv[2]) {
   console.error(`usage: node world-shots.mjs <all|${Object.keys(REGIONS).join("|")}> [url] [out-dir]`);
@@ -44,18 +44,18 @@ for (const [device, opts] of Object.entries(DEVICES)) {
   for (const s of SPOTS) {
     for (const [hour, minute] of Object.entries(REGIONS[s.region].hours)) {
       try {
-        // Asked again until it lands: a warp asked during a scene or another warp's fade is ignored.
-        for (let t = 0; (await host("sixfoldStats")).area !== s.map; t++) {
-          if (t > 40) throw new Error("never reached " + s.map);
+        await host("sixfoldClock", minute);
+        // The state itself is waited on (#581): on the spot and free (sixfoldFacing is null during a fade or a scene,
+        // and a warp asked then is ignored) for six looks in a row, so shaders are compiled and a scene's pan is over.
+        for (let t = 0, calm = 0; calm < 6; t++) {
           if (await skip.isVisible().catch(() => false)) await skip.click().catch(() => {});
-          await host("sixfoldWarp", s.map, s.at[0], s.at[1], s.facing);
-          await page.waitForTimeout(1500);
+          const stats = await host("sixfoldStats");
+          const there = onSpot(stats, s);
+          calm = there && (await host("sixfoldFacing")) !== null ? calm + 1 : 0;
+          if (calm === 0 && t > 100) throw new Error(`never settled on [${s.at}] ${s.facing}: ${stats.area} [${stats.at}]`);
+          if (!there) await host("sixfoldWarp", s.map, s.at[0], s.at[1], s.facing);
+          await page.waitForTimeout(calm ? 500 : 1500);
         }
-        await host("sixfoldWarp", s.map, s.at[0], s.at[1], s.facing);
-        await host("sixfoldClock", minute);
-        for (let t = 0; t < 6 && (await skip.isVisible().catch(() => false)); t++) await skip.click().catch(() => {}), await page.waitForTimeout(1200); // the intro scene
-        await host("sixfoldClock", minute);
-        await page.waitForTimeout(3000); // shaders compiled, the fade gone
         await page.screenshot({ path: outPath(OUT, s, hour, device), type: "jpeg", quality: 80 });
         console.log("ok  ", s.map, s.i, hour, device);
       } catch (e) {
