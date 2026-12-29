@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { concatList, jpegSize, record, recordFrames } from "./capture.mjs";
+import { concatList, frameShim, jpegSize, record, recordFrames } from "./capture.mjs";
 
 // The frame folders below are counted in the shared tmpdir, where a concurrent run's folders would skew the count.
 // os.tmpdir() reads TMPDIR on each call, so this file's frames land in a folder of its own.
@@ -202,4 +202,67 @@ test("recordFrames throws what play throws, and keeps no clip", async () => {
   const { page, encoder, seen } = fakeTake();
   await assert.rejects(recordFrames(page, async () => { throw new Error("no way to walk"); }, 1, "unused.mp4", { encoder }), /no way to walk/);
   assert.equal(seen.aborted, true);
+});
+
+test("recordFrames fails a take whose play has not finished when its clip does", { timeout: 20_000 }, async () => {
+  const { page, encoder, seen } = fakeTake();
+  await assert.rejects(recordFrames(page, () => new Promise(() => {}), 0.1, "unused.mp4", { encoder }), /ended before its play/);
+  assert.deepEqual([seen.aborted, seen.ended], [true, false]);
+});
+
+test("the frame shim runs queued callbacks once a frame and steps animations by page time", (t) => {
+  let now = 0;
+  let playState = "running";
+  const animation = { animationName: "a", currentTime: 5, playState: "running", finished: false, effect: { target: {}, getComputedTiming: () => ({ endTime: 40 }) }, pause() {}, finish() { this.finished = true; } };
+  const saved = { window: globalThis.window, document: globalThis.document, getComputedStyle: globalThis.getComputedStyle };
+  t.after(() => Object.assign(globalThis, saved));
+  t.mock.method(performance, "now", () => now);
+  globalThis.window = { requestAnimationFrame: () => 1, cancelAnimationFrame: () => {} };
+  globalThis.document = { getAnimations: () => [animation] };
+  globalThis.getComputedStyle = () => ({ animationPlayState: playState });
+  frameShim();
+  const step = () => ((now += 16), window.__takeFrame());
+  step();
+  assert.equal(animation.currentTime, 5);
+  const ran = [];
+  let second;
+  window.requestAnimationFrame(() => (ran.push(1), window.cancelAnimationFrame(second)));
+  second = window.requestAnimationFrame(() => ran.push(2));
+  step();
+  step();
+  assert.deepEqual(ran, [1]); // once, and the callback cancelled by the first never runs
+  assert.equal(animation.currentTime, 37);
+  playState = "paused"; // the game's hit-stop
+  step();
+  assert.equal(animation.currentTime, 37);
+  playState = "running";
+  step();
+  assert.equal(animation.finished, true);
+});
+
+// A stand-in ffmpeg on PATH: it writes its last argument (the part file), drains stdin and exits with `code`.
+async function withFfmpeg(code, run) {
+  const dir = mkdtempSync(join(tmpdir(), "ffmpeg-stub-"));
+  writeFileSync(join(dir, "ffmpeg"), `#!/bin/sh\nfor a; do out=$a; done\necho clip > "$out"\ncat > /dev/null\nexit ${code}\n`);
+  chmodSync(join(dir, "ffmpeg"), 0o755);
+  const path = process.env.PATH;
+  process.env.PATH = `${dir}:${path}`;
+  try {
+    await run(join(dir, "clip.mp4"));
+  } finally {
+    process.env.PATH = path;
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("the default encoder renames a whole clip into place, and keeps nothing when ffmpeg fails", async () => {
+  const play = async () => {};
+  await withFfmpeg(0, async (out) => {
+    await recordFrames(fakeTake().page, play, 0.1, out);
+    assert.equal(existsSync(out), true);
+  });
+  await withFfmpeg(1, async (out) => {
+    await assert.rejects(recordFrames(fakeTake().page, play, 0.1, out), /ffmpeg exited 1/);
+    assert.deepEqual([existsSync(out), existsSync(out + ".part.mp4")], [false, false]);
+  });
 });

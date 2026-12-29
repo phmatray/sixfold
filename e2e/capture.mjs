@@ -1,7 +1,7 @@
 // The two recorders: record(), the CDP screencast behind life-clips.mjs, and recordFrames(), the frame-by-frame
 // capture behind the trailer's takes (#434).
 //
-// Frames stream to a temp folder as Chrome draws them, so a long take never holds its JPEGs in memory. The
+// record()'s frames stream to a temp folder as Chrome draws them, so a long take never holds its JPEGs in memory. The
 // frames carry timestamps, so ffmpeg rebuilds a steady 60 fps clip from whatever the machine really drew.
 // Imports only node:* modules, so `node --test` loads it on CI without Playwright installed.
 import { execFileSync, spawn } from "node:child_process";
@@ -85,27 +85,39 @@ export async function record(ctx, page, seconds, out, { width = 1920, height = 1
 
 // Runs in the page before its scripts, after page.clock.install(): once window.__takeFrame has been called,
 // animation frames queue up for the next call, and CSS animations and transitions follow the page clock.
-function frameShim() {
+export function frameShim() {
   const native = window.requestAnimationFrame.bind(window);
   const nativeCancel = window.cancelAnimationFrame.bind(window);
   let queue = null;
+  let frame = null; // the callbacks being run
   let id = 0;
-  const began = new WeakMap();
+  let last;
+  const times = new WeakMap(); // each animation's own time
   window.requestAnimationFrame = (cb) => (queue ? (queue.set(--id, cb), id) : native(cb));
-  window.cancelAnimationFrame = (n) => (n < 0 ? queue?.delete(n) : nativeCancel(n));
+  window.cancelAnimationFrame = (n) => {
+    if (n >= 0) return nativeCancel(n);
+    queue.delete(n);
+    frame?.delete(n);
+  };
   window.__takeFrame = () => {
-    queue ??= new Map();
-    const callbacks = [...queue.values()];
-    queue.clear();
     const now = performance.now();
-    for (const cb of callbacks) cb(now);
+    const first = !queue;
+    const step = first ? 0 : now - last;
+    last = now;
+    frame = queue ?? new Map();
+    queue = new Map();
+    for (const cb of frame.values()) cb(now);
     for (const a of document.getAnimations()) {
-      if (!began.has(a)) {
-        if (a.playState === "paused") continue; // the game's own pause
-        began.set(a, now - (a.currentTime ?? 0));
+      let at = times.get(a);
+      if (at === undefined) {
+        if (a.playState === "paused" && !a.animationName) continue; // paused by a script
+        // One that starts while recording begins at 0: it has only run while the screenshot was taken.
+        at = first ? (a.currentTime ?? 0) : 0;
         a.pause();
+      } else if (!a.animationName || !getComputedStyle(a.effect.target, a.effect.pseudoElement).animationPlayState.includes("paused")) {
+        at += step; // pause() cut it from animation-play-state, so the game's own pause (hit-stop) is read here
       }
-      const at = now - began.get(a);
+      times.set(a, at);
       if (at < a.effect.getComputedTiming().endTime) a.currentTime = at;
       else if (a.playState !== "finished") a.finish(); // fires animationend / transitionend
     }
@@ -137,6 +149,16 @@ function ffmpegPipe(out, fps, crf) {
   });
   closed.catch(() => {}); // reported by write() or end()
   child.stdin.on("error", () => {}); // a dead ffmpeg is reported by its exit code
+  const abort = () => {
+    process.off("SIGINT", onInt);
+    child.kill("SIGKILL");
+    rmSync(part, { force: true });
+  };
+  const onInt = () => {
+    abort();
+    process.exit(130);
+  };
+  process.once("SIGINT", onInt);
   return {
     async write(buf) {
       if (!child.stdin.write(buf)) await Promise.race([new Promise((r) => child.stdin.once("drain", r)), closed]);
@@ -145,11 +167,9 @@ function ffmpegPipe(out, fps, crf) {
       child.stdin.end();
       await closed;
       renameSync(part, out);
+      process.off("SIGINT", onInt);
     },
-    abort() {
-      child.kill("SIGKILL");
-      rmSync(part, { force: true });
-    },
+    abort,
   };
 }
 

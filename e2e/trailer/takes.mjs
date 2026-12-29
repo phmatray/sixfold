@@ -71,8 +71,9 @@ async function walk(page, x, z) {
   const path = await host(page, "sixfoldWalk", x, z);
   if (!path.length) throw new Error(`no way to walk to ${x},${z}`);
 }
-// `ms`: a line that must be in the clip gets the take's own length, so one that comes later fails the take.
-const says = (page, who, line, ms = T) => page.getByRole("dialog", { name: who }).filter({ hasText: line }).waitFor({ timeout: ms });
+// In play, a wait has no timeout: page time only moves a frame per screenshot, so wall-clock time says nothing
+// about the clip. A play still waiting when its clip ends fails the take.
+const says = (page, who, line) => page.getByRole("dialog", { name: who }).filter({ hasText: line }).waitFor({ timeout: 0 });
 
 const SEALS = ["bramble", "marlo", "cinza", "quill", "orla", "lumen"].map((keeper) => `f:beat_${keeper}`);
 const MARLO = ["f:keepers", "f:intro", "f:reveal_bellflats", "f:beat_bramble", "f:beat_t_tobin", "f:beat_t_pell", "f:beat_t_nell", "f:beat_t_skye"];
@@ -133,10 +134,10 @@ export const TAKES = {
         await wait(400);
       }
       // The scene is over when the world leaves its in-scene state (CHROME hides the Skip button, so waiting on it would not wait).
-      await page.waitForFunction(() => !document.querySelector(".world.in-scene"), null, { timeout: T });
+      await page.waitForFunction(() => !document.querySelector(".world.in-scene"), null, { timeout: 0 });
       await walk(page, 0, 6);
       // Her entrance has begun. Her next line comes some 5 s after the clip ends, so the take does not wait for it.
-      await page.locator(".world.in-scene").waitFor({ state: "attached", timeout: T });
+      await page.locator(".world.in-scene").waitFor({ state: "attached", timeout: 0 });
     },
   },
   "title-menu": {
@@ -186,8 +187,8 @@ export const TAKES = {
       await menu(page, "Open packs").click();
     },
     async play(page) {
-      await page.getByRole("button", { name: /^Open one .*, 1 left$/ }).first().click({ timeout: T });
-      await page.getByRole("button", { name: "Tear it open" }).click({ timeout: T });
+      await page.getByRole("button", { name: /^Open one .*, 1 left$/ }).first().click({ timeout: 0 });
+      await page.getByRole("button", { name: "Tear it open" }).click({ timeout: 0 });
     },
   },
   binder: {

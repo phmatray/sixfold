@@ -46,7 +46,7 @@ for (const [name, take] of Object.entries(TAKES)) {
       const shown = await page.locator(sel).evaluateAll((els) => els.filter((e) => e.getClientRects().length).length);
       if (shown) throw new Error(`${name}: ${sel} is still drawn while recording`);
     }
-    const summary = await recordFrames(page, take.play.bind(take), take.seconds, OUT + name + ".mp4", { width: 1920 * SCALE, height: 1080 * SCALE });
+    const summary = await recordFrames(page, take.play, take.seconds, OUT + name + ".mp4", { width: 1920 * SCALE, height: 1080 * SCALE });
     console.log(`ok   ${name} ${summary}`);
   } catch (e) {
     console.log(`FAIL ${name} ${String(e.message ?? e).split("\n")[0]}`);
