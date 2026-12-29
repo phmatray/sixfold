@@ -1,5 +1,4 @@
-import type { Page } from "@playwright/test";
-import { expect, test, editSave, loaded, menuItem, readSave, title, titleSettled } from "./helpers";
+import { expect, test, editSave, loaded, menuItem, readSave, title, titleSettled, type Page } from "./helpers";
 
 test("the finale: back from the first Warden win, the scene, the credits, and the champion in the hall @webkit", async ({ page }) => {
   page.on("dialog", (d) => d.accept());
