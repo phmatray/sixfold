@@ -2914,6 +2914,12 @@ html[lang="fr"] .p-deepseals .pack-name { font-size: 11.5cqw; }
 .credits-pips li.on { background: var(--brass-hi); }
 .btn.icon { min-width: 44px; padding-inline: 10px; }
 .credits-foot { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 11; display: flex; gap: 8px; align-items: center; }
+/* Five controls on one line of a phone; the key hint is no use to a thumb (#371). */
+@media (max-width: 520px) {
+  .credits-foot { left: 8px; right: 8px; justify-content: center; gap: 6px; }
+  .credits-foot kbd { display: none; }
+  .credits-foot .btn { padding-inline: 10px; white-space: nowrap; }
+}
 @media (max-width: 640px) {
   .credits-list { grid-template-columns: minmax(0, 22em); gap: 10px; }
   .credits-list b { font-size: var(--fs-xl); }
