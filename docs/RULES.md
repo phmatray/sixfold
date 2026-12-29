@@ -1482,11 +1482,12 @@ Awakening was called evolution before the rename; the rule IDs keep the `R-EVO` 
   `bench_from_deck_places_a_basic_and_refuses_a_full_bench`,
   `search_awakened_finds_only_awaken_cards`.
 - **Hand and Bench trainers.** `Trade` swaps a Hexon card of the hand with a Hexon card of the deck,
-  then shuffles (R-ZONE-03); it is refused without a Hexon in both zones. `PickUp` returns a Benched
-  Hexon's Basic to the hand and discards its other cards (R-ZONE-05); the Active is never an option and
+  then shuffles (R-ZONE-03); it is refused unless those zones offer a swap
+  of two different Hexon cards. `PickUp` returns a Benched Hexon's Basic to the hand and discards its other cards (R-ZONE-05); the Active is never an option and
   an empty Bench refuses it. `DrawPerPrizeTaken { base }` draws `base` plus one per prize the opponent
   has taken, stopping at an empty deck (R-TURN-02). Tests:
   `trade_swaps_hand_and_deck_hexons_and_shuffles`,
+  `trade_with_only_the_same_card_is_refused_and_changes_nothing`,
   `pick_up_returns_a_benched_hexon_and_discards_its_cards`,
   `draw_per_prize_taken_adds_the_opponents_prizes`.
 - **Status.** CORRECTED. The force-switch is a phase-5 selection, not a precondition, and healing
