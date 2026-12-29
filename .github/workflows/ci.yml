@@ -43,7 +43,9 @@ jobs:
       - run: cargo clippy --workspace --exclude sixfold-desktop --all-targets -- -D warnings
       - run: cargo test -p sixfold-engine -p sixfold-meta
       # The engine's test cards (feature `testkit`) are for sixfold-meta's tests only, never the shipped game.
-      - run: "! cargo tree -p sixfold-web -e features --target wasm32-unknown-unknown | grep -q testkit"
+      - run: |
+          tree=$(cargo tree -p sixfold-web -e features --target wasm32-unknown-unknown)
+          ! grep -q testkit <<<"$tree"
       # The web crate's unit tests run on the host too (no browser, no wasm).
       - run: cargo test -p sixfold-web
 
@@ -65,23 +67,29 @@ jobs:
         run: trunk build --release
       - name: three.js ships with the game (no CDN) and is precached
         run: |
-          if grep -q cdn.jsdelivr.net web/dist/index.html; then echo 'index.html still loads from a CDN'; exit 1; fi
-          grep -q '"./vendor/three/build/three.module.min.js"' web/dist/sw.js
-          grep -qx "$(sed -n 's/^THREE_VERSION=\${1:-\(.*\)}$/\1/p' tools/vendor-three.sh)" web/vendor/three/VERSION
-          # The world's post-processing (#225), shipped and precached the same way.
-          grep -q '"./vendor/postprocessing/index.js"' web/dist/sw.js
-          grep -q '"./vendor/n8ao/N8AO.js"' web/dist/sw.js
-          grep -qx "$(sed -n 's/^POSTPROCESSING_VERSION=\(.*\)$/\1/p' tools/vendor-three.sh)" web/vendor/postprocessing/VERSION
-          grep -qx "$(sed -n 's/^N8AO_VERSION=\(.*\)$/\1/p' tools/vendor-three.sh)" web/vendor/n8ao/VERSION
+          # shellcheck disable=SC2013,SC2016
+          {
+            if grep -q cdn.jsdelivr.net web/dist/index.html; then echo 'index.html still loads from a CDN'; exit 1; fi
+            grep -q '"./vendor/three/build/three.module.min.js"' web/dist/sw.js
+            grep -qx "$(sed -n 's/^THREE_VERSION=\${1:-\(.*\)}$/\1/p' tools/vendor-three.sh)" web/vendor/three/VERSION
+            # The world's post-processing (#225), shipped and precached the same way.
+            grep -q '"./vendor/postprocessing/index.js"' web/dist/sw.js
+            grep -q '"./vendor/n8ao/N8AO.js"' web/dist/sw.js
+            grep -qx "$(sed -n 's/^POSTPROCESSING_VERSION=\(.*\)$/\1/p' tools/vendor-three.sh)" web/vendor/postprocessing/VERSION
+            grep -qx "$(sed -n 's/^N8AO_VERSION=\(.*\)$/\1/p' tools/vendor-three.sh)" web/vendor/n8ao/VERSION
+          }
       - name: Theatre.js core ships with the game (no CDN), is precached, and Studio (AGPL) never ships
         run: |
-          grep -q '"./vendor/theatre/core.js"' web/dist/sw.js
-          grep -qx "$(sed -n 's/^THEATRE_VERSION=\${1:-\(.*\)}$/\1/p' tools/vendor-theatre.sh)" web/vendor/theatre/VERSION
-          # The MIT notices of the packages inlined in the Theatre bundle ship with it.
-          for p in $(sed -n 's/^MIT_PACKAGES="\(.*\)"$/\1/p' tools/vendor-theatre.sh); do
-            grep -qxF "==== $p ====" web/dist/vendor/theatre/NOTICE
-          done
-          if grep -rq "@theatre/studio" web/dist; then echo 'web/dist mentions @theatre/studio (AGPL)'; exit 1; fi
+          # shellcheck disable=SC2013,SC2016
+          {
+            grep -q '"./vendor/theatre/core.js"' web/dist/sw.js
+            grep -qx "$(sed -n 's/^THEATRE_VERSION=\${1:-\(.*\)}$/\1/p' tools/vendor-theatre.sh)" web/vendor/theatre/VERSION
+            # The MIT notices of the packages inlined in the Theatre bundle ship with it.
+            for p in $(sed -n 's/^MIT_PACKAGES="\(.*\)"$/\1/p' tools/vendor-theatre.sh); do
+              grep -qxF "==== $p ====" web/dist/vendor/theatre/NOTICE
+            done
+            if grep -rq "@theatre/studio" web/dist; then echo 'web/dist mentions @theatre/studio (AGPL)'; exit 1; fi
+          }
       - name: The typefaces ship with the game (no CDN) and are precached
         run: |
           if grep -q fonts.googleapis.com web/dist/index.html; then echo 'index.html still loads fonts from a CDN'; exit 1; fi
@@ -121,7 +129,7 @@ jobs:
       - run: npm ci
       # A spec taking `test` from @playwright/test would skip the error guard in helpers.ts.
       - name: Specs import from ./helpers only
-        run: "! grep -n @playwright/test *.spec.ts"
+        run: "! grep -n @playwright/test ./*.spec.ts"
       # The runner image already has the browser's system libraries (--with-deps spends minutes on apt).
       - run: npx playwright install --only-shell chromium
       # WebKit needs its own system libraries, which the runner image lacks: ~140 MB of .debs from a
