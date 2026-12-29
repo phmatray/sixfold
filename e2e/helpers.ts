@@ -14,9 +14,11 @@ const STALL_MS = Number(process.env.PW_STALL_MS) || Infinity;
  * Every journey also fails when the page throws or logs an error (a Rust panic lands there too),
  * and notes its longest frame in the report.
  */
-export const test = base.extend<{ guard: void }>({
+export const test = base.extend<{ guard: void; expectedMisses: RegExp | null }>({
+  /** URLs a spec expects to fail to load (offline): their console errors don't count. */
+  expectedMisses: [null, { option: true }],
   guard: [
-    async ({ page }, use, info) => {
+    async ({ page, expectedMisses }, use, info) => {
       const errors: string[] = [];
       let worst = 0;
       // A page being reloaded has its loads cut short: three.js logs each texture it loses
@@ -26,7 +28,7 @@ export const test = base.extend<{ guard: void }>({
       await page.exposeFunction("__leaving", () => (leaving = true));
       page.on("framenavigated", (f) => f === page.mainFrame() && (leaving = false));
       page.on("pageerror", (e) => leaving || errors.push(`${e.message}\n${e.stack}`));
-      page.on("console", (m) => m.type() === "error" && !leaving && errors.push(m.text()));
+      page.on("console", (m) => m.type() === "error" && !leaving && !expectedMisses?.test(m.location().url) && errors.push(m.text()));
       await page.exposeFunction("__stall", (ms: number) => {
         worst = Math.max(worst, ms);
         if (ms > STALL_MS) errors.push(`no frame for ${Math.round(ms)} ms`);
