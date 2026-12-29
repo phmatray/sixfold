@@ -5,6 +5,93 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/). Entries from 0.1.0 on are written by
 release-please from Conventional Commits.
 
+## [1.15.0](https://github.com/phmatray/sixfold/compare/v1.14.0...v1.15.0) (2026-12-29)
+
+
+### Added
+
+* **cards:** art, bestiary sheets and the look-ahead sheet ([#553](https://github.com/phmatray/sixfold/issues/553)) ([8bf610b](https://github.com/phmatray/sixfold/commit/8bf610bbb64510fb421cc52cb98df9274f0f1c08))
+* **cards:** Crossroads' bestiary and illustrations ([#562](https://github.com/phmatray/sixfold/issues/562)) ([b342f33](https://github.com/phmatray/sixfold/commit/b342f33fca180f48d6cd220965ff18777b0c4370))
+* **cards:** Crossroads' coloured Hexons, Wayfarers and continuations ([#555](https://github.com/phmatray/sixfold/issues/555)) ([84a1187](https://github.com/phmatray/sixfold/commit/84a118762992ad3ea874d6506886c94059cbdb52))
+* **cards:** Crossroads' Neutral Hexons and the set breakdown test ([#552](https://github.com/phmatray/sixfold/issues/552)) ([7f32a1a](https://github.com/phmatray/sixfold/commit/7f32a1a107f2314cee71095c2d99bccd436cc8e6))
+* **cards:** Crossroads' trainers and special energies ([#557](https://github.com/phmatray/sixfold/issues/557)) ([58f101a](https://github.com/phmatray/sixfold/commit/58f101adb9da439f1d1c89c641f8ab1ae4b0671e))
+* **cards:** Deep Seals' bestiary and illustrations ([#568](https://github.com/phmatray/sixfold/issues/568)) ([4035824](https://github.com/phmatray/sixfold/commit/4035824b298dec3af8c44bb1623bb2e565384abb))
+* **cards:** Deep Seals' Hexons, trainers and energies ([#565](https://github.com/phmatray/sixfold/issues/565)) ([e21330f](https://github.com/phmatray/sixfold/commit/e21330f46b9a6ec65f100e13031493b37ab0428b))
+* **cards:** eight new cards for the base set, with booster odds and balance ([#545](https://github.com/phmatray/sixfold/issues/545)) ([7681794](https://github.com/phmatray/sixfold/commit/76817949098b91c70898bb8bd0626c9c8910c05e))
+* **cards:** seal shards, the ancient lines and the Deep Seals breakdown test ([#561](https://github.com/phmatray/sixfold/issues/561)) ([3faa813](https://github.com/phmatray/sixfold/commit/3faa81397c6682f353b9156f9099357e19c97614))
+* **cards:** the six Sleepers ([#564](https://github.com/phmatray/sixfold/issues/564)) ([4324cdd](https://github.com/phmatray/sixfold/commit/4324cddd25dfb6aba5d167352edc6d6ad6aa5334))
+* **cards:** two trainer effects, back to the Bench and look ahead ([#541](https://github.com/phmatray/sixfold/issues/541)) ([56961f1](https://github.com/phmatray/sixfold/commit/56961f18a8932d2c3058cd7c9795597a920c600e))
+* **e2e:** a long-session check for memory growth and slowdown ([#549](https://github.com/phmatray/sixfold/issues/549)) ([485339d](https://github.com/phmatray/sixfold/commit/485339d63bfcbc52ac048ccc40238073956e2f18))
+* **e2e:** a script that captures every screen and the world in English and French ([#542](https://github.com/phmatray/sixfold/issues/542)) ([942c0d3](https://github.com/phmatray/sixfold/commit/942c0d3bd75ae2b95db3959d1d72e69e9a4686a5))
+* **e2e:** capture the trailer takes at native 4K ([#586](https://github.com/phmatray/sixfold/issues/586)) ([59a18ba](https://github.com/phmatray/sixfold/commit/59a18ba9ca0b871a43940e62a2137346a5082da1))
+* **e2e:** the screens script shoots the Collection screen too ([#547](https://github.com/phmatray/sixfold/issues/547)) ([540bff5](https://github.com/phmatray/sixfold/commit/540bff501f3a1485497f0d5b4d05bea14e332f45))
+* **engine:** damage and energy movers, hand reveal, power hush ([#524](https://github.com/phmatray/sixfold/issues/524)) ([dd8bd74](https://github.com/phmatray/sixfold/commit/dd8bd74fce1e5effd3edc78e7b2e8f1c32564332))
+* **engine:** the AI plays around locks, walls and wards ([#533](https://github.com/phmatray/sixfold/issues/533)) ([7a39194](https://github.com/phmatray/sixfold/commit/7a39194635029e1156f0bd9875e200decb808c83))
+* **engine:** three Deep Seals special energies ([#528](https://github.com/phmatray/sixfold/issues/528)) ([c73f958](https://github.com/phmatray/sixfold/commit/c73f9586072ccc91f28d6705fd906ff2f2d267be))
+* **meta:** a franchise-name deny-list check and the 2.0 rights record ([#530](https://github.com/phmatray/sixfold/issues/530)) ([97ea0cb](https://github.com/phmatray/sixfold/commit/97ea0cb65f6d78ab2061a7d6b527e19ce4cf3bfc))
+* **web:** revealed hand and move pickers in the duel ([#529](https://github.com/phmatray/sixfold/issues/529)) ([df53987](https://github.com/phmatray/sixfold/commit/df5398765710c00944741b2daa2361c4ca27d73c))
+* **world:** Crossroads deck-builder lists and a set filter ([#575](https://github.com/phmatray/sixfold/issues/575)) ([f37f1a9](https://github.com/phmatray/sixfold/commit/f37f1a9e708e0d609258a3cf4de36e30e4064def))
+* **world:** hints and a deeper log run for the field-puzzle prototype ([#526](https://github.com/phmatray/sixfold/issues/526)) ([f65b3f0](https://github.com/phmatray/sixfold/commit/f65b3f08db38c05024150eedf08f4216d53a35ca))
+* **world:** introduce Crossroads through Rook, the shop and the books ([#588](https://github.com/phmatray/sixfold/issues/588)) ([4670683](https://github.com/phmatray/sixfold/commit/4670683511f412bb66387de785fd9be0ecad97dc))
+* **world:** rival and Rook lists for the Open campaign ([#570](https://github.com/phmatray/sixfold/issues/570)) ([f3f99d4](https://github.com/phmatray/sixfold/commit/f3f99d41cd1a1f24776c2e2f487d323be25d0bf0))
+* **world:** the Crossroads pack and regional singles ([#566](https://github.com/phmatray/sixfold/issues/566)) ([f3f8956](https://github.com/phmatray/sixfold/commit/f3f89566f99706a015682dc7b255b0976aa7f919))
+* **world:** the Deep Seals pack ([#576](https://github.com/phmatray/sixfold/issues/576)) ([486eec6](https://github.com/phmatray/sixfold/commit/486eec6b24502b6ac90ca4d46e0429b9d2becd3f))
+* **world:** the Sleepers quest ([#596](https://github.com/phmatray/sixfold/issues/596)) ([bcef1a6](https://github.com/phmatray/sixfold/commit/bcef1a6ee6cfc2d6844ecfbb635acd3187f46d7c))
+
+
+### Fixed
+
+* **ai:** halve defender-directed effects under coin-flip prevention ([#520](https://github.com/phmatray/sixfold/issues/520)) ([ea7ce4c](https://github.com/phmatray/sixfold/commit/ea7ce4c8eef38c05c11916fa58cd3a81e33aa58e))
+* **ai:** halve queued-effect value under coin-flip prevention ([#508](https://github.com/phmatray/sixfold/issues/508)) ([84bb172](https://github.com/phmatray/sixfold/commit/84bb17227ed66a1dc784e88c9efd99caeb06c10e))
+* **ai:** sum every AddPerHeads effect in the damage estimate ([#414](https://github.com/phmatray/sixfold/issues/414)) ([b6f54cf](https://github.com/phmatray/sixfold/commit/b6f54cf3de948d74d575cfb9d6ad6485ae720d46))
+* **ai:** the AddPerHeads estimate no longer overflows ([#600](https://github.com/phmatray/sixfold/issues/600)) ([5f62faf](https://github.com/phmatray/sixfold/commit/5f62faf6a4c816c418a9c33046750b476f29a098))
+* **ai:** value a road call by the Bench it fills ([#560](https://github.com/phmatray/sixfold/issues/560)) ([6595a79](https://github.com/phmatray/sixfold/commit/6595a799d9b86828b5ab811e2e227f103f9e9a63))
+* **ai:** weigh every effect of a Gear before playing it ([#572](https://github.com/phmatray/sixfold/issues/572)) ([24e6179](https://github.com/phmatray/sixfold/commit/24e617971816f8f9db80019f12961f361723f52e))
+* **ai:** weigh the Stone drawback before attaching a Stone-weak energy ([#539](https://github.com/phmatray/sixfold/issues/539)) ([a4f64f3](https://github.com/phmatray/sixfold/commit/a4f64f3fc66aeff121c05859832ed996998c2b04))
+* **cards:** Padded Gloves keep their reduction, and the AI plays them when it matters ([#580](https://github.com/phmatray/sixfold/issues/580)) ([8d351ae](https://github.com/phmatray/sixfold/commit/8d351aec35902f490bc094ccc482b91b4ba22385))
+* **cards:** the auto-builder and the AI start a line from a seal shard ([#574](https://github.com/phmatray/sixfold/issues/574)) ([cc41946](https://github.com/phmatray/sixfold/commit/cc41946bd1f465136a4271a70419fd2e5f5f147c))
+* **cards:** the auto-builder follows only awakenings the deck can pay ([#558](https://github.com/phmatray/sixfold/issues/558)) ([5cd56b2](https://github.com/phmatray/sixfold/commit/5cd56b2efb13732c05b68ed146a1ca0febbf2531))
+* **e2e:** a world shot waits for its spot and camera ([#584](https://github.com/phmatray/sixfold/issues/584)) ([f46f011](https://github.com/phmatray/sixfold/commit/f46f01183b1806b13eba17374009fb28adba2813))
+* **e2e:** one screenshot script for every region, its output git-ignored ([#579](https://github.com/phmatray/sixfold/issues/579)) ([ff1b926](https://github.com/phmatray/sixfold/commit/ff1b926ac863352bb5e04633a40de9f872c3569a))
+* **e2e:** the binder take records one backdrop ([#597](https://github.com/phmatray/sixfold/issues/597)) ([bf26456](https://github.com/phmatray/sixfold/commit/bf264561041aa795835ce2df2a430deba2fb41b1))
+* **e2e:** the binder take scrolls its page ([#594](https://github.com/phmatray/sixfold/issues/594)) ([6bd0360](https://github.com/phmatray/sixfold/commit/6bd03601e9e2aa7920c5d46b2955d200d372443e))
+* **e2e:** the boat clip and the trailer render work on macOS ([#540](https://github.com/phmatray/sixfold/issues/540)) ([7672b20](https://github.com/phmatray/sixfold/commit/7672b20ffb5375d2595fba6d522efa5cadccc5ba))
+* **e2e:** the mashing-Enter test holds the clock between presses ([#609](https://github.com/phmatray/sixfold/issues/609)) ([f26b200](https://github.com/phmatray/sixfold/commit/f26b2007ac90bee4d0ce06168d717a44fc06b3e0))
+* **e2e:** world-ld-pass honours its out-dir without --maps ([#496](https://github.com/phmatray/sixfold/issues/496)) ([#504](https://github.com/phmatray/sixfold/issues/504)) ([b1e56df](https://github.com/phmatray/sixfold/commit/b1e56dfd29478f8c3977f19a193b7274e4a054f6))
+* **e2e:** world-ld-pass refuses a duplicate --maps and a second URL ([#522](https://github.com/phmatray/sixfold/issues/522)) ([7e7cb7c](https://github.com/phmatray/sixfold/commit/7e7cb7cf8b62891bc428480d807361c03dd6e455))
+* **engine:** a shield Gear no longer switches off the holder's reduction Power ([#583](https://github.com/phmatray/sixfold/issues/583)) ([65c7abe](https://github.com/phmatray/sixfold/commit/65c7abe092908a31d68f269072e4bd0e01bf0722))
+* **engine:** refuse a Trade with no possible swap ([#578](https://github.com/phmatray/sixfold/issues/578)) ([c797195](https://github.com/phmatray/sixfold/commit/c797195641692004de951fd5d44456c9adb389f2))
+* **meta:** the deny-list covers all shipped web text, and the vendored licences are recorded ([#536](https://github.com/phmatray/sixfold/issues/536)) ([d24939d](https://github.com/phmatray/sixfold/commit/d24939d900b391f58f1b9bb23e4e83896795b45c))
+* **meta:** the playtest field holds every rival list, and the bestiary names Rook's cards ([#573](https://github.com/phmatray/sixfold/issues/573)) ([6831d5c](https://github.com/phmatray/sixfold/commit/6831d5c321d3b5b5f5875d704f328af43b49c4a1))
+* **web:** a long session no longer grows the JS heap ([#585](https://github.com/phmatray/sixfold/issues/585)) ([ba40b3b](https://github.com/phmatray/sixfold/commit/ba40b3becd2074425a289dc768032ee12868a06a))
+* **web:** E closes a note, and a locked way is not always a door ([#503](https://github.com/phmatray/sixfold/issues/503)) ([c567d08](https://github.com/phmatray/sixfold/commit/c567d087d156bfca3929662c58973bd93329ce86)), refs [#465](https://github.com/phmatray/sixfold/issues/465)
+* **web:** keep "Open it now" on the shop counter ([#598](https://github.com/phmatray/sixfold/issues/598)) ([57391d6](https://github.com/phmatray/sixfold/commit/57391d6599831c4b22c98f6549ac00b688716dff))
+* **web:** make the shop's status line readable on parchment sheets ([#604](https://github.com/phmatray/sixfold/issues/604)) ([a29b34c](https://github.com/phmatray/sixfold/commit/a29b34cc8f35437254e73f9194bbf990ef6df486))
+* **web:** show a Stone-weak energy's extra weakness on the board ([#534](https://github.com/phmatray/sixfold/issues/534)) ([9baffef](https://github.com/phmatray/sixfold/commit/9baffefefb9e3890d517aa0db8facb08abe799b1))
+* **web:** the desktop world map's names keep apart ([#525](https://github.com/phmatray/sixfold/issues/525)) ([77ddbd0](https://github.com/phmatray/sixfold/commit/77ddbd0ee918ac295cdafb0e3f33fb4f971d27e6))
+* **web:** the map cache keeps no left map's built scene ([#591](https://github.com/phmatray/sixfold/issues/591)) ([2b29b87](https://github.com/phmatray/sixfold/commit/2b29b87846e636e93708e30208d0f7acad25691b))
+* **web:** the MIT notices of the Theatre.js core bundle ship with it ([#538](https://github.com/phmatray/sixfold/issues/538)) ([cd11f39](https://github.com/phmatray/sixfold/commit/cd11f392bdbe2a1f7883ff378ea4a06484eb5b5c))
+* **web:** the phone Collection pager shows the whole page total ([#551](https://github.com/phmatray/sixfold/issues/551)) ([7d209d9](https://github.com/phmatray/sixfold/commit/7d209d98503c4d4e755676c9fe7a0d667ddd43b4))
+* **web:** the world map's drop mark reads as a ledge and says where it leads ([#519](https://github.com/phmatray/sixfold/issues/519)) ([8cedfb1](https://github.com/phmatray/sixfold/commit/8cedfb10752c1555a4d265542eebe0fd0ca1659b))
+* **web:** the world map's names and panning hold on macOS WebKit ([#593](https://github.com/phmatray/sixfold/issues/593)) ([6616d3c](https://github.com/phmatray/sixfold/commit/6616d3c70385c658206047c8e35437e875dedf52))
+* **world:** a walk planned mid-step ends where asked ([#521](https://github.com/phmatray/sixfold/issues/521)) ([d25cbb6](https://github.com/phmatray/sixfold/commit/d25cbb663a3ee06fe6f242e8647bc2dfd721d217))
+* **world:** a walk that arrives at a seat no longer sits the hero down ([#523](https://github.com/phmatray/sixfold/issues/523)) ([8220d4d](https://github.com/phmatray/sixfold/commit/8220d4dae6e67ab08d16e6ab3ce1b1a425415a41))
+* **world:** check-maps floods same-map doors back and counts warp people as ways out ([#611](https://github.com/phmatray/sixfold/issues/611)) ([8604be3](https://github.com/phmatray/sixfold/commit/8604be338d2707eaf59186df52f4cfcfefc8abfc))
+* **world:** check-maps holds hour gates to the way-out rule ([#605](https://github.com/phmatray/sixfold/issues/605)) ([19b382c](https://github.com/phmatray/sixfold/commit/19b382c1b5f0f18432031461cf1fc01fdb06add3))
+* **world:** check-maps ignores shut doors as ways out ([#608](https://github.com/phmatray/sixfold/issues/608)) ([6547b22](https://github.com/phmatray/sixfold/commit/6547b2265e2f455ac5fa057167a7985780dd430d))
+* **world:** check-maps samples gates' hour windows too ([#601](https://github.com/phmatray/sixfold/issues/601)) ([3d7b075](https://github.com/phmatray/sixfold/commit/3d7b075215ff9febbc1c8156eef89d73493645d5))
+* **world:** check-maps seals a route under the gates that are shut too ([#511](https://github.com/phmatray/sixfold/issues/511)) ([d20b342](https://github.com/phmatray/sixfold/commit/d20b342ab3f7700c04442a8f22e3e80e9930fc88))
+* **world:** gate rings clear of names, and the panned chart re-centres ([#510](https://github.com/phmatray/sixfold/issues/510)) ([9b23440](https://github.com/phmatray/sixfold/commit/9b23440f3a6b0c45d338ce0b149e355c5ee54d1c))
+* **world:** reduced motion holds the reveal's landmark, not its end ([#515](https://github.com/phmatray/sixfold/issues/515)) ([5b5a190](https://github.com/phmatray/sixfold/commit/5b5a190f66cfd18bbee296d2b087831de90dfbb5))
+* **world:** refuse an NPC on a warp landing tile ([#458](https://github.com/phmatray/sixfold/issues/458)) ([#507](https://github.com/phmatray/sixfold/issues/507)) ([4f5556c](https://github.com/phmatray/sixfold/commit/4f5556cf8df2555dc71d72fb31977a071ae686f0))
+* **world:** soften the night lantern patch seen through the hero dither ([#516](https://github.com/phmatray/sixfold/issues/516)) ([db1ad6b](https://github.com/phmatray/sixfold/commit/db1ad6bb2dcbe7f70cbcca1377d63a82f4b52306))
+
+
+### Changed
+
+* **e2e:** give the [#341](https://github.com/phmatray/sixfold/issues/341) world-map journey room on WebKit ([#527](https://github.com/phmatray/sixfold/issues/527)) ([d8011c4](https://github.com/phmatray/sixfold/commit/d8011c41ff6ad5606c5b40bcbbd3fbc22390e473))
+* **tools:** one Blender build loop shared by the region and dressing drivers ([#543](https://github.com/phmatray/sixfold/issues/543)) ([6b0b475](https://github.com/phmatray/sixfold/commit/6b0b475f550e2801fafa8f0adf3d150d5e779434))
+
 ## [1.14.0](https://github.com/phmatray/sixfold/compare/v1.13.0...v1.14.0) (2026-12-28)
 
 
