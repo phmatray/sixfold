@@ -221,13 +221,12 @@ pub static GAUNTLET: [Rung; 6] = [
                 (BOGCROWN, 1),
                 (THISTLEWICK, 2),
                 (POLLENPUP, 2),
-                (HONEYMANE, 1),
                 (LUCKY_SATCHEL, 3),
                 (TRAIL_COMPASS, 2),
                 (GROVE_BALM, 2),
                 (MOSS_POULTICE, 2),
-                (VENOM_DART, 1),
                 (HEARTY_BROTH, 1),
+                (SEEDPEDLAR, 2),
                 (GRASS_ENERGY, 29),
             ],
         },
@@ -243,7 +242,7 @@ pub static GAUNTLET: [Rung; 6] = [
                 (PUDDOCK, 4),
                 (BROOKHORN, 3),
                 (TIDEMAW, 2),
-                (KELPUP, 3),
+                (KELPUP, 2),
                 (KELPWARDEN, 2),
                 (BRINEMOTH, 2),
                 (WISPUN, 3),
@@ -252,7 +251,7 @@ pub static GAUNTLET: [Rung; 6] = [
                 (TRAIL_COMPASS, 2),
                 (MOSS_POULTICE, 2),
                 (DRAIN_BRUSH, 2),
-                (RELAY_BATON, 1),
+                (FERRYCRANE, 2),
                 (WATER_ENERGY, 18),
                 (PSYCHIC_ENERGY, 11),
             ],
@@ -277,10 +276,10 @@ pub static GAUNTLET: [Rung; 6] = [
                 (KILNFOX, 2),
                 (LUCKY_SATCHEL, 4),
                 (TRAIL_COMPASS, 2),
-                (SPIKE_CHARM, 2),
+                (SPIKE_CHARM, 1),
                 (SNARE_HOOK, 2),
                 (RELAY_BATON, 1),
-                (BLOOM_SEED, 1),
+                (LAMPWALKER, 2),
                 (FIRE_ENERGY, 11),
                 (FIGHTING_ENERGY, 10),
                 (TWOFOLD_ENERGY, 3),
@@ -300,7 +299,6 @@ pub static GAUNTLET: [Rung; 6] = [
                 (FULGUREX, 2),
                 (OHMLET, 3),
                 (OHMRUNNER, 2),
-                (STORMOX, 2),
                 (SQUALLKITE, 2),
                 (RILLET, 2),
                 (STREAMFIN, 1),
@@ -313,6 +311,7 @@ pub static GAUNTLET: [Rung; 6] = [
                 (DRAIN_BRUSH, 1),
                 (WIDE_SATCHEL, 1),
                 (DOWSING_ROD, 1),
+                (STORMCOURIER, 2),
                 (LIGHTNING_ENERGY, 15),
                 (WATER_ENERGY, 10),
             ],
@@ -333,7 +332,6 @@ pub static GAUNTLET: [Rung; 6] = [
                 (CRAGMASTIFF, 2),
                 (KNOLLOP, 3),
                 (KNOLLGRIM, 2),
-                (KNOLLOSSUS, 1),
                 (SLATEBROW, 2),
                 (LUCKY_SATCHEL, 4),
                 (TRAIL_COMPASS, 3),
@@ -341,7 +339,7 @@ pub static GAUNTLET: [Rung; 6] = [
                 (BARK_SHIELD, 2),
                 (FIELD_GUIDE, 1),
                 (HEARTY_BROTH, 1),
-                (SNARE_HOOK, 1),
+                (CAIRNPILGRIM, 2),
                 (FIGHTING_ENERGY, 19),
                 (TWOFOLD_ENERGY, 3),
             ],
@@ -364,13 +362,12 @@ pub static GAUNTLET: [Rung; 6] = [
                 (SOMNITAR, 2),
                 (PUDDOCK, 3),
                 (BROOKHORN, 2),
-                (TIDEMAW, 1),
                 (LUCKY_SATCHEL, 3),
                 (TRAIL_COMPASS, 2),
                 (MOSS_POULTICE, 2),
                 (DRAIN_BRUSH, 2),
                 (BARK_SHIELD, 2),
-                (RECALL_HORN, 1),
+                (REVERIARCH, 2),
                 (PSYCHIC_ENERGY, 14),
                 (WATER_ENERGY, 10),
             ],
@@ -596,6 +593,21 @@ mod tests {
                 "{} plays worse",
                 g.deck.name
             );
+        }
+    }
+
+    /// SET_DESIGN §5.4: the first ladder is rebuilt with Crossroads. At
+    /// least 2 cards a list, the floor it gives a campaign rival.
+    #[test]
+    fn gauntlet_lists_hold_crossroads_cards() {
+        for g in &GAUNTLET {
+            let n = g
+                .deck
+                .cards()
+                .iter()
+                .filter(|&&c| set_of(c) == SetId::Crossroads)
+                .count();
+            assert!(n >= 2, "{}: {n} Crossroads cards", g.deck.name);
         }
     }
 
