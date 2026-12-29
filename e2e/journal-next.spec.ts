@@ -1,4 +1,4 @@
-import { expect, test, editSave, loaded, menuItem, title, type Locator } from "./helpers";
+import { expect, test, editSave, loaded, menuItem, title, titleSettled, type Locator } from "./helpers";
 
 // #480: the journal's Next line reads as one sentence with its seal pips inline, beside the label. Marlo's
 // seal stands at "2 of 3" with these flags, so the line carries the pips (●●○) and a Rival tone.
@@ -59,6 +59,7 @@ test("the journal's Next line wraps as one sentence around its seal pips @phone 
   ] as const) {
     await page.evaluate((l) => localStorage.setItem("sixfold.lang", l), lang);
     await page.goto("/");
+    await titleSettled(page);
     await page.getByRole("button", { name: new RegExp(`^${resume}`) }).click();
     await loaded(page);
     for (const [width, height] of [[390, 844], [1280, 800]]) {

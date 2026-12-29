@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test, editSave, frames, menuItem, readSave, skipSplash, title, warpTo, type Page } from "./helpers";
+import { expect, test, editSave, frames, menuItem, readSave, skipSplash, title, titleSettled, warpTo, type Page } from "./helpers";
 
 /** Where the save says the hero stands: `map,x,z,facing`. */
 const at = async (page: Page) => (await readSave(page)).world_at?.[0] ?? "";
@@ -320,6 +320,7 @@ test("#478: the world map's legend keys each gate mark, open or closed, in both 
     for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
       await page.goto("/");
+      await titleSettled(page);
       await page.getByRole("button", { name: new RegExp(`^${resume}`) }).click();
       await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
       await expect(page.getByRole("status").filter({ hasText: /Loading the world|Chargement du monde/ })).toBeHidden({ timeout: 60_000 });

@@ -77,11 +77,22 @@ export async function skipSplash(page: Page) {
   await page.addInitScript(() => sessionStorage.setItem("sixfold.splashed", "1"));
 }
 
+/**
+ * The title's living backdrop has finished building (or settled for the flat one) and the page draws again.
+ * It builds a whole map and compiles its shaders on the main thread after the menu is already shown, which on a
+ * loaded WebKit holds it for 15 s: a click sent meanwhile times out on a button it can see (#603).
+ */
+export async function titleSettled(page: Page) {
+  await expect(page.locator(".title-backdrop")).toHaveClass(/\b(live|flat)\b/, { timeout: 30_000 });
+  await frames(page); // with reduced motion, two more draws follow `live`
+}
+
 /** Open the game on its title screen (a new player unless the context already has a save). */
 export async function title(page: Page) {
   await skipSplash(page);
   await page.goto("/");
   await expect(page.getByRole("navigation", { name: "Main menu" })).toBeVisible({ timeout: 30_000 }); // the first load compiles the wasm: slower on a busy machine
+  await titleSettled(page);
 }
 
 /** A title menu entry, by its label (each entry also carries a subtitle). */
