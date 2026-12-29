@@ -157,6 +157,9 @@ export function dispose(root) {
   root.parent?.remove(root);
   root.traverse((o) => {
     o.userData.dispose?.();
+    // The renderer keeps a VAO and the instance buffers per InstancedMesh until it is disposed, even
+    // when its geometry (a cached model's, `shared`) lives on: without this, every map build leaks them (#569).
+    if (o.isInstancedMesh) o.dispose();
     if (o.userData.shared) return;
     o.geometry?.dispose();
     [o.material].flat().forEach((m) => m?.dispose());

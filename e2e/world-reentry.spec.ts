@@ -62,6 +62,34 @@ test("every arrival draws the world, the 20th re-entry and a rebuilt world inclu
   await arrive(1);
 });
 
+test("re-entering maps leaves no vertex arrays behind (#569)", async ({ page }) => {
+  test.slow();
+  // The renderer keeps a vertex array per instanced prop until the mesh is disposed: count the live ones.
+  await page.addInitScript(() => {
+    const p = WebGL2RenderingContext.prototype, make = p.createVertexArray, free = p.deleteVertexArray;
+    const w = window as any;
+    w.vaos = 0;
+    p.createVertexArray = function () {
+      w.vaos++;
+      return make.call(this);
+    };
+    p.deleteVertexArray = function (v) {
+      if (v) w.vaos--;
+      return free.call(this, v);
+    };
+  });
+  await start(page);
+  const live: number[] = [];
+  for (let n = 0; n < 8; n++) {
+    const [map, x, z, f] = n % 2 ? (["undermine", 2, 7, "e"] as const) : (["quarry", 14, 41, "n"] as const);
+    await warpTo(page, map, x, z, f);
+    await colours(page); // a frame drawn: the map's meshes have their vertex arrays
+    live.push(await page.evaluate(() => (window as any).vaos));
+  }
+  // The same pair of maps drawn again: as many vertex arrays as the first time round, give or take a few.
+  expect(live[7] - live[3], `live vertex arrays after each arrival: ${live.join(", ")}`).toBeLessThan(20);
+});
+
 test("a tile sealed behind rubble starts the hero on the map's spawn", async ({ page }) => {
   await start(page);
   // North of the first slate fall, whose flag a new save lacks. A saved tile: a warp takes its own as asked.
