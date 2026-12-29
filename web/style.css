@@ -1849,6 +1849,10 @@ body:has(.world.in-scene) .autosave:not(.failed) { opacity: 0; }
 .page-bar .bar-actions { flex: 0 0 auto; }
 /* The name painted on the beam, like a page title; a field again once in use. */
 .page-bar .deck-name-input:not(:focus) { color: var(--paint); text-shadow: var(--painted-text); }
+/* At a narrow bar's 18px the title's outline reads as double print: half as thick (#371). */
+@media (max-width: 760px) {
+  .page-bar .deck-name-input:not(:focus) { text-shadow: 1px 0 var(--toon), -1px 0 var(--toon), 0 1px var(--toon), 0 -1px var(--toon), 0 2px var(--toon); }
+}
 /* A narrow bar (a phone, large text): Back keeps its arrow and its name, not its label's width. */
 @media (max-width: 420px) {
   .page-bar .btn.back { flex: none; width: 44px; padding: 0; justify-content: center; font-size: 0; }
