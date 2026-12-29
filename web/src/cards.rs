@@ -22,23 +22,23 @@ fn special_text(e: EnergyCard) -> (&'static str, &'static str) {
     match e {
         EnergyCard::AnyColour => (
             "Provides 1 energy of any colour. Its Hexon's attacks do 10 less damage.",
-            "Fournit 1 énergie de n'importe quelle couleur. Les attaques de son Hexon font 10 dégâts de moins.",
+            "Fournit 1 énergie de n'importe quelle couleur. Les attaques de son Hexon infligent 10 dégâts de moins.",
         ),
         EnergyCard::Homing => (
             "Provides 1 Neutral energy. Returns to your hand when its Hexon is knocked out.",
             "Fournit 1 énergie Neutre. Retourne dans votre main quand son Hexon est mis K.O.",
         ),
         EnergyCard::Mending => (
-            "Provides 1 Neutral energy. Heals its Hexon 10 at the end of your turn.",
-            "Fournit 1 énergie Neutre. Soigne son Hexon de 10 à la fin de votre tour.",
+            "Provides 1 Neutral energy. Remove 10 damage from its Hexon at the end of your turn.",
+            "Fournit 1 énergie Neutre. Retirez 10 dégâts de son Hexon à la fin de votre tour.",
         ),
         EnergyCard::AnyColourWeakStone => (
             "Provides 1 energy of any colour. Its Hexon is also weak to Stone.",
             "Fournit 1 énergie de n'importe quelle couleur. Son Hexon a aussi la Faiblesse Roc.",
         ),
         EnergyCard::StatusWard => (
-            "Provides 1 Neutral energy. Its Hexon can't be affected by Special Conditions.",
-            "Fournit 1 énergie Neutre. Son Hexon ne peut pas recevoir d'État Spécial.",
+            "Provides 1 Neutral energy. Its Hexon can't be affected by conditions.",
+            "Fournit 1 énergie Neutre. Son Hexon ne peut pas être affecté par les altérations.",
         ),
         EnergyCard::Drawing => (
             "Provides 1 Neutral energy. When you attach it from your hand, draw a card.",

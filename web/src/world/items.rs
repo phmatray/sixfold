@@ -51,7 +51,7 @@ pub(crate) fn item_info(id: &str) -> (String, &'static str, &'static str) {
             "message_bottle",
             tr(
                 "The cork is waxed shut and the paper inside says, as far as you can read it, \"Wish you were here.\" A curio for Odile.",
-                "Le bouchon est scellé à la cire et le papier dit, autant qu'on puisse lire\u{a0}: « J'aurais aimé que tu sois là. » Une curiosité pour Odile.",
+                "Le bouchon est scellé à la cire et le papier dit, autant qu'on puisse lire\u{a0}: «\u{a0}J'aurais aimé que tu sois là.\u{a0}» Une curiosité pour Odile.",
             ),
         ),
         "curio_fossil_fern" => (
@@ -71,7 +71,7 @@ pub(crate) fn item_info(id: &str) -> (String, &'static str, &'static str) {
             ),
         ),
         "curio_lead_type" => (
-            tr("Lead Type \"S\"", "Caractère de plomb « S »").into(),
+            tr("Lead Type \"S\"", "Caractère de plomb «\u{a0}S\u{a0}»").into(),
             "lead_type",
             tr(
                 "A single letter S, cast backwards in lead. Gus swears it isn't missing from anything. A curio for Odile.",
@@ -83,7 +83,7 @@ pub(crate) fn item_info(id: &str) -> (String, &'static str, &'static str) {
             "curio",
             tr(
                 "A twist of paper with Moss's handwriting on it: \"Runner beans. Do NOT eat.\" Moss tends the garden in Sixfold Meadow.",
-                "Un cornet de papier, de l'écriture de Moss\u{a0}: « Haricots grimpants. NE PAS MANGER. » Moss soigne le potager du Pré des Six.",
+                "Un cornet de papier, de l'écriture de Moss\u{a0}: «\u{a0}Haricots grimpants. NE PAS MANGER.\u{a0}» Moss soigne le potager du Pré des Six.",
             ),
         ),
         "kite_line" => (
