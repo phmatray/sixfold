@@ -15,7 +15,7 @@
 // a warp (no soft-lock), and with every gate open every person, spot, warp and waymark can be reached
 // (floor heights, the 0.6 m step and the ladder rule as build.js has them; a door warp to the same map
 // carries the fill to where it lands, and a lift (`lifts`, lift.js) joins its shaft and the landings at its
-// two heights). A lift: an id, its shaft tile in bounds, a `top` above its bottom, a landing at each height. When the hour turns and the `time:` or `hour:` gates shut,
+// two heights). A lift: an id, its shaft tile in bounds, a `top` above its bottom, a landing at each height. When the hour turns and the `time:` or `hour:` gates and doors shut,
 // every tile the hero can stand on still has a way out (an exit, a door, a spot that warps). The atlas (atlas.json) lists
 // every outdoor map under its own title, its roads join listed maps, and each waymark stands on a
 // reachable tile facing its post (a `kind: "waymark"` spot of the same id); posts sit at least 1.7 grid
@@ -594,21 +594,25 @@ function reach(name, m, solid0, height0) {
   for (const n of m.npcs ?? []) if (!near(all, n.x, n.z, true)) fail.push(`${name}: ${n.id} can't be reached, even with every gate open`);
   for (const i of m.interactions ?? []) if (!near(all, i.x, i.z, true)) fail.push(`${name}: the spot at ${i.x},${i.z} can't be reached, even with every gate open`);
   for (const w of m.warps ?? []) if (!near(all, w.x, w.z)) fail.push(`${name}: the warp at ${w.x},${w.z} can't be reached, even with every gate open`);
-  // The hour turning: wherever the hero can stand (every gate open), once the gates on `time:` or `hour:` that are
-  // shut at a phase start or an hour window's edge have shut (items and flags never take a gate back), the way out
-  // must still be there: an edge exit, a door, or a spot whose dialogue warps (a rope down). A gate never shuts under the hero, so its own tiles are
+  // The hour turning: wherever the hero can stand (every gate open), once the gates and doors on `time:` or `hour:` that
+  // are shut at a phase start or an hour window's edge have shut (items and flags never take one back), the way out
+  // must still be there: an edge exit, an open door, or a spot whose dialogue warps (a rope down). A gate never shuts under the hero, so its own tiles are
   // skipped; the hero steps off them onto one of the tiles tested here.
-  const timed = gates.filter((g) => /(time|hour):/.test(g.if ?? ""));
-  if (timed.length) {
-    const outs = [...exitTiles];
-    for (const w of m.warps ?? []) if (w.to !== name || w.dir) Object.values(DIR).forEach(([dx, dz]) => outs.push([w.x + dx, w.z + dz]));
-    for (const i of m.interactions ?? []) if (JSON.stringify(i.dialogue ?? []).includes('"warp:')) Object.values(DIR).forEach(([dx, dz]) => outs.push([i.x + dx, i.z + dz]));
+  const ways = [ // a door keeps its `if` and its `open` hours (world.js `opens`), a spot its `if`; a `dir` warp, neither
+    ...(m.warps ?? []).filter((w) => w.to !== name || w.dir),
+    ...(m.interactions ?? []).filter((i) => JSON.stringify(i.dialogue ?? []).includes('"warp:')),
+  ];
+  const hours = [...gates, ...ways, ...ways.map((w) => ({ if: w.open }))].filter((c) => /(time|hour):/.test(c.if ?? ""));
+  if (hours.length) {
+    const held = (cond, minute) => holds(cond, minute, () => true); // items and flags taken as held
     const onGate = new Set(gates.flatMap((g) => (g.tiles ?? []).map(([x, z]) => `${x},${z}`)));
-    for (const minute of new Set([...Object.values(PHASE_START), ...hourBounds(timed)].map((t) => t % 1440))) { // 24:00 is 00:00
-      const back = flood((g) => holds(g.if, minute, () => true), outs.filter(([x, z]) => inMap(x, z)), "back"); // items and flags taken as held
+    for (const minute of new Set([...Object.values(PHASE_START), ...hourBounds(hours)].map((t) => t % 1440))) { // 24:00 is 00:00
+      const outs = [...exitTiles, ...ways.filter((w) => w.dir || (held(w.if, minute) && held(w.open, minute)))
+        .flatMap((w) => Object.values(DIR).map(([dx, dz]) => [w.x + dx, w.z + dz]))];
+      const back = flood((g) => held(g.if, minute), outs.filter(([x, z]) => inMap(x, z)), "back");
       const stuck = [...all].find((t) => !onGate.has(t) && !back.has(t));
       const when = Object.keys(PHASE_START).find((p) => PHASE_START[p] === minute) ?? `${String((minute / 60) % 24).padStart(2, "0")}:00`;
-      if (stuck) fail.push(`${name}: at ${when}, once the timed gates shut, ${stuck} has no way out (give it one: a rope with a warp:, a door)`);
+      if (stuck) fail.push(`${name}: at ${when}, once the timed gates and doors shut, ${stuck} has no way out (give it one: a rope with a warp:, a door)`);
     }
   }
   sealed(name, m, flood, exitTiles, near);
