@@ -8,8 +8,9 @@ cargo test --release -p sixfold-meta deck_sweep -- --ignored --nocapture
 ```
 
 `deck_sweep` (`meta/src/playtest.rs`) plays a Normal-vs-Normal round robin over every deck the
-game puts in front of the player: the six prebuilts, the five rival decks that aren't prebuilts
-(Cinza plays Ember Rush, Quill Storm Front) and the six Gauntlet decks. Each pairing is 100 seeded
+game puts in front of the player: the six prebuilts, the seven rival lists that aren't a prebuilt's
+(Cinza's and Quill's are their own, under the names Ember Rush and Storm Front) and the six Gauntlet
+decks. Each pairing is 100 seeded
 games with seats alternating, all at 6 prizes, so it compares decks, not campaign settings. It
 checks that every prebuilt wins 42–58% overall (40–60% before 1.3) and that no pairing of two
 prebuilts is beyond 75/25. The always-on `prebuilt_decks_round_robin_is_balanced` (16 games a pair,
@@ -825,3 +826,19 @@ campaign as a whole (bands, economy) are #297's.
 | `rook_2` | 43% → 43% | 62% → 45% |
 | `rook_3` | 60% → 57% | 88% → 57% |
 | `rook_4` | 85% → 73% | 89% → 66% |
+
+## Cinza's and Quill's lists in the field (#571)
+
+The harness now matches rival decks by card list, so the field is 19 decks instead of 17. No card or
+list changes; before → after:
+
+- `deck_sweep`, the six prebuilts overall: 46–56% → 47–58% (Stone Fist 56 → 58%). In the wider field
+  Cinza's list wins 48% and Quill's 46%.
+- The sweep's seeds follow the field size, so every pairing was redrawn. Its 75/25 check now fails on
+  Tide Mind 79–21 Dream Veil, which is 71–29 over 4,000 games. Over 1,000 games a pairing, the widest
+  prebuilt one is Stone Fist 76–24 Storm Front, on the line.
+- `style_sweep` now gives each list its own rival's style (Ember Rush and Storm Front, the prebuilts,
+  were played with Cinza's and Quill's). It fails on Thicket, 42 → 37% with its Stall style.
+- `balance_indicators`: the first player wins 53.2% → 52.7%; prebuilts within 45–55%, 4 → 5 of 6.
+
+The tuning is #297's.
