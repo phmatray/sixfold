@@ -2468,6 +2468,18 @@ pub static CARDS: &[CardDef] = &[
     energy("Lodestar Energy", Uncommon, EnergyCard::Drawing),
 ];
 
+/// Whether `name` branches: its awakenings are of more than one colour (Blankin
+/// takes a face).
+pub fn branches(name: &str) -> bool {
+    let mut colors = CARDS
+        .iter()
+        .filter_map(|c| c.creature())
+        .filter(|cr| cr.evolves_from == Some(name))
+        .map(|cr| cr.color);
+    let first = colors.next();
+    colors.any(|c| Some(c) != first)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -3339,6 +3351,12 @@ mod set_mark_tests {
     /// The branching line: one Neutral Basic with one direct awakening per face.
     #[test]
     fn the_branching_basic_takes_each_face() {
+        let branching: std::collections::BTreeSet<_> = CARDS
+            .iter()
+            .map(|c| c.name)
+            .filter(|name| branches(name))
+            .collect();
+        assert_eq!(Vec::from_iter(branching), ["Blankin"]);
         let faces: Vec<_> = CARDS
             .iter()
             .filter_map(|c| c.creature())

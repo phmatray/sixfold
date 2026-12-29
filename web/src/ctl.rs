@@ -12,6 +12,7 @@ use std::time::Duration;
 
 use leptos::prelude::*;
 use sixfold_engine::ai::{Ai, Difficulty, Style};
+use sixfold_engine::set;
 use sixfold_engine::tutorial;
 use sixfold_engine::{
     card, fr, summarise_turn, tr, Action, CardId, Config, Event, Game, PromptKind,
@@ -621,6 +622,9 @@ impl Ctl {
                 .heard
                 .try_update_value(std::mem::take)
                 .unwrap_or_default();
+            if self.can_branch() {
+                self.tip_once(crate::tips::Tip::Branching, HUMAN);
+            }
             let mut said = summarise_turn(&heard, HUMAN);
             for tip in self
                 .heard_tips
@@ -665,6 +669,27 @@ impl Ctl {
             },
             Duration::from_millis(think),
         );
+    }
+
+    /// Whether the human may now awaken a Hexon that could take more than one colour.
+    fn can_branch(&self) -> bool {
+        self.real.with_value(|g| {
+            g.as_ref().is_some_and(|g| {
+                let view = g.view(HUMAN);
+                let side = &view.sides[HUMAN];
+                view.waiting_on == Some(HUMAN)
+                    && g.legal_actions().iter().any(|a| {
+                        let Action::Evolve { slot, .. } = *a else {
+                            return false;
+                        };
+                        let hexon = match slot {
+                            0 => side.active,
+                            n => side.bench.get(n - 1),
+                        };
+                        hexon.is_some_and(|h| set::branches(card(h.top()).name))
+                    })
+            })
+        })
     }
 
     /// Debug builds only (`trunk serve`): with `?autoplay` in the URL the Hard

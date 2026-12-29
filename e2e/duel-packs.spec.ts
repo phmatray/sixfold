@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, editSave, menuItem, moveTo, owned, readSave, title } from "./helpers";
+import { expect, test, editSave, loaded, menuItem, moveTo, owned, readSave, title } from "./helpers";
 
 test("a duel against the AI is played to the end", async ({ page }) => {
   await title(page);
@@ -77,7 +77,7 @@ test("opening packs adds cards to the collection @phone @webkit", async ({ page 
   expect(second.wallet).not.toEqual(first.wallet);
 });
 
-// Barter Blanket (Trade) is a Crossroads card, not yet sold (#293): the save is handed one deck that holds it.
+// Barter Blanket (Trade) is a Crossroads card: the save is handed one deck that holds it.
 test("a Trade picks a hand card, goes back, then picks again with a deck card", async ({ page }) => {
   await title(page);
   // Eight Basic Hexons four times over, four Barter Blankets (id 171) and Ember Energy.
@@ -172,4 +172,39 @@ test("Chalk Almanac: the top four cards are reordered by keyboard, mouse and tou
   // A second Almanac shows the deck as it was left.
   await look();
   expect(await names()).toEqual([b, d, a, c]);
+});
+
+// #296: Rook's first duel opens Crossroads at the hall shop.
+test("after Rook's first duel, the hall shop sells a Crossroads pack of ten cards", async ({ page }) => {
+  test.slow(); // a map load at ~1 frame a second on CI's software GL
+  page.on("dialog", (d) => d.accept());
+  await title(page);
+  await menuItem(page, "Learn to play").click();
+  await page.getByRole("button", { name: "Skip the lesson" }).click();
+  await expect(menuItem(page, "Continue")).toBeVisible();
+  await editSave(
+    page,
+    `secs.progress = [(secs.progress?.[0] ?? "").replace(/c:\\d+/, "c:500") + ",f:intro,i:running_shoes,f:rook_1"]; secs.world_at = ["shop,7,3,n"];`,
+  );
+  await page.reload();
+  await menuItem(page, "Continue").click();
+  await loaded(page);
+
+  await expect(page.getByRole("button", { name: /^Talk to Wynne/ })).toBeVisible({ timeout: 30_000 });
+  await page.keyboard.press("e");
+  const talk = page.locator(".talk-box");
+  await expect(talk).toBeVisible({ timeout: 60_000 });
+  const counter = page.getByRole("dialog", { name: "Wynne's pack counter" });
+  await expect(async () => {
+    if (await talk.isVisible()) await page.keyboard.press("Enter");
+    await expect(counter).toBeVisible({ timeout: 700 });
+  }).toPass({ timeout: 60_000 });
+  await counter.getByRole("button", { name: "Buy one Crossroads Pack for 150 Facets" }).click();
+  await counter.getByRole("button", { name: "Open it now" }).click();
+
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  await menu.getByRole("button", { name: /^Open one Crossroads Pack, 1 left$/ }).click();
+  await menu.getByRole("button", { name: "Tear it open" }).click();
+  await expect(menu.getByRole("button", { name: "See the collection" })).toBeVisible();
+  await expect(menu.locator(".reveal .front-face .card")).toHaveCount(10);
 });
