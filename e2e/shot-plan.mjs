@@ -40,7 +40,7 @@ export const REGIONS = {
       { map: "undermine", at: [3, 7], facing: "e", note: "the Scree Pass mouth, rails running east" },
       { map: "undermine", at: [29, 9], facing: "n", note: "the crystal bed, the cave's landmark" },
       { map: "screepass", at: [21, 34], facing: "n", note: "the foot of the pass, the cave mouth" },
-      { map: "screepass", at: [22, 23], facing: "w", note: "the prospectors' camp" },
+      { map: "screepass", at: [22, 22], facing: "w", note: "the prospectors' camp" },
       { map: "anvilstead", at: [25, 30], facing: "n", note: "the plaza and its fountain, the headframe beyond" },
       { map: "anvilstead", at: [24, 17], facing: "n", note: "the rail street under the headframe" },
       { map: "bastion", at: [22, 29], facing: "n", note: "the approach to the seal stone" },
