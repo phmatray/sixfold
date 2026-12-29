@@ -3276,8 +3276,8 @@ html[lang="fr"] .p-deepseals .pack-name { font-size: 11.5cqw; }
 .gate-mark path { fill: none; stroke: #8a7a5e; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
 .gate-mark.open path { stroke: var(--ink-map); }
 .atlas-node { fill: var(--ink-map); }
-/* A place's marks (an opened shortcut, a drop, #117): a row to its right, inked like the gate marks. */
-.atlas-marks { display: flex; justify-content: center; gap: 2px; margin-top: 1px; } /* a row under the name */
+/* A place's marks (an opened shortcut, a drop, #117): a row under its name, inked like the gate marks. */
+.atlas-marks { display: flex; justify-content: center; gap: 2px; margin-top: 2px; } /* a row under the name, clear of its descenders: the font box overhangs the 1.1 line by 0.1em (#589) */
 .atlas-side { display: contents; } /* a column of its own on a large screen */
 .atlas-drops { order: 1; font-size: var(--fs-sm); color: var(--muted); } /* after the foot, so the legend and Travel keep the first view (#478) */
 .atlas-drops p { margin: 0 0 2px; font-weight: 700; }
