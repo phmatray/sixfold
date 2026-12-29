@@ -232,7 +232,8 @@ pub fn Trader() -> impl IntoView {
 
 /// A regional inn's counter, under its rest panel: the region's pack, the
 /// Wild pack, and four singles at single prices (one a Rare to save for),
-/// plus its Crossroads one once that set is on sale.
+/// plus its Crossroads one once that set is on sale. Two inns add the Deep
+/// Seals pack after the champion's title.
 #[component]
 pub fn InnCounter(stock: &'static InnStock) -> impl IntoView {
     let (progress, profile) = signals();
@@ -258,11 +259,11 @@ pub fn InnCounter(stock: &'static InnStock) -> impl IntoView {
         <section class="shop inn-counter" aria-labelledby="inn-counter-title">
             <h3 id="inn-counter-title">{tr("At the counter", "Au comptoir")}</h3>
             <ul class="shelf pack-counter">
-                {[stock.booster(), sixfold_meta::booster::WILD].into_iter()
+                {progress.with_untracked(|p| stock.packs(p)).into_iter()
                     .map(|b| view! { <PackItem b=b said=said /> }).collect_view()}
             </ul>
             <ul class="stock">
-                // The flag can't change while at the counter, so read it once.
+                // The flags can't change while at the counter, so read them once.
                 {progress.with_untracked(|p| stock.stock(p)).into_iter().enumerate().map(|(slot, id)| {
                     let def = card(id);
                     let price = shop::SINGLE_PRICE[shop::tier(id).unwrap_or(0)];
@@ -354,7 +355,7 @@ pub fn PackCounter() -> impl IntoView {
                 "Les boosters vont dans votre portefeuille\u{a0}: ouvrez-les depuis l'onglet Boosters du menu. D'autres thèmes arrivent en rayon à mesure que vous battez leurs rivaux.",
             )}</p>
             <ul class="shelf pack-counter">
-                {(0..BOOSTERS.len()).map(|b| view! { <PackItem b=b said=said /> }).collect_view()}
+                {shop::hall_packs().map(|b| view! { <PackItem b=b said=said /> }).collect_view()}
             </ul>
             <Said said=said node=NodeRef::new() />
         </div>

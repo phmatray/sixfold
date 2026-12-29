@@ -17,7 +17,7 @@ use sixfold_engine::CardId;
 const VERSION: &str = "p1";
 
 /// Packs a new player starts with, per booster: one Ember, Tide and Wild.
-pub const STARTING_PACKS: [u32; BOOSTERS.len()] = [1, 1, 1, 0, 0, 0, 0, 0];
+pub const STARTING_PACKS: [u32; BOOSTERS.len()] = [1, 1, 1, 0, 0, 0, 0, 0, 0];
 
 /// The boosters every released build knows (0.6 to 1.15).
 const SEVEN: usize = 7;
@@ -194,7 +194,12 @@ mod tests {
         assert_eq!(Wallet::load(&sign("p1;5")).unwrap().packs(0), 5);
         assert_eq!(Wallet::load(&sign("v1;1,1,1")), Err(LoadError::Version));
         assert_eq!(Wallet::load(&s[..s.len() - 1]), Err(LoadError::Checksum));
-        for bad in ["p1;1,1,1,1,1,1,1,1,1", "p1;x", "p1;-1", "p1;"] {
+        // A ninth (Deep Seals) writes the eighth's zero before it.
+        let mut deep = Wallet::default();
+        deep.grant(8, 2);
+        assert!(deep.save().starts_with("p1;0,0,0,0,0,0,0,0,2;"));
+        assert_eq!(Wallet::load(&deep.save()), Ok(deep));
+        for bad in ["p1;1,1,1,1,1,1,1,1,1,1", "p1;x", "p1;-1", "p1;"] {
             assert_eq!(Wallet::load(&sign(bad)), Err(LoadError::Malformed), "{bad}");
         }
     }

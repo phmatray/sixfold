@@ -38,8 +38,8 @@ fn check_common(version: &str, s: &Save) -> Summary {
         profile.decks.iter().all(|d| d.cards.len() == 60),
         "{version}"
     );
-    // #293 added a booster and released a set: the cards and packs of an old
-    // save are written back byte for byte.
+    // #293 and #310 each added a booster and released a set: the cards and
+    // packs of an old save are written back byte for byte.
     assert_eq!(
         s.get(COLLECTION),
         Some(profile.collection.save().as_str()),

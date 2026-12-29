@@ -12,7 +12,7 @@
 //! while any other is left. Basic energy is unlimited,
 //! so no slot holds it, and promos ([`sixfold_engine::set::PROMOS`]) are campaign
 //! rewards that no pack holds. A pack draws from one set only: the Crossroads
-//! pack from Crossroads, every other from the base set.
+//! and Deep Seals packs from theirs, every other from the base set.
 
 use crate::collection::Collection;
 use sixfold_engine::set::{is_holo, is_promo, is_released, set_of, SetId};
@@ -119,6 +119,19 @@ pub static CROSSROADS_PACK: Booster = Booster {
     set: SetId::Crossroads,
 };
 
+pub static DEEP_SEALS_PACK: Booster = Booster {
+    name: T::new("Deep Seals Pack", "Booster Sceaux profonds"),
+    description: T::new(
+        "Any card of the Deep Seals set. Champions buy it in Anvilstead and Lanternmere.",
+        "N'importe quelle carte de la série Sceaux profonds. Les champions l'achètent à Bourg-l'Enclume et à Lac-aux-Lanternes.",
+    ),
+    colors: &Color::ALL,
+    set: SetId::DeepSeals,
+};
+
+/// The Deep Seals pack's index in [`BOOSTERS`].
+pub const DEEP_SEALS: usize = 8;
+
 /// The Crossroads pack's index in [`BOOSTERS`].
 pub const CROSSROADS: usize = 7;
 
@@ -127,7 +140,7 @@ pub const WILD: usize = 2;
 
 /// Every booster, for the shop. Wallets count packs by index here, so new
 /// boosters go at the end.
-pub static BOOSTERS: [&Booster; 8] = [
+pub static BOOSTERS: [&Booster; 9] = [
     &EMBER_PACK,
     &TIDE_PACK,
     &WILD_PACK,
@@ -136,13 +149,14 @@ pub static BOOSTERS: [&Booster; 8] = [
     &STONE_PACK,
     &DREAM_PACK,
     &CROSSROADS_PACK,
+    &DEEP_SEALS_PACK,
 ];
 
 /// A slot's groups, by [`SHARES`]: own types, neutral, other types.
 type Groups = [Vec<CardId>; 3];
 
 impl Booster {
-    /// The Wild and Crossroads packs: every type, drawn evenly.
+    /// The Wild, Crossroads and Deep Seals packs: every type, drawn evenly.
     pub fn is_wild(&self) -> bool {
         self.colors.len() > 2
     }
@@ -167,7 +181,7 @@ impl Booster {
     pub fn holds(&self, id: CardId) -> bool {
         let c = card(id);
         is_released(id)
-            && (set_of(id) == SetId::Crossroads) == (self.set == SetId::Crossroads)
+            && set_of(id) == self.set
             && !is_promo(id)
             && c.rarity != Rarity::Energy
             && (!is_holo(id) || self.group(id) == 0)
@@ -333,31 +347,38 @@ mod tests {
         assert!(holos.iter().all(|&id| card(id).creature().is_some()));
     }
 
-    #[test]
-    fn unreleased_cards_are_never_sold() {
-        use sixfold_engine::set::ids_in;
-        assert!(crate::stats::collectable().all(is_released));
-        for id in ids_in(SetId::DeepSeals) {
-            assert!(BOOSTERS.iter().all(|b| !b.holds(id)), "{}", card(id).name);
-            assert!((0..200).all(|day| !crate::shop::daily_stock(day).contains(&id)));
-        }
-    }
-
-    /// Crossroads cards come from the Crossroads pack alone, which holds
-    /// every one of them: nothing else sells them before Rook.
+    /// An expansion's cards come from its own pack alone, which holds every
+    /// one of them: nothing else sells them before the pack goes on sale.
     #[test]
     fn each_pack_sells_one_set() {
         for id in sixfold_engine::set::ids() {
-            if is_promo(id) || card(id).is_basic_energy() || !is_released(id) {
+            if is_promo(id) || card(id).is_basic_energy() {
                 continue;
             }
-            let cross = set_of(id) == SetId::Crossroads;
-            assert_eq!(CROSSROADS_PACK.holds(id), cross, "{}", card(id).name);
-            assert_eq!(WILD_PACK.holds(id), !cross, "{}", card(id).name);
+            let set = set_of(id);
+            assert_eq!(
+                CROSSROADS_PACK.holds(id),
+                set == SetId::Crossroads,
+                "{}",
+                card(id).name
+            );
+            assert_eq!(
+                DEEP_SEALS_PACK.holds(id),
+                set == SetId::DeepSeals,
+                "{}",
+                card(id).name
+            );
+            assert_eq!(WILD_PACK.holds(id), set == SetId::Base, "{}", card(id).name);
             for b in &BOOSTERS[..CROSSROADS] {
-                assert!(!cross || !b.holds(id), "{}: {}", b.name, card(id).name);
+                assert!(
+                    set == SetId::Base || !b.holds(id),
+                    "{}: {}",
+                    b.name,
+                    card(id).name
+                );
             }
-            assert!((0..200).all(|day| !cross || !crate::shop::daily_stock(day).contains(&id)));
+            assert!((0..200)
+                .all(|day| set == SetId::Base || !crate::shop::daily_stock(day).contains(&id)));
         }
     }
 

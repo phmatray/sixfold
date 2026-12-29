@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, editSave, loaded, menuItem, readSave, title, type Page } from "./helpers";
+import { expect, test, editSave, loaded, menuItem, readSave, title, warpTo, type Page } from "./helpers";
 
 /** Talk to Wynne across her counter, through her lines. */
 async function talkToWynne(page: Page) {
@@ -79,4 +79,29 @@ test("packs open from the world: Wynne's gift and her counter offer Open it now,
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await expect(hero).toHaveAttribute("data-hero", tile!);
+});
+
+// #310: after the champion's title, Anvilstead's inn sells the Deep Seals pack.
+test("the champion buys a Deep Seals pack at Anvilstead's inn", async ({ page }) => {
+  test.slow();
+  page.on("dialog", (d) => d.accept());
+  await title(page);
+  await menuItem(page, "Learn to play").click();
+  await page.getByRole("button", { name: "Skip the lesson" }).click();
+  await expect(menuItem(page, "Continue")).toBeVisible();
+  await editSave(
+    page,
+    `secs.progress = [(secs.progress?.[0] ?? "").replace(/c:\\d+/, "c:500") + ",f:intro,i:running_shoes,f:beat_warden"]; secs.world_at = ["inn_stone,5,7,n"];`,
+  );
+  await page.reload();
+  await menuItem(page, "Continue").click();
+  await loaded(page);
+  await warpTo(page, "inn_stone", 5, 5, "n");
+  const counter = page.locator(".inn-counter");
+  await expect(async () => {
+    await page.keyboard.press("Enter");
+    await expect(counter).toBeVisible({ timeout: 700 });
+  }).toPass({ timeout: 60_000 });
+  await counter.getByRole("button", { name: "Buy one Deep Seals Pack for 150 Facets" }).click();
+  await expect(counter.getByRole("status")).toContainText("You bought 1 Deep Seals Pack.");
 });
