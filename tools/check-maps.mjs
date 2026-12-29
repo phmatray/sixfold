@@ -445,7 +445,7 @@ function sealed(name, m, flood, exitTiles, near) {
       return [`the ${e.side} exit`, (seen) => tiles.some(([x, z]) => seen.has(`${x},${z}`))];
     }),
   ];
-  const hours = people.flatMap((n) => [...`${n.if ?? ""}`.matchAll(/hour:(\d+)-(\d+)/g)].flatMap((h) => [h[1] * 60, h[2] * 60]));
+  const hours = [...people, ...(m.gates ?? [])].flatMap((n) => [...`${n.if ?? ""}`.matchAll(/hour:(\d+)-(\d+)/g)].flatMap((h) => [h[1] * 60, h[2] * 60]));
   const minutes = [...Object.values(PHASE_START), ...hours, ...people.flatMap((n) => (n.routine ?? []).map((a) => minuteOf(a.from)))];
   const holds = (cond, minute) => (cond ?? "").split("&").filter((t) => t.trim()).every((t) => {
     const neg = t.trim().startsWith("!"), term = t.trim().replace(/^!/, "");
@@ -464,8 +464,9 @@ function sealed(name, m, flood, exitTiles, near) {
       return at ? [{ id: n.id, k: `${at[0]},${at[1]}` }] : [];
     });
     const walls = here.map((p) => p.k).sort();
-    if (tried.has(walls.join(" "))) continue;
-    tried.add(walls.join(" "));
+    const key = `${walls.join(" ")}|${(m.gates ?? []).map((g) => +holds(g.if, minute)).join("")}`;
+    if (tried.has(key)) continue;
+    tried.add(key);
     for (const from of arrivals(name, m)) {
       // #485: the seal must hold with every gate open, and with the gates as they stand at this hour and save, so a second
       // route that a shut gate blocks now still counts. A gate is open when its condition holds.

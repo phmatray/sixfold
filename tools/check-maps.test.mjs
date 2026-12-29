@@ -126,6 +126,17 @@ test("#485: a person who seals the only open way seals it, though a second way o
   assert.doesNotMatch(run(map([npc("lou", 11, 2), npc("dorrit", 12, 2)], "!flag:x"), "--strict").out, /\[sealed\]/, "a gate open at this hour is a way, so nothing is sealed");
 });
 
+test("#512: a seal that exists only while an hour gate is shut is found at the gate's closing hour", () => {
+  // As #485, but the second way is open at every phase start and shuts at 22:00.
+  const dir = world((m) => {
+    m.vale.tiles = m.vale.tiles.map((r, z) => (z >= 1 && z <= 3 ? `${"#".repeat(11)}ppp${"#".repeat(12)}` : r));
+    m.vale.interactions[0] = { ...m.vale.interactions[0], x: 14, z: 4 };
+    m.vale.gates = [{ id: "g", tiles: [[13, 1], [13, 2], [13, 3]], if: "hour:5-22", text: "Shut", text_fr: "Fermé", name: "Gate", name_fr: "Porte" }];
+    m.vale.npcs = [["lou", 11, 3], ["dorrit", 12, 3]].map(([id, x, z]) => ({ id, model: "npc_sailor", x, z, facing: "s" }));
+  });
+  fails(dir, "sealed");
+});
+
 test("a prop with no rot fails --strict (the game would not draw it); the same prop turned passes", () => {
   const r = run(world((m) => m.vale.props.push({ asset: "pine", x: 4, z: 12 })), "--strict");
   assert.notEqual(r.code, 0, r.out);
