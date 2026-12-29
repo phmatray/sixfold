@@ -17,6 +17,11 @@ async function talkToWynne(page: Page) {
 
 /** #599: the line a counter reads out after a purchase meets AA on its sheet. */
 async function expectReadable(page: Page, bar = ".shop-said") {
+  // The sheet rises in from opacity 0, and at CI's ~1 frame a second that first keyframe can still
+  // be what axe reads: it then files the line as not on screen and measures nothing (#628).
+  await page.locator(bar).evaluate((el) =>
+    Promise.all(document.getAnimations().filter((a) => (a.effect as KeyframeEffect).target?.contains(el)).map((a) => a.finished)),
+  );
   const { violations, passes } = await new AxeBuilder({ page }).include(bar).withRules(["color-contrast"]).analyze();
   expect(violations.flatMap((v) => v.nodes.map((n) => n.failureSummary))).toEqual([]);
   // Measured, not merely not failed: axe files a background it cannot resolve under `incomplete`.
