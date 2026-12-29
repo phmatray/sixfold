@@ -763,10 +763,10 @@
         {
           "if": "beat:warden & time:night & !flag:sleeper_storm",
           "lines": [
-            "The Storm face crackles under your fingers. High up in the stone, something shifts on its perch."
+            "The Storm face crackles under your fingers. Deep in the stone, something shifts on its perch."
           ],
           "lines_fr": [
-            "La face Orage crépite sous vos doigts. Tout en haut de la pierre, quelque chose remue sur son perchoir."
+            "La face Orage crépite sous vos doigts. Au cœur de la pierre, quelque chose remue sur son perchoir."
           ],
           "do": [
             "duel:sleeper_storm"

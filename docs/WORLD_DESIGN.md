@@ -780,12 +780,12 @@ against the prebuilt lists (40 games each):
 
 | Sleeper | Site | Champion's deck | Prebuilts |
 |---|---|---|---|
-| `sleeper_ember` Cindra (Kilndoze) | Kilnmouth | 57% | 60% |
+| `sleeper_ember` Tephra (Kilndoze) | Kilnmouth | 57% | 60% |
 | `sleeper_tide` Oona (Bellslumber) | Bellflats | 47% | 59% |
 | `sleeper_grove` Ilex (Ringsleep) | Elder Ring | 46% | 84% |
 | `sleeper_storm` Ziv (Rodroost) | Rodspire | 81% | 63% |
 | `sleeper_stone` Anka (Bastionap) | Bastion | 32% | 58% |
-| `sleeper_dream` Vesna (Welldrowse) | Moonwell | 52% | 80% |
+| `sleeper_dream` Ulla (Welldrowse) | Moonwell | 52% | 80% |
 
 ---
 

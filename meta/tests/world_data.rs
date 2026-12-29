@@ -1861,20 +1861,26 @@ fn each_seal_stone_offers_its_sleeper_and_gives_it_once() {
         let id = format!("sleeper_{region}");
         let duel = duelist(&id).unwrap();
         let m = read(map);
-        let offers: Vec<&str> = m["interactions"]
+        let stones: Vec<&Vec<Value>> = m["interactions"]
             .as_array()
             .unwrap()
             .iter()
-            .flat_map(|i| i["dialogue"].as_array().into_iter().flatten())
-            .filter(|b| strs(&b["do"]) == [format!("duel:{id}")])
-            .map(|b| b["if"].as_str().unwrap())
+            .filter_map(|i| i["dialogue"].as_array())
+            .filter(|d| d.iter().any(|b| strs(&b["do"]) == [format!("duel:{id}")]))
             .collect();
-        assert!(!offers.is_empty(), "{map}: no stone offers {id}");
+        assert!(!stones.is_empty(), "{map}: no stone offers {id}");
 
         let (mut p, mut pr) = (Progress::default(), Profile::new_player());
         let night = |p: &mut Progress| _ = p.apply("clock:night");
         night(&mut p);
-        let holds = |p: &Progress| offers.iter().all(|c| p.check(c));
+        // As the world picks it: the first branch whose `if` holds.
+        let holds = |p: &Progress| {
+            stones.iter().all(|d| {
+                d.iter()
+                    .find(|b| p.check(b["if"].as_str().unwrap_or("")))
+                    .is_some_and(|b| strs(&b["do"]) == [format!("duel:{id}")])
+            })
+        };
         assert!(!holds(&p), "{map}: before the title");
         p.apply("flag:beat_warden").unwrap();
         assert!(holds(&p), "{map}: the champion, at night");
@@ -1893,6 +1899,10 @@ fn each_seal_stone_offers_its_sleeper_and_gives_it_once() {
         let card = duel.signature.unwrap().0;
         record_opponent(&id, false, &mut p, &mut pr).unwrap();
         assert!(!p.check(cond), "{map}: a loss gives nothing");
+        assert!(
+            p.last_duel().is_none(),
+            "{map}: a loss leaves nothing pending"
+        );
         let had = pr.collection.count(card);
         // Twice back from a won duel: the scene plays the first time only.
         let mut given = 0;

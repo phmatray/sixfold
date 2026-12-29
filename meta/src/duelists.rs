@@ -271,6 +271,10 @@ pub fn duelist(id: &str) -> Option<&'static Duelist> {
 pub fn record(t: &Duelist, won: bool, p: &mut Progress) -> u32 {
     let pays = if won { t.win_pays(p) } else { 0 };
     p.set_last_duel(t.id, won);
+    if !won && t.id.starts_with("sleeper_") {
+        // No one at the stone to say a line, and no scene: nothing left to settle.
+        p.settle();
+    }
     if won && !t.beaten(p) {
         p.apply(&format!("flag:{}", t.flag()))
             .expect("duelist ids are valid flag names");
@@ -537,7 +541,7 @@ macro_rules! sleeper {
 pub static SLEEPERS: [Duelist; 6] = [
     sleeper!(
         "sleeper_ember",
-        "Cindra",
+        "Tephra",
         "Sleeper of the Ember seal" / "Dormeur du sceau de Braise",
         BANKED_COAL,
         KILNDOZE
@@ -572,7 +576,7 @@ pub static SLEEPERS: [Duelist; 6] = [
     ),
     sleeper!(
         "sleeper_dream",
-        "Vesna",
+        "Ulla",
         "Sleeper of the Dream seal" / "Dormeur du sceau de Songe",
         STILL_WELL,
         WELLDROWSE
