@@ -17,8 +17,10 @@ async function talkToWynne(page: Page) {
 
 /** #599: the line a counter reads out after a purchase meets AA on its sheet. */
 async function expectReadable(page: Page, bar = ".shop-said") {
-  const { violations } = await new AxeBuilder({ page }).include(bar).withRules(["color-contrast"]).analyze();
+  const { violations, passes } = await new AxeBuilder({ page }).include(bar).withRules(["color-contrast"]).analyze();
   expect(violations.flatMap((v) => v.nodes.map((n) => n.failureSummary))).toEqual([]);
+  // Measured, not merely not failed: axe files a background it cannot resolve under `incomplete`.
+  expect(passes.flatMap((p) => p.nodes.map((n) => n.html)).join(), "the status line was measured").toContain('role="status"');
 }
 
 // #194: a pack gained in the world opens from the menu's Packs tab, over the paused world, and
