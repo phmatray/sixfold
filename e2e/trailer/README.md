@@ -34,16 +34,24 @@ cd e2e && node serve.mjs 4409 &
 node trailer/record.mjs http://127.0.0.1:4409/ [take ...]   # all eight, or the named ones
 ```
 
-Needs Google Chrome (headed: headless draws the world blank) and ffmpeg. `takes.mjs` holds one recipe per
+Needs Google Chrome (run headless, on the GPU) and ffmpeg. `takes.mjs` holds one recipe per
 take (`setup`, `play`, `seconds`); `takes.test.mjs` keeps them to the storyboard on CI. Clips land in
 `e2e/clips/trailer/<take>.mp4` (git-ignored), 3840x2160 at 60 fps, `seconds` long. `SCALE` (default 2) sets
-the output size over 1920x1080. Chrome's screencast draws at the viewport's CSS size whatever the device
-scale factor, so a 4K clip is the 1080p frames upscaled; it is not extra detail.
+the device scale factor, 2 for 3840x2160: the layout stays 1920x1080 CSS pixels and every frame is drawn at
+the full size, never scaled (the run fails on a frame of another size). The title screen's 3D backdrop is the
+one exception: the game itself caps its pixel ratio at 1.5 (`web/world/title.js`).
+
+The capture is one screenshot per frame (`recordFrames` in `e2e/capture.mjs`), because the screencast tops out
+at the viewport's CSS size. Page time is faked (`page.clock`) and stepped 1/60 s per frame, with animation
+frames and CSS animations stepped along, so no motion is skipped however slow the machine is. It costs about
+130 ms a frame on an M1 Max (PNG screenshots cost 1.9 s, so frames are JPEG 95): a second of clip takes about
+8 s, all eight takes about a quarter of an hour. A take's `play(page, wait)` waits with `wait(ms)`, which counts
+page time; a take whose `play` has not finished when its clip does fails.
 
 | Take | Seconds |
 |------|---------|
 | `title-menu` | 8 |
-| `duel` | 60 (the seed-59 duel ends near 36 s, the last frame is held) |
+| `duel` | 60 (the seed-59 duel ends near 34 s, then holds on the result) |
 | `booster-reveal` | 10 |
 | `binder` | 6 |
 | `meadow-routines` | 8 (Pip's and Wren's loops under the main path, midday) |
@@ -51,7 +59,8 @@ scale factor, so a 4K clip is the 1080p frames upscaled; it is not extra detail.
 | `keeper-entrance` | 10 (Marlo's entrance on the Bellflats; his first line waits on screen) |
 | `warden-entrance` | 12 (the sealed door's six bells, Sable through it, then her room) |
 
-Each run prints the fps its takes drew; the last run's are under *Review*.
+Each run prints what its takes cost; the fps under *Review* are from the
+earlier screencast takes.
 
 The `duel` seed holds: two runs' frames at 4 s match (SSIM 0.997). The four world takes start from a new save
 edited to the right flags and tile, with the HUD hidden by CSS (`HIDE`). Talk boxes, their `Skip scene` button and

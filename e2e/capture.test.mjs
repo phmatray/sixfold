@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { concatList, record } from "./capture.mjs";
+import { concatList, frameShim, jpegSize, record, recordFrames } from "./capture.mjs";
 
 // The frame folders below are counted in the shared tmpdir, where a concurrent run's folders would skew the count.
 // os.tmpdir() reads TMPDIR on each call, so this file's frames land in a folder of its own.
@@ -153,4 +153,116 @@ test("record scales to the asked size and holds the last frame to the take's len
   let vf;
   await record(ctx, page, 5, "unused.mp4", { width: 640, height: 360, run: (a) => (vf = a[a.indexOf("-vf") + 1]) });
   assert.match(vf, /^scale=640:360:flags=lanczos,fps=60,tpad=stop_mode=clone:stop_duration=4\.8\d\d,/);
+});
+
+// A JPEG cut down to what jpegSize reads: SOI, one APP0 segment, the start-of-frame marker.
+const frame = (width, height) =>
+  Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 11, 8, height >> 8, height & 255, width >> 8, width & 255, 1, 1, 0x11, 0]);
+
+// A stand-in page and encoder for recordFrames: it records the page time stepped and the frames encoded.
+function fakeTake(size = [3840, 2160]) {
+  const seen = { stepped: 0, frames: 0, ended: false, aborted: false };
+  const page = {
+    clock: { pauseAt: async () => {}, runFor: async (ms) => void (seen.stepped += ms) },
+    evaluate: async () => 0,
+    screenshot: async () => frame(...size),
+  };
+  const encoder = () => ({ write: async () => void seen.frames++, end: async () => void (seen.ended = true), abort: () => void (seen.aborted = true) });
+  return { page, encoder, seen };
+}
+
+test("jpegSize reads the start-of-frame marker", () => {
+  assert.deepEqual(jpegSize(frame(3840, 2160)), { width: 3840, height: 2160 });
+  assert.throws(() => jpegSize(Buffer.from("nope")), /not a JPEG/);
+});
+
+test("recordFrames takes one frame per step of page time, and wait() counts that time", async () => {
+  const { page, encoder, seen } = fakeTake();
+  const at = [];
+  await recordFrames(page, async (_, wait) => {
+    at.push(await wait(500), seen.stepped);
+    at.push(await wait(500), seen.stepped); // ends exactly with the clip
+    at.push(await wait(1));
+  }, 1, "unused.mp4", { encoder });
+  assert.equal(seen.frames, 60);
+  assert.equal(seen.ended, true);
+  assert.equal(at[0], true);
+  assert.ok(at[1] >= 500 && at[1] < 540, `first wait ended at ${at[1]} ms`);
+  assert.deepEqual([at[2], at[4]], [true, false]);
+});
+
+test("recordFrames refuses a frame that is not the asked size, never scaling it", async () => {
+  const { page, encoder, seen } = fakeTake([1920, 1080]);
+  await assert.rejects(recordFrames(page, async () => {}, 1, "unused.mp4", { encoder }), /frames are 1920x1080, want 3840x2160/);
+  assert.equal(seen.aborted, true);
+  assert.equal(seen.ended, false);
+});
+
+test("recordFrames throws what play throws, and keeps no clip", async () => {
+  const { page, encoder, seen } = fakeTake();
+  await assert.rejects(recordFrames(page, async () => { throw new Error("no way to walk"); }, 1, "unused.mp4", { encoder }), /no way to walk/);
+  assert.equal(seen.aborted, true);
+});
+
+test("recordFrames fails a take whose play has not finished when its clip does", { timeout: 20_000 }, async () => {
+  const { page, encoder, seen } = fakeTake();
+  await assert.rejects(recordFrames(page, () => new Promise(() => {}), 0.1, "unused.mp4", { encoder }), /ended before its play/);
+  assert.deepEqual([seen.aborted, seen.ended], [true, false]);
+});
+
+test("the frame shim runs queued callbacks once a frame and steps animations by page time", (t) => {
+  let now = 0;
+  let playState = "running";
+  const animation = { animationName: "a", currentTime: 5, playState: "running", finished: false, effect: { target: {}, getComputedTiming: () => ({ endTime: 40 }) }, pause() {}, finish() { this.finished = true; } };
+  const saved = { window: globalThis.window, document: globalThis.document, getComputedStyle: globalThis.getComputedStyle };
+  t.after(() => Object.assign(globalThis, saved));
+  t.mock.method(performance, "now", () => now);
+  globalThis.window = { requestAnimationFrame: () => 1, cancelAnimationFrame: () => {} };
+  globalThis.document = { getAnimations: () => [animation] };
+  globalThis.getComputedStyle = () => ({ animationPlayState: playState });
+  frameShim();
+  const step = () => ((now += 16), window.__takeFrame());
+  step();
+  assert.equal(animation.currentTime, 5);
+  const ran = [];
+  let second;
+  window.requestAnimationFrame(() => (ran.push(1), window.cancelAnimationFrame(second)));
+  second = window.requestAnimationFrame(() => ran.push(2));
+  step();
+  step();
+  assert.deepEqual(ran, [1]); // once, and the callback cancelled by the first never runs
+  assert.equal(animation.currentTime, 37);
+  playState = "paused"; // the game's hit-stop
+  step();
+  assert.equal(animation.currentTime, 37);
+  playState = "running";
+  step();
+  assert.equal(animation.finished, true);
+});
+
+// A stand-in ffmpeg on PATH: it writes its last argument (the part file), drains stdin and exits with `code`.
+async function withFfmpeg(code, run) {
+  const dir = mkdtempSync(join(tmpdir(), "ffmpeg-stub-"));
+  writeFileSync(join(dir, "ffmpeg"), `#!/bin/sh\nfor a; do out=$a; done\necho clip > "$out"\ncat > /dev/null\nexit ${code}\n`);
+  chmodSync(join(dir, "ffmpeg"), 0o755);
+  const path = process.env.PATH;
+  process.env.PATH = `${dir}:${path}`;
+  try {
+    await run(join(dir, "clip.mp4"));
+  } finally {
+    process.env.PATH = path;
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("the default encoder renames a whole clip into place, and keeps nothing when ffmpeg fails", async () => {
+  const play = async () => {};
+  await withFfmpeg(0, async (out) => {
+    await recordFrames(fakeTake().page, play, 0.1, out);
+    assert.equal(existsSync(out), true);
+  });
+  await withFfmpeg(1, async (out) => {
+    await assert.rejects(recordFrames(fakeTake().page, play, 0.1, out), /ffmpeg exited 1/);
+    assert.deepEqual([existsSync(out), existsSync(out + ".part.mp4")], [false, false]);
+  });
 });
