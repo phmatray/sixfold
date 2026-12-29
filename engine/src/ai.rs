@@ -1960,7 +1960,20 @@ fn card_score(x: &Ctx, id: CardId) -> i32 {
             }
         }
         CardKind::Creature(c) => 30 + if x.in_play() < 4 { 20 } else { 0 } + c.hp as i32 / 10,
-        CardKind::GearBasic(_) => 5,
+        // A seal shard, while an Awaken 1 in hand has no shard in play to go
+        // on (R-EVO-01).
+        // ponytail: a shard already in hand is not counted, so a second may be
+        // fetched; counting it would score the held one as spare.
+        CardKind::GearBasic(c) => {
+            let name = Some(card(id).name);
+            let wanting = x.v.hand.iter().filter(|&&h| evolves_from(h) == name);
+            let shards = in_play.iter().filter(|p| Some(card(p.top()).name) == name);
+            if wanting.count() > shards.count() {
+                50 + c.hp as i32 / 10
+            } else {
+                5
+            }
+        }
         CardKind::Energy(EnergyCard::Basic(col)) => {
             let needed = in_play
                 .iter()
@@ -2315,6 +2328,28 @@ mod tests {
         g.players[0].condition.special = Some(Special::Confused);
         set_hand(&mut g, 0, &[MOSSBACK]);
         assert_eq!(pick(&g), Action::Evolve { hand: 0, slot: 0 });
+    }
+
+    /// A seal shard is wanted for the Awaken 1 in hand that goes on it.
+    #[test]
+    fn ai_fetches_the_shard_its_awakening_needs() {
+        let id = |name| crate::card::card_id(name).unwrap();
+        let mut g = main_phase(2);
+        set_hand(&mut g, 0, &[id("Lodecrawl")]);
+        let options = [
+            Choice::Card(id("Ridged Shard")),
+            Choice::Card(id("Glowing Shard")),
+            Choice::Card(set::TRAIL_COMPASS),
+        ];
+        let x = Ctx {
+            game: &g,
+            v: g.view(0),
+            me: 0,
+            legal: (0..options.len()).map(Action::Choose).collect(),
+            style: Style::Balanced,
+        };
+        let picked = normal().choose(&x, Effect::Search(Find::Any), &options);
+        assert_eq!(picked, Action::Choose(0));
     }
 
     /// A branching line: with two awakenings in hand, the AI takes the one its
