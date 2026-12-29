@@ -66,7 +66,7 @@ Autour des cartes s'étend un anneau de six régions, avec le Pré de Sixfold en
 
 ## Trailer
 
-Not online yet: coming with [#209](https://github.com/phmatray/sixfold/issues/209).
+Not online yet.
 
 ## Rights
 
