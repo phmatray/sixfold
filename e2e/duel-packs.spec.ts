@@ -200,9 +200,12 @@ test("after Rook's first duel, the hall shop sells a Crossroads pack of ten card
     await expect(counter).toBeVisible({ timeout: 700 });
   }).toPass({ timeout: 60_000 });
   await counter.getByRole("button", { name: "Buy one Crossroads Pack for 150 Facets" }).click();
-  await counter.getByRole("button", { name: "Open it now" }).click();
-
+  await expect(counter.getByRole("status")).toContainText("You bought 1 Crossroads Pack.");
+  // Through the menu: the counter's own "Open it now" can vanish a moment after it appears.
+  await counter.getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   const menu = page.getByRole("dialog", { name: "Menu" });
+  await menu.getByRole("tab", { name: /^Packs/ }).click();
   await menu.getByRole("button", { name: /^Open one Crossroads Pack, 1 left$/ }).click();
   await menu.getByRole("button", { name: "Tear it open" }).click();
   await expect(menu.getByRole("button", { name: "See the collection" })).toBeVisible();
