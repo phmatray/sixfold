@@ -594,6 +594,21 @@ mod tests {
         }
     }
 
+    /// SET_DESIGN §5.4: the first ladder is rebuilt with Crossroads, at
+    /// least 2 cards a list.
+    #[test]
+    fn gauntlet_lists_hold_crossroads_cards() {
+        for g in &GAUNTLET {
+            let n = g
+                .deck
+                .cards()
+                .iter()
+                .filter(|&&c| set_of(c) == SetId::Crossroads)
+                .count();
+            assert!(n >= 2, "{}: {n} Crossroads cards", g.deck.name);
+        }
+    }
+
     /// #312 AC1: both the rematch lists and Gauntlet II are legal deck lists
     /// with whole lines and Deep Seals cards.
     #[test]
