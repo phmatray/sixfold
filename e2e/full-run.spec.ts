@@ -1,0 +1,151 @@
+import { expect, test, editSave, loaded, menuItem, readSave, title, titleSettled, type Page } from "./helpers";
+
+/**
+ * The whole run in one journey (#369): each stage's content belongs to its own spec, this one proves
+ * the stages still join. Save edits stand in for the hours of play between them.
+ */
+
+const hero = (page: Page) => page.locator("[data-hero]");
+const progress = async (page: Page) => (await readSave(page)).progress?.[0] ?? "";
+
+/** Wait for the scene to be playing, skip it with Escape, and wait for it to be over. */
+async function skipScene(page: Page) {
+  const skip = page.getByRole("button", { name: /^Skip/ });
+  await expect(skip).toBeVisible({ timeout: 60_000 });
+  await page.waitForTimeout(450); // a scene ignores a skip in its first 400 ms (#155)
+  await page.keyboard.press("Escape");
+  await expect(skip).toBeHidden();
+}
+
+/** Back to the title, add `flags` to the save and put the hero at `at`, then Continue into the world. */
+async function jumpTo(page: Page, flags: string[], at: string) {
+  await page.reload();
+  await titleSettled(page);
+  await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "") + ",${flags.join(",")}"]; secs.world_at = ["${at}"];`);
+  await page.reload();
+  await titleSettled(page);
+  await menuItem(page, "Continue").click();
+  await loaded(page);
+}
+
+test("the full run: a new game to the post-game hall @phone @webkit", async ({ page }) => {
+  page.on("dialog", (d) => d.accept());
+
+  await test.step("a new player plays the guided duel to a win", async () => {
+    await page.goto("/");
+    const press = page.getByRole("button", { name: /^(Press|Tap) to start$/ });
+    await expect(press).toBeFocused();
+    await press.click();
+    await titleSettled(page);
+    await menuItem(page, "Learn to play").click();
+
+    // The loop of new-game.spec.ts: "Show me" focuses the step's control, Enter plays it.
+    const won = page.getByRole("dialog", { name: "You win" });
+    const showMe = page.getByRole("button", { name: "Show me" });
+    const lesson = page.getByRole("region", { name: "Lesson" }).getByRole("status");
+    const held = page.getByRole("list", { name: /^Your hand/ }).getByRole("button", { pressed: true });
+    const state = async () => `${await lesson.textContent()}|${await held.count()}`;
+    await expect(lesson).toContainText("Step 1 of 9");
+    for (let i = 0; i < 40; i++) {
+      await expect(showMe.or(won).first()).toBeVisible({ timeout: 30_000 });
+      if (await won.isVisible()) break;
+      const before = await state();
+      await showMe.click();
+      await page.keyboard.press("Enter");
+      await expect(async () => {
+        expect((await won.isVisible()) || (await state()) !== before).toBe(true);
+      }).toPass({ timeout: 30_000 });
+    }
+    await expect(won).toBeVisible();
+    await won.getByRole("button", { name: "Open my packs" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Open packs" })).toBeVisible();
+    await page.getByRole("button", { name: "Back" }).click({ noWaitAfter: true });
+  });
+
+  await test.step("Continue: the world and its intro scene", async () => {
+    await expect(menuItem(page, "Continue")).toBeVisible({ timeout: 30_000 });
+    await titleSettled(page);
+    await menuItem(page, "Continue").click();
+    await loaded(page);
+    await skipScene(page);
+    await expect.poll(() => progress(page)).toContain("f:intro");
+  });
+
+  await test.step("the campaign lists six rivals, and a duel with Bramble starts from dialogue and ends", async () => {
+    await page.reload();
+    await titleSettled(page);
+    await menuItem(page, "Campaign").click();
+    await expect(page.locator(".rival:not(.champion) .rival-name")).toHaveText(["Bramble", "Marlo", "Cinza", "Quill", "Orla", "Lumen"]);
+
+    // Below Bramble, facing him, with the three Deepgrove duelists that make him sit down already beaten.
+    const earned = ["reveal_elder_ring", ...["fenna", "heath", "rue"].map((d) => `beat_t_${d}`)];
+    await jumpTo(page, earned.map((f) => `f:${f}`), "elder_ring,19,17,n");
+    await expect(page.getByRole("button", { name: /^Talk to Bramble/ })).toBeVisible();
+    await page.keyboard.press("e");
+    const offer = page.getByRole("dialog", { name: "Challenge Bramble?" });
+    const talk = page.locator(".talk-box");
+    await expect(talk.or(offer).first()).toBeVisible();
+    while (!(await offer.isVisible())) {
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(400); // as world.spec.ts: one press per line
+    }
+    await page.waitForTimeout(600); // the offer ignores a press in its first 500 ms (campaign.rs confirm_ready)
+    await offer.getByRole("button", { name: /^Challenge/ }).click();
+
+    // As duel-packs.spec.ts: one Basic in the Active spot, then only end the turn. Either result counts.
+    await expect(page.getByRole("heading", { level: 1, name: /^Duel against/ })).toBeAttached();
+    await page.getByRole("list", { name: /^Your hand/ }).getByRole("button", { name: /, playable$/ }).first().click();
+    await page.getByRole("button", { name: /^Empty Active spot/ }).click();
+    await page.getByRole("button", { name: /^Done/ }).click();
+    // A seal duel names its own result; either one has the way back.
+    const result = page.getByRole("dialog").filter({ has: page.getByRole("button", { name: "Back to the world" }) });
+    const end = page.getByRole("button", { name: /^(End turn|End anyway)/ });
+    for (let turn = 0; turn < 40 && !(await result.isVisible()); turn++) {
+      await expect(result.or(end.and(page.locator("[aria-disabled=false]"))).first()).toBeVisible({ timeout: 60_000 });
+      if (await result.isVisible()) break;
+      await end.click();
+    }
+    await expect(result, "the duel with Bramble ends within 40 turns").toBeVisible();
+    await result.getByRole("button", { name: "Back to the world" }).click();
+    await loaded(page);
+  });
+
+  await test.step("Rook's scene plays at three seals", async () => {
+    // The flags of reactions.spec.ts, on the road where the third seal brings Rook out.
+    const flags = ["intro", "rook_1", "reveal_stormwatch", ...["bramble", "marlo", "cinza"].flatMap((r) => [`beat_${r}`, `sealed_${r}`])];
+    await jumpTo(page, flags.map((f) => `f:${f}`), "stormwatch,46,17,e");
+    const rook = page.getByRole("dialog", { name: "Rook" });
+    await page.keyboard.down("ArrowRight");
+    await expect(page.getByRole("button", { name: /^Skip/ })).toBeVisible({ timeout: 60_000 });
+    await page.keyboard.up("ArrowRight");
+    await expect(rook).toContainText("Three seals already?", { timeout: 30_000 });
+    await skipScene(page);
+    await expect.poll(() => progress(page)).toContain("f:rook_2");
+  });
+
+  await test.step("back from the Warden win, the finale plays", async () => {
+    // The save of finale.spec.ts: six seals and a Warden duel just won, in the Warden's room.
+    const seals = ["bramble", "marlo", "cinza", "quill", "orla", "lumen", "warden"].map((r) => `f:beat_${r}`);
+    await jumpTo(page, [...seals, "won:warden"], "warden,5,4,n");
+    await expect(page.getByRole("dialog", { name: "Sable" })).toContainText("Every seal stone");
+    await page.keyboard.press("Escape");
+  });
+
+  const credits = page.getByRole("main", { name: "Credits" });
+  await test.step("the credits", async () => {
+    await expect(credits.getByText("Six faces, all lit.", { exact: true })).toBeVisible();
+    await credits.getByRole("button", { name: "Next" }).click();
+    await expect(credits.getByRole("heading", { name: "Champion", exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+  });
+
+  await test.step("the post-game: the champion in the hall, and the menu still offers to play", async () => {
+    await loaded(page);
+    await expect.poll(async () => (await readSave(page)).world_at?.[0]).toBe("shop,1,6,e");
+    await expect(hero(page)).toHaveAttribute("data-hero", "1,6,e");
+    await page.reload();
+    await titleSettled(page);
+    await expect(menuItem(page, "Play a duel")).toBeVisible();
+    await expect(menuItem(page, "Campaign")).toBeVisible();
+  });
+});
