@@ -38,8 +38,7 @@ test("the binder and the deck editor filter by set @phone @webkit", async ({ pag
   await expect(page.getByRole("heading", { level: 1, name: "Collection" })).toBeAttached();
   // A phone folds the filters away.
   if (page.viewportSize()!.width <= 760) await page.getByText("Filter and sort").click();
-  // Deep Seals is not released: no way to ask for it.
-  await expect(set.getByRole("option")).toHaveText(["All sets", "First set", "Crossroads"]);
+  await expect(set.getByRole("option")).toHaveText(["All sets", "First set", "Crossroads", "Deep Seals"]);
   await page.getByRole("button", { name: "Next page" }).click();
   await set.selectOption({ label: "Crossroads" });
   await expect(page.getByText("64 cards shown")).toBeAttached();

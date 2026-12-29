@@ -474,7 +474,8 @@ fn open_all(p: &mut Profile, seed: &mut u64) {
 fn shop_packs(progress: &mut Progress, profile: &mut Profile, bought: &mut [u32]) -> u32 {
     let mut n = 0;
     loop {
-        let pick = (0..BOOSTERS.len())
+        // The campaign's packs: Deep Seals is post-game.
+        let pick = crate::shop::hall_packs()
             .filter(|&b| b != crate::booster::WILD && pack_price(b, progress).is_some())
             .min_by_key(|&b| bought[b]);
         let Some(b) = pick else { return n };
@@ -1034,7 +1035,7 @@ fn campaign_sweep() {
 }
 
 /// A collection grown from a new player's by opening `packs` packs, the
-/// boosters in turn, from a fixed seed.
+/// campaign's boosters in turn (Deep Seals is post-game), from a fixed seed.
 fn grown(packs: u32) -> Collection {
     grown_from(packs, 9_000)
 }
@@ -1042,8 +1043,9 @@ fn grown(packs: u32) -> Collection {
 /// [`grown`] with the pack seeds starting at `base`.
 fn grown_from(packs: u32, base: u64) -> Collection {
     let mut p = Profile::new_player();
+    let boosters: Vec<usize> = crate::shop::hall_packs().collect();
     for i in 0..packs {
-        let b = i as usize % BOOSTERS.len();
+        let b = boosters[i as usize % boosters.len()];
         p.wallet.grant(b, 1);
         p.open_pack(b, base + u64::from(i));
     }
