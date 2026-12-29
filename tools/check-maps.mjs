@@ -15,7 +15,7 @@
 // a warp (no soft-lock), and with every gate open every person, spot, warp and waymark can be reached
 // (floor heights, the 0.6 m step and the ladder rule as build.js has them; a door warp to the same map
 // carries the fill to where it lands, and a lift (`lifts`, lift.js) joins its shaft and the landings at its
-// two heights). A lift: an id, its shaft tile in bounds, a `top` above its bottom, a landing at each height. When the hour turns and the `time:` gates of that phase shut,
+// two heights). A lift: an id, its shaft tile in bounds, a `top` above its bottom, a landing at each height. When the hour turns and the `time:` or `hour:` gates and doors shut,
 // every tile the hero can stand on still has a way out (an exit, a door, a spot that warps). The atlas (atlas.json) lists
 // every outdoor map under its own title, its roads join listed maps, and each waymark stands on a
 // reachable tile facing its post (a `kind: "waymark"` spot of the same id); posts sit at least 1.7 grid
@@ -431,6 +431,38 @@ function arrivals(name, m) {
   ])].map((t) => t.split(",").map(Number));
 }
 
+// The minutes at which the `hour:` windows of these conditions open or shut.
+function hourBounds(list) {
+  return list.flatMap((n) => [...`${n.if ?? ""}`.matchAll(/hour:(\d+)-(\d+)/g)].flatMap((h) => [h[1] * 60, h[2] * 60]));
+}
+
+// Does `cond` hold at `minute` of the day? `other` answers for a flag or item term, given whether it is negated
+// (by default as on a new save, where none is held).
+function holds(cond, minute, other = (neg) => neg) {
+  return (cond ?? "").split("&").filter((t) => t.trim()).every((t) => {
+    const neg = t.trim().startsWith("!"), term = t.trim().replace(/^!/, "");
+    const [, from, to] = /^hour:(\d+)-(\d+)$/.exec(term) ?? [];
+    const phase = Object.keys(PHASE_START).findLast((p) => PHASE_START[p] <= minute) ?? "night";
+    const hour = Math.floor(minute / 60) % 24;
+    if (term.startsWith("time:")) return (term.slice(5) === phase) !== neg;
+    if (from) return (+from <= +to ? hour >= +from && hour < +to : hour >= +from || hour < +to) !== neg;
+    return other(neg);
+  });
+}
+
+// The spots and people whose dialogue warps (a gangway, a rope down, a ferryman).
+function warpTalkers(m) {
+  return [...(m.interactions ?? []), ...(m.npcs ?? [])].filter((i) => JSON.stringify(i.dialogue ?? []).includes('"warp:'));
+}
+// The tiles something at x,z is used from: its own and the four beside it, and two away `across` a counter.
+function around(x, z, across = false) {
+  return [[x, z], ...Object.values(DIR).flatMap(([dx, dz]) => (across ? [1, 2] : [1]).map((n) => [x + n * dx, z + n * dz]))];
+}
+// Where a person is at `minute`: their place, or their routine's (null: gone home).
+function standsAt(n, minute) {
+  return n.routine ? (activityAt(n.routine, minute).at ?? null) : [n.x, n.z];
+}
+
 // People are solid (#472): from every arrival, at every hour, no one standing on the map cuts the hero off from a
 // warp, a gangway (a spot whose dialogue warps) or an exit that the walk reaches without them. A walker (`route`)
 // steps aside in time, and someone who only comes with a flag or item may not be there; neither counts.
@@ -439,33 +471,24 @@ function sealed(name, m, flood, exitTiles, near) {
   if (!people.length) return;
   const ways = [
     ...(m.warps ?? []).map((w) => [`the warp at ${w.x},${w.z}`, (seen) => near(seen, w.x, w.z)]),
-    ...[...(m.interactions ?? []), ...(m.npcs ?? [])].filter((i) => JSON.stringify(i.dialogue ?? []).includes('"warp:')).map((i) => [`the gangway ${i.id ?? `at ${i.x},${i.z}`}`, (seen) => near(seen, i.x, i.z, !!i.model)]), // a ferryman is talked to across a counter
+    ...warpTalkers(m).map((i) => [`the gangway ${i.id ?? `at ${i.x},${i.z}`}`, (seen) => near(seen, i.x, i.z, !!i.model)]), // a ferryman is talked to across a counter
     ...(m.exits ?? []).map((e) => {
       const tiles = exitTiles.filter(([x, z]) => ({ n: z === 0, s: z === m.height - 1, w: x === 0, e: x === m.width - 1 })[e.side]);
       return [`the ${e.side} exit`, (seen) => tiles.some(([x, z]) => seen.has(`${x},${z}`))];
     }),
   ];
-  const hours = people.flatMap((n) => [...`${n.if ?? ""}`.matchAll(/hour:(\d+)-(\d+)/g)].flatMap((h) => [h[1] * 60, h[2] * 60]));
-  const minutes = [...Object.values(PHASE_START), ...hours, ...people.flatMap((n) => (n.routine ?? []).map((a) => minuteOf(a.from)))];
-  const holds = (cond, minute) => (cond ?? "").split("&").filter((t) => t.trim()).every((t) => {
-    const neg = t.trim().startsWith("!"), term = t.trim().replace(/^!/, "");
-    const [, from, to] = /^hour:(\d+)-(\d+)$/.exec(term) ?? [];
-    const phase = Object.keys(PHASE_START).findLast((p) => PHASE_START[p] <= minute) ?? "night";
-    const hour = Math.floor(minute / 60) % 24;
-    if (term.startsWith("time:")) return (term.slice(5) === phase) !== neg;
-    if (from) return (+from <= +to ? hour >= +from && hour < +to : hour >= +from || hour < +to) !== neg;
-    return neg; // on a new save no flag or item is held
-  });
+  const minutes = [...Object.values(PHASE_START), ...hourBounds([...people, ...(m.gates ?? [])]), ...people.flatMap((n) => (n.routine ?? []).map((a) => minuteOf(a.from)))];
   const tried = new Set(), told = new Set(), open = {};
   for (const minute of minutes) {
     const here = people.flatMap((n) => {
       if (!holds(n.if, minute)) return [];
-      const at = n.routine ? activityAt(n.routine, minute).at : [n.x, n.z]; // no `at`: gone home
+      const at = standsAt(n, minute);
       return at ? [{ id: n.id, k: `${at[0]},${at[1]}` }] : [];
     });
     const walls = here.map((p) => p.k).sort();
-    if (tried.has(walls.join(" "))) continue;
-    tried.add(walls.join(" "));
+    const key = `${walls.join(" ")}|${(m.gates ?? []).map((g) => +holds(g.if, minute)).join("")}`;
+    if (tried.has(key)) continue;
+    tried.add(key);
     for (const from of arrivals(name, m)) {
       // #485: the seal must hold with every gate open, and with the gates as they stand at this hour and save, so a second
       // route that a shut gate blocks now still counts. A gate is open when its condition holds.
@@ -516,9 +539,9 @@ function reach(name, m, solid0, height0) {
   }
   // A drop (#117) is a one-way edge, `from` down to `to`, never back up; `down` false leaves every drop out, "back"
   // floods backward (from the ways out: a tile escapes if it steps onto one that does, so a drop is taken `to` > `from`).
-  // `walls` (#116): extra tiles held solid, such as a secret's hedge gaps.
+  // `walls` (#116): extra tiles held solid, such as a secret's hedge gaps. `door` says which same-map doors are open.
   const drops = new Set((m.drops ?? []).map((d) => `${d.from},${d.to}`));
-  const flood = (open, starts = [[m.spawn.x, m.spawn.z]], down = true, walls = []) => {
+  const flood = (open, starts = [[m.spawn.x, m.spawn.z]], down = true, walls = [], door = () => true) => {
     const solid = new Set(solid0), h = { ...height };
     for (const g of gates)
       for (const [x, z, y] of g.tiles ?? []) {
@@ -541,8 +564,10 @@ function reach(name, m, solid0, height0) {
       const axis = ax !== bx ? "x" : "z";
       return ladders.get(`${ax},${az}`) === axis || ladders.get(`${bx},${bz}`) === axis;
     };
+    // Backward, a way out used from a wall's side starts nothing there, or the fill would spread from inside the wall.
+    if (down === "back") starts = starts.filter(([x, z]) => !solid.has(`${x},${z}`));
     const seen = new Set(starts.map(([x, z]) => `${x},${z}`)), queue = starts.map((t) => [...t]);
-    // A door warp to this same map (a lift) carries the fill on to its landing.
+    // A door warp to this same map (a lift) carries the fill on to its landing; backward, from the landing to the door.
     const lifts = (m.warps ?? []).filter((w) => w.to === name && !w.dir);
     // A lift: its shaft and the landings at both its heights, joined once any of them is reached.
     const cages = (m.lifts ?? []).map((l) => {
@@ -565,14 +590,15 @@ function reach(name, m, solid0, height0) {
         for (const k of cage) if (!seen.has(k)) seen.add(k), queue.push(k.split(",").map(Number));
         continue;
       }
-      const next = lifts.find((w) => !seen.has(`${w.spawn.x},${w.spawn.z}`) && Object.values(DIR).some(([dx, dz]) => seen.has(`${w.x + dx},${w.z + dz}`)));
-      if (!next) return seen;
-      seen.add(`${next.spawn.x},${next.spawn.z}`);
-      queue.push([next.spawn.x, next.spawn.z]);
+      const hops = lifts.filter(door).flatMap((w) => {
+        if (down !== "back") return near(seen, w.x, w.z) ? [[w.spawn.x, w.spawn.z]] : [];
+        return seen.has(`${w.spawn.x},${w.spawn.z}`) ? around(w.x, w.z).filter(([x, z]) => inMap(x, z) && !solid.has(`${x},${z}`)) : [];
+      }).filter(([x, z]) => !seen.has(`${x},${z}`));
+      if (!hops.length) return seen;
+      for (const [x, z] of hops) seen.add(`${x},${z}`), queue.push([x, z]);
     }
   };
-  const near = (seen, x, z, across = false) =>
-    seen.has(`${x},${z}`) || Object.values(DIR).some(([dx, dz]) => seen.has(`${x + dx},${z + dz}`) || (across && seen.has(`${x + 2 * dx},${z + 2 * dz}`)));
+  const near = (seen, x, z, across) => around(x, z, across).some(([ax, az]) => seen.has(`${ax},${az}`));
   const exitTiles = (m.exits ?? []).flatMap((e) => Array.from({ length: e.span[1] - e.span[0] + 1 }, (_, i) => {
     const c = e.span[0] + i;
     return { n: [c, 0], s: [c, H - 1], w: [0, c], e: [W - 1, c] }[e.side];
@@ -584,25 +610,38 @@ function reach(name, m, solid0, height0) {
   for (const n of m.npcs ?? []) if (!near(all, n.x, n.z, true)) fail.push(`${name}: ${n.id} can't be reached, even with every gate open`);
   for (const i of m.interactions ?? []) if (!near(all, i.x, i.z, true)) fail.push(`${name}: the spot at ${i.x},${i.z} can't be reached, even with every gate open`);
   for (const w of m.warps ?? []) if (!near(all, w.x, w.z)) fail.push(`${name}: the warp at ${w.x},${w.z} can't be reached, even with every gate open`);
-  // The hour turning: wherever the hero can stand (every gate open), once the gates on `time:` that are shut in
-  // a phase have shut (items and flags never take a gate back), the way out must still be there: an edge exit, a
-  // door, or a spot whose dialogue warps (a rope down). A gate never shuts under the hero, so its own tiles are
-  // skipped; the hero steps off them onto one of the tiles tested here.
-  const timed = gates.filter((g) => /time:/.test(g.if ?? ""));
-  if (timed.length) {
-    const outs = [...exitTiles];
-    for (const w of m.warps ?? []) if (w.to !== name || w.dir) Object.values(DIR).forEach(([dx, dz]) => outs.push([w.x + dx, w.z + dz]));
-    for (const i of m.interactions ?? []) if (JSON.stringify(i.dialogue ?? []).includes('"warp:')) Object.values(DIR).forEach(([dx, dz]) => outs.push([i.x + dx, i.z + dz]));
+  // The hour turning: wherever the hero can stand (every gate open), once the gates and doors on `time:` or `hour:` that
+  // are shut at a phase start, an hour window's edge or a warp person's move have shut (items and flags never take one
+  // back), the way out must still be there: an edge exit, an open door, or a spot or person whose dialogue warps (a rope
+  // down, a ferryman). A gate never shuts under the hero, so its own tiles are skipped; the hero steps off them onto one
+  // of the tiles tested here.
+  const warps = m.warps ?? [], talkers = warpTalkers(m);
+  const ways = [ // a door keeps its `if` and its `open` hours (world.js `opens`), a spot or a person their `if`; a `dir` warp, neither
+    ...warps.filter((w) => w.to !== name || w.dir),
+    ...talkers,
+  ];
+  const hours = [...gates, ...warps, ...talkers, ...warps.map((w) => ({ if: w.open }))].filter((c) => /(time|hour):/.test(c.if ?? ""));
+  const moves = talkers.flatMap((n) => (n.routine ?? []).map((a) => minuteOf(a.from)));
+  if (hours.length || moves.length) {
+    const held = (cond, minute) => holds(cond, minute, () => true); // items and flags taken as held
     const onGate = new Set(gates.flatMap((g) => (g.tiles ?? []).map(([x, z]) => `${x},${z}`)));
-    // A gate's condition at phase `ph`, its items and flags taken as held.
-    const at = (c, ph) => c.split("&").every((t) => {
-      const neg = t.trim().startsWith("!"), term = t.trim().replace(/^!/, "");
-      return !term.startsWith("time:") || (term.slice(5) === ph) !== neg;
-    });
-    for (const ph of ["dawn", "day", "dusk", "night"]) {
-      const back = flood((g) => !/time:/.test(g.if) || at(g.if, ph), outs.filter(([x, z]) => inMap(x, z)), "back");
+    const counters = new Set((m.props ?? []).filter((p) => ACROSS.has(p.asset)).flatMap((p) => {
+      let [w, d] = FOOT[p.asset] ?? [1, 1];
+      if (p.rot % 180 === 90) [w, d] = [d, w];
+      return Array.from({ length: w * d }, (_, i) => `${p.x + (i % w)},${p.z + Math.floor(i / w)}`);
+    }));
+    for (const minute of new Set([...Object.values(PHASE_START), ...hourBounds(hours), ...moves].map((t) => t % 1440))) { // 24:00 is 00:00
+      const open = (w) => w.dir || (held(w.if, minute) && held(w.open, minute));
+      const outs = [...exitTiles, ...ways.filter(open).flatMap((w) => {
+        const at = standsAt(w, minute);
+        // Two away only over a counter (npc.js `facing`), never through a wall.
+        const far = ([x, z]) => Math.abs(x - at[0]) + Math.abs(z - at[1]) > 1;
+        return at ? around(...at, !!w.model).filter((t) => !far(t) || counters.has(`${(t[0] + at[0]) / 2},${(t[1] + at[1]) / 2}`)) : [];
+      })];
+      const back = flood((g) => held(g.if, minute), outs.filter(([x, z]) => inMap(x, z)), "back", [], open);
       const stuck = [...all].find((t) => !onGate.has(t) && !back.has(t));
-      if (stuck) fail.push(`${name}: at ${ph}, once the timed gates shut, ${stuck} has no way out (give it one: a rope with a warp:, a door)`);
+      const when = Object.keys(PHASE_START).find((p) => PHASE_START[p] === minute) ?? `${String((minute / 60) % 24).padStart(2, "0")}:00`;
+      if (stuck) fail.push(`${name}: at ${when}, once the timed gates and doors shut, ${stuck} has no way out (give it one: a rope or a ferryman with a warp:, a door)`);
     }
   }
   sealed(name, m, flood, exitTiles, near);

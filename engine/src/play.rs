@@ -210,11 +210,12 @@ impl Game {
             BenchFromDiscard if pl.bench.len() >= MAX_BENCH => Err(RuleError::BenchFull),
             BenchFromDiscard => need(pl.discard.iter().any(|&c| card(c).is_basic())),
             Arrange(_) if !attack && pl.deck.is_empty() => Err(RuleError::DeckEmpty),
-            Trade => {
-                need(pl.hand.iter().any(|&c| matches(crate::Find::Creature, c)))?;
-                need(pl.deck.iter().any(|&c| matches(crate::Find::Creature, c)))
-            }
             PickUp => need(pl.bench.iter().any(|c| c.hp > 0)),
+            // `options` drops same-card swaps, so this refuses those too.
+            Trade => need(
+                self.options(p, *effect, false)
+                    .is_some_and(|(_, o)| !o.is_empty()),
+            ),
             MoveDamage { .. } | MoveEnergy | BenchToDeck if !attack => need(
                 self.options(p, *effect, false)
                     .is_some_and(|(_, o)| !o.is_empty()),
@@ -281,7 +282,7 @@ impl Game {
         if self.turn == 0 {
             return Err(RuleError::FirstTurn);
         }
-        if pl.effects.placed == Some(Placed::CantAttack) {
+        if pl.effects.has(Placed::CantAttack) {
             return Err(RuleError::CantAttack);
         }
         if pl.condition.blocks_actions() {
@@ -295,7 +296,7 @@ impl Game {
         if !can_pay(&active.units(), attack.cost) {
             return Err(RuleError::NotEnoughEnergy);
         }
-        if pl.effects.placed == Some(Placed::DisabledAttack(i)) {
+        if pl.effects.has(Placed::DisabledAttack(i)) {
             return Err(RuleError::AttackDisabled);
         }
         attack
@@ -312,7 +313,7 @@ impl Game {
         // last-attack record first (00:1691 → 01:7227), so a miss or a
         // confusion tails leaves it empty too.
         self.players[1 - p].effects.last_inflicted = Default::default();
-        if self.players[p].effects.placed == Some(Placed::Accuracy) {
+        if self.players[p].effects.has(Placed::Accuracy) {
             let heads = match self.accuracy {
                 Some(heads) => heads,
                 None => {

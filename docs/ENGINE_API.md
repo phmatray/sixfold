@@ -210,13 +210,16 @@ pub enum Poison { None, Poisoned, DoublePoisoned }
 pub struct ActiveEffects {
     pub placed: Option<Placed>,          // set by the opponent's attack; ends after this player's next turn
     pub shield: Option<Shield>,          // set by its own attack; lasts through the opponent's turn
+    pub gear_placed: [Option<Placed>; 6], // the opponent's Gear cards' effects, held apart (R-GEAR-06)
+    pub gear_shield: Option<Shield>,     // its own Gear card's shield, held apart
     pub weakness: Option<Color>,         // changed weakness (replaces the printed one)
     pub resistance: Option<Color>,       // changed resistance
     pub doubling_pending: bool,          // "next attack does double damage": applies on the owner's next turn
     pub doubled: bool,                   // this turn's attacks do double damage
     pub last_inflicted: Condition,
 }
-pub enum Placed { CantRetreat, CantAttack, DisabledAttack(usize), Accuracy, Weaken(u16) }
+// ActiveEffects: all_placed(), has(Placed), shields(): read these, not the fields
+pub enum Placed { CantRetreat, CantAttack, DisabledAttack(usize), Accuracy, Weaken(u16), PowersOff }
 pub enum Shield { PreventAll, PreventDamage, Reduce(u16), PreventBelow(u16), Halve, CounterKo }
 ```
 

@@ -1205,17 +1205,16 @@ fn stone_hit(x: &Ctx, def: &InPlay) -> u16 {
         })
         .filter(|(_, a)| !a.effects.contains(&Effect::IgnoreWeaknessResistance))
         .map(|(c, a)| {
-            let per_damage: u16 = a
-                .effects
-                .iter()
-                .map(|e| match *e {
-                    Effect::AddPerDamage { per, own } => {
-                        if own { c } else { def }.damage() / 10 * per
-                    }
-                    _ => 0,
-                })
-                .sum();
-            a.damage + avg_heads(a) + per_damage
+            let per_damage = a.effects.iter().fold(0_u16, |sum, e| match *e {
+                Effect::AddPerDamage { per, own } => {
+                    let hurt = if own { c } else { def }.damage() / 10;
+                    sum.saturating_add(hurt.saturating_mul(per))
+                }
+                _ => sum,
+            });
+            a.damage
+                .saturating_add(avg_heads(a))
+                .saturating_add(per_damage)
         })
         .max()
         .unwrap_or(0)
@@ -1248,8 +1247,20 @@ fn wasted(x: &Ctx, active: &InPlay, effects: &[Effect]) -> bool {
     // A cost is paid whatever the rest gains: not with energy the Active needs.
     effects.iter().any(|e| spends_needed_energy(active, e))
         || effects.iter().all(|e| match e {
-            // A second shield would only replace the first.
-            Effect::Protect { .. } => x.mine().effects.shield.is_some(),
+            // A second shield Gear would only replace the first.
+            Effect::Protect { .. } => x.mine().effects.gear_shield.is_some(),
+            // Gloves already on, or no attack of their Active to soften: it
+            // can't pay one next turn, is Paralyzed, or goes down first.
+            Effect::Place {
+                placed: placed @ Placed::Weaken(_),
+                ..
+            } => {
+                let opp = x.theirs();
+                opp.effects.has(*placed)
+                    || opp.condition.special == Some(Special::Paralyzed)
+                    || (sure_ko(x) && !may_miss(x))
+                    || threat(x) == 0
+            }
             // Nothing to hush: no Power, or one a condition or hush has off.
             Effect::Place {
                 placed: Placed::PowersOff,
@@ -1257,7 +1268,7 @@ fn wasted(x: &Ctx, active: &InPlay, effects: &[Effect]) -> bool {
             } => {
                 let opp = x.theirs();
                 opp.condition.special.is_some()
-                    || opp.effects.placed == Some(Placed::PowersOff)
+                    || opp.effects.has(Placed::PowersOff)
                     || opp.active.is_none_or(|d| d.creature().power.is_none())
             }
             _ => false,
@@ -1305,9 +1316,15 @@ fn effect_step(x: &Ctx, active: &InPlay, effect: Effect) -> Option<Step> {
         // R-AI-11
         AttachPlus10 => yes(Step::PreAttack, plus10_makes_ko(x)),
         AttachMinus20 => {
-            let t = threat(x) + poison(x);
+            let t = threat(x).saturating_add(poison(x));
             yes(Step::PreAttack, t >= active.hp && t < active.hp + 20)
         }
+        // Once the energy is down, right before the attack; `wasted` holds it
+        // back when no attack is coming.
+        Place {
+            placed: Placed::Weaken(_),
+            ..
+        } => Some(Step::PreAttack),
         // Only when it brings damage onto their Active.
         MoveDamage { .. } => yes(Step::Support, damage_to_pile(x)),
         MoveEnergy => yes(Step::Support, energy_move_wanted(x)),
@@ -1468,7 +1485,8 @@ fn plus10_makes_ko(x: &Ctx) -> bool {
         && attacks(x).any(|i| {
             x.game.preview_attack(x.me, i).is_some_and(|h| {
                 // +10 can push a hit over a wall's threshold.
-                h.amount > 0 && h.amount + 10 >= def.hp && lands(ward(x), stage, h.amount + 10) > 0
+                let more = h.amount.saturating_add(10);
+                h.amount > 0 && more >= def.hp && lands(ward(x), stage, more) > 0
             })
         })
 }
@@ -1495,6 +1513,14 @@ fn sure_ko(x: &Ctx) -> bool {
             .preview_attack(x.me, i)
             .is_some_and(|h| h.amount >= def.hp)
     })
+}
+
+/// A coin can still stop my attack: Confusion, the accuracy flip or the
+/// defender's coin prevention.
+fn may_miss(x: &Ctx) -> bool {
+    x.mine().condition.is_confused()
+        || x.mine().effects.has(Placed::Accuracy)
+        || x.game.passive(x.opp(), 0) == Some(PowerKind::CoinPrevention)
 }
 
 /// My usable attacks, by index.
@@ -1580,7 +1606,7 @@ fn attack_score(x: &Ctx, i: usize) -> f32 {
         };
     }
     // R-STATUS-06: a Confused attacker fails on tails and hurts itself.
-    if x.mine().condition.is_confused() || x.mine().effects.placed == Some(Placed::Accuracy) {
+    if x.mine().condition.is_confused() || x.mine().effects.has(Placed::Accuracy) {
         s = s / 2.0 - 10.0;
     }
     s
@@ -1718,7 +1744,7 @@ fn effect_value(x: &Ctx, me: &InPlay, def: &InPlay, e: &Effect) -> f32 {
             .creature()
             .attacks
             .iter()
-            .map(|a| a.damage + avg_heads(a))
+            .map(|a| a.damage.saturating_add(avg_heads(a)))
             .max()
             .unwrap_or(0) as f32,
         OwnResistance(c) => {
@@ -1834,7 +1860,7 @@ fn poison(x: &Ctx) -> u16 {
 fn in_danger(x: &Ctx) -> bool {
     x.mine()
         .active
-        .is_some_and(|a| threat(x) + poison(x) >= a.hp)
+        .is_some_and(|a| threat(x).saturating_add(poison(x)) >= a.hp)
 }
 
 // ----- Choices -----
@@ -1921,7 +1947,7 @@ fn choice_score(x: &Ctx, effect: Effect, choice: Choice) -> i32 {
             };
             let a = &def.creature().attacks[j];
             let ready = missing(&def.units(), a.cost) <= 1;
-            (a.damage + avg_heads(a)) as i32
+            a.damage.saturating_add(avg_heads(a)) as i32
                 + if effect == DisableAttack && ready {
                     50
                 } else {
@@ -2045,8 +2071,12 @@ fn heads_split(effects: &[Effect]) -> Vec<(f32, i32)> {
             split = split
                 .iter()
                 .flat_map(|&(c, d)| {
+                    // Built term by term in `f64`: `2^n` and `n!` outgrow the
+                    // integers long before `coins` does.
+                    let mut p = 0.5_f64.powi(n as i32);
                     (0..=n).map(move |h| {
-                        let chance = c * binomial(n, h) as f32 / (1u32 << n) as f32;
+                        let chance = (f64::from(c) * p) as f32;
+                        p *= f64::from(n - h) / f64::from(h + 1);
                         (chance, d + h as i32 * per as i32)
                     })
                 })
@@ -2059,19 +2089,11 @@ fn heads_split(effects: &[Effect]) -> Vec<(f32, i32)> {
 /// The average heads damage of an attack: every `AddPerHeads` effect's coins
 /// times its damage per heads, summed, then halved once.
 fn avg_heads(a: &Attack) -> u16 {
-    let total: u16 = a
-        .effects
-        .iter()
-        .map(|e| match *e {
-            Effect::AddPerHeads { coins, per } => coins as u16 * per,
-            _ => 0,
-        })
-        .sum();
-    total / 2
-}
-
-fn binomial(n: u32, k: u32) -> u32 {
-    (0..k).fold(1, |acc, j| acc * (n - j) / (j + 1))
+    let total = a.effects.iter().fold(0_u32, |sum, e| match *e {
+        Effect::AddPerHeads { coins, per } => sum.saturating_add(u32::from(coins) * u32::from(per)),
+        _ => sum,
+    });
+    (total / 2).min(u32::from(u16::MAX)) as u16
 }
 
 /// A creature's colour for weakness and resistance (R-DMG-03), roughly: a
@@ -2094,7 +2116,7 @@ fn weak_to(side: &Side, c: &InPlay, by: Color) -> bool {
 /// An attack's average damage on `def` from a creature of colour `col`, by
 /// its printed weakness and resistance.
 fn rough(col: Color, a: &Attack, def: &InPlay) -> u16 {
-    let mut d = (a.damage + avg_heads(a)) as i32;
+    let mut d = a.damage.saturating_add(avg_heads(a)) as i32;
     if d > 0 && !a.effects.contains(&Effect::IgnoreWeaknessResistance) {
         if def.weak_to(def.creature().weakness, col) {
             d *= 2;
@@ -2103,7 +2125,7 @@ fn rough(col: Color, a: &Attack, def: &InPlay) -> u16 {
             d -= 30;
         }
     }
-    d.max(0) as u16
+    d.clamp(0, i32::from(u16::MAX)) as u16
 }
 
 /// The most `att` could do to `def`, whose Power is `ward`, with an attack at
@@ -2997,6 +3019,41 @@ mod tests {
         assert_eq!(avg_heads(&atk), 15, "the attack-level average sums both");
     }
 
+    /// Any coin count and damage per heads: no overflow, chances still sum to 1.
+    #[test]
+    fn heads_estimate_does_not_overflow() {
+        use Effect::AddPerHeads;
+        let split = heads_split(&[AddPerHeads { coins: 40, per: 10 }]);
+        assert_eq!(split.len(), 41);
+        let total: f32 = split.iter().map(|&(c, _)| c).sum();
+        assert!((total - 1.0).abs() < 1e-5, "chances sum to 1, got {total}");
+        let expected: f32 = split.iter().map(|&(c, d)| c * d as f32).sum();
+        assert!((expected - 200.0).abs() < 0.01, "got {expected}");
+
+        const HUGE: &[Effect] = &[
+            AddPerHeads {
+                coins: 255,
+                per: u16::MAX,
+            },
+            AddPerHeads {
+                coins: 1,
+                per: u16::MAX,
+            },
+        ];
+        assert_eq!(heads_split(&HUGE[..1]).len(), 256);
+        let atk = Attack {
+            name: "",
+            text: "",
+            cost: &[],
+            damage: u16::MAX,
+            effects: HUGE,
+        };
+        assert_eq!(avg_heads(&atk), u16::MAX);
+        let def = creature(MOSSLING, &[]);
+        let weak_to = def.creature().weakness.expect("a weakness");
+        assert_eq!(rough(weak_to, &atk, &def), u16::MAX);
+    }
+
     /// The estimate's expected damage: each (chance, damage) weighed.
     fn expected(g: &Game) -> f32 {
         let x = Ctx {
@@ -3148,7 +3205,7 @@ mod tests {
             let mut g = main_phase(0);
             set_hand(&mut g, 0, &[gear]);
             assert_eq!(pick(&g), Action::PlayGear(0));
-            g.players[0].effects.shield = Some(Shield::Reduce(30));
+            g.players[0].effects.gear_shield = Some(Shield::Reduce(30));
             assert_ne!(pick(&g), Action::PlayGear(0));
         }
     }
@@ -3221,8 +3278,66 @@ mod tests {
                 .contains(&Action::PlayGear(0))
         };
         assert!(tried(&g));
-        g.players[0].effects.shield = Some(Shield::Halve);
+        g.players[0].effects.gear_shield = Some(Shield::Halve);
         assert!(!tried(&g));
+    }
+
+    /// #550: Padded Gloves wait for an attack that can reach my Active, at
+    /// every difficulty.
+    #[test]
+    fn ai_plays_padded_gloves_only_against_a_coming_attack() {
+        let ready = || {
+            let mut g = main_phase(2);
+            set_hand(&mut g, 0, &[set::PADDED_GLOVES]);
+            g.players[1].active = Some(creature(PEBBLET, &[FIGHTING_E, FIGHTING_E]));
+            g
+        };
+        let tried = |g: &Game| {
+            let x = Ctx {
+                game: g,
+                v: g.view(0),
+                me: 0,
+                legal: g.legal_actions(),
+                style: Style::Balanced,
+            };
+            normal()
+                .candidates(&x, Action::Done)
+                .contains(&Action::PlayGear(0))
+        };
+        let g = ready();
+        assert_eq!(pick(&g), Action::PlayGear(0));
+        assert!(tried(&g));
+
+        let mut unpaid = ready();
+        unpaid.players[1].active = Some(creature(PEBBLET, &[]));
+        let mut paralyzed = ready();
+        paralyzed.players[1].condition.special = Some(Special::Paralyzed);
+        let mut already_on = ready();
+        already_on.players[1]
+            .effects
+            .place_by_gear(Placed::Weaken(20));
+        let mut falls_first = ready();
+        falls_first.players[0].active = Some(creature(MOSSLING, &[GRASS_E]));
+        falls_first.players[1].active.as_mut().unwrap().hp = 10;
+        let mut confused = ready();
+        confused.players[0].active = Some(creature(MOSSLING, &[GRASS_E]));
+        confused.players[1].active.as_mut().unwrap().hp = 10;
+        confused.players[0].condition.special = Some(Special::Confused);
+        assert_eq!(
+            pick(&confused),
+            Action::PlayGear(0),
+            "the knock-out may fail"
+        );
+
+        for (why, g) in [
+            ("they can't pay an attack", unpaid),
+            ("they are Paralyzed", paralyzed),
+            ("the Gloves are already on", already_on),
+            ("my attack knocks it out", falls_first),
+        ] {
+            assert_ne!(pick(&g), Action::PlayGear(0), "{why}");
+            assert!(!tried(&g), "{why}");
+        }
     }
 
     /// R-AI-12: draw-2 needs at least 10 cards left in the deck.

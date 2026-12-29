@@ -1938,8 +1938,49 @@
       "x": 19,
       "z": 4,
       "kind": "sign",
-      "text": "The seal stone of the Stonebacks. Six faces, the Stone face scarred as if by knuckles. The seventh, on top, is blank, and colder than the rest.",
-      "text_fr": "La pierre du sceau des Échines. Six faces, la face Roc balafrée comme par des poings. La septième, au sommet, est nue, et plus froide que les autres."
+      "id": "seal_bastion",
+      "name": "The seal stone",
+      "name_fr": "La pierre de sceau",
+      "dialogue": [
+        {
+          "if": "beat:warden & time:night & !flag:sleeper_stone",
+          "lines": [
+            "Grit trickles from the Stone face. Under the floor of the Bastion, something heavy turns over."
+          ],
+          "lines_fr": [
+            "Du gravier coule de la face Roc. Sous le sol du Bastion, quelque chose de lourd se retourne."
+          ],
+          "do": [
+            "duel:sleeper_stone"
+          ]
+        },
+        {
+          "if": "beat:warden & !flag:sleeper_stone",
+          "lines": [
+            "Something under the stone breathes, very slowly. It sleeps through the day: come back at night."
+          ],
+          "lines_fr": [
+            "Quelque chose respire sous la pierre, très lentement. Ça dort le jour : revenez la nuit."
+          ]
+        },
+        {
+          "if": "flag:sleeper_stone",
+          "lines": [
+            "The stone is quiet, and warmer than before. Whoever slept here is awake now."
+          ],
+          "lines_fr": [
+            "La pierre est calme, et plus chaude qu'avant. Ce qui dormait ici est réveillé."
+          ]
+        },
+        {
+          "lines": [
+            "The seal stone of the Stonebacks. Six faces, the Stone face scarred as if by knuckles. The seventh, on top, is blank, and colder than the rest."
+          ],
+          "lines_fr": [
+            "La pierre du sceau des Échines. Six faces, la face Roc balafrée comme par des poings. La septième, au sommet, est nue, et plus froide que les autres."
+          ]
+        }
+      ]
     },
     {
       "kind": "find",
@@ -2075,8 +2116,49 @@
       "x": 20,
       "z": 4,
       "kind": "sign",
-      "text": "The seal stone of the Stonebacks. Six faces, the Stone face scarred as if by knuckles. The seventh, on top, is blank, and colder than the rest.",
-      "text_fr": "La pierre du sceau des Échines. Six faces, la face Roc balafrée comme par des poings. La septième, au sommet, est nue, et plus froide que les autres."
+      "id": "seal_bastion_b",
+      "name": "The seal stone",
+      "name_fr": "La pierre de sceau",
+      "dialogue": [
+        {
+          "if": "beat:warden & time:night & !flag:sleeper_stone",
+          "lines": [
+            "Grit trickles from the Stone face. Under the floor of the Bastion, something heavy turns over."
+          ],
+          "lines_fr": [
+            "Du gravier coule de la face Roc. Sous le sol du Bastion, quelque chose de lourd se retourne."
+          ],
+          "do": [
+            "duel:sleeper_stone"
+          ]
+        },
+        {
+          "if": "beat:warden & !flag:sleeper_stone",
+          "lines": [
+            "Something under the stone breathes, very slowly. It sleeps through the day: come back at night."
+          ],
+          "lines_fr": [
+            "Quelque chose respire sous la pierre, très lentement. Ça dort le jour : revenez la nuit."
+          ]
+        },
+        {
+          "if": "flag:sleeper_stone",
+          "lines": [
+            "The stone is quiet, and warmer than before. Whoever slept here is awake now."
+          ],
+          "lines_fr": [
+            "La pierre est calme, et plus chaude qu'avant. Ce qui dormait ici est réveillé."
+          ]
+        },
+        {
+          "lines": [
+            "The seal stone of the Stonebacks. Six faces, the Stone face scarred as if by knuckles. The seventh, on top, is blank, and colder than the rest."
+          ],
+          "lines_fr": [
+            "La pierre du sceau des Échines. Six faces, la face Roc balafrée comme par des poings. La septième, au sommet, est nue, et plus froide que les autres."
+          ]
+        }
+      ]
     }
   ],
   "warps": [],
@@ -2656,6 +2738,36 @@
         {
           "do": [
             "cam:hero"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wake_sleeper_stone",
+      "if": "flag:sleeper_stone & !flag:woke_stone",
+      "on": "enter",
+      "steps": [
+        {
+          "do": [
+            "cam:19:3",
+            "stone:wake",
+            "wait:900"
+          ]
+        },
+        {
+          "say": "hero",
+          "lines": [
+            "The flagstones heave. A ball of banded slate unrolls onto two quartz paws: Bastionap is awake."
+          ],
+          "lines_fr": [
+            "Les dalles se soulèvent. Une boule d'ardoise cerclée se déroule sur deux pattes de quartz : Sommerempart est réveillé."
+          ]
+        },
+        {
+          "do": [
+            "cam:hero",
+            "card:bastionap",
+            "flag:woke_stone"
           ]
         }
       ]

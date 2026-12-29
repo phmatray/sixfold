@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, editSave, menuItem, moveTo, owned, readSave, title } from "./helpers";
+import { expect, test, editSave, loaded, menuItem, moveTo, owned, readSave, title } from "./helpers";
 
 test("a duel against the AI is played to the end", async ({ page }) => {
   await title(page);
@@ -77,7 +77,7 @@ test("opening packs adds cards to the collection @phone @webkit", async ({ page 
   expect(second.wallet).not.toEqual(first.wallet);
 });
 
-// Barter Blanket (Trade) is a Crossroads card, not yet sold (#293): the save is handed one deck that holds it.
+// Barter Blanket (Trade) is a Crossroads card: the save is handed one deck that holds it.
 test("a Trade picks a hand card, goes back, then picks again with a deck card", async ({ page }) => {
   await title(page);
   // Eight Basic Hexons four times over, four Barter Blankets (id 171) and Ember Energy.
@@ -172,4 +172,77 @@ test("Chalk Almanac: the top four cards are reordered by keyboard, mouse and tou
   // A second Almanac shows the deck as it was left.
   await look();
   expect(await names()).toEqual([b, d, a, c]);
+});
+
+// #296: Rook's first duel opens Crossroads at the hall shop.
+test("after Rook's first duel, the hall shop sells a Crossroads pack of ten cards", async ({ page }) => {
+  test.slow(); // a map load at ~1 frame a second on CI's software GL
+  page.on("dialog", (d) => d.accept());
+  await title(page);
+  await menuItem(page, "Learn to play").click();
+  await page.getByRole("button", { name: "Skip the lesson" }).click();
+  await expect(menuItem(page, "Continue")).toBeVisible();
+  await editSave(
+    page,
+    `secs.progress = [(secs.progress?.[0] ?? "").replace(/c:\\d+/, "c:500") + ",f:intro,i:running_shoes,f:rook_1"]; secs.world_at = ["shop,7,3,n"];`,
+  );
+  await page.reload();
+  await menuItem(page, "Continue").click();
+  await loaded(page);
+
+  await expect(page.getByRole("button", { name: /^Talk to Wynne/ })).toBeVisible({ timeout: 30_000 });
+  await page.keyboard.press("e");
+  const talk = page.locator(".talk-box");
+  await expect(talk).toBeVisible({ timeout: 60_000 });
+  const counter = page.getByRole("dialog", { name: "Wynne's pack counter" });
+  await expect(async () => {
+    if (await talk.isVisible()) await page.keyboard.press("Enter");
+    await expect(counter).toBeVisible({ timeout: 700 });
+  }).toPass({ timeout: 60_000 });
+  await counter.getByRole("button", { name: "Buy one Crossroads Pack for 150 Facets" }).click();
+  await expect(counter.getByRole("status")).toContainText("You bought 1 Crossroads Pack.");
+  // #592: Wynne's bust can finish baking after the purchase; her counter keeps its
+  // button through it. A fixed wait, as nothing on screen says the bake is done.
+  await page.waitForTimeout(3000);
+  await expect(counter.getByRole("status")).toContainText("You bought 1 Crossroads Pack.");
+  await counter.getByRole("button", { name: "Open it now" }).press("Enter", { timeout: 5_000 });
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  await menu.getByRole("button", { name: /^Open one Crossroads Pack, 1 left$/ }).click();
+  await menu.getByRole("button", { name: "Tear it open" }).click();
+  await expect(menu.getByRole("button", { name: "See the collection" })).toBeVisible();
+  await expect(menu.locator(".reveal .front-face .card")).toHaveCount(10);
+});
+
+// #296: the first time a Blankin can take a face, a tip says how its colour is chosen.
+test("a Blankin ready to awaken raises the branching tip", async ({ page }) => {
+  await title(page);
+  // Four Blankin (id 118), its only Basics, four of each face's awakening and Ember Energy.
+  await editSave(
+    page,
+    `const sign = (head) => { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(head)) h = Math.imul(h ^ b, 0x01000193) >>> 0; return head + ";" + (h >>> 0).toString(16).padStart(8, "0"); };
+     const faces = "118:4,134:4,135:4,136:4,137:4,138:4,139:4";
+     secs.collection = [sign("v1;" + faces)];
+     secs.decks = [sign("d1;28:32," + faces + ";Faces")];`,
+  );
+  await page.reload();
+  await menuItem(page, "Play a duel").click();
+  await expect(page.getByRole("radio", { name: "Faces", exact: true })).toBeChecked();
+  await page.getByText("Seed and prizes").click();
+  await page.getByLabel("Seed").fill("2");
+  await page.getByRole("button", { name: "Start the duel" }).click();
+
+  const hand = page.getByRole("list", { name: /^Your hand/ });
+  await hand.getByRole("button", { name: /^Blankin.*, playable$/ }).first().click();
+  await page.getByRole("button", { name: /^Empty Active spot/ }).click();
+  await page.getByRole("button", { name: /^Done/ }).click();
+
+  // Not on the turn it arrives: end turns until it can awaken.
+  const tip = page.getByText("Your Blankin can take a face now.");
+  const end = page.getByRole("button", { name: /^(End turn|End anyway)/ });
+  for (let i = 0; i < 6 && !(await tip.first().isVisible()); i++) {
+    await expect(tip.first().or(end.and(page.locator("[aria-disabled=false]"))).first()).toBeVisible({ timeout: 60_000 });
+    if (await tip.first().isVisible()) break;
+    await end.click();
+  }
+  await expect(tip.first()).toBeVisible();
 });

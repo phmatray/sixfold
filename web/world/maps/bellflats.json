@@ -1679,6 +1679,36 @@
       "name_fr": "La pierre de sceau",
       "dialogue": [
         {
+          "if": "beat:warden & time:night & !flag:sleeper_tide",
+          "lines": [
+            "The Tide face is wet though the tide is out. Somewhere under the stone a slow bell tolls, once."
+          ],
+          "lines_fr": [
+            "La face Marée est mouillée alors que la mer s'est retirée. Quelque part sous la pierre, une cloche lente sonne, une fois."
+          ],
+          "do": [
+            "duel:sleeper_tide"
+          ]
+        },
+        {
+          "if": "beat:warden & !flag:sleeper_tide",
+          "lines": [
+            "Something under the stone breathes, very slowly. It sleeps through the day: come back at night."
+          ],
+          "lines_fr": [
+            "Quelque chose respire sous la pierre, très lentement. Ça dort le jour : revenez la nuit."
+          ]
+        },
+        {
+          "if": "flag:sleeper_tide",
+          "lines": [
+            "The stone is quiet, and warmer than before. Whoever slept here is awake now."
+          ],
+          "lines_fr": [
+            "La pierre est calme, et plus chaude qu'avant. Ce qui dormait ici est réveillé."
+          ]
+        },
+        {
           "lines": [
             "A hexagonal stone, beaded with salt. Each of its six faces is a colour: the Tide face, toward the open sea, is cold to the touch.",
             "The top is smooth, pale and blank, as if something was meant to be cut there and never was."
@@ -4751,6 +4781,36 @@
         {
           "do": [
             "cam:hero"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wake_sleeper_tide",
+      "if": "flag:sleeper_tide & !flag:woke_tide",
+      "on": "enter",
+      "steps": [
+        {
+          "do": [
+            "cam:23:13",
+            "stone:wake",
+            "wait:900"
+          ]
+        },
+        {
+          "say": "hero",
+          "lines": [
+            "The bell tolls a second time, close and clear. A shell lifts off the floor of the flats: Bellslumber is awake."
+          ],
+          "lines_fr": [
+            "La cloche sonne une deuxième fois, proche et claire. Une carapace se soulève des grèves : Dortecloche est réveillé."
+          ]
+        },
+        {
+          "do": [
+            "cam:hero",
+            "card:bellslumber",
+            "flag:woke_tide"
           ]
         }
       ]

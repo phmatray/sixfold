@@ -5,9 +5,9 @@ import { expect, test, editSave, loaded, menuItem, readSave, title, warpTo, type
 test.use({ viewport: { width: 420, height: 320 } });
 
 /** A new game in the world, its opening scene skipped. */
-async function start(page: Page) {
+async function start(page: Page, graphics = "high") {
   page.on("dialog", (d) => d.accept());
-  await page.addInitScript(() => localStorage.setItem("sixfold.graphics", "high"));
+  await page.addInitScript((g) => localStorage.setItem("sixfold.graphics", g), graphics);
   await title(page);
   await menuItem(page, "Learn to play").click();
   await page.getByRole("button", { name: "Skip the lesson" }).click();
@@ -62,6 +62,34 @@ test("every arrival draws the world, the 20th re-entry and a rebuilt world inclu
   await arrive(1);
 });
 
+test("re-entering maps leaves no vertex arrays behind (#569)", async ({ page }) => {
+  test.slow();
+  // The renderer keeps a vertex array per instanced prop until the mesh is disposed: count the live ones.
+  await page.addInitScript(() => {
+    const p = WebGL2RenderingContext.prototype, make = p.createVertexArray, free = p.deleteVertexArray;
+    const w = window as any;
+    w.vaos = 0;
+    p.createVertexArray = function () {
+      w.vaos++;
+      return make.call(this);
+    };
+    p.deleteVertexArray = function (v) {
+      if (v) w.vaos--;
+      return free.call(this, v);
+    };
+  });
+  await start(page);
+  const live: number[] = [];
+  for (let n = 0; n < 8; n++) {
+    const [map, x, z, f] = n % 2 ? (["undermine", 2, 7, "e"] as const) : (["quarry", 14, 41, "n"] as const);
+    await warpTo(page, map, x, z, f);
+    await colours(page); // a frame drawn: the map's meshes have their vertex arrays
+    live.push(await page.evaluate(() => (window as any).vaos));
+  }
+  // The same pair of maps drawn again: as many vertex arrays as the first time round, give or take a few.
+  expect(live[7] - live[3], `live vertex arrays after each arrival: ${live.join(", ")}`).toBeLessThan(20);
+});
+
 test("a tile sealed behind rubble starts the hero on the map's spawn", async ({ page }) => {
   await start(page);
   // North of the first slate fall, whose flag a new save lacks. A saved tile: a warp takes its own as asked.
@@ -81,4 +109,43 @@ test("the live region names the area once its arrival scene is over", async ({ p
   await expect.poll(async () => (await readSave(page)).progress?.[0] ?? "", { timeout: 60_000 }).toContain("f:reveal_bastion");
   await expect(region).toContainText("The Bastion");
   await expect(region).not.toContainText("Anvilstead");
+});
+
+test("the map cache holds no built object of a map (#590)", async ({ page }) => {
+  test.slow();
+  await start(page, "low");
+  const ids: string[] = await page.evaluate(async () => (await (await fetch("world/atlas.json")).json()).maps.map((m: any) => m.id));
+  // Every outdoor map on its spawn, then back to the first one.
+  for (const id of [...ids, ids[0]]) {
+    await expect
+      .poll(
+        () =>
+          page.evaluate(async (id) => {
+            const host = document.querySelector(".world-host") as any;
+            if (host.sixfoldStats().area === id) return id;
+            const { spawn } = await (await fetch(`world/maps/${id}.json`)).json();
+            host.sixfoldWarp(id, spawn.x, spawn.z, "s");
+            return host.sixfoldStats().area;
+          }, id),
+        { message: `arrived on ${id}`, timeout: 60_000 },
+      )
+      .toBe(id);
+    await page.keyboard.press("Escape"); // an arrival scene, if any
+  }
+  const held = await page.evaluate(async () => {
+    const maps: any[] = await (document.querySelector(".world-host") as any).sixfoldMaps();
+    const seen = new Set<object>(), held: Record<string, number> = {};
+    for (const m of maps) {
+      const walk = (o: any) => {
+        if (!o || typeof o !== "object" || seen.has(o)) return;
+        seen.add(o);
+        if (o.isObject3D) held[m.title ?? "?"] = (held[m.title ?? "?"] ?? 0) + 1;
+        else Object.values(o).forEach(walk);
+      };
+      walk(m);
+    }
+    return { maps: maps.length, held };
+  });
+  expect(held.maps).toBeGreaterThanOrEqual(ids.length);
+  expect(held.held, "Object3D reachable from the cache, by map").toEqual({});
 });

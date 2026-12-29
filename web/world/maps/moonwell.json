@@ -1416,6 +1416,36 @@
       "name_fr": "La pierre de sceau",
       "dialogue": [
         {
+          "if": "beat:warden & time:night & !flag:sleeper_dream",
+          "lines": [
+            "The Dream face is cool and deep. The well's water goes still, as if holding its breath for someone asleep."
+          ],
+          "lines_fr": [
+            "La face Songe est fraîche et profonde. L'eau du puits se fige, comme si elle retenait son souffle pour quelqu'un qui dort."
+          ],
+          "do": [
+            "duel:sleeper_dream"
+          ]
+        },
+        {
+          "if": "beat:warden & !flag:sleeper_dream",
+          "lines": [
+            "Something under the stone breathes, very slowly. It sleeps through the day: come back at night."
+          ],
+          "lines_fr": [
+            "Quelque chose respire sous la pierre, très lentement. Ça dort le jour : revenez la nuit."
+          ]
+        },
+        {
+          "if": "flag:sleeper_dream",
+          "lines": [
+            "The stone is quiet, and warmer than before. Whoever slept here is awake now."
+          ],
+          "lines_fr": [
+            "La pierre est calme, et plus chaude qu'avant. Ce qui dormait ici est réveillé."
+          ]
+        },
+        {
           "lines": [
             "A hexagonal stone, cool and dewy. Each of its six faces is a colour: the Dream face, turned to the well, shimmers when you look away from it.",
             "The top is smooth, pale and blank, as if something was meant to be cut there and never was."
@@ -2150,6 +2180,36 @@
         {
           "do": [
             "cam:hero"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wake_sleeper_dream",
+      "if": "flag:sleeper_dream & !flag:woke_dream",
+      "on": "enter",
+      "steps": [
+        {
+          "do": [
+            "cam:22:14",
+            "stone:wake",
+            "wait:900"
+          ]
+        },
+        {
+          "say": "hero",
+          "lines": [
+            "Rings spread on the water with nothing to make them. A pale shape surfaces and blinks: Welldrowse is awake."
+          ],
+          "lines_fr": [
+            "Des cercles s'élargissent sur l'eau sans que rien ne les trace. Une forme pâle remonte et cligne des yeux : Dormepuits est réveillé."
+          ]
+        },
+        {
+          "do": [
+            "cam:hero",
+            "card:welldrowse",
+            "flag:woke_dream"
           ]
         }
       ]

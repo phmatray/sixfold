@@ -148,7 +148,7 @@ pub(crate) fn attack_buttons(g: &Game, legal: &[Action]) -> Vec<AttackBtn> {
                     // An engine-legal attack held back is the guided duel's "later".
                     .then(|| g.clone().apply(action).err().map_or(tr("Follow the lesson first", "Suivez d'abord la leçon"), reason)),
                 text: attack_text(a),
-                needs_heads: v.sides[HUMAN].effects.placed == Some(sixfold_engine::Placed::Accuracy),
+                needs_heads: v.sides[HUMAN].effects.has(sixfold_engine::Placed::Accuracy),
             }
         })
         .collect()

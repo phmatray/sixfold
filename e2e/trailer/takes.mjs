@@ -3,10 +3,14 @@
 // launches a browser. Every key must be a take the storyboard declares with `by: "trailer"`.
 //
 //   setup(page)  runs before recording starts: navigate, click through, let shaders settle.
-//   play(page)   runs while recording, alongside a `seconds`-long screencast.
+//   play(page, wait)  runs while the `seconds`-long clip records; wait(ms) waits in the page's own time and
+//                     returns false once the clip is over (never page.waitForTimeout here).
 const T = 60_000;
 const menu = (page, label) => page.getByRole("navigation", { name: "Main menu" }).getByRole("button", { name: new RegExp(`^${label}`) });
 const mainMenu = (page) => page.getByRole("navigation", { name: "Main menu" }).waitFor({ timeout: T });
+// Menu screens sit over a still of the title's place, taken once its backdrop has built (world/title.js). Leave the
+// title sooner and they are flat navy, so a take that opens one waits for the still, or runs differ (#595).
+const still = (page) => page.locator("html[data-world-still]").waitFor({ state: "attached", timeout: T });
 
 // The chrome a take must not show: the Skip buttons, the "Saved" note and every toast. record.mjs injects CHROME
 // once, just before a take records, so the setups still see (and click through) the Skip buttons.
@@ -70,8 +74,9 @@ async function walk(page, x, z) {
   const path = await host(page, "sixfoldWalk", x, z);
   if (!path.length) throw new Error(`no way to walk to ${x},${z}`);
 }
-// `ms`: a line that must be in the clip gets the take's own length, so one that comes later fails the take.
-const says = (page, who, line, ms = T) => page.getByRole("dialog", { name: who }).filter({ hasText: line }).waitFor({ timeout: ms });
+// In play, a wait has no timeout: page time only moves a frame per screenshot, so wall-clock time says nothing
+// about the clip. A play still waiting when its clip ends fails the take.
+const says = (page, who, line) => page.getByRole("dialog", { name: who }).filter({ hasText: line }).waitFor({ timeout: 0 });
 
 const SEALS = ["bramble", "marlo", "cinza", "quill", "orla", "lumen"].map((keeper) => `f:beat_${keeper}`);
 const MARLO = ["f:keepers", "f:intro", "f:reveal_bellflats", "f:beat_bramble", "f:beat_t_tobin", "f:beat_t_pell", "f:beat_t_nell", "f:beat_t_skye"];
@@ -97,8 +102,8 @@ export const TAKES = {
       await host(page, "sixfoldClock", 720);
       await page.waitForTimeout(2500);
     },
-    async play(page) {
-      await page.waitForTimeout(1500);
+    async play(page, wait) {
+      await wait(1500);
       await walk(page, 5, 3);
     },
   },
@@ -112,7 +117,7 @@ export const TAKES = {
     },
     async play(page) {
       await walk(page, 22, 17);
-      await says(page, "Marlo", "There you are.", this.seconds * 1000);
+      await says(page, "Marlo", "There you are.");
     },
   },
   // The sealed door rings for six seals and Sable speaks through it; then through the door to her entrance.
@@ -122,25 +127,27 @@ export const TAKES = {
       await intoWorld(page, ["f:intro", "f:vouched", ...SEALS], "shop,2,6,w");
       await page.waitForTimeout(2500);
     },
-    async play(page) {
+    async play(page, wait) {
       await walk(page, 1, 6);
-      await says(page, "Sable", "Come through", this.seconds * 1000);
-      await page.waitForTimeout(2000); // the line is read
+      await says(page, "Sable", "Come through");
+      await wait(2000); // the line is read
       const sable = page.getByRole("dialog", { name: "Sable" });
       for (let i = 0; i < 5 && (await sable.isVisible()); i++) {
         await page.keyboard.press("Enter"); // finishes the line, then closes it
-        await page.waitForTimeout(400);
+        await wait(400);
       }
       // The scene is over when the world leaves its in-scene state (CHROME hides the Skip button, so waiting on it would not wait).
-      await page.waitForFunction(() => !document.querySelector(".world.in-scene"), null, { timeout: T });
+      await page.waitForFunction(() => !document.querySelector(".world.in-scene"), null, { timeout: 0 });
       await walk(page, 0, 6);
-      await says(page, "Sable", "So you're the one who rang them.");
+      // Her entrance has begun. Her next line comes some 5 s after the clip ends, so the take does not wait for it.
+      await page.locator(".world.in-scene").waitFor({ state: "attached", timeout: 0 });
     },
   },
   "title-menu": {
     seconds: 8,
     async setup(page) {
       await mainMenu(page);
+      await still(page); // the first place is built: the 5 s count from its shot, not from a load of any length
       await page.waitForTimeout(5000);
     },
     async play() {},
@@ -161,17 +168,18 @@ export const TAKES = {
       await page.getByRole("button", { name: /^Empty Active spot/ }).click();
       await page.getByRole("button", { name: /^Done/ }).click();
     },
-    async play(page) {
+    async play(page, wait) {
       const result = page.getByRole("dialog", { name: /^You (win|lose)$/ });
       const end = page.getByRole("button", { name: /^(End turn|End anyway)/ }).and(page.locator("[aria-disabled=false]"));
-      // The recording is 60 s; past that the page is not worth driving.
-      const stop = Date.now() + 60_000;
+      // The duel ends before the clip does; a clip that ends first stops the loop.
       let clicks = 0;
-      while (Date.now() < stop && !(await result.isVisible())) {
-        await result.or(end).first().waitFor({ timeout: Math.max(1, stop - Date.now()) }).catch(() => {});
-        if (Date.now() >= stop || (await result.isVisible())) break;
+      while (!(await result.isVisible())) {
+        if (!(await end.isVisible())) {
+          if (!(await wait(100))) break;
+          continue;
+        }
         await end.click({ timeout: 5000 }).then(() => clicks++, () => {});
-        await page.waitForTimeout(1200); // the AI's attack, the knock-out and the prize flight play out
+        if (!(await wait(1200))) break; // the AI's attack, the knock-out and the prize flight play out
       }
       if (!clicks && !(await result.isVisible())) throw new Error("the duel never offered End turn");
     },
@@ -180,24 +188,38 @@ export const TAKES = {
     seconds: 10,
     async setup(page) {
       await mainMenu(page);
+      await still(page);
       await menu(page, "Open packs").click();
     },
     async play(page) {
-      await page.getByRole("button", { name: /^Open one .*, 1 left$/ }).first().click({ timeout: T });
-      await page.getByRole("button", { name: "Tear it open" }).click({ timeout: T });
+      await page.getByRole("button", { name: /^Open one .*, 1 left$/ }).first().click({ timeout: 0 });
+      await page.getByRole("button", { name: "Tear it open" }).click({ timeout: 0 });
     },
   },
   binder: {
     seconds: 6,
     async setup(page) {
       await mainMenu(page);
+      await still(page);
       await menu(page, "Collection").click();
     },
-    async play(page) {
-      for (let i = 0; i < 4; i++) {
-        await page.mouse.wheel(0, 300);
-        await page.waitForTimeout(1500);
-      }
+    async play(page, wait) {
+      await wait(500);
+      // Scrolled from the page's own frames, one step per recorded frame (mouse.wheel lands between them, unevenly),
+      // and over within the storyboard's 3 s. 100 px only: much further and the top row of cards leaves the frame.
+      await page.evaluate(() => new Promise((done, fail) => {
+        const body = document.querySelector(".page-body");
+        const end = Math.min(100, body.scrollHeight - body.clientHeight);
+        if (end <= 0) return fail(new Error("the binder has nothing to scroll"));
+        let start;
+        const glide = (now) => {
+          const k = Math.min(1, (now - (start ??= now)) / 2000);
+          body.scrollTop = end * k * k * (3 - 2 * k); // eased in and out
+          if (k < 1) requestAnimationFrame(glide);
+          else done();
+        };
+        requestAnimationFrame(glide);
+      }));
     },
   },
 };

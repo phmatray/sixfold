@@ -281,25 +281,27 @@ test("mashing Enter through a duelist's lines never starts the duel", async ({ p
   await menuItem(page, "Continue").click();
   await loaded(page);
   await expect(page.getByRole("button", { name: /^Talk to Tobin/ })).toBeVisible();
+  // The guard is by the clock (presses 500 ms apart are meant), and a loaded machine stretches the gap
+  // between two presses past that (#607): the test holds the clock, 100 ms from one press to the next.
+  let now = await page.evaluate(() => Date.now());
+  const pressAfter = async (ms: number) => {
+    await page.clock.setFixedTime((now += ms));
+    await page.keyboard.press("Enter");
+  };
+  await page.clock.setFixedTime(now);
   await page.keyboard.press("e");
   await expect(page.locator(".talk-box")).toBeVisible({ timeout: 60_000 });
   const offer = page.getByRole("dialog", { name: "Challenge Tobin?" });
   // No pause once the offer is up: the mashing goes straight on into it.
-  while (!(await offer.isVisible())) await page.keyboard.press("Enter");
-  for (let i = 0; i < 12; i++) {
-    await page.keyboard.press("Enter");
-    await page.waitForTimeout(100);
-  }
+  while (!(await offer.isVisible())) await pressAfter(100);
+  for (let i = 0; i < 12; i++) await pressAfter(100);
   await expect(offer.locator("blockquote")).toBeInViewport();
   await expect(offer.locator("blockquote")).not.toBeEmpty();
   await expect(offer).toBeVisible();
   await expect(page.locator(".duel")).toHaveCount(0);
-  // A pause, then a press: that one is meant (a busy machine may still be working through the mash).
-  await expect(async () => {
-    await page.waitForTimeout(700);
-    await page.keyboard.press("Enter");
-    await expect(page.locator(".duel")).toBeVisible({ timeout: 3_000 });
-  }).toPass({ timeout: 20_000 });
+  // A pause, then a press: that one is meant.
+  await pressAfter(700);
+  await expect(page.locator(".duel")).toBeVisible();
 });
 
 // #337: a keeper already beaten is not introduced again (a save older than the reveal).

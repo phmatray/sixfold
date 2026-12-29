@@ -881,12 +881,17 @@ All seven one-unit special energies (R-ENERGY-05..11) count against R-DECK-03's 
      apply to Power damage.
   4. Finally, a −20 or −10 that the defender placed on the attacker.
   5. Clamp to 0.
+
+  A shield or a reduction from a Gear card is held apart and applies as well (R-GEAR-06). A Gear
+  card's shield does not count as the step-2 effect: the reduction Power still applies, **before**
+  that shield (after it, a cut hit could slip under "prevent if damage ≥ 30"), so a shield Gear
+  never makes a hit worse. This part is a Sixfold rule.
 - **Parameters.** Defender `+E7`: `$0F/$10/$11/$17` → 0, `$1E` → −10, `$13` → −20, `$0E` → 0 if
   < 40, `$15` → halve. Attacker `+E8`: `$03` → −20, `$07/$12` → −10.
 - **Status.** CORRECTED. The steps exclude each other, and the reduction Power applies only when no
   `+E7` effect matched.
 - **Evidence.** `00:3220-32AD`, `00:31FB-321F`, `00:324E`.
-- **Test.** `defender_minus20_applies_after_weakness`
+- **Test.** `defender_minus20_applies_after_weakness`, `a_gear_shield_keeps_the_reduction_power`
 
 ### R-DMG-10: Ignoring weakness and resistance
 - **Rule.** An attack effect can mark its damage as unaffected by weakness and resistance. That
@@ -1392,6 +1397,20 @@ Awakening was called evolution before the rename; the rule IDs keep the `R-EVO` 
 - **Evidence.** `01:6CF1`, `01:6D03`, `00:1B73`, `01:6C70-6C79`, `01:6CC7`, `01:6CE7`, `00:19C9/19DE`.
 - **Test.** `plus10_gear_discarded_end_of_turn` (also a Benched slot), `minus20_gear_lasts_opponent_turn`
 
+### R-GEAR-06: A Gear card's effect or shield is held apart
+- **Rule.** What a Gear card places on the defending Active ("can't retreat", the accuracy flip,
+  "attacks do 20 less damage", the Power hush) and the shield a Gear card sets are held apart from
+  what attacks and Powers place and set. Neither replaces the other: after Padded Gloves, the same
+  player's attack can place its own effect and the Gloves' reduction stays; two reductions add up.
+  A Gear card only replaces what a Gear card of the same kind of effect placed (the second of two
+  Padded Gloves adds nothing), and a newer shield Gear replaces an older one's shield. With both an
+  attack's shield and a Gear's, the attack's applies first. Everything else is as for the attack's
+  effects (R-TURN-03, R-RETREAT-04, R-KO-10), except that the coin prevention's heads (R-DMG-13)
+  doesn't remove what a Gear placed.
+- **Status.** Sixfold rule.
+- **Test.** `padded_gloves_survive_the_attack_that_places_an_effect`,
+  `a_gear_shield_and_an_attack_shield_both_apply`
+
 ### R-EFFECT-01: Effect-command framework
 - **Rule.** Every attack, Power and Gear has a list of entries, each a phase byte plus a handler,
   ending with 0. The dispatcher runs the handler for the requested phase. A missing list or a
@@ -1482,11 +1501,12 @@ Awakening was called evolution before the rename; the rule IDs keep the `R-EVO` 
   `bench_from_deck_places_a_basic_and_refuses_a_full_bench`,
   `search_awakened_finds_only_awaken_cards`.
 - **Hand and Bench trainers.** `Trade` swaps a Hexon card of the hand with a Hexon card of the deck,
-  then shuffles (R-ZONE-03); it is refused without a Hexon in both zones. `PickUp` returns a Benched
-  Hexon's Basic to the hand and discards its other cards (R-ZONE-05); the Active is never an option and
+  then shuffles (R-ZONE-03); it is refused unless those zones offer a swap
+  of two different Hexon cards. `PickUp` returns a Benched Hexon's Basic to the hand and discards its other cards (R-ZONE-05); the Active is never an option and
   an empty Bench refuses it. `DrawPerPrizeTaken { base }` draws `base` plus one per prize the opponent
   has taken, stopping at an empty deck (R-TURN-02). Tests:
   `trade_swaps_hand_and_deck_hexons_and_shuffles`,
+  `trade_with_only_the_same_card_is_refused_and_changes_nothing`,
   `pick_up_returns_a_benched_hexon_and_discards_its_cards`,
   `draw_per_prize_taken_adds_the_opponents_prizes`.
 - **Status.** CORRECTED. The force-switch is a phase-5 selection, not a precondition, and healing
@@ -1663,7 +1683,8 @@ Awakening was called evolution before the rename; the rule IDs keep the `R-EVO` 
 - **Rule.** `Placed::PowersOff` on an Active switches off its Power, activated or passive, until the
   end of its owner's next turn; it starts as soon as it is placed. A hushed blocker stops blocking.
   Benched Hexons are untouched. Like every placed effect it ends when the Hexon leaves the Active
-  spot or awakens (R-RETREAT-04, R-EVO-08), and a newer placed effect replaces it. When an attack
+  spot or awakens (R-RETREAT-04, R-EVO-08), and a newer effect placed by an attack or Power replaces
+  an attack's or Power's (a Gear card's is held apart, R-GEAR-06). When an attack
   places it, it lands after that attack's damage, so the defender's prevention Power still works
   against that attack; its retaliation Power is already hushed.
 - **Status.** Sixfold rule, for Deep Seals.

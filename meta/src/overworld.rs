@@ -607,7 +607,8 @@ impl Progress {
             Test::Item(item) => self.has_item(item),
             Test::Flag(flag) => self.has_flag(flag),
             Test::Seals(n) => seals(self) >= *n,
-            Test::Beat(id) => self.has_flag(&format!("beat_{id}")),
+            Test::Beat(id) => duelists::duelist(id)
+                .map_or_else(|| self.has_flag(&format!("beat_{id}")), |t| t.beaten(self)),
             Test::Open(id) => rival(id).is_some_and(|r| r.open(self)),
             Test::Earned(id) => rival(id).is_some_and(|r| r.earned(self)),
             Test::Bested(id, n) => rival(id).is_some_and(|r| r.bested(self) >= *n),

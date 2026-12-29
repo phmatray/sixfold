@@ -310,6 +310,51 @@
           "done": "flag:rook_apprentice"
         }
       ]
+    },
+    {
+      "id": "sleepers",
+      "title": "The Sleepers",
+      "title_fr": "Les Dormeurs",
+      "giver": "Sable",
+      "start": "beat:warden",
+      "done": "flag:sleepers_sable",
+      "steps": [
+        {
+          "text": "Something sleeps under the seal stone at the Kilnmouth. Go at night and wake it with a duel.",
+          "text_fr": "Quelque chose dort sous la pierre de sceau à la Gueule-du-Four. Allez-y la nuit et réveillez-le par un duel.",
+          "done": "flag:woke_ember"
+        },
+        {
+          "text": "Something sleeps under the seal stone at the Bellflats. Go at night and wake it with a duel.",
+          "text_fr": "Quelque chose dort sous la pierre de sceau aux Grèves de la Cloche. Allez-y la nuit et réveillez-le par un duel.",
+          "done": "flag:woke_tide"
+        },
+        {
+          "text": "Something sleeps under the seal stone at the Elder Ring. Go at night and wake it with a duel.",
+          "text_fr": "Quelque chose dort sous la pierre de sceau au Cercle des Anciens. Allez-y la nuit et réveillez-le par un duel.",
+          "done": "flag:woke_grove"
+        },
+        {
+          "text": "Something sleeps under the seal stone at the Rodspire. Go at night and wake it with a duel.",
+          "text_fr": "Quelque chose dort sous la pierre de sceau à l'Aiguille-Foudre. Allez-y la nuit et réveillez-le par un duel.",
+          "done": "flag:woke_storm"
+        },
+        {
+          "text": "Something sleeps under the seal stone at the Bastion. Go at night and wake it with a duel.",
+          "text_fr": "Quelque chose dort sous la pierre de sceau au Bastion. Allez-y la nuit et réveillez-le par un duel.",
+          "done": "flag:woke_stone"
+        },
+        {
+          "text": "Something sleeps under the seal stone at the Moonwell Garden. Go at night and wake it with a duel.",
+          "text_fr": "Quelque chose dort sous la pierre de sceau au Jardin du Puits-de-Lune. Allez-y la nuit et réveillez-le par un duel.",
+          "done": "flag:woke_dream"
+        },
+        {
+          "text": "All six are awake. Return to the duel hall.",
+          "text_fr": "Les six sont réveillés. Retournez à la salle des duels.",
+          "done": "flag:sleepers_sable"
+        }
+      ]
     }
   ]
 }

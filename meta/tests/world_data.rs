@@ -1833,3 +1833,120 @@ fn every_inn_has_an_upstairs_whose_stairs_meet() {
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
+
+/// #311: each seal stone offers its Sleeper only to the champion, at night; the
+/// win sets `sleeper_<region>`, and the site's `wake_` scene gives the copy once,
+/// however often the hero comes back. A champion's save from before has no flag
+/// and loads as it was.
+#[test]
+fn each_seal_stone_offers_its_sleeper_and_gives_it_once() {
+    use sixfold_meta::campaign::record_opponent;
+    use sixfold_meta::overworld::Applied;
+    use sixfold_meta::profile::Profile;
+
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../web/world/maps");
+    let read = |map: &str| -> Value {
+        serde_json::from_str(&std::fs::read_to_string(dir.join(format!("{map}.json"))).unwrap())
+            .unwrap()
+    };
+    let mut woken = Progress::default();
+    for (map, region) in [
+        ("kilnmouth", "ember"),
+        ("bellflats", "tide"),
+        ("elder_ring", "grove"),
+        ("rodspire", "storm"),
+        ("bastion", "stone"),
+        ("moonwell", "dream"),
+    ] {
+        let id = format!("sleeper_{region}");
+        let duel = duelist(&id).unwrap();
+        let m = read(map);
+        let stones: Vec<&Vec<Value>> = m["interactions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|i| i["dialogue"].as_array())
+            .filter(|d| d.iter().any(|b| strs(&b["do"]) == [format!("duel:{id}")]))
+            .collect();
+        assert!(!stones.is_empty(), "{map}: no stone offers {id}");
+
+        let (mut p, mut pr) = (Progress::default(), Profile::new_player());
+        let night = |p: &mut Progress| _ = p.apply("clock:night");
+        night(&mut p);
+        // As the world picks it: the first branch whose `if` holds.
+        let holds = |p: &Progress| {
+            stones.iter().all(|d| {
+                d.iter()
+                    .find(|b| p.check(b["if"].as_str().unwrap_or("")))
+                    .is_some_and(|b| strs(&b["do"]) == [format!("duel:{id}")])
+            })
+        };
+        assert!(!holds(&p), "{map}: before the title");
+        p.apply("flag:beat_warden").unwrap();
+        assert!(holds(&p), "{map}: the champion, at night");
+        p.apply("clock:day").unwrap();
+        assert!(!holds(&p), "{map}: by day");
+        night(&mut p);
+
+        let script = m["scripts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["id"] == format!("wake_{id}"))
+            .unwrap_or_else(|| panic!("{map}: no wake_{id}"));
+        assert_eq!(script["on"], "enter");
+        let cond = script["if"].as_str().unwrap();
+        let card = duel.signature.unwrap().0;
+        record_opponent(&id, false, &mut p, &mut pr).unwrap();
+        assert!(!p.check(cond), "{map}: a loss gives nothing");
+        assert!(
+            p.last_duel().is_none(),
+            "{map}: a loss leaves nothing pending"
+        );
+        let had = pr.collection.count(card);
+        // Twice back from a won duel: the scene plays the first time only.
+        let mut given = 0;
+        for _ in 0..2 {
+            record_opponent(&id, true, &mut p, &mut pr).unwrap();
+            assert!(p.has_flag(&id) && !holds(&p), "{map}: won");
+            if p.check(cond) {
+                for e in script["steps"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .flat_map(|s| strs(&s["do"]))
+                {
+                    if let Ok(Applied::Card(c)) = p.apply(e) {
+                        assert_eq!(c, card, "{map}");
+                        pr.collection.add(c, 1);
+                        given += 1;
+                    }
+                }
+            }
+            let reloaded = Progress::decode(&p.encode());
+            assert!(!reloaded.check(cond), "{map}: once, after a reload too");
+        }
+        assert_eq!((given, pr.collection.count(card)), (1, had + 1), "{map}");
+        woken.apply(&format!("flag:woke_{region}")).unwrap();
+    }
+
+    let line = read("shop")["scripts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["id"] == "sleepers_sable")
+        .unwrap()["if"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert!(woken.check(&line), "all six awake");
+    assert!(!Progress::default().check(&line));
+
+    // Additive only: an old champion's save holds no Sleeper flag, and saves as it was.
+    let old = Progress::decode("f:beat_warden,f:finale");
+    for region in ["ember", "tide", "grove", "storm", "stone", "dream"] {
+        assert!(!old.has_flag(&format!("sleeper_{region}")));
+        assert!(!old.has_flag(&format!("woke_{region}")));
+    }
+    assert_eq!(Progress::decode(&old.encode()).encode(), old.encode());
+}
