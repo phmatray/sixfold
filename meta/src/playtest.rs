@@ -437,7 +437,8 @@ fn open_all(p: &mut Profile, seed: &mut u64) {
 fn shop_packs(progress: &mut Progress, profile: &mut Profile, bought: &mut [u32]) -> u32 {
     let mut n = 0;
     loop {
-        let pick = (0..BOOSTERS.len())
+        // The campaign's packs: Deep Seals is post-game.
+        let pick = crate::shop::hall_packs()
             .filter(|&b| b != crate::booster::WILD && pack_price(b, progress).is_some())
             .min_by_key(|&b| bought[b]);
         let Some(b) = pick else { return n };
