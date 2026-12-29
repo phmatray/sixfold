@@ -73,7 +73,7 @@ blender -b --factory-startup -P tools/blender/build_critters.py -- --out web/wor
 blender -b --factory-startup -P tools/blender/build_props_v2.py -- --out web/world/assets --check \
     --sheet /tmp/pv2_sheet.png --preview /tmp/pv2.png
 
-# Rival bust portraits -> assets/portraits/<rival id>.webp (512 px, needs cwebp; --only bramble,warden)
+# Rival and Sleeper bust portraits -> assets/portraits/<id>.webp (512 px, needs cwebp; --only bramble,sleeper_tide)
 blender -b --factory-startup -P tools/blender/rival_portraits.py -- --assets web/world/assets --out web/world/assets/portraits
 
 # Hero turnaround sheet (6 views + a strip per clip), always headless
