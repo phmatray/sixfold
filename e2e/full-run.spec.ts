@@ -149,3 +149,55 @@ test("the full run: a new game to the post-game hall @phone @webkit", async ({ p
     await expect(menuItem(page, "Campaign")).toBeVisible();
   });
 });
+
+test.describe("offline from a fresh install", () => {
+  // Card art is cached the first time a card shows it (sw.js), so a fresh install has none offline and
+  // the card draws its own instead (cards.rs): those misses, and the probe's below, are not failures.
+  test.use({ serviceWorkers: "allow", expectedMisses: /\/cards\/[^/]+\.webp\?|\/not-cached\.txt$/ });
+
+  test("the game installs, then plays into the world with the network off @webkit", async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "Playwright's WebKit has no offline service worker");
+    page.on("dialog", (d) => d.accept()); // "Skip the lesson?"
+    await title(page);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    // Every file of the app shell (PRECACHE in the built sw.js) is in this build's shell cache...
+    await expect
+      .poll(
+        () =>
+          page.evaluate(async () => {
+            const sw = await (await fetch("sw.js")).text();
+            const files: string[] = JSON.parse(/^const PRECACHE = (\[.*\]);$/m.exec(sw)![1]);
+            const key = (await caches.keys()).find((k) => k.startsWith("sixfold-shell-"));
+            if (!key || !files.length) return "no cache yet";
+            const cache = await caches.open(key);
+            const missing = [];
+            for (const f of files) if (!(await cache.match(new URL(f, location.href).href))) missing.push(f);
+            return missing.join(" ");
+          }),
+        { timeout: 60_000 },
+      )
+      .toBe("");
+    // ...and the world's files, which the worker downloads after the first launch, are all there
+    // too: the report Settings reads ("The whole world is downloaded").
+    await page.waitForFunction(
+      () => {
+        const fill = (window as unknown as { sixfoldOffline?: { done: number; total: number } }).sixfoldOffline;
+        return !!fill && fill.total > 0 && fill.done === fill.total;
+      },
+      null,
+      { timeout: 90_000 },
+    );
+
+    await page.context().setOffline(true);
+    await page.reload();
+    await expect(page.getByRole("navigation", { name: "Main menu" })).toBeVisible({ timeout: 30_000 });
+    await titleSettled(page);
+    // The worker is offline too: what no cache holds cannot be had.
+    expect(await page.evaluate(() => fetch("not-cached.txt").then((r) => `${r.status}`, () => "offline"))).toBe("offline");
+
+    await menuItem(page, "Learn to play").click();
+    await page.getByRole("button", { name: "Skip the lesson" }).click();
+    await menuItem(page, "Continue").click();
+    await loaded(page);
+  });
+});
