@@ -622,7 +622,7 @@ impl Ctl {
                 .heard
                 .try_update_value(std::mem::take)
                 .unwrap_or_default();
-            if self.can_branch() {
+            if !crate::tips::Tip::Branching.seen() && self.can_branch() {
                 self.tip_once(crate::tips::Tip::Branching, HUMAN);
             }
             let mut said = summarise_turn(&heard, HUMAN);

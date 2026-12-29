@@ -166,14 +166,14 @@
       "if": "flag:sable_door"
     },
     {
-      "x": 7,
-      "z": 4,
+      "x": 6,
+      "z": 2,
       "kind": "book",
       "id": "crossroads_lore"
     },
     {
       "x": 8,
-      "z": 4,
+      "z": 2,
       "kind": "book",
       "id": "crossroads_rules"
     }
