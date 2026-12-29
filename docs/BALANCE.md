@@ -853,7 +853,7 @@ The tuning is #297's.
 ## The Open campaign with Crossroads (#297)
 
 The sweeps over the Open field (the base set and Crossroads: 19 decks), measured before and after on
-main at `f37f1a9` (the same after the Deep Seals pack, #576, was merged in). No card stat changed.
+main with the Deep Seals pack and the Sleepers quest in. No card stat changed.
 
 ### What moved
 
@@ -862,37 +862,40 @@ main at `f37f1a9` (the same after the Deep Seals pack, #576, was merged in). No 
 | Stone Fist: Warrenking out, a third Warrenbuck in | it beat Storm Front 77/100 (the limit is 75) |
 | Dream Veil: Fernwhisk out, a third Honeymane in | Tide Mind beat it 79/100 |
 | Thicket (Bramble): one Fernwhisk for a second Briarhog | Stall cost it 42% → 37% (`style_sweep` allows 2 points under 40%); now 47% → 43% |
-| Bramble 2 → 1 prize | the campaign ran long |
-| Orla 5 → 4 prizes | the same |
-| Sable 6 → 5 prizes | the same: the Warden was the wall on the slowest seeds |
+| Lumen: Hard → Normal, still 6 prizes | she was the campaign's wall |
+| Orla: Normal → Easy, still 5 prizes | with Lumen on Normal (55% against the starter), Orla could not stay at 77% |
+| Cinza 4 → 3 prizes | the campaign still ran 85 duels |
+| Sable 6 → 5 prizes | the Warden was the wall on the slowest seeds |
+| Clean Sweep: a duel of 5 prizes or more (was 6) | so a flawless win over the Warden still counts |
 
-The prize changes lower those rivals' rematch purses (⬡ 10 a prize). Their spoken lines and the Warden's
-seal card say the new counts.
+Bramble stays at 2 prizes (owner's call): her one-prize-left line has to be heard. At 1 prize the
+campaign fits the band with fewer changes. The rivals whose prizes moved say the new counts in their
+lines and on the seal card.
 
 ### Indicators
 
 | Indicator | Band | Before | After |
 |---|---|---|---|
-| `campaign_sweep`, 16 seeds: median duels | 38–83 | 104 (69–121) | **75** (70–108) |
-| rival duels: median, slowest seed | ≤ 52 | 45, 62 (fails) | **16, 49** |
-| the same over 128 seeds: median duels, seeds over 52 rival duels | — | 93, 23 | **81, 7** |
-| always-on seeds 1, 2, 3 (duels) | 2 of 3 in budget | 82, 105, 105 | 70, 108, 72 |
+| `campaign_sweep`, 16 seeds: median duels | 38–83 | 104 (69–121) | **80** (74–108) |
+| rival duels: median, slowest seed | ≤ 52 | 45, 62 (fails) | **21, 49** |
+| the same over 128 seeds: median duels, seeds over 52 rival duels | — | 93, 23 | **80, 2** |
 | `economy_sim`, packs an hour (first / exploring) | 3.5–6 | 5.28 / 5.23 | 5.28 / 5.23 |
-| prebuilts' overall rates (`deck_sweep`) | 42–58% | 49, 51, 55, 47, 58, 47 | 48, 50, 54, 47, 54, 48 |
+| prebuilts' overall rates (`deck_sweep`) | 42–58% | 49, 51, 55, 47, 57, 47 | 48, 50, 54, 47, 54, 48 |
 | widest prebuilt pairing | ≤ 75 | 79 (fails) | 71 |
 | first player's win rate (`balance_indicators`) | 50 ± 3% | 52.7% | 52.8% |
 | prebuilts within 45–55% | ≥ 4 of 6 | 5 | 6 |
-| post-game first player (`postgame_first_player_edge`) | — | 50.5% | 50.7% |
-| rivals against the starter, campaign order | rising | 15, 45, 60, 62, 77, 72, 77 | 17, 45, 60, 62, 75, 72, 75 |
-| Hard against Normal, mirrors (of 300) | every deck > 25/50 | — | 190; lowest Dream Veil 27/50 |
+| post-game first player: daily duel / all (`postgame_first_player_edge`) | — | 52.7% / 50.5% | 54.5% / 51.2% |
+| rivals against the starter, campaign order | rising | 15, 45, 60, 62, 77, 72, 77 | 17, 45, 57, 62, 62, 55, 75 |
 
 The campaign numbers are chaotic: each duel's seed is its number in the run, so one duel more or less
 redraws every later game. A 16-seed median swings by about 10 duels on that alone (main measured 104
-here and 93 over 128 seeds), so judge a campaign change over more seeds than 16. Over 128 seeds 7 still
+here and 93 over 128 seeds), so judge a campaign change over more seeds than 16. Over 128 seeds 2 still
 need more than 52 rival duels; `RIVAL_DUELS` stays at 52 and the 16 pinned seeds fit it.
 
-`kit_sweep` and `rook_decks_sweep` do not move by more than 4 points (no kit over 60%; `rook_3` 57% and
-`rook_4` 66% against the playthrough's deck). `loan_sweep`: Open Road 55%, Six Faces 53%.
+The difficulty slope is flatter than before: Lumen (55%) is now easier against the starter than Orla and
+Quill (62%), inside `rivals_rise_gently_against_the_starter`'s 10-point dip. `kit_sweep` and
+`rook_decks_sweep` stay in their limits (no kit over 60%; `rook_3` 57% and `rook_4` 66% against the
+playthrough's deck). `loan_sweep`: Open Road 55%, Six Faces 53%.
 
 ### Full table
 
