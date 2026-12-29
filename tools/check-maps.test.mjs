@@ -423,6 +423,19 @@ test("#117: when the hour shuts a gate, a drop is still a way out, taken downwar
   assert.doesNotMatch(run(world(day), "--strict").out, /once the timed gates shut/);
 });
 
+test("#602: a pocket whose only way out is an hour gate fails at the hour it shuts", () => {
+  const pocket = (cond) => world((m) => {
+    [[2, 9], [4, 9], [3, 10]].forEach(([x, z]) => (m.vale.tiles[z] = put(m.vale.tiles[z], x, "#")));
+    m.vale.gates = [{ id: "stile", tiles: [[3, 8]], if: cond, name: "the stile", name_fr: "l'échalier", text: "Shut.", text_fr: "Fermé." }];
+  });
+  assert.match(run(pocket("hour:5-22"), "--strict").out, /vale: at 22:00, once the timed gates shut, 3,9 has no way out/);
+  assert.notEqual(run(pocket("hour:5-22"), "--strict").code, 0);
+  assert.doesNotMatch(run(pocket("hour:0-24"), "--strict").out, /no way out/, "a window that never shuts");
+  assert.match(run(pocket("!hour:6-22"), "--strict").out, /at 06:00, .* 3,9 has no way out/, "shut from the hour its window opens");
+  assert.match(run(pocket("time:day"), "--strict").out, /at night, .* 3,9 has no way out/);
+  assert.doesNotMatch(run(pocket("flag:x&hour:0-24"), "--strict").out, /no way out/, "flags are taken as held");
+});
+
 test("#117: a shortcut gate is checked: its flag, its far-side tile and its labels", () => {
   const bar = (sc = {}, more = {}) => (m, a) => {
     m.vale.tiles[9] = put(m.vale.tiles[9], 1, "#".repeat(10));
