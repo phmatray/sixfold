@@ -71,9 +71,9 @@ pub static KEYS: [Key; 4] = [
         ),
         opens: &[
             at("gullhaven", "gangway_storm", "the ferry from Gullhaven to Stormwatch", "le bac de Havre-aux-Mouettes à Guette-Orage"),
-            at("gullhaven", "gangway_lake", "the launch from Gullhaven to Lanternmere", "la vedette de Havre-aux-Mouettes au Lac-aux-Lanternes"),
+            at("gullhaven", "gangway_lake", "the launch from Gullhaven to Lanternmere", "la vedette de Havre-aux-Mouettes à Lac-aux-Lanternes"),
             at("stormwatch", "bo", "the ferry back from Stormwatch", "le bac du retour, à Guette-Orage"),
-            at("lanternmere", "gangway_launch", "the launch back from Lanternmere", "la vedette du retour, au Lac-aux-Lanternes"),
+            at("lanternmere", "gangway_launch", "the launch back from Lanternmere", "la vedette du retour, à Lac-aux-Lanternes"),
         ],
     },
     Key {
