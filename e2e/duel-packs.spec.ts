@@ -208,3 +208,37 @@ test("after Rook's first duel, the hall shop sells a Crossroads pack of ten card
   await expect(menu.getByRole("button", { name: "See the collection" })).toBeVisible();
   await expect(menu.locator(".reveal .front-face .card")).toHaveCount(10);
 });
+
+// #296: the first time a Blankin can take a face, a tip says how its colour is chosen.
+test("a Blankin ready to awaken raises the branching tip", async ({ page }) => {
+  await title(page);
+  // Four Blankin (id 118), its only Basics, four of each face's awakening and Ember Energy.
+  await editSave(
+    page,
+    `const sign = (head) => { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(head)) h = Math.imul(h ^ b, 0x01000193) >>> 0; return head + ";" + (h >>> 0).toString(16).padStart(8, "0"); };
+     const faces = "118:4,134:4,135:4,136:4,137:4,138:4,139:4";
+     secs.collection = [sign("v1;" + faces)];
+     secs.decks = [sign("d1;28:32," + faces + ";Faces")];`,
+  );
+  await page.reload();
+  await menuItem(page, "Play a duel").click();
+  await expect(page.getByRole("radio", { name: "Faces", exact: true })).toBeChecked();
+  await page.getByText("Seed and prizes").click();
+  await page.getByLabel("Seed").fill("2");
+  await page.getByRole("button", { name: "Start the duel" }).click();
+
+  const hand = page.getByRole("list", { name: /^Your hand/ });
+  await hand.getByRole("button", { name: /^Blankin.*, playable$/ }).first().click();
+  await page.getByRole("button", { name: /^Empty Active spot/ }).click();
+  await page.getByRole("button", { name: /^Done/ }).click();
+
+  // Not on the turn it arrives: end turns until it can awaken.
+  const tip = page.getByText("Your Blankin can take a face now.");
+  const end = page.getByRole("button", { name: /^(End turn|End anyway)/ });
+  for (let i = 0; i < 6 && !(await tip.first().isVisible()); i++) {
+    await expect(tip.first().or(end.and(page.locator("[aria-disabled=false]"))).first()).toBeVisible({ timeout: 60_000 });
+    if (await tip.first().isVisible()) break;
+    await end.click();
+  }
+  await expect(tip.first()).toBeVisible();
+});
