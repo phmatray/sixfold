@@ -3,6 +3,9 @@
 // (web/vendor/theatre) and imported only when a shot first plays, so a game that never plays one never loads it.
 import { CUT_HOLD } from "./script.js";
 
+// The most one drawn frame advances a playing shot. Above 2 fps a shot runs on the wall clock; below, it lasts longer
+// rather than skip its moves or its end (#629). Not the world's 0.05 s: that would stretch it from 20 fps down.
+const MAX_STEP = 0.5; // s
 const PROPS = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0, fov: 40 };
 let core = null;
 const projects = {};
@@ -35,6 +38,20 @@ export function playShot(name, { reduced = false, studio = false } = {}) {
     if (seq) seq.position = len;
     stop();
   };
+  // The shot's own clock, a tick a drawn frame: the first holds the opening pose (its draw may compile shaders for
+  // seconds), and the last pose is up for a frame before the shot reports done.
+  const run = () => {
+    let t = 0, last = null;
+    const tick = (now) => {
+      if (over) return;
+      if (t >= len) return stop();
+      if (last !== null) seq.position = t = Math.min(len, t + Math.min((now - last) / 1000, MAX_STEP));
+      last = now;
+      requestAnimationFrame(tick);
+    };
+    seq.position = 0;
+    requestAnimationFrame(tick);
+  };
   (async () => {
     try {
       core ??= studio ? await loadStudio() : await import("@theatre/core");
@@ -52,7 +69,7 @@ export function playShot(name, { reduced = false, studio = false } = {}) {
       else if (reduced) {
         seq.position = state.hold ?? len;
         setTimeout(stop, CUT_HOLD * 1000);
-      } else seq.play({ range: [0, len] }).then(stop, stop);
+      } else run();
       obj = o;
     } catch (e) {
       console.warn("world: no shot", name, e);
