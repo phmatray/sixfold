@@ -114,6 +114,8 @@ pub fn abandon(p: &mut Progress) {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RungResult {
     pub won: bool,
+    /// The run's ladder (0, or 1 for Gauntlet II), known after the run is over.
+    pub ladder: usize,
     /// (booster, count) granted; count 0 on a loss.
     pub packs: (usize, u32),
     /// Rungs beaten in this run so far (0 after a loss).
@@ -129,10 +131,12 @@ pub struct RungResult {
 pub fn record_rung(p: &mut Progress, profile: &mut Profile, won: bool) -> Option<RungResult> {
     let (beaten, print) = p.gauntlet()?;
     let rung = rung(beaten)?;
+    let ladder = beaten / GAUNTLET.len();
     if !won {
         p.set_gauntlet(None);
         return Some(RungResult {
             won,
+            ladder,
             packs: (rung.rival().booster, 0),
             beaten: 0,
             cleared: false,
@@ -157,6 +161,7 @@ pub fn record_rung(p: &mut Progress, profile: &mut Profile, won: bool) -> Option
     }
     Some(RungResult {
         won,
+        ladder,
         packs: (booster, 1),
         beaten,
         cleared,
@@ -645,7 +650,7 @@ mod tests {
         for (i, g) in GAUNTLET_II.iter().enumerate() {
             assert_eq!(next_rung(&p).map(|r| r.deck.name), Some(g.deck.name));
             let r = record_rung(&mut p, &mut pr, true).unwrap();
-            assert_eq!((r.beaten, r.cleared), (i + 1, i == 5));
+            assert_eq!((r.ladder, r.beaten, r.cleared), (1, i + 1, i == 5));
         }
         assert!(p.has_flag(CLEAR_FLAG) && p.gauntlet().is_none());
     }
@@ -700,7 +705,7 @@ mod tests {
         let coins = p.coins();
         for i in 0..GAUNTLET.len() {
             let r = record_rung(&mut p, &mut pr, true).unwrap();
-            assert_eq!(r.cleared, i + 1 == GAUNTLET.len());
+            assert_eq!((r.ladder, r.cleared), (0, i + 1 == GAUNTLET.len()));
         }
         assert!(p.has_flag(CLEAR_FLAG) && p.gauntlet().is_none());
         assert_eq!(pr.wallet.packs(crate::booster::WILD), wild + CLEAR_PACKS);

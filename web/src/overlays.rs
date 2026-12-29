@@ -725,7 +725,11 @@ pub fn GameOver() -> impl IntoView {
                                 <p>
                                     {match (rr.won, rr.cleared) {
                                         (true, true) => view! {
-                                            <b>{tr("Gauntlet cleared!", "Épreuve réussie !")}</b>
+                                            <b>{if rr.ladder == 1 {
+                                                tr("Gauntlet II cleared!", "Épreuve II réussie\u{a0}!")
+                                            } else {
+                                                tr("Gauntlet cleared!", "Épreuve réussie !")
+                                            }}</b>
                                             <span>{tr(
                                                 format!("All {} rivals in a row. +{CLEAR_PACKS} Wild Packs.", GAUNTLET.len()),
                                                 format!("Les {} rivaux d'affilée. +{CLEAR_PACKS} Boosters Sauvages.", GAUNTLET.len()),
