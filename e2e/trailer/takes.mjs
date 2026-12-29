@@ -8,6 +8,9 @@
 const T = 60_000;
 const menu = (page, label) => page.getByRole("navigation", { name: "Main menu" }).getByRole("button", { name: new RegExp(`^${label}`) });
 const mainMenu = (page) => page.getByRole("navigation", { name: "Main menu" }).waitFor({ timeout: T });
+// Menu screens sit over a still of the title's place, taken once its backdrop has built (world/title.js). Leave the
+// title sooner and they are flat navy, so a take that opens one waits for the still, or runs differ (#595).
+const still = (page) => page.locator("html[data-world-still]").waitFor({ state: "attached", timeout: T });
 
 // The chrome a take must not show: the Skip buttons, the "Saved" note and every toast. record.mjs injects CHROME
 // once, just before a take records, so the setups still see (and click through) the Skip buttons.
@@ -144,6 +147,7 @@ export const TAKES = {
     seconds: 8,
     async setup(page) {
       await mainMenu(page);
+      await still(page); // the first place is built: the 5 s count from its shot, not from a load of any length
       await page.waitForTimeout(5000);
     },
     async play() {},
@@ -184,6 +188,7 @@ export const TAKES = {
     seconds: 10,
     async setup(page) {
       await mainMenu(page);
+      await still(page);
       await menu(page, "Open packs").click();
     },
     async play(page) {
@@ -195,13 +200,26 @@ export const TAKES = {
     seconds: 6,
     async setup(page) {
       await mainMenu(page);
+      await still(page);
       await menu(page, "Collection").click();
     },
     async play(page, wait) {
-      for (let i = 0; i < 4; i++) {
-        await page.mouse.wheel(0, 300);
-        await wait(1500);
-      }
+      await wait(500);
+      // Scrolled from the page's own frames, one step per recorded frame (mouse.wheel lands between them, unevenly),
+      // and over within the storyboard's 3 s. 100 px only: much further and the top row of cards leaves the frame.
+      await page.evaluate(() => new Promise((done, fail) => {
+        const body = document.querySelector(".page-body");
+        const end = Math.min(100, body.scrollHeight - body.clientHeight);
+        if (end <= 0) return fail(new Error("the binder has nothing to scroll"));
+        let start;
+        const glide = (now) => {
+          const k = Math.min(1, (now - (start ??= now)) / 2000);
+          body.scrollTop = end * k * k * (3 - 2 * k); // eased in and out
+          if (k < 1) requestAnimationFrame(glide);
+          else done();
+        };
+        requestAnimationFrame(glide);
+      }));
     },
   },
 };
