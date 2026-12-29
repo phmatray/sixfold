@@ -205,3 +205,38 @@ test("the world's stats count its live point lights, at most six on square at 22
   expect(typeof lights).toBe("number");
   expect(lights).toBeLessThanOrEqual(6);
 });
+
+// N8AO turns transparency awareness on by itself for a scene with transparent objects (#633): the look's `false`
+// held only when the pass was built after the map had them, so contact shading varied between visits.
+for (const n8ao of ["before", "after"] as const)
+  test(`High's ambient occlusion stays transparency-unaware with N8AO built ${n8ao} the map`, async ({ page }) => {
+    let mapLoaded = () => {};
+    const afterMap = new Promise<void>((done) => (mapLoaded = done));
+    // The vendored N8AO behind a wrapper that keeps the pass that draws, in `window.n8ao`.
+    await page.route("**/vendor/n8ao/N8AO.js", async (route) => {
+      if (n8ao === "after") await afterMap;
+      await route.fulfill({
+        contentType: "text/javascript",
+        body: `import { N8AOPostPass } from "./N8AO.js?real";
+          const render = N8AOPostPass.prototype.render;
+          N8AOPostPass.prototype.render = function (...a) { window.n8ao = this; return render.apply(this, a); };
+          export * from "./N8AO.js?real";`,
+      });
+    });
+    // "before": the maps wait until High is in force, so the pass is built over an empty scene.
+    if (n8ao === "before")
+      await page.route("**/world/maps/*.json", async (route) => {
+        await expect.poll(() => graphics(page), { timeout: 60_000 }).toBe("high");
+        await route.continue();
+      });
+    await roomy(page);
+    await choose(page, "high");
+    await title(page);
+    await enterWorld(page);
+    mapLoaded();
+    await expect.poll(() => graphics(page), { timeout: 60_000 }).toBe("high");
+    await skipScene(page); // the opening scene holds the world on one frame
+    await tiny(page);
+    await frames(page, 5);
+    expect(await page.evaluate(() => (window as any).n8ao.configuration.transparencyAware)).toBe(false);
+  });
