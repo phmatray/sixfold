@@ -944,8 +944,8 @@ Lantern Lock 46%, Deep Strata 59% of the field. #313 tunes the Open field.
 
 ## The Open field with Deep Seals: the closing sweeps (#313)
 
-The four sweeps over the whole Open field (25 decks: the base set, Crossroads, the Deep Seals rematch lists and
-Gauntlet II), run on main after #312. Every band holds, so no list, prize count or card stat changed: "before" (the
+The four sweeps over the whole Open field (25 decks: the six prebuilts, the rivals' other lists, the Gauntlet and
+Gauntlet II, which holds the Deep Seals rematch lists), run on main after #312. Every band holds, so no list, prize count or card stat changed: "before" (the
 table above) and "after" are the same games.
 
 | Indicator | Band | Before | After |
