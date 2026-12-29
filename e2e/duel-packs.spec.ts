@@ -1,5 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, editSave, loaded, menuItem, moveTo, owned, readSave, title, type Locator } from "./helpers";
+import { expect, test, editSave, loaded, menuItem, moveTo, owned, readSave, title, titleSettled, type Locator, type Page } from "./helpers";
+
+/** No WCAG violation in the open dialog. */
+async function axeDialog(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).include("[role=dialog]").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
+}
 
 test("a duel against the AI is played to the end", async ({ page }) => {
   await title(page);
@@ -146,8 +152,7 @@ test("Chalk Almanac: the top four cards are reordered by keyboard, mouse and tou
   await look();
   await expect(sheet.getByRole("listitem")).toHaveCount(4);
   const [a, b, c, d] = await names();
-  const { violations } = await new AxeBuilder({ page }).include("[role=dialog]").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
+  await axeDialog(page);
 
   // Focus opens on a button that does something, and the end buttons move nothing.
   await expect(sheet.getByRole("button", { name: `Move ${a} down (card 1)` })).toBeFocused();
@@ -254,6 +259,7 @@ const seals = {
     menu: "Play a duel", seed: "Seed and prizes", seedLabel: "Seed", start: "Start the duel", hand: /^Your hand/,
     active: /^Empty Active spot/, bench: /^Bench place \d, empty/, done: /^Done/, play: "Play", playable: "playable", end: /^(End turn|End anyway)/,
     lens: "Surveyor's Lens", cord: "Siphon Cord", thread: "Ache Thread", cindrel: "Cindrel", scampit: "Scampit", flarrow: "Flarrow", energy: "Ember Energy",
+    myActive: "Your Active spot", myBench: /^Your Bench/, theirActive: "Opponent's Active spot", theirBench: /^Opponent's Bench/,
     theirs: "Opponent's hand", reopen: /\. Revealed, open$/, close: "Close", back: "Back",
     mon: (name: string, hp: number, max: number, energy: number) => new RegExp(`^${name}, .+, ${hp} of ${max} HP, ${energy} energy`),
     pickEnergy: "First pick the energy to move.", energyFrom: /^Moving .+ from .+\. Now pick the Hexon that receives it\.$/,
@@ -263,6 +269,7 @@ const seals = {
     menu: "Jouer un duel", seed: "Graine et Récompenses", seedLabel: "Graine", start: "Lancer le duel", hand: /^Votre main/,
     active: /^Zone Active vide/, bench: /^Place \d du Banc, libre/, done: /^Terminé/, play: "Jouer", playable: "jouable", end: /^(Fin du tour|Finir quand même)/,
     lens: "Loupe d'arpentage", cord: "Cordon siphon", thread: "Fil à douleur", cindrel: "Braisillon", scampit: "Galopiot", flarrow: "Flambèche", energy: "Énergie Braise",
+    myActive: "Votre zone Active", myBench: /^Votre Banc/, theirActive: "Zone Active adverse", theirBench: /^Banc adverse/,
     theirs: "Main adverse", reopen: /\. Révélée, ouvrir$/, close: "Fermer", back: "Retour",
     mon: (name: string, hp: number, max: number, energy: number) => new RegExp(`^${name}, .+, ${hp} PV sur ${max}, ${energy} énergie`),
     pickEnergy: "Choisissez d'abord l'énergie à déplacer.", energyFrom: /^.+ quitte .+\. Choisissez maintenant le Hexon qui la reçoit\.$/,
@@ -284,6 +291,7 @@ for (const lang of ["en", "fr"] as const) {
       `);
       await page.evaluate((l) => localStorage.setItem("sixfold.lang", l), lang);
       await page.reload();
+      await titleSettled(page);
       await page.getByRole("button", { name: new RegExp(`^${t.menu}`) }).click();
       await expect(page.getByRole("radio", { name: "Seals" })).toBeChecked();
       await page.getByText(t.seed).click();
@@ -295,10 +303,6 @@ for (const lang of ["en", "fr"] as const) {
         if (input === "pointer") return hasTouch ? target.tap() : target.click();
         await moveTo(page, target);
         await page.keyboard.press("Enter");
-      };
-      const axe = async () => {
-        const { violations } = await new AxeBuilder({ page }).include("[role=dialog]").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-        expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
       };
       const hand = page.getByRole("list", { name: t.hand });
       const card = (name: string) => hand.getByRole("button", { name: new RegExp(`^${name}`) }).first();
@@ -317,7 +321,7 @@ for (const lang of ["en", "fr"] as const) {
       await play(t.lens);
       const theirs = page.getByRole("dialog", { name: t.theirs });
       await expect(theirs.locator(".discard-card")).toHaveCount(5);
-      await axe();
+      await axeDialog(page);
       await use(theirs.getByRole("button", { name: t.close }));
       await expect(theirs).toBeHidden();
       await use(page.getByRole("button", { name: t.reopen }));
@@ -329,7 +333,8 @@ for (const lang of ["en", "fr"] as const) {
       const picker = page.getByRole("dialog");
       const move = async (first: string, second: RegExp, choices: number) => {
         await expect(picker.getByText(first)).toBeVisible();
-        await axe();
+        await expect(picker.locator("button.opt")).toHaveCount(1);
+        await axeDialog(page);
         await use(picker.locator("button.opt").first());
         await expect(picker.getByText(second)).toBeVisible();
         await use(picker.getByRole("button", { name: t.back, exact: true }));
@@ -337,18 +342,19 @@ for (const lang of ["en", "fr"] as const) {
         await use(picker.locator("button.opt").first());
         await expect(picker.getByText(second)).toBeVisible();
         await expect(picker.locator("button.opt")).toHaveCount(choices);
-        await axe();
+        await axeDialog(page);
         await use(picker.locator("button.opt").first());
         await expect(picker).toBeHidden();
       };
 
       await card(t.energy).click();
-      await page.getByRole("button", { name: new RegExp(`^${t.cindrel}`) }).first().click();
+      const zone = (name: string | RegExp) => page.getByRole("group", { name });
+      await zone(t.myActive).getByRole("button", { name: new RegExp(`^${t.cindrel}`) }).click();
       await play(t.cord);
       await move(t.pickEnergy, t.energyFrom, 1);
-      const mon = (name: string, hp: number, max: number, energy: number) => page.getByRole("button", { name: t.mon(name, hp, max, energy) });
-      await expect(mon(t.scampit, 40, 40, 1)).toBeVisible();
-      await expect(mon(t.cindrel, 50, 50, 0).first()).toBeVisible();
+      const mon = (side: string | RegExp, name: string, hp: number, max: number, energy: number) => zone(side).getByRole("button", { name: t.mon(name, hp, max, energy) });
+      await expect(mon(t.myBench, t.scampit, 40, 40, 1)).toBeVisible();
+      await expect(mon(t.myActive, t.cindrel, 50, 50, 0)).toBeVisible();
 
       // Their turn, then the Thread has damage to move and two Benched Hexons to take it.
       const thread = hand.getByRole("button", { name: new RegExp(`^${t.thread}.*, ${t.playable}$`) }).first();
@@ -360,9 +366,9 @@ for (const lang of ["en", "fr"] as const) {
       }
       await play(t.thread);
       await move(t.pickDamage, t.damageFrom, 2);
-      // The attacker's 10 damage is now on the opponent's Benched Hexon, leftmost on the table.
-      await expect(mon(t.flarrow, 70, 70, 2)).toBeVisible();
-      await expect(mon(t.cindrel, 40, 50, 0)).toBeVisible();
+      // Flarrow's 10 damage is now on the opponent's Benched Hexon, leftmost on the table.
+      await expect(mon(t.theirActive, t.flarrow, 70, 70, 2)).toBeVisible();
+      await expect(mon(t.theirBench, t.cindrel, 40, 50, 0)).toBeVisible();
     });
   }
 }
