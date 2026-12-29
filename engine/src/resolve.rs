@@ -2257,6 +2257,27 @@ mod tests {
         );
     }
 
+    /// R-EFFECT-01: a same-card swap does nothing, so a Trade with no other
+    /// pair is refused and the Gear stays in hand.
+    #[test]
+    fn trade_with_only_the_same_card_is_refused_and_changes_nothing() {
+        let mut g = main_phase(0);
+        g.players[0].deck = vec![MOSSLING, FIRE_E, MOSSLING];
+        set_hand(&mut g, 0, &[crate::set::BARTER_BLANKET, MOSSLING]);
+        assert_eq!(
+            g.effect_check(0, 0, &Trade, Source::Gear),
+            Err(RuleError::NoTarget)
+        );
+        assert_eq!(err(&mut g, Action::PlayGear(0)), RuleError::NoTarget);
+        assert_eq!(
+            g.players[0].hand,
+            vec![crate::set::BARTER_BLANKET, MOSSLING]
+        );
+        assert_eq!(g.players[0].deck, vec![MOSSLING, FIRE_E, MOSSLING]);
+        g.players[0].deck.push(EMBERKIT);
+        assert_eq!(g.effect_check(0, 0, &Trade, Source::Gear), Ok(()));
+    }
+
     /// R-ZONE-05, R-EFFECT-04: PickUp returns a Benched Hexon's Basic to the
     /// hand and discards the rest; never the Active, refused on an empty Bench.
     #[test]
