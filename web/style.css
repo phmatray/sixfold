@@ -5324,6 +5324,11 @@ button.ch-deck-now:active { transform: translateY(3px); box-shadow: 0 0 0 var(--
 :is(.lang-switch, .shelf-switch) button, .segs .seg span, .seg-tray label { border: 0; box-shadow: none; background: transparent; border-radius: 8px; min-height: 40px; }
 :is(.lang-switch, .shelf-switch) button:hover, .segs .seg:hover span, .seg-tray label:hover { background: var(--paper-hi); }
 :is(.lang-switch button[aria-pressed="true"], .shelf-switch button[aria-pressed="true"], .segs .seg input:checked + span, .seg-tray label:has(:checked)) { background: var(--plank-deep); color: var(--paint); box-shadow: none; }
+/* A thumb's 44px for the two switches and a shelf deck's card list (#371). */
+@media (max-width: 520px) {
+  :is(.lang-switch, .shelf-switch) button { min-height: 44px; }
+  .shelf-peek > summary { min-height: 44px; line-height: 44px; }
+}
 /* Can't be used now: flat and hatched, the ink faded (still readable). */
 .btn:disabled, .btn.primary:disabled, .btn[aria-disabled="true"] {
   background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--toon) 7%, transparent) 6px 8px), color-mix(in srgb, var(--paper-lo) 70%, transparent);
