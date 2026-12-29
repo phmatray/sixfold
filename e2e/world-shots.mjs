@@ -45,15 +45,17 @@ for (const [device, opts] of Object.entries(DEVICES)) {
     for (const [hour, minute] of Object.entries(REGIONS[s.region].hours)) {
       try {
         await host("sixfoldClock", minute);
-        // The state itself is waited on (#581): on the spot and free (sixfoldFacing is null during a fade or a scene,
-        // and a warp asked then is ignored) for six looks in a row, so shaders are compiled and a scene's pan is over.
+        // The state itself is waited on (#581): on the spot and free for six looks in a row, so shaders are compiled
+        // and a scene's pan is over. sixfoldFacing is null while the world is busy (a fade, a scene); no warp is sent
+        // then, which would be ignored during a fade and reload the map under a scene.
         for (let t = 0, calm = 0; calm < 6; t++) {
           if (await skip.isVisible().catch(() => false)) await skip.click().catch(() => {});
+          const free = (await host("sixfoldFacing")) !== null;
           const stats = await host("sixfoldStats");
           const there = onSpot(stats, s);
-          calm = there && (await host("sixfoldFacing")) !== null ? calm + 1 : 0;
+          calm = free && there ? calm + 1 : 0;
           if (calm === 0 && t > 100) throw new Error(`never settled on [${s.at}] ${s.facing}: ${stats.area} [${stats.at}]`);
-          if (!there) await host("sixfoldWarp", s.map, s.at[0], s.at[1], s.facing);
+          if (free && !there) await host("sixfoldWarp", s.map, s.at[0], s.at[1], s.facing);
           await page.waitForTimeout(calm ? 500 : 1500);
         }
         await page.screenshot({ path: outPath(OUT, s, hour, device), type: "jpeg", quality: 80 });
