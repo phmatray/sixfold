@@ -321,8 +321,8 @@ impl Objective {
             )
             .into(),
             Objective::Explore => tr(
-                "Every seal, every key, the Gauntlet cleared. The world still hides finds and curios.",
-                "Tous les sceaux, toutes les clés, l'Épreuve remportée. Le monde cache encore des trouvailles et des curiosités.",
+                "Every seal, every key, a Gauntlet cleared. The world still hides finds and curios.",
+                "Tous les sceaux, toutes les clés, une Épreuve remportée. Le monde cache encore des trouvailles et des curiosités.",
             )
             .into(),
         }
@@ -350,6 +350,17 @@ mod tests {
         "flag:beat_orla",
         "flag:beat_lumen",
     ];
+
+    #[test]
+    fn the_explore_line_holds_for_either_gauntlet() {
+        // #651: both ladders set the same clear flag.
+        let t = Objective::Explore.text(&Progress::default());
+        assert!(t.contains("a Gauntlet cleared"), "{t}");
+        sixfold_engine::set_lang(sixfold_engine::Lang::Fr);
+        let fr = Objective::Explore.text(&Progress::default());
+        sixfold_engine::set_lang(sixfold_engine::Lang::En);
+        assert!(fr.contains("une Épreuve remportée"), "{fr}");
+    }
 
     #[test]
     fn objective_on_a_new_save_is_tobins_lesson() {
