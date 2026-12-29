@@ -235,7 +235,11 @@ mod tests {
 
     /// Both lists hold what their names promise.
     #[test]
-    fn six_faces_holds_every_face() {
+    fn the_crossroads_lists_keep_their_promises() {
+        for &(id, _) in OPEN_ROAD.list {
+            let c = sixfold_engine::card(id).creature();
+            assert!(c.is_none_or(|c| c.color == sixfold_engine::Color::Colorless));
+        }
         let cards = SIX_FACES.cards();
         assert!(FACES.iter().all(|f| cards.contains(f)));
         assert!(FACES

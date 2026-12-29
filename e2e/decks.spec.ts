@@ -40,11 +40,13 @@ test("the binder and the deck editor filter by set @phone @webkit", async ({ pag
   if (page.viewportSize()!.width <= 760) await page.getByText("Filter and sort").click();
   // Deep Seals is not released: no way to ask for it.
   await expect(set.getByRole("option")).toHaveText(["All sets", "First set", "Crossroads"]);
+  await page.getByRole("button", { name: "Next page" }).click();
   await set.selectOption({ label: "Crossroads" });
   await expect(page.getByText("64 cards shown")).toBeAttached();
+  await expect(page.getByRole("slider", { name: "Page" })).toHaveValue("1");
   await expect(page.getByRole("button", { name: /^Blankin/ })).toBeVisible();
   await set.selectOption({ label: "First set" });
-  await expect(page.getByRole("button", { name: /^Blankin/ })).toHaveCount(0);
+  await expect(page.getByText("112 cards shown")).toBeAttached();
   await page.getByRole("button", { name: "Back" }).click();
 
   await menuItem(page, "My decks").click();
@@ -65,6 +67,7 @@ test("owning all six faces lends the Six Faces deck", async ({ page }) => {
      secs.collection = [sign("v1;134:1,135:1,136:1,137:1,138:1,139:1")];`,
   );
   await page.reload();
+  await expect(page.getByRole("status").filter({ hasText: "Six Faces" })).toContainText("Deck unlocked", { timeout: 30_000 });
   await menuItem(page, "My decks").click();
   const six = page.getByRole("region", { name: "Deck shelf" }).getByRole("listitem").filter({ hasText: "Six Faces" });
   await expect(six.getByRole("button", { name: "Copy to my decks: Six Faces" })).toBeVisible();
