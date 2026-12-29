@@ -479,7 +479,11 @@ impl Ai {
                     None
                 }
                 Action::PlayGear(h) => {
-                    if self.done.contains(&Play::Gear(x.v.hand[h])) {
+                    let id = x.v.hand[h];
+                    let waste = x.mine().active.is_some_and(|me| {
+                        matches!(&card(id).kind, CardKind::Gear(t) if wasted(x, me, t.effects))
+                    });
+                    if waste || self.done.contains(&Play::Gear(id)) {
                         continue;
                     }
                     Some((1, x.v.hand[h], 0))
@@ -1231,12 +1235,33 @@ fn gear_step(x: &Ctx, effects: &[Effect]) -> Option<Step> {
     if effects.iter().any(misplayed) {
         return None;
     }
-    // A cost is paid whatever the rest gains: not with energy the Active needs.
-    if effects.iter().any(|e| spends_needed_energy(active, e)) {
+    if wasted(x, active, effects) {
         return None;
     }
     // The first effect that does something decides the step.
     effects.iter().find_map(|&e| effect_step(x, active, e))
+}
+
+/// Playing this Gear now would gain nothing, or cost more than it should.
+/// Holds at every difficulty.
+fn wasted(x: &Ctx, active: &InPlay, effects: &[Effect]) -> bool {
+    // A cost is paid whatever the rest gains: not with energy the Active needs.
+    effects.iter().any(|e| spends_needed_energy(active, e))
+        || effects.iter().all(|e| match e {
+            // A second shield would only replace the first.
+            Effect::Protect { .. } => x.mine().effects.shield.is_some(),
+            // Nothing to hush: no Power, or one a condition or hush has off.
+            Effect::Place {
+                placed: Placed::PowersOff,
+                ..
+            } => {
+                let opp = x.theirs();
+                opp.condition.special.is_some()
+                    || opp.effects.placed == Some(Placed::PowersOff)
+                    || opp.active.is_none_or(|d| d.creature().power.is_none())
+            }
+            _ => false,
+        })
 }
 
 /// The step one effect of a Gear card is worth playing in; `None` if it would
@@ -1292,19 +1317,6 @@ fn effect_step(x: &Ctx, active: &InPlay, effect: Effect) -> Option<Step> {
         SwitchSelf => None,
         // A cost, never a gain.
         DiscardEnergy { .. } => None,
-        // A second shield would only replace the first.
-        Protect { .. } => yes(Step::Support, x.mine().effects.shield.is_none()),
-        // Only against a Power that still works.
-        Place {
-            placed: Placed::PowersOff,
-            ..
-        } => yes(
-            Step::Support,
-            x.theirs().effects.placed != Some(Placed::PowersOff)
-                && x.theirs()
-                    .active
-                    .is_some_and(|d| d.creature().power.is_some()),
-        ),
         // Cure, Devolve, StageSkip, energy removal and the rest: the engine
         // lists them only when they can do something.
         _ => Some(Step::Support),
@@ -3075,6 +3087,9 @@ mod tests {
         g.players[1].effects.placed = Some(Placed::PowersOff);
         assert_ne!(pick(&g), Action::PlayGear(0), "already hushed");
         g.players[1].effects.placed = None;
+        g.players[1].condition.special = Some(Special::Paralyzed);
+        assert_ne!(pick(&g), Action::PlayGear(0), "its Power is already off");
+        g.players[1].condition.special = None;
         g.players[1].active = Some(creature(PEBBLET, &[]));
         assert_ne!(pick(&g), Action::PlayGear(0), "no Power");
     }
@@ -3102,6 +3117,65 @@ mod tests {
         assert_eq!(pick(&g), Action::PlayGear(0), "a spare energy");
         g.players[0].active = Some(creature(MOSSLING, &[GRASS_E]));
         assert_ne!(pick(&g), Action::PlayGear(0));
+        // The cost takes the last card, not any card.
+        g.players[0].active = Some(creature(SPARKLET, &[LIGHTNING_E, FIRE_E, FIRE_E]));
+        assert_eq!(pick(&g), Action::PlayGear(0), "the last is spare");
+        g.players[0].active = Some(creature(SPARKLET, &[FIRE_E, FIRE_E, LIGHTNING_E]));
+        assert_ne!(pick(&g), Action::PlayGear(0), "the last is needed");
+    }
+
+    /// #567: every effect counts, so a search not wanted still leaves the draw,
+    /// and Salvage Winch is played for what it recovers, before attaching.
+    #[test]
+    fn ai_weighs_every_effect_of_a_gear() {
+        let mut g = main_phase(0);
+        g.players[0].active = Some(creature(MOSSLING, &[GRASS_E; 4]));
+        set_hand(&mut g, 0, &[GRASS_E]);
+        let step = |g: &Game, id| {
+            let x = Ctx {
+                game: g,
+                v: g.view(0),
+                me: 0,
+                legal: vec![],
+                style: Style::Balanced,
+            };
+            let CardKind::Gear(t) = &card(id).kind else {
+                panic!("a Gear card")
+            };
+            gear_step(&x, t.effects)
+        };
+        assert_eq!(step(&g, set::SALVAGE_WINCH), Some(Step::Draw));
+        assert_eq!(
+            step(&g, crate::card::card_id("Digger's Haversack").unwrap()),
+            Some(Step::Draw)
+        );
+        g.players[0].deck.truncate(9);
+        assert_eq!(
+            step(&g, crate::card::card_id("Digger's Haversack").unwrap()),
+            None
+        );
+    }
+
+    /// #567: Hard's look-ahead doesn't try a wasted Gear either.
+    #[test]
+    fn ai_hard_never_tries_a_wasted_gear() {
+        let mut g = main_phase(0);
+        set_hand(&mut g, 0, &[set::PIT_PROP]);
+        let tried = |g: &Game| {
+            let x = Ctx {
+                game: g,
+                v: g.view(0),
+                me: 0,
+                legal: g.legal_actions(),
+                style: Style::Balanced,
+            };
+            normal()
+                .candidates(&x, Action::Done)
+                .contains(&Action::PlayGear(0))
+        };
+        assert!(tried(&g));
+        g.players[0].effects.shield = Some(Shield::Halve);
+        assert!(!tried(&g));
     }
 
     /// R-AI-12: draw-2 needs at least 10 cards left in the deck.
