@@ -836,7 +836,7 @@ list changes; before → after:
   Cinza's list wins 48% and Quill's 46%.
 - The sweep's seeds follow the field size, so every pairing was redrawn. Its 75/25 check now fails on
   Tide Mind 79–21 Dream Veil, which is 71–29 over 4,000 games. Over 1,000 games a pairing, the widest
-  prebuilt one is Stone Fist 76–24 Storm Front, on the line.
+  prebuilt one is Stone Fist 76–24 Storm Front, just over the line.
 - `style_sweep` now gives each list its own rival's style (Ember Rush and Storm Front, the prebuilts,
   were played with Cinza's and Quill's). It fails on Thicket, 42 → 37% with its Stall style.
 - `balance_indicators`: the first player wins 53.2% → 52.7%; prebuilts within 45–55%, 4 → 5 of 6.
