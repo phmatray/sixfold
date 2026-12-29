@@ -197,7 +197,6 @@ export const TAKES = {
       await menu(page, "Collection").click();
     },
     async play(page, wait) {
-      await page.mouse.move(1500, 540); // the binder's page body scrolls, not the header the mouse starts over
       for (let i = 0; i < 4; i++) {
         await page.mouse.wheel(0, 300);
         await wait(1500);
