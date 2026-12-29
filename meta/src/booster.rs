@@ -122,8 +122,8 @@ pub static CROSSROADS_PACK: Booster = Booster {
 pub static DEEP_SEALS_PACK: Booster = Booster {
     name: T::new("Deep Seals Pack", "Booster Sceaux profonds"),
     description: T::new(
-        "Any card of the Deep Seals set.",
-        "N'importe quelle carte de la série Sceaux profonds.",
+        "Any card of the Deep Seals set. Champions buy it in Anvilstead and Lanternmere.",
+        "N'importe quelle carte de la série Sceaux profonds. Les champions l'achètent à Bourg-l'Enclume et à Lac-aux-Lanternes.",
     ),
     colors: &Color::ALL,
     set: SetId::DeepSeals,

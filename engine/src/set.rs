@@ -3302,6 +3302,11 @@ mod set_mark_tests {
     }
 
     #[test]
+    fn a_fixture_id_is_in_the_first_set() {
+        assert_eq!(set_of(CardId(CARDS.len() as u16)), SetId::Base);
+    }
+
+    #[test]
     fn set_starts_are_strictly_increasing() {
         assert!(SET_STARTS.windows(2).all(|w| w[0].1 < w[1].1));
     }
