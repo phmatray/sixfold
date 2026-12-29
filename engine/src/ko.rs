@@ -1,7 +1,7 @@
 //! Knock-outs, prizes and the duel result (R-KO-*, R-TURN-07/08).
 
 use crate::action::Event;
-use crate::condition::Shield;
+use crate::condition::{Placed, Shield};
 use crate::game::{Game, Step};
 
 impl Game {
@@ -32,9 +32,11 @@ impl Game {
         // Step 2, R-KO-10: a knocked-out Active's effects on the other side end.
         for q in [t, n] {
             if active_out(self, q) {
-                let other = &mut self.players[1 - q].effects.placed;
-                if other.is_some_and(|e| e.linked_to_placer()) {
-                    *other = None;
+                let other = &mut self.players[1 - q].effects;
+                for e in std::iter::once(&mut other.placed).chain(&mut other.gear_placed) {
+                    if e.is_some_and(Placed::linked_to_placer) {
+                        *e = None;
+                    }
                 }
             }
         }

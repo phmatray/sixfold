@@ -30,7 +30,7 @@ impl Game {
         if pl.condition.is_confused() && self.retreat_failed {
             return Err(RuleError::RetreatFailedThisTurn);
         }
-        if pl.effects.placed == Some(Placed::CantRetreat) {
+        if pl.effects.has(Placed::CantRetreat) {
             return Err(RuleError::CantRetreat);
         }
         if pl.condition.blocks_actions() {

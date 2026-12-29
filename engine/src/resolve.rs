@@ -762,13 +762,23 @@ impl Game {
             }
             Protect { shield, coin } => {
                 if !coin || self.flip(p, ev) {
-                    self.players[p].effects.shield = Some(shield);
+                    let gear = self.pd().source == Source::Gear;
+                    let e = &mut self.players[p].effects;
+                    *if gear {
+                        &mut e.gear_shield
+                    } else {
+                        &mut e.shield
+                    } = Some(shield);
                     mark(ev, p);
                 }
             }
             Place { placed, coin } => {
                 if (!coin || self.flip(p, ev)) && !negated {
-                    self.players[q].effects.placed = Some(placed);
+                    if self.pd().source == Source::Gear {
+                        self.players[q].effects.place_by_gear(placed);
+                    } else {
+                        self.players[q].effects.placed = Some(placed);
+                    }
                     mark(ev, q);
                 }
             }
@@ -2012,6 +2022,60 @@ mod tests {
         ok(&mut g, Action::Done);
         let ev = ok(&mut g, Action::Attack(0));
         assert_eq!(damage_to(&ev, 0, 0), vec![0], "20 −20");
+    }
+
+    /// R-GEAR-06, #550: Padded Gloves keep their reduction when the same
+    /// player's attack, or another Gear, places its own effect.
+    #[test]
+    fn padded_gloves_survive_the_attack_that_places_an_effect() {
+        let gear = |id: crate::CardId| match &crate::set::CARDS[id.0 as usize].kind {
+            crate::CardKind::Gear(t) => t.effects,
+            _ => panic!("a Gear card"),
+        };
+        let mut g = main_phase(2);
+        g.players[1].active.as_mut().unwrap().energy = vec![FIGHTING_E, FIGHTING_E];
+        gear_with(&mut g, gear(crate::set::PADDED_GLOVES));
+        gear_with(&mut g, gear(crate::set::MUFFLING_MOSS));
+        attack_with(
+            &mut g,
+            0,
+            &[Effect::Place {
+                placed: Placed::CantRetreat,
+                coin: false,
+            }],
+        );
+        let on_them = g.players[1].effects;
+        for placed in [Placed::Weaken(20), Placed::PowersOff, Placed::CantRetreat] {
+            assert!(on_them.has(placed), "{placed:?}");
+        }
+        let ev = ok(&mut g, Action::Attack(0));
+        assert_eq!(damage_to(&ev, 0, 0), vec![0], "20 −20");
+        assert_eq!(g.players[1].effects.all_placed().count(), 0, "turn over");
+    }
+
+    /// R-GEAR-06: an attack's shield doesn't replace a shield Gear's: both
+    /// apply until their owner's next turn.
+    #[test]
+    fn a_gear_shield_and_an_attack_shield_both_apply() {
+        let mut g = main_phase(2);
+        gear_with(
+            &mut g,
+            &[Effect::Protect {
+                shield: Shield::Reduce(10),
+                coin: false,
+            }],
+        );
+        attack_with(
+            &mut g,
+            0,
+            &[Effect::Protect {
+                shield: Shield::Reduce(20),
+                coin: false,
+            }],
+        );
+        assert_eq!(g.players[0].effects.shields().count(), 2);
+        let ev = attack_with(&mut g, 40, &[]);
+        assert_eq!(damage_to(&ev, 0, 0), vec![10], "40 −20 −10");
     }
 
     /// Deep Seals' gear that pays a cost or shields: the engine runs them from a
