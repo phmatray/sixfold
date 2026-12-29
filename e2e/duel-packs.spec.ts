@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, editSave, loaded, menuItem, moveTo, owned, readSave, title } from "./helpers";
+import { expect, test, editSave, loaded, menuItem, moveTo, owned, readSave, title, type Locator } from "./helpers";
 
 test("a duel against the AI is played to the end", async ({ page }) => {
   await title(page);
@@ -246,3 +246,123 @@ test("a Blankin ready to awaken raises the branching tip", async ({ page }) => {
   }
   await expect(tip.first()).toBeVisible();
 });
+
+// #544: no shipped deck holds a Deep Seals reveal or mover, so the save is handed one made of
+// shipped cards: Surveyor's Lens (232), Siphon Cord (235) and Ache Thread (239).
+const seals = {
+  en: {
+    menu: "Play a duel", seed: "Seed and prizes", seedLabel: "Seed", start: "Start the duel", hand: /^Your hand/,
+    active: /^Empty Active spot/, bench: /^Bench place \d, empty/, done: /^Done/, play: "Play", playable: "playable", end: /^(End turn|End anyway)/,
+    lens: "Surveyor's Lens", cord: "Siphon Cord", thread: "Ache Thread", cindrel: "Cindrel", scampit: "Scampit", flarrow: "Flarrow", energy: "Ember Energy",
+    theirs: "Opponent's hand", reopen: /\. Revealed, open$/, close: "Close", back: "Back",
+    mon: (name: string, hp: number, max: number, energy: number) => new RegExp(`^${name}, .+, ${hp} of ${max} HP, ${energy} energy`),
+    pickEnergy: "First pick the energy to move.", energyFrom: /^Moving .+ from .+\. Now pick the Hexon that receives it\.$/,
+    pickDamage: "First pick the Hexon to take damage from.", damageFrom: /^Moving damage from .+\. Now pick the Hexon that takes it\.$/,
+  },
+  fr: {
+    menu: "Jouer un duel", seed: "Graine et Récompenses", seedLabel: "Graine", start: "Lancer le duel", hand: /^Votre main/,
+    active: /^Zone Active vide/, bench: /^Place \d du Banc, libre/, done: /^Terminé/, play: "Jouer", playable: "jouable", end: /^(Fin du tour|Finir quand même)/,
+    lens: "Loupe d'arpentage", cord: "Cordon siphon", thread: "Fil à douleur", cindrel: "Braisillon", scampit: "Galopiot", flarrow: "Flambèche", energy: "Énergie Braise",
+    theirs: "Main adverse", reopen: /\. Révélée, ouvrir$/, close: "Fermer", back: "Retour",
+    mon: (name: string, hp: number, max: number, energy: number) => new RegExp(`^${name}, .+, ${hp} PV sur ${max}, ${energy} énergie`),
+    pickEnergy: "Choisissez d'abord l'énergie à déplacer.", energyFrom: /^.+ quitte .+\. Choisissez maintenant le Hexon qui la reçoit\.$/,
+    pickDamage: "Choisissez d'abord le Hexon à qui retirer des dégâts.", damageFrom: /^Dégâts retirés à .+\. Choisissez maintenant le Hexon qui les reçoit\.$/,
+  },
+};
+
+for (const lang of ["en", "fr"] as const) {
+  for (const input of ["keyboard", "pointer"] as const) {
+    test(`the revealed hand and both move pickers, by ${input}, in ${lang} @phone`, async ({ page, hasTouch }) => {
+      const t = seals[lang];
+      await title(page);
+      await editSave(page, `
+        const fnv = (s) => [...new TextEncoder().encode(s)].reduce((h, b) => Math.imul(h ^ b, 0x01000193) >>> 0, 0x811c9dc5);
+        const sign = (head) => head + ";" + fnv(head).toString(16).padStart(8, "0");
+        const deck = "0:4,3:4,5:4,7:4,14:4,28:28,232:4,235:4,239:4";
+        secs.collection = [sign("v1;" + deck)];
+        secs.decks = [sign("d1;" + deck + ";Seals")];
+      `);
+      await page.evaluate((l) => localStorage.setItem("sixfold.lang", l), lang);
+      await page.reload();
+      await page.getByRole("button", { name: new RegExp(`^${t.menu}`) }).click();
+      await expect(page.getByRole("radio", { name: "Seals" })).toBeChecked();
+      await page.getByText(t.seed).click();
+      await page.getByLabel(t.seedLabel).fill("250");
+      await page.getByRole("button", { name: t.start }).click();
+
+      // Keyboard: Tab to the control and press Enter. Pointer: a tap on the phone, else the mouse.
+      const use = async (target: Locator) => {
+        if (input === "pointer") return hasTouch ? target.tap() : target.click();
+        await moveTo(page, target);
+        await page.keyboard.press("Enter");
+      };
+      const axe = async () => {
+        const { violations } = await new AxeBuilder({ page }).include("[role=dialog]").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+        expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
+      };
+      const hand = page.getByRole("list", { name: t.hand });
+      const card = (name: string) => hand.getByRole("button", { name: new RegExp(`^${name}`) }).first();
+      const play = async (name: string) => {
+        await hand.getByRole("button", { name: new RegExp(`^${name}.*, ${t.playable}$`) }).first().click({ timeout: 60_000 });
+        await page.getByRole("button", { name: t.play, exact: true }).click();
+      };
+
+      await card(t.cindrel).click();
+      await page.getByRole("button", { name: t.active }).click();
+      await card(t.scampit).click();
+      await page.getByRole("button", { name: t.bench }).click();
+      await page.getByRole("button", { name: t.done }).click();
+
+      // The revealed hand opens with the Lens; the opponent's fan is the way back to it.
+      await play(t.lens);
+      const theirs = page.getByRole("dialog", { name: t.theirs });
+      await expect(theirs.locator(".discard-card")).toHaveCount(5);
+      await axe();
+      await use(theirs.getByRole("button", { name: t.close }));
+      await expect(theirs).toBeHidden();
+      await use(page.getByRole("button", { name: t.reopen }));
+      await expect(theirs.locator(".discard-card")).toHaveCount(5);
+      await use(theirs.getByRole("button", { name: t.close }));
+      await expect(theirs).toBeHidden();
+
+      // Both movers ask twice: what leaves, then where to; Back returns to the first question.
+      const picker = page.getByRole("dialog");
+      const move = async (first: string, second: RegExp, choices: number) => {
+        await expect(picker.getByText(first)).toBeVisible();
+        await axe();
+        await use(picker.locator("button.opt").first());
+        await expect(picker.getByText(second)).toBeVisible();
+        await use(picker.getByRole("button", { name: t.back, exact: true }));
+        await expect(picker.getByText(first)).toBeVisible();
+        await use(picker.locator("button.opt").first());
+        await expect(picker.getByText(second)).toBeVisible();
+        await expect(picker.locator("button.opt")).toHaveCount(choices);
+        await axe();
+        await use(picker.locator("button.opt").first());
+        await expect(picker).toBeHidden();
+      };
+
+      await card(t.energy).click();
+      await page.getByRole("button", { name: new RegExp(`^${t.cindrel}`) }).first().click();
+      await play(t.cord);
+      await move(t.pickEnergy, t.energyFrom, 1);
+      const mon = (name: string, hp: number, max: number, energy: number) => page.getByRole("button", { name: t.mon(name, hp, max, energy) });
+      await expect(mon(t.scampit, 40, 40, 1)).toBeVisible();
+      await expect(mon(t.cindrel, 50, 50, 0).first()).toBeVisible();
+
+      // Their turn, then the Thread has damage to move and two Benched Hexons to take it.
+      const thread = hand.getByRole("button", { name: new RegExp(`^${t.thread}.*, ${t.playable}$`) }).first();
+      const end = page.getByRole("button", { name: t.end });
+      for (let i = 0; i < 4 && !(await thread.isVisible()); i++) {
+        await expect(thread.or(end.and(page.locator("[aria-disabled=false]"))).first()).toBeVisible({ timeout: 60_000 });
+        if (await thread.isVisible()) break;
+        await end.click();
+      }
+      await play(t.thread);
+      await move(t.pickDamage, t.damageFrom, 2);
+      // The attacker's 10 damage is now on the opponent's Benched Hexon, leftmost on the table.
+      await expect(mon(t.flarrow, 70, 70, 2)).toBeVisible();
+      await expect(mon(t.cindrel, 40, 50, 0)).toBeVisible();
+    });
+  }
+}
