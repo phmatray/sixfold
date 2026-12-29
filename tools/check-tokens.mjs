@@ -26,6 +26,9 @@ for (const l of lines.slice(start + 1, end)) {
   if (m && !tokens.has(hex(m[2]))) tokens.set(hex(m[2]), m[1]);
 }
 
+// With no token nothing could be flagged: that is a failed read, not a clean sheet.
+if (!tokens.size) throw new Error(`${file}: no colour token in :root`);
+
 const bad = [];
 lines.forEach((line, i) => {
   if (i >= start && i <= end) return;
