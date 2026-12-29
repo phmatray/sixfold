@@ -431,6 +431,9 @@ test("#602: a pocket whose only way out is an hour gate fails at the hour it shu
   assert.match(run(pocket("hour:5-22"), "--strict").out, /vale: at 22:00, once the timed gates shut, 3,9 has no way out/);
   assert.notEqual(run(pocket("hour:5-22"), "--strict").code, 0);
   assert.doesNotMatch(run(pocket("hour:0-24"), "--strict").out, /no way out/, "a window that never shuts");
+  assert.match(run(pocket("!hour:6-22"), "--strict").out, /at 06:00, .* 3,9 has no way out/, "shut from the hour its window opens");
+  assert.match(run(pocket("time:day"), "--strict").out, /at night, .* 3,9 has no way out/);
+  assert.doesNotMatch(run(pocket("flag:x&hour:0-24"), "--strict").out, /no way out/, "flags are taken as held");
 });
 
 test("#117: a shortcut gate is checked: its flag, its far-side tile and its labels", () => {

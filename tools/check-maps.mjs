@@ -604,7 +604,7 @@ function reach(name, m, solid0, height0) {
     for (const w of m.warps ?? []) if (w.to !== name || w.dir) Object.values(DIR).forEach(([dx, dz]) => outs.push([w.x + dx, w.z + dz]));
     for (const i of m.interactions ?? []) if (JSON.stringify(i.dialogue ?? []).includes('"warp:')) Object.values(DIR).forEach(([dx, dz]) => outs.push([i.x + dx, i.z + dz]));
     const onGate = new Set(gates.flatMap((g) => (g.tiles ?? []).map(([x, z]) => `${x},${z}`)));
-    for (const minute of new Set([...Object.values(PHASE_START), ...hourBounds(timed)])) {
+    for (const minute of new Set([...Object.values(PHASE_START), ...hourBounds(timed)].map((t) => t % 1440))) { // 24:00 is 00:00
       const back = flood((g) => holds(g.if, minute, () => true), outs.filter(([x, z]) => inMap(x, z)), "back"); // items and flags taken as held
       const stuck = [...all].find((t) => !onGate.has(t) && !back.has(t));
       const when = Object.keys(PHASE_START).find((p) => PHASE_START[p] === minute) ?? `${String((minute / 60) % 24).padStart(2, "0")}:00`;
