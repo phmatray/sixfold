@@ -1,4 +1,4 @@
-import { expect, test, editSave, frames, loaded, menuItem, readSave, title, type Page } from "./helpers";
+import { expect, test, editSave, frames, loaded, menuItem, readSave, title, titleSettled, type Page } from "./helpers";
 
 /** Talk to Marlo from the tile south of him, through his lines, to his challenge sheet. */
 async function talkToMarlo(page: Page) {
@@ -24,6 +24,7 @@ async function atMarlo(page: Page, flags: string[], at = "22,16,n") {
     `secs.progress = [(secs.progress?.[0] ?? "") + ",${flags.join(",")}"]; secs.world_at = ["bellflats,${at}"];`,
   );
   await page.reload();
+  await titleSettled(page);
   await menuItem(page, "Continue").click();
   await loaded(page);
 }
