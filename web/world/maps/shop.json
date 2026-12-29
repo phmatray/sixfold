@@ -164,6 +164,18 @@
       "kind": "book",
       "id": "seventh_face",
       "if": "flag:sable_door"
+    },
+    {
+      "x": 6,
+      "z": 2,
+      "kind": "book",
+      "id": "crossroads_lore"
+    },
+    {
+      "x": 8,
+      "z": 2,
+      "kind": "book",
+      "id": "crossroads_rules"
     }
   ],
   "warps": [

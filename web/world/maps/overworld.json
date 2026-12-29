@@ -3313,11 +3313,13 @@
           "lines": [
             "Huh. So a seal's worth something after all.",
             "That's one on my sleeve for you. I keep count.",
+            "Wynne has new packs at the shop up the path: Crossroads. Go and look.",
             "See you on the road. I'm always a little ahead."
           ],
           "lines_fr": [
             "Tiens. Un sceau, ça vaut donc quelque chose.",
             "Un trait sur ma manche pour toi. Je tiens les comptes.",
+            "Wynne a de nouveaux boosters à la boutique, en haut du chemin : les Carrefours. Va voir.",
             "On se reverra sur la route. J'ai toujours un peu d'avance."
           ],
           "do": [
@@ -3329,11 +3331,13 @@
           "lines": [
             "Told you. No colour, no excuses.",
             "Don't sulk. I lost to everyone in that hall once. Everyone.",
+            "Wynne has new packs at the shop up the path: Crossroads. Go and look.",
             "See you on the road."
           ],
           "lines_fr": [
             "Je te l'avais dit. Pas de couleur, pas d'excuses.",
             "Fais pas la tête. Un jour, j'ai perdu contre tout le monde dans cette salle. Tout le monde.",
+            "Wynne a de nouveaux boosters à la boutique, en haut du chemin : les Carrefours. Va voir.",
             "On se reverra sur la route."
           ],
           "do": [

@@ -14,6 +14,7 @@ pub enum Tip {
     Retreat,
     Power,
     SuddenDeath,
+    Branching,
 }
 
 impl Tip {
@@ -40,6 +41,7 @@ impl Tip {
             Tip::Retreat => tr("Retreat", "Retraite"),
             Tip::Power => tr("Powers", "Pouvoirs"),
             Tip::SuddenDeath => tr("Sudden death", "Mort subite"),
+            Tip::Branching => tr("Taking a face", "Prendre une face"),
         }
     }
 
@@ -76,6 +78,10 @@ impl Tip {
             Tip::SuddenDeath => tr(
                 "Both players won at once. A new setup starts with 1 prize each: the first to take it wins.",
                 "Les deux joueurs gagnent en même temps. Une nouvelle partie commence avec 1 Récompense chacun\u{a0}: le premier qui la prend gagne.",
+            ),
+            Tip::Branching => tr(
+                "Your Blankin can take a face now. Each of its awakenings has a different colour: the card you play on it chooses.",
+                "Votre Lissou peut prendre une face. Chacun de ses Éveils a sa couleur\u{a0}: c'est la carte posée sur lui qui choisit.",
             ),
         }
     }
