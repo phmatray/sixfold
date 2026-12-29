@@ -4153,7 +4153,7 @@ button.opp-hand { padding: 4px; border: 2px dashed var(--brass); border-radius: 
   .duel { --B: clamp(52px, calc(var(--A) * 0.55), calc((100vw - 56px) / 5)); }
   .bench { gap: 6px; }
 
-  .station-name b { white-space: normal; max-width: 86px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.15; }
+  .station-name b { white-space: normal; max-width: 86px; display: block; overflow: visible; hyphens: auto; font-size: var(--fs-xs); line-height: 1.15; }
   .prize-n .res-short { display: inline; font-size: var(--fsb-xs); }
   .plate-note { -webkit-line-clamp: 2; line-clamp: 2; }
   /* The name and the reason it can't be used read in full: the figure drops to the cost line, the note gets the plate's width (#371). */
