@@ -4,3 +4,6 @@ blob-report/
 
 # Overlay-pass captures (e2e/world-ld-pass.mjs, #366)
 ld-pass/
+
+# World screenshots (e2e/world-shots.mjs default out-dir, #350)
+shots/
