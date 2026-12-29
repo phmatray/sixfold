@@ -3306,7 +3306,7 @@ html[lang="fr"] .p-deepseals .pack-name { font-size: 11.5cqw; }
   text-shadow: 0 0 2px var(--paper), 0 0 3px var(--paper), 0 0 5px var(--paper);
 }
 .atlas-label.region { transform: translate(-50%, -50%); font: italic 700 clamp(12px, 1.5vw, 19px) var(--display); letter-spacing: 0.02em; color: color-mix(in srgb, var(--rc) 55%, var(--ink-map)); }
-.atlas-label.region:not(.known) { color: color-mix(in srgb, var(--rc) 25%, #7a6a50); font-weight: 600; }
+.atlas-label.region:not(.known) { color: color-mix(in srgb, var(--rc) 20%, var(--ink-map)); font-weight: 600; }
 .atlas-label.place { margin-top: 7px; font: 700 clamp(11px, 1.1vw, 15px) / 1.1 var(--body); white-space: normal; width: max-content; max-width: 9em; text-align: center; text-wrap: balance; }
 .atlas-label.place.post { margin-top: clamp(19px, 1.9vw, 24px); } /* below the crystal and its selection ring */
 .atlas-you { position: absolute; width: clamp(28px, 2.6vw, 36px); height: clamp(28px, 2.6vw, 36px); transform: translate(-50%, -88%); pointer-events: none; z-index: 1; }
