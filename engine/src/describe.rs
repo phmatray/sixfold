@@ -332,7 +332,7 @@ impl fmt::Display for Effect {
             ),
             MoveDamage { amount } => write!(
                 f,
-                "Move up to {amount} damage from 1 of your opponent's Hexons to another one. This can't Knock it Out."
+                "Move up to {amount} damage from 1 of your opponent's Hexons to another one. This can't knock it out."
             ),
             MoveEnergy => write!(f, "Move 1 energy from 1 of your Hexons to another one."),
             RevealHand => write!(f, "Look at your opponent's hand until the end of your turn."),
@@ -346,7 +346,7 @@ impl fmt::Display for Effect {
             ),
             DrawPerPrizeTaken { base } => write!(
                 f,
-                "Draw {} plus 1 for each Prize card your opponent has taken.",
+                "Draw {} plus 1 for each prize card your opponent has taken.",
                 plural(base, "card")
             ),
             BenchFromDiscard => write!(

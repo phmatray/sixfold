@@ -637,7 +637,7 @@ pub static CARDS: &[CardDef] = &[
             "Search your deck for a Basic Hexon card, put it into your hand, then shuffle your deck.",
             &[Search(Find::Basic)]),
     gear("Lucky Satchel", Uncommon, "Draw 2 cards.", &[Draw(2)]),
-    gear("Moss Poultice", Common, "Remove up to 30 damage from your Active Hexon.", &[Heal(30)]),
+    gear("Moss Poultice", Common, "Remove 30 damage from your Active Hexon.", &[Heal(30)]),
     gear("Clearwater Vial", Common, "Your Active Hexon recovers from all conditions.", &[Cure { both: false }]),
     gear("Relay Baton", Common, "Switch your Active Hexon with 1 of your Benched Hexons.", &[SwitchSelf]),
     gear("Snare Hook", Rare,
@@ -1190,7 +1190,7 @@ pub static CARDS: &[CardDef] = &[
         ],
         power: Some(Power {
             name: "Warren Welcome",
-            text: "When you put this Hexon into play by awakening, draw 2 cards.",
+            text: "When you play this Hexon from your hand to awaken a Hexon, draw 2 cards. This doesn't happen if a Gear card puts it into play.",
             kind: PowerKind::OnPlay(&[Draw(2)]),
         }),
     }),
@@ -1267,7 +1267,7 @@ pub static CARDS: &[CardDef] = &[
     gear("Scrap Ledger", Uncommon, "Put a Gear card from your discard pile into your hand.",
             &[Recover(Find::Gear)]),
     gear("Clean Slate", Rare, "Discard your hand, then draw 7 cards.", &[DiscardHand, Draw(7)]),
-    gear("Grove Balm", Uncommon, "Remove up to 20 damage from each of your Hexons.", &[HealAll(20)]),
+    gear("Grove Balm", Uncommon, "Remove 20 damage from each of your Hexons.", &[HealAll(20)]),
     gear("Charge Coil", Rare,
             "Search your deck for a basic energy card and attach it to your Active Hexon, then shuffle your deck.",
             &[AttachFromDeck(Colorless)]),
@@ -1280,7 +1280,7 @@ pub static CARDS: &[CardDef] = &[
     gear("Venom Dart", Uncommon, "Flip a coin. If heads, your opponent's Active Hexon is now Poisoned.",
             &[Inflict { status: Status::Poisoned, coin: true }]),
     gear("Wide Satchel", Rare, "Draw 3 cards.", &[Draw(3)]),
-    gear("Hearty Broth", Uncommon, "Remove up to 50 damage from your Active Hexon.", &[Heal(50)]),
+    gear("Hearty Broth", Uncommon, "Remove 50 damage from your Active Hexon.", &[Heal(50)]),
     // ----- Promos (campaign rewards; see PROMOS) -----
     creature("Thistlewick", Rare, Creature {
         stage: Stage::Basic, evolves_from: None, hp: 70, color: Grass,
@@ -1530,7 +1530,7 @@ pub static CARDS: &[CardDef] = &[
         stage: Stage::Stage1, evolves_from: Some("Kettlet"), hp: 80, color: Colorless,
         weakness: Some(Fighting), resistance: None, retreat_cost: 2,
         attacks: &[
-            atk("Shared Brew", "Remove up to 10 damage from each of your Hexons.", &[Colorless, Colorless], 20, &[HealAll(10)]),
+            atk("Shared Brew", "Remove 10 damage from each of your Hexons.", &[Colorless, Colorless], 20, &[HealAll(10)]),
             atk("Boil Over", "This Hexon does 10 damage to itself.", &[Colorless, Colorless, Colorless], 60, &[Recoil(10)]),
         ],
         power: None,
@@ -1561,7 +1561,7 @@ pub static CARDS: &[CardDef] = &[
         ],
         power: Some(Power {
             name: "Welcome Chime",
-            text: "When you put this Hexon onto your Bench from your hand, draw a card.",
+            text: "When you play this Hexon from your hand onto your Bench during your turn, draw a card.",
             kind: PowerKind::OnPlay(&[Draw(1)]),
         }),
     }),
@@ -1580,7 +1580,7 @@ pub static CARDS: &[CardDef] = &[
         weakness: Some(Fire), resistance: None, retreat_cost: 1,
         attacks: &[
             atk("Leaf Lap", "", &[Grass], 20, &[]),
-            atk("Shared Shade", "Remove up to 10 damage from each of your Hexons.", &[Grass, Colorless], 20, &[HealAll(10)]),
+            atk("Shared Shade", "Remove 10 damage from each of your Hexons.", &[Grass, Colorless], 20, &[HealAll(10)]),
         ],
         power: None,
     }),
@@ -1872,7 +1872,7 @@ pub static CARDS: &[CardDef] = &[
         weakness: Some(Fire), resistance: None, retreat_cost: 2,
         attacks: &[
             atk("Clover Pounce", "", &[Grass, Colorless], 30, &[]),
-            atk("Meadow Mane", "Remove up to 10 damage from each of your Hexons.", &[Grass, Grass, Colorless, Colorless], 70, &[HealAll(10)]),
+            atk("Meadow Mane", "Remove 10 damage from each of your Hexons.", &[Grass, Grass, Colorless, Colorless], 70, &[HealAll(10)]),
         ],
         power: None,
     }),
@@ -1912,7 +1912,7 @@ pub static CARDS: &[CardDef] = &[
         ],
         power: Some(Power {
             name: "Traded Dreams",
-            text: "Once during your turn, you may move 10 damage from 1 of your opponent's Hexons to another of their Hexons. This can't Knock it Out.",
+            text: "Once during your turn, you may move 10 damage from 1 of your opponent's Hexons to another of their Hexons. This can't knock it out.",
             kind: PowerKind::Activated { effects: &[MoveDamage { amount: 10 }], once_per_turn: true, settled_only: false },
         }),
     }),
@@ -1936,10 +1936,10 @@ pub static CARDS: &[CardDef] = &[
             "Return the Basic card of 1 of your Benched Hexons to your hand. Discard all its other cards.",
             &[PickUp]),
     gear("Second Wind Flask", Rare,
-            "Draw 2 cards, plus 1 card for each prize your opponent has taken.",
+            "Draw 2 cards, plus 1 card for each prize card your opponent has taken.",
             &[DrawPerPrizeTaken { base: 2 }]),
     gear("Roadside Salve", Uncommon,
-            "Your Active Hexon recovers from all conditions. Remove up to 40 damage from it. It needs both damage and a condition.",
+            "Your Active Hexon recovers from all conditions. Remove 40 damage from it. It needs both damage and a condition.",
             &[Cure { both: false }, Heal(40)]),
     gear("Pilgrim's Atlas", Rare,
             "Search your deck for an Awaken 1 or Awaken 2 Hexon card, put it into your hand, then shuffle your deck.",
@@ -1948,7 +1948,7 @@ pub static CARDS: &[CardDef] = &[
             "Look at the top 3 cards of your deck, put them back in any order, then draw a card.",
             &[Arrange(3), Draw(1)]),
     gear("Camp Stew", Common,
-            "Remove up to 10 damage from each of your Hexons.",
+            "Remove 10 damage from each of your Hexons.",
             &[HealAll(10)]),
     // ----- Crossroads: special energy -----
     energy("Waystone Energy", Rare, EnergyCard::AnyColour),
@@ -2055,7 +2055,7 @@ pub static CARDS: &[CardDef] = &[
         attacks: &[atk("Banked Coal", "", &[Fire, Colorless], 20, &[])],
         power: Some(Power {
             name: "Old Glaze",
-            text: "Prevent all effects of damaging attacks by awakened Hexons, damage included, done to this Hexon.",
+            text: "Awakened Hexons' attacks can't damage this Hexon, and their damaging attacks have no other effect on it. While your opponent's Active Hexon is awakened, their Gear cards can't damage it either.",
             kind: PowerKind::ShieldFromEvolved,
         }),
     }),
@@ -2075,7 +2075,7 @@ pub static CARDS: &[CardDef] = &[
         attacks: &[atk("Drowsy Arc", "", &[Lightning, Colorless], 20, &[])],
         power: Some(Power {
             name: "Static Veil",
-            text: "When an attack or Gear card would damage this Hexon, flip a coin. If heads, prevent that damage and the attack's other effects on it.",
+            text: "When an attack that does damage hits this Hexon, or an attack or Gear card would damage it, flip a coin. If heads, prevent that damage and the attack's other effects on it.",
             kind: PowerKind::CoinPrevention,
         }),
     }),
@@ -2194,7 +2194,7 @@ pub static CARDS: &[CardDef] = &[
         ],
         power: Some(Power {
             name: "Dream Scales",
-            text: "Once during your turn, you may move 10 damage from 1 of your opponent's Hexons to another of their Hexons. This can't Knock it Out.",
+            text: "Once during your turn, you may move 10 damage from 1 of your opponent's Hexons to another of their Hexons. This can't knock it out.",
             kind: PowerKind::Activated { effects: &[MoveDamage { amount: 10 }], once_per_turn: true, settled_only: false },
         }),
     }),
@@ -2261,7 +2261,7 @@ pub static CARDS: &[CardDef] = &[
         stage: Stage::Stage1, evolves_from: Some("Siltfry"), hp: 80, color: Water,
         weakness: Some(Lightning), resistance: None, retreat_cost: 1,
         attacks: &[
-            atk("Undertow", "", &[Water], 20, &[]),
+            atk("Silt Rush", "", &[Water], 20, &[]),
             atk("Churn", "Flip a coin. If heads, this attack does 20 more damage.", &[Water, Water, Colorless], 40, &[AddPerHeads { coins: 1, per: 20 }]),
         ],
         power: None,
@@ -2310,7 +2310,7 @@ pub static CARDS: &[CardDef] = &[
         stage: Stage::Stage1, evolves_from: Some("Weirlet"), hp: 70, color: Water,
         weakness: Some(Lightning), resistance: None, retreat_cost: 1,
         attacks: &[
-            atk("Slipstream", "Switch this Hexon with 1 of your Benched Hexons.", &[Water], 0, &[SwitchSelf]),
+            atk("Slip Away", "Switch this Hexon with 1 of your Benched Hexons.", &[Water], 0, &[SwitchSelf]),
             atk("Twin Ripple", "Flip 2 coins. This attack does 30 damage for each heads.", &[Water, Colorless], 0, &[AddPerHeads { coins: 2, per: 30 }]),
         ],
         power: None,
@@ -2376,7 +2376,7 @@ pub static CARDS: &[CardDef] = &[
         weakness: Some(Fire), resistance: None, retreat_cost: 2,
         attacks: &[
             atk("Canopy Press", "Does 10 damage to each of your opponent's Benched Hexons.", &[Grass, Colorless, Colorless], 40, &[BenchDamage { amount: 10, own: false, opponent: true }]),
-            atk("Overgrow", "Remove up to 10 damage from each of your Hexons.", &[Grass, Grass, Colorless, Colorless], 70, &[HealAll(10)]),
+            atk("Overgrow", "Remove 10 damage from each of your Hexons.", &[Grass, Grass, Colorless, Colorless], 70, &[HealAll(10)]),
         ],
         power: Some(Power {
             name: "Root Channel",
@@ -2409,7 +2409,7 @@ pub static CARDS: &[CardDef] = &[
         weakness: Some(Fighting), resistance: None, retreat_cost: 1,
         attacks: &[
             atk("Arc Fork", "Does 10 damage to 1 of your opponent's Hexons.", &[Lightning, Colorless], 20, &[Snipe(10)]),
-            atk("Overload", "Discard 1 Storm energy card attached to this Hexon.", &[Lightning, Lightning, Colorless], 60, &[DiscardEnergy { color: Lightning, count: 1 }]),
+            atk("Discharge", "Discard 1 Storm energy card attached to this Hexon.", &[Lightning, Lightning, Colorless], 60, &[DiscardEnergy { color: Lightning, count: 1 }]),
         ],
         power: None,
     }),
@@ -2457,7 +2457,7 @@ pub static CARDS: &[CardDef] = &[
             "During your opponent's next turn, attacks doing less than 40 damage to your Active Hexon do no damage to it.",
             &[Protect { shield: Shield::PreventBelow(40), coin: false }]),
     gear("Ache Thread", Rare,
-            "Move up to 20 damage from 1 of your opponent's Hexons to another of their Hexons. This can't Knock it Out.",
+            "Move up to 20 damage from 1 of your opponent's Hexons to another of their Hexons. This can't knock it out.",
             &[MoveDamage { amount: 20 }]),
     gear("Digger's Haversack", Uncommon,
             "Search your deck for a basic energy card, put it into your hand, shuffle your deck, then draw a card.",
