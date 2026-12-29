@@ -101,6 +101,62 @@ test("a champion starts Gauntlet II, the six rivals with their Deep Seals decks"
   await expect.poll(async () => (await readSave(page)).progress?.[0] ?? "").toContain("g:6_");
 });
 
+// #639: the result screen says which ladder was cleared. The save stands on the sixth rung of each ladder
+// (`g:5` and `g:11`) with a deck of three Fighting basics; `Math.random` deals the seed (found on the engine) where
+// the rival opens with one Hexon that the first attack knocks out.
+const cleared = {
+  en: { menu: "Campaign", duel: /^Duel /, active: /^Empty Active spot/, done: /^Done/, hand: /^Your hand/, mine: "Your Active spot", lead: "Tusklet", energy: "Stone Energy", playable: "playable", win: "You win" },
+  fr: { menu: "Campagne", duel: /^Défier /, active: /^Zone Active vide/, done: /^Terminé/, hand: /^Votre main/, mine: "Votre zone Active", lead: "Défensin", energy: "Énergie Roc", playable: "jouable", win: "Victoire !" },
+};
+const ladders = [
+  { rung: 5, seed: 188, title: { en: "Gauntlet cleared!", fr: "Épreuve réussie !" } },
+  { rung: 11, seed: 59, title: { en: "Gauntlet II cleared!", fr: "Épreuve II réussie !" } },
+];
+
+for (const { rung, seed, title: heading } of ladders) {
+  for (const lang of ["en", "fr"] as const) {
+    test(`clearing rung ${rung + 1} says "${heading[lang]}"`, async ({ page }) => {
+      const t = cleared[lang];
+      page.on("dialog", (d) => d.accept());
+      await title(page);
+      await menuItem(page, "Learn to play").click();
+      await page.getByRole("button", { name: "Skip the lesson" }).click();
+      await expect(menuItem(page, "Continue")).toBeVisible();
+      const beaten = ["bramble", "marlo", "cinza", "quill", "orla", "lumen", "warden"].map((r) => `f:beat_${r}`);
+      // `g:` holds the rungs beaten and the run deck's print (`endgame::fingerprint`: FNV-1a over its sorted ids).
+      await editSave(page, `
+        const fnv = (bytes) => bytes.reduce((h, b) => Math.imul(h ^ b, 0x01000193) >>> 0, 0x811c9dc5);
+        const sign = (head) => head + ";" + fnv([...new TextEncoder().encode(head)]).toString(16).padStart(8, "0");
+        const deck = [[3, 4], [5, 4], [6, 4], [31, 48]];
+        const print = fnv(deck.flatMap(([id, n]) => Array(n).fill([id, 0]).flat())).toString(16).padStart(8, "0");
+        const list = deck.map((e) => e.join(":")).join(",");
+        secs.collection = [sign("v1;" + list)];
+        secs.decks = [sign("d1;" + list + ";Finale")];
+        secs.progress = [(secs.progress?.[0] ?? "") + ",${beaten.join(",")},f:intro,f:finale,g:${rung}_" + print];
+      `);
+      await page.evaluate((l) => localStorage.setItem("sixfold.lang", l), lang);
+      await page.reload();
+      await titleSettled(page);
+      await page.getByRole("button", { name: new RegExp(`^${t.menu}`) }).click();
+      await page.evaluate((s) => (Math.random = () => s / 2 ** 32), seed);
+      await page.getByRole("button", { name: t.duel }).click();
+
+      const hand = page.getByRole("list", { name: t.hand });
+      await hand.getByRole("button", { name: new RegExp(`^${t.lead}`) }).first().click();
+      await page.getByRole("button", { name: t.active }).click();
+      await page.getByRole("button", { name: t.done }).click();
+      await hand.getByRole("button", { name: new RegExp(`^${t.energy}.*, ${t.playable}$`) }).first().click({ timeout: 60_000 });
+      await page.getByRole("group", { name: t.mine }).getByRole("button", { name: new RegExp(`^${t.lead}`) }).click();
+      await page.keyboard.press("1");
+
+      const result = page.getByRole("dialog", { name: t.win });
+      await expect(result).toBeVisible({ timeout: 60_000 });
+      await expect(result.getByText(heading[lang], { exact: true })).toBeVisible();
+      if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${rung}-${lang}.png` });
+    });
+  }
+}
+
 // #313: the post-game Sleeper is offered at their seal stone. `t:` is the game minute (23:00).
 test("a champion at night is offered the Sleeper duel at a seal stone @phone", async ({ page }) => {
   page.on("dialog", (d) => d.accept());
