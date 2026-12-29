@@ -995,3 +995,31 @@ Games won out of 100 by the row deck against the column deck (`deck_sweep`).
 | 23 Deep Charge | 29 | 43 | 29 | 56 | 13 | 52 | 52 | 65 | 31 | 41 | 9 | 42 | 54 | 33 | 56 | 32 | 44 | 12 | 50 | 42 | 69 | 42 | - | 24 | 46 | 40% |
 | 24 Undermine Crew | 66 | 61 | 43 | 78 | 49 | 25 | 30 | 62 | 74 | 76 | 52 | 34 | 61 | 25 | 69 | 71 | 86 | 39 | 38 | 23 | 50 | 81 | 76 | - | 46 | 54% |
 | 25 Still Waters | 62 | 39 | 45 | 32 | 37 | 61 | 45 | 45 | 52 | 44 | 56 | 61 | 51 | 35 | 37 | 63 | 36 | 57 | 55 | 31 | 53 | 60 | 54 | 54 | - | 48% |
+
+## Crossroads in the first Gauntlet (#640)
+
+The six first-Gauntlet lists (`meta/src/endgame.rs` `GAUNTLET`) get two Crossroads cards each, as `docs/SET_DESIGN.md`
+§5.4 asks. Swaps only: no card stat, prize count, AI level, campaign list or Gauntlet II list changed.
+
+| List | Out | In |
+|---|---|---|
+| Deep Thicket | 1 Honeymane, 1 Venom Dart | 2 Seedpedlar |
+| Spring Tide | 1 Kelpup, 1 Relay Baton | 2 Ferrycrane |
+| White Heat | 1 Bloom Seed, 1 Spike Charm | 2 Lampwalker |
+| Eye of the Storm | 2 Stormox | 2 Stormcourier |
+| Bedrock Deep | 1 Knollossus, 1 Snare Hook | 2 Cairnpilgrim |
+| New Moon | 1 Tidemaw, 1 Recall Horn | 2 Reveriarch |
+
+| Indicator | Band | Before | After |
+|---|---|---|---|
+| first player's win rate (`balance_indicators`, 30,000 games) | 50 ± 3% | 52.9% | 52.8% |
+| prebuilts within 45–55% | ≥ 4 of 6 | 5 | 5 |
+| prebuilts' overall rates (`deck_sweep`) | 42–58% | 48, 51, 54, 48, 56, 48 | 48, 51, 54, 48, 56, 49 |
+| `campaign_sweep`, 16 seeds: median duels (spread); rival duels median, max | 38–83; ≤ 52 | 83 (74–108); 24, 49 | 83 (74–108); 24, 49 |
+| `economy_sim`, packs an hour (first / exploring) | 3.5–6 | 5.28 / 5.23 | 5.28 / 5.23 |
+| Gauntlet lists in the field, overall, rung order | — | 59, 48, 48, 47, 57, 52 | 54, 49, 46, 48, 54, 52 |
+| first player over the Gauntlet rungs (`postgame_first_player_edge`) | — | 47.4% | 49.5% |
+| the same, post-game overall | — | 51.2% | 51.9% |
+
+The campaign never meets these lists, so its sweep and the economy are unchanged by construction. A first try with
+whole Crossroads lines in place of base-set ones left the first player at 53.0%, on the band's edge.
