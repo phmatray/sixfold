@@ -9,7 +9,9 @@ use std::time::Duration;
 use leptos::prelude::*;
 use sixfold_engine::set::is_holo;
 use sixfold_engine::{card, tr, CardId, Color, Rarity};
-use sixfold_meta::booster::{Booster, BOOSTERS, COMMONS, CROSSROADS, HOLO_ODDS, SHARES, UNCOMMONS};
+use sixfold_meta::booster::{
+    Booster, BOOSTERS, COMMONS, CROSSROADS, DEEP_SEALS, HOLO_ODDS, SHARES, UNCOMMONS,
+};
 use sixfold_meta::profile::Profile;
 
 use crate::art::{art_src, color_key, glyph_svg};
@@ -182,8 +184,10 @@ pub fn OpenNow(#[prop(default = 1)] n: usize) -> impl IntoView {
 
 /// The CSS theme of booster `b`'s wrapper: `p-<theme>`.
 pub fn pack_theme(b: usize) -> &'static str {
-    if b == CROSSROADS {
-        return "crossroads";
+    match b {
+        CROSSROADS => return "crossroads",
+        DEEP_SEALS => return "deepseals",
+        _ => {}
     }
     let colors = BOOSTERS[b].colors;
     match colors.first() {
@@ -234,11 +238,16 @@ fn wild_emblem() -> String {
 pub fn PackArt(b: usize, #[prop(optional)] held: Option<Signal<u32>>) -> impl IntoView {
     let booster = BOOSTERS[b];
     let theme = pack_theme(b);
-    // Crossroads has no key art of its own: its window shows Blankin, the
-    // Hexon with no face that the set turns on.
-    let window = (b == CROSSROADS)
-        .then(|| art_src(card(sixfold_engine::set::BLANKIN)))
-        .flatten()
+    // The expansions have no key art of their own: Crossroads' window shows
+    // Blankin, the Hexon with no face that the set turns on, and Deep Seals'
+    // shows Ringsleep, one of its Sleepers.
+    let window = match b {
+        CROSSROADS => Some(sixfold_engine::set::BLANKIN),
+        DEEP_SEALS => Some(sixfold_engine::set::RINGSLEEP),
+        _ => None,
+    };
+    let window = window
+        .and_then(|id| art_src(card(id)))
         .unwrap_or_else(|| format!("packs/{theme}.webp"));
     let emblem = if booster.is_wild() {
         wild_emblem()
@@ -303,6 +312,11 @@ pub fn PackOdds(b: usize) -> impl IntoView {
         tr(
             "Every Crossroads card, evenly: each Common, Uncommon or Rare as likely as the others of its rarity.".to_string(),
             "Toutes les cartes Carrefours, à parts égales\u{a0}: chaque Commune, Peu commune ou Rare aussi probable que les autres de sa rareté.".to_string(),
+        )
+    } else if b == DEEP_SEALS {
+        tr(
+            "Every Deep Seals card, evenly: each Common, Uncommon or Rare as likely as the others of its rarity.".to_string(),
+            "Toutes les cartes Sceaux Profonds, à parts égales\u{a0}: chaque Commune, Peu commune ou Rare aussi probable que les autres de sa rareté.".to_string(),
         )
     } else if booster.is_wild() {
         tr(

@@ -326,8 +326,12 @@ const SET_STARTS: &[(SetId, u16)] = &[
     (SetId::DeepSeals, DEEP_SEALS_START),
 ];
 
-/// The set a card belongs to. An id past the last start belongs to the last set.
+/// The set a card belongs to. Ids past the registry (the testkit's fixtures)
+/// belong to the first.
 pub fn set_of(id: CardId) -> SetId {
+    if usize::from(id.0) >= CARDS.len() {
+        return SetId::Base;
+    }
     SET_STARTS
         .iter()
         .take_while(|(_, start)| *start <= id.0)
@@ -335,12 +339,12 @@ pub fn set_of(id: CardId) -> SetId {
         .map_or(SET_STARTS[0].0, |(set, _)| *set)
 }
 
-/// Whether a player can come across this card. Deep Seals is data only until
-/// its pack ships: its world issue (#310) widens this. Where a released card
-/// is sold, and from when, is `sixfold-meta`'s to say.
-/// Ids past the registry (the testkit's fixtures) count as released.
-pub fn is_released(id: CardId) -> bool {
-    !(DEEP_SEALS_START..CARDS.len() as u16).contains(&id.0)
+/// Whether a player can come across this card. Every set's pack has shipped,
+/// so every card is; a set added as data only is held back here until its own
+/// ships. Where a released card is sold, and from when, is `sixfold-meta`'s
+/// to say.
+pub fn is_released(_id: CardId) -> bool {
+    true
 }
 
 /// Every card id in one set, in registry order.

@@ -2186,6 +2186,7 @@ button.tally-row:hover { background: rgba(255, 255, 255, 0.05); }
 .p-psychic { --pk-hi: #ecd2ff; --pk: #8448c4; --pk-lo: #260f46; }
 .p-wild { --pk-hi: #fff7dc; --pk: #3a4a6a; --pk-lo: #121a2e; }
 .p-crossroads { --pk-hi: #e9e2d0; --pk: #7d6f55; --pk-lo: #2a2318; }
+.p-deepseals { --pk-hi: #bfe8df; --pk: #2f6f6a; --pk-lo: #0c2426; }
 .pack-body {
   --tooth: 4.4cqw;
   position: absolute;

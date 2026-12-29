@@ -10,17 +10,20 @@
 //! - Each region's inn has a counter (1.3, §7.4): its themed pack, the Wild
 //!   pack, and four fixed singles of its colours, one of them a Rare, plus
 //!   a Crossroads one once [`unlocked`] ([`inn_stock`], [`buy_inn_single`]).
+//!   Anvilstead's and Lanternmere's also sell the Deep Seals pack after the
+//!   Warden ([`InnStock::packs`]).
 //!
 //! Crossroads opens with Rook's first duel ([`unlocked`]): its pack at the
-//! hall counter, each inn's face-taking single, and the Press. Perrin's daily
-//! stock stays the first set's.
+//! hall counter, each inn's face-taking single, and the Press. Deep Seals
+//! opens with the champion's title: its pack at those two inns, and the Press.
+//! Perrin's daily stock stays the first set's.
 //!
 //! Promos and basic energy are never stocked, sold or crafted. Every function
 //! changes nothing when it fails.
 
 use std::fmt;
 
-use crate::booster::{BOOSTERS, CROSSROADS, WILD};
+use crate::booster::{BOOSTERS, CROSSROADS, DEEP_SEALS, WILD};
 use crate::campaign::RIVALS;
 use crate::overworld::Progress;
 use crate::profile::{Profile, STARTING_PACKS};
@@ -44,10 +47,24 @@ pub const STOCK_SIZE: usize = 6;
 /// The flag Rook's first duel sets: Crossroads is on sale from it.
 pub const CROSSROADS_FLAG: &str = "rook_1";
 
+/// The champion's title: Deep Seals is on sale from it.
+const DEEP_SEALS_GATE: &str = "beat:warden";
+/// The inns that sell the Deep Seals pack: Anvilstead's and Lanternmere's.
+const DEEP_SEALS_INNS: [&str; 2] = ["inn_stone", "inn_dream"];
+
 /// Whether the shops and the Press deal in `id` yet: Crossroads cards wait
-/// for [`CROSSROADS_FLAG`].
+/// for [`CROSSROADS_FLAG`], Deep Seals cards for the champion's title.
 pub fn unlocked(id: CardId, p: &Progress) -> bool {
-    set_of(id) != SetId::Crossroads || p.has_flag(CROSSROADS_FLAG)
+    match set_of(id) {
+        SetId::Base => true,
+        SetId::Crossroads => p.has_flag(CROSSROADS_FLAG),
+        SetId::DeepSeals => p.check(DEEP_SEALS_GATE),
+    }
+}
+
+/// The packs on Wynne's counter: all but Deep Seals, which only its two inns sell.
+pub fn hall_packs() -> impl Iterator<Item = usize> {
+    (0..BOOSTERS.len()).filter(|&b| b != DEEP_SEALS)
 }
 
 /// The item that pays for one craft of any non-promo card.
@@ -112,11 +129,13 @@ fn pay(p: &mut Progress, n: u32) -> Result<(), ShopError> {
 
 /// A pack's price, while it is on sale: the starting packs (Ember, Tide,
 /// Wild) always, another themed pack once the rival who gives it is beaten,
-/// Crossroads from [`CROSSROADS_FLAG`].
+/// Crossroads from [`CROSSROADS_FLAG`], Deep Seals from the champion's title
+/// (where it is sold: [`InnStock::packs`]).
 pub fn pack_price(b: usize, p: &Progress) -> Option<u32> {
     let open = STARTING_PACKS.get(b).is_some_and(|&n| n > 0)
         || RIVALS.iter().any(|r| r.booster == b && r.beaten(p))
-        || (b == CROSSROADS && p.has_flag(CROSSROADS_FLAG));
+        || (b == CROSSROADS && p.has_flag(CROSSROADS_FLAG))
+        || (b == DEEP_SEALS && p.check(DEEP_SEALS_GATE));
     let price = if b == WILD {
         WILD_PACK_PRICE
     } else {
@@ -149,6 +168,15 @@ impl InnStock {
     pub fn stock(&self, p: &Progress) -> Vec<CardId> {
         let face = Some(self.face).filter(|&id| unlocked(id, p));
         self.singles.into_iter().chain(face).collect()
+    }
+
+    /// The packs on the counter now, by index in [`BOOSTERS`].
+    pub fn packs(&self, p: &Progress) -> Vec<usize> {
+        let deep = DEEP_SEALS_INNS.contains(&self.map) && pack_price(DEEP_SEALS, p).is_some();
+        [self.booster(), WILD]
+            .into_iter()
+            .chain(deep.then_some(DEEP_SEALS))
+            .collect()
     }
 
     /// The region's booster, by index in [`BOOSTERS`].
@@ -532,6 +560,40 @@ mod tests {
         assert_eq!(buy_pack(&mut p, &mut pr, CROSSROADS), Ok(()));
         let cards = pr.open_pack(CROSSROADS, 1).unwrap();
         assert!(cards.iter().all(|&(id, _)| set_of(id) == SetId::Crossroads));
+    }
+
+    #[test]
+    fn deep_seals_pack_is_sold_after_the_warden_at_two_inns() {
+        let (mut p, mut pr) = rich();
+        let inns = |p: &Progress| -> Vec<&str> {
+            INNS.iter()
+                .filter(|i| i.packs(p).contains(&DEEP_SEALS))
+                .map(|i| i.map)
+                .collect()
+        };
+        assert_eq!(pack_price(DEEP_SEALS, &p), None);
+        assert!(inns(&p).is_empty());
+        assert_eq!(
+            buy_pack(&mut p, &mut pr, DEEP_SEALS),
+            Err(ShopError::NotForSale)
+        );
+        p.apply("flag:beat_warden").unwrap();
+        assert_eq!(pack_price(DEEP_SEALS, &p), Some(THEMED_PACK_PRICE));
+        // Anvilstead's inn and Lanternmere's, and not Wynne's hall counter.
+        assert_eq!(inns(&p), ["inn_dream", "inn_stone"]);
+        assert!(hall_packs().all(|b| b != DEEP_SEALS));
+        assert_eq!(hall_packs().count(), BOOSTERS.len() - 1);
+        assert_eq!(buy_pack(&mut p, &mut pr, DEEP_SEALS), Ok(()));
+        let cards = pr.open_pack(DEEP_SEALS, 1).unwrap();
+        assert!(cards.iter().all(|&(id, _)| set_of(id) == SetId::DeepSeals));
+    }
+
+    #[test]
+    fn the_press_waits_for_the_warden() {
+        let (mut p, mut pr) = rich();
+        assert_eq!(craft(&mut p, &mut pr, SEAMKIN), Err(ShopError::NotForSale));
+        p.apply("flag:beat_warden").unwrap();
+        assert_eq!(craft(&mut p, &mut pr, SEAMKIN), Ok(()));
     }
 
     #[test]
