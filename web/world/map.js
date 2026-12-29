@@ -42,6 +42,9 @@ export const loadMap = (name) => {
   return maps.get(name);
 };
 
+// Every map's data the session keeps (e2e/world-reentry.spec.ts checks no built scene hangs from one).
+export const keptMaps = () => Promise.all(maps.values());
+
 // The editor (editor.js) previews a map it changed: `raw` is the map as written in its file.
 export const setMap = (name, raw) => maps.set(name, Promise.resolve(expand(localize(structuredClone(raw)))));
 

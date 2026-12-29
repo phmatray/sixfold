@@ -48,7 +48,7 @@ import * as THREE from "three";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { U } from "./life.js";
 import { PLACEHOLDER, group, prep, CUTAWAY } from "./props.js";
-import { tr, loadMap, loadAsset, assetNames, preload, PERSON, OPTIONAL } from "./map.js";
+import { tr, loadMap, loadAsset, assetNames, preload, keptMaps, PERSON, OPTIONAL } from "./map.js";
 import { build, dispose, refresh, animateProps } from "./build.js";
 import { startTile } from "./start.js";
 import { nextDirs } from "./held.js";
@@ -588,7 +588,8 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
       shelf = it;
       cb("use", "book", it.id);
     } else {
-      if (it.obj && !reduced) it.obj.userData.wobble = 1;
+      const obj = world.objs.get(it); // the prop it stands on: kept per build, not on the cached map (#590)
+      if (obj && !reduced) obj.userData.wobble = 1;
       // A spot with its own `dialogue` (a lost item, a letter box) talks like a person.
       if (it.dialogue) cb("talk", it.id, JSON.stringify({ name: it.name ?? "", dialogue: it.dialogue }));
       else cb("use", it.cond ? `${it.kind} ${it.cond}` : it.kind, it.text);
@@ -1008,6 +1009,7 @@ export function mount(el, controls, cb, start, edit = false, debug = false) {
   // For trying the hours out from the console: `el.sixfoldClock(21 * 60)` (Rust hears it at once).
   el.sixfoldClock = (m) => (cb("clock", String(Math.floor(m)), ""), setClock(m));
   el.sixfoldWarp = (to, x, z, facing = "s") => warp({ to, spawn: { x, z, facing }, travel: true }); // and anywhere: `el.sixfoldWarp("square", 12, 8)`
+  el.sixfoldMaps = keptMaps;
   // Walks there as a tap would (the same route, collisions, heights, gates and ladders); `[]` when there's no way.
   el.sixfoldFacing = () => (hero && world && !busy() ? (({ kind, text }) => ({ kind, text }))(facing() ?? {}) : null); // what E would use now
   el.sixfoldWalk = (x, z) => (busy() ? [] : [...(world.path = walkTo(x, z, world.npcAt(x, z)))]);

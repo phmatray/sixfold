@@ -5,9 +5,9 @@ import { expect, test, editSave, loaded, menuItem, readSave, title, warpTo, type
 test.use({ viewport: { width: 420, height: 320 } });
 
 /** A new game in the world, its opening scene skipped. */
-async function start(page: Page) {
+async function start(page: Page, graphics = "high") {
   page.on("dialog", (d) => d.accept());
-  await page.addInitScript(() => localStorage.setItem("sixfold.graphics", "high"));
+  await page.addInitScript((g) => localStorage.setItem("sixfold.graphics", g), graphics);
   await title(page);
   await menuItem(page, "Learn to play").click();
   await page.getByRole("button", { name: "Skip the lesson" }).click();
@@ -109,4 +109,43 @@ test("the live region names the area once its arrival scene is over", async ({ p
   await expect.poll(async () => (await readSave(page)).progress?.[0] ?? "", { timeout: 60_000 }).toContain("f:reveal_bastion");
   await expect(region).toContainText("The Bastion");
   await expect(region).not.toContainText("Anvilstead");
+});
+
+test("the map cache holds no built object of a map (#590)", async ({ page }) => {
+  test.slow();
+  await start(page, "low");
+  const ids: string[] = await page.evaluate(async () => (await (await fetch("world/atlas.json")).json()).maps.map((m: any) => m.id));
+  // Every outdoor map on its spawn, then back to the first one.
+  for (const id of [...ids, ids[0]]) {
+    await expect
+      .poll(
+        () =>
+          page.evaluate(async (id) => {
+            const host = document.querySelector(".world-host") as any;
+            if (host.sixfoldStats().area === id) return id;
+            const { spawn } = await (await fetch(`world/maps/${id}.json`)).json();
+            host.sixfoldWarp(id, spawn.x, spawn.z, "s");
+            return host.sixfoldStats().area;
+          }, id),
+        { message: `arrived on ${id}`, timeout: 60_000 },
+      )
+      .toBe(id);
+    await page.keyboard.press("Escape"); // an arrival scene, if any
+  }
+  const held = await page.evaluate(async () => {
+    const maps: any[] = await (document.querySelector(".world-host") as any).sixfoldMaps();
+    const seen = new Set<object>(), held: Record<string, number> = {};
+    for (const m of maps) {
+      const walk = (o: any) => {
+        if (!o || typeof o !== "object" || seen.has(o)) return;
+        seen.add(o);
+        if (o.isObject3D) held[m.title ?? "?"] = (held[m.title ?? "?"] ?? 0) + 1;
+        else Object.values(o).forEach(walk);
+      };
+      walk(m);
+    }
+    return { maps: maps.length, held };
+  });
+  expect(held.maps).toBeGreaterThanOrEqual(ids.length);
+  expect(held.held, "Object3D reachable from the cache, by map").toEqual({});
 });
