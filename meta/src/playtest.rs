@@ -90,7 +90,12 @@ fn style_of(d: &Prebuilt) -> Style {
 /// pinned (the field's size before Gauntlet II, #312): a deck added at the end
 /// no longer redraws every other pairing's games.
 fn pair_seed(i: usize, j: usize) -> u64 {
-    (i * 19 + j) as u64 * 1000
+    let n = if j < 19 {
+        i * 19 + j
+    } else {
+        1000 + i * 100 + j
+    };
+    n as u64 * 1000
 }
 
 /// Normal-vs-Normal round robin over [`field`], `games` per pair with seats

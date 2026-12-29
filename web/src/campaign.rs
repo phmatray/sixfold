@@ -362,13 +362,18 @@ fn daily_setup(day: u32, name: String, cards: Vec<CardId>, back: Screen) -> Setu
 /// A Gauntlet rung with the run's deck.
 pub fn gauntlet_setup(rung: &Rung, name: String, cards: Vec<CardId>, back: Screen) -> Setup {
     let r = rung.rival();
+    let second = if GAUNTLET_II.iter().any(|g| std::ptr::eq(g, rung)) {
+        " II"
+    } else {
+        ""
+    };
     Setup {
         decks: [cards, rung.deck.cards()],
         names: [
             name,
             tr(
-                format!("{}, Gauntlet", r.name),
-                format!("{}, Épreuve", r.name),
+                format!("{}, Gauntlet{second}", r.name),
+                format!("{}, Épreuve{second}", r.name),
             ),
         ],
         prizes: rung.prizes,

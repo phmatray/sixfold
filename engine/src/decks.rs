@@ -281,7 +281,7 @@ pub static LANTERN_LOCK: Prebuilt = Prebuilt {
     name: T::new("Lantern Lock", "Verrou des lanternes"),
     description: T::new(
         "The Dream Sleeper silences every Power while Ache Thread moves the damage.",
-        "Le Dormeur de Songe fait taire tous les Pouvoirs pendant que le Fil de peine déplace les dégâts.",
+        "Le Dormeur de Songe fait taire tous les Pouvoirs pendant que le Fil à douleur déplace les dégâts.",
     ),
     list: &[
         (WELLDROWSE, 1),

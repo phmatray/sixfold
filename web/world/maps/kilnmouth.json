@@ -4716,8 +4716,8 @@
       "give": "card:glowing_shard",
       "hidden": true,
       "if": "beat:warden",
-      "text": "A seam in the black rock, scraped open by someone's pick. A chip the colour of lamplight drops into your palm.",
-      "text_fr": "Un filon dans la roche noire, mis à nu par le pic de quelqu'un. Un éclat couleur de lampe vous tombe dans la main.",
+      "text": "Among the crew's crates, a lump of black rock split along a seam. A chip the colour of lamplight drops into your palm.",
+      "text_fr": "Parmi les caisses de l'équipe, un bloc de roche noire fendu le long d'un filon. Un éclat couleur de lampe vous tombe dans la main.",
       "poi": "secret",
       "secret": {
         "id": "shard_seam",

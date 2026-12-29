@@ -927,7 +927,7 @@ Games won out of 100 by the row deck against the column deck (`deck_sweep`).
 
 Six lists (`meta/src/endgame.rs` `GAUNTLET_II`) join the sweeps' field (19 → 25 decks). No card stat or base list
 changed. The sweeps' pairing seeds now keep a fixed stride (`pair_seed`), so the 19 older decks play the same games as
-before and only the new pairings are added. Before → after:
+before and only the new pairings are added, on seeds of their own. Before → after:
 
 | Indicator | Band | Before | After |
 |---|---|---|---|
@@ -935,8 +935,9 @@ before and only the new pairings are added. Before → after:
 | `economy_sim`, packs an hour (first / exploring) | 3.5–6 | 5.28 / 5.23 | 5.28 / 5.23 |
 | first player's win rate (`balance_indicators`) | 50 ± 3% | 52.8% | 52.9% |
 | prebuilts within 45–55% | ≥ 4 of 6 | 6 | 5 (Stone Fist 56%) |
-| prebuilts' overall rates (`deck_sweep`) | 42–58% | 48, 50, 54, 47, 54, 48 | 49, 50, 55, 48, 56, 49 |
+| prebuilts' overall rates (`deck_sweep`) | 42–58% | 48, 50, 54, 47, 54, 48 | 48, 51, 54, 48, 56, 48 |
 
-In the wider field the Gauntlet II lists win 57% (Old Roots), 46% (Drowned Bell), 41% (Banked Furnace), 40% (Deep
-Charge), 55% (Undermine Crew) and 45% (Still Waters) under the Normal AI at 6 prizes. In the Gauntlet they play on
-Hard. #313 tunes the Open field.
+In the wider field the Gauntlet II lists win 57% (Old Roots), 50% (Drowned Bell), 40% (Banked Furnace), 40% (Deep
+Charge), 54% (Undermine Crew) and 48% (Still Waters) under the Normal AI at 6 prizes; in the Gauntlet they play on
+Hard. `postgame_first_player_edge`: 51.7% over the Gauntlet II rungs, 51.2% post-game (51.0% before). `loan_sweep`:
+Lantern Lock 46%, Deep Strata 59% of the field. #313 tunes the Open field.
