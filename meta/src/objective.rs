@@ -71,9 +71,9 @@ pub static KEYS: [Key; 4] = [
         ),
         opens: &[
             at("gullhaven", "gangway_storm", "the ferry from Gullhaven to Stormwatch", "le bac de Havre-aux-Mouettes à Guette-Orage"),
-            at("gullhaven", "gangway_lake", "the launch from Gullhaven to Lanternmere", "la vedette de Havre-aux-Mouettes au Lac-aux-Lanternes"),
+            at("gullhaven", "gangway_lake", "the launch from Gullhaven to Lanternmere", "la vedette de Havre-aux-Mouettes à Lac-aux-Lanternes"),
             at("stormwatch", "bo", "the ferry back from Stormwatch", "le bac du retour, à Guette-Orage"),
-            at("lanternmere", "gangway_launch", "the launch back from Lanternmere", "la vedette du retour, au Lac-aux-Lanternes"),
+            at("lanternmere", "gangway_launch", "the launch back from Lanternmere", "la vedette du retour, à Lac-aux-Lanternes"),
         ],
     },
     Key {
@@ -86,7 +86,7 @@ pub static KEYS: [Key; 4] = [
         ),
         opens: &[
             at("hushlane", "hush_ford", "the ford on Hushwillow Lane", "le gué de l'Allée des Saules-Murmures"),
-            at("lanternmere", "islet_shallows", "the shallows out to Lanternmere's islet", "les hauts-fonds jusqu'à l'îlot du Lac-aux-Lanternes"),
+            at("lanternmere", "islet_shallows", "the shallows out to Lanternmere's islet", "les hauts-fonds jusqu'à l'îlot de Lac-aux-Lanternes"),
             at("bellflats", "t_pool_1", "the deep tide pools in the Bellflats", "les flaques profondes des Grèves de la Cloche"),
             at("bellflats", "t_pool_2", "the deep tide pools in the Bellflats", "les flaques profondes des Grèves de la Cloche"),
         ],

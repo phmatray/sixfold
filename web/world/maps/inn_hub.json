@@ -96,8 +96,8 @@
       "x": 5,
       "z": 1,
       "kind": "sign",
-      "text": "The guest book. The last line reads: \"Slept like a stone. Dreamt of a seventh colour. — R.\"",
-      "text_fr": "Le livre d'or. La dernière ligne dit : « Dormi comme une pierre. Rêvé d'une septième couleur. — R. »"
+      "text": "The guest book. The last line reads: \"Slept like a stone. Dreamt of a seventh colour. R.\"",
+      "text_fr": "Le livre d'or. La dernière ligne dit : « Dormi comme une pierre. Rêvé d'une septième couleur. R. »"
     },
     {
       "x": 6,

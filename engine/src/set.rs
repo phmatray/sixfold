@@ -492,7 +492,7 @@ pub static CARDS: &[CardDef] = &[
         ],
         power: Some(Power {
             name: "Jagged Crust",
-            text: "Whenever this Hexon takes damage that isn't from a Power, your opponent's Active Hexon takes 10 damage.",
+            text: "Whenever your opponent's attack or Gear card damages this Hexon, their Active Hexon takes 10 damage.",
             kind: PowerKind::Retaliate,
         }),
     }),
@@ -761,7 +761,7 @@ pub static CARDS: &[CardDef] = &[
         ],
         power: Some(Power {
             name: "Prickly Hide",
-            text: "Whenever this Hexon takes damage that isn't from a Power, your opponent's Active Hexon takes 10 damage.",
+            text: "Whenever your opponent's attack or Gear card damages this Hexon, their Active Hexon takes 10 damage.",
             kind: PowerKind::Retaliate,
         }),
     }),
@@ -1250,7 +1250,7 @@ pub static CARDS: &[CardDef] = &[
         weakness: Some(Lightning), resistance: Some(Fighting), retreat_cost: 1,
         attacks: &[
             atk("Mending Chirp", "Remove 20 damage from this Hexon.", &[Colorless], 10, &[Heal(20)]),
-            atk("Restful Tune", "Removes all conditions from both Active Hexons.",
+            atk("Restful Tune", "Remove all conditions from both Active Hexons.",
                 &[Colorless, Colorless], 20, &[Cure { both: true }]),
         ],
         power: None,
@@ -1417,7 +1417,7 @@ pub static CARDS: &[CardDef] = &[
             "During your opponent's next turn, their Active Hexon's attacks do 20 less damage.",
             &[Place { placed: Placed::Weaken(20), coin: false }]),
     gear("Nursing Basket", Uncommon,
-            "Put a Basic Hexon card from your discard pile onto your Bench with damage on it equal to half its HP, rounded down to 10.",
+            "Put a Basic Hexon card from your discard pile onto your Bench with damage on it equal to half its HP, rounded down to the nearest 10.",
             &[BenchFromDiscard]),
     gear("Chalk Almanac", Common,
             "Look at the top 4 cards of your deck and put them back in any order.",
@@ -1799,7 +1799,7 @@ pub static CARDS: &[CardDef] = &[
         ],
         power: Some(Power {
             name: "Gritty Hide",
-            text: "Whenever this Hexon takes damage that isn't from a Power, your opponent's Active Hexon takes 10 damage.",
+            text: "Whenever your opponent's attack or Gear card damages this Hexon, their Active Hexon takes 10 damage.",
             kind: PowerKind::Retaliate,
         }),
     }),
@@ -1939,7 +1939,7 @@ pub static CARDS: &[CardDef] = &[
             "Draw 2 cards, plus 1 card for each prize your opponent has taken.",
             &[DrawPerPrizeTaken { base: 2 }]),
     gear("Roadside Salve", Uncommon,
-            "Your Active Hexon recovers from all conditions and removes up to 40 damage. It needs both damage and a condition.",
+            "Your Active Hexon recovers from all conditions. Remove up to 40 damage from it. It needs both damage and a condition.",
             &[Cure { both: false }, Heal(40)]),
     gear("Pilgrim's Atlas", Rare,
             "Search your deck for an Awaken 1 or Awaken 2 Hexon card, put it into your hand, then shuffle your deck.",
@@ -2045,7 +2045,7 @@ pub static CARDS: &[CardDef] = &[
         attacks: &[atk("Ebb Nudge", "", &[Water, Colorless], 20, &[])],
         power: Some(Power {
             name: "Tolling Shell",
-            text: "Damage done to this Hexon is halved, rounded down to 10, unless it comes from a Power.",
+            text: "Damage done to this Hexon is halved, rounded down to the nearest 10, unless it comes from a Power.",
             kind: PowerKind::HalveDamage,
         }),
     }),

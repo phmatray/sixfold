@@ -123,9 +123,9 @@
       "kind": "sign",
       "id": "upstairs_storm",
       "name": "The storm log",
-      "name_fr": "Le registre des orages",
+      "name_fr": "Le journal des tempêtes",
       "text": "The storm log, open on the table: every gust of the night in a careful hand, and in the margin, \"Slept through it. Room 2.\"",
-      "text_fr": "Le registre des orages, ouvert sur la table : chaque rafale de la nuit d'une écriture soignée, et dans la marge : « Pas entendu. Chambre 2. »"
+      "text_fr": "Le journal des tempêtes, ouvert sur la table : chaque rafale de la nuit d'une écriture soignée, et dans la marge : « Pas entendu. Chambre 2. »"
     }
   ],
   "warps": [

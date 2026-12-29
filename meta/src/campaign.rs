@@ -890,7 +890,7 @@ pub static RIVALS: [Rival; 7] = [
         packs: 2,
         style: Style::BenchSniper,
         lines: RivalLines {
-            intro: T::new("Shh. The moonflowers are opening. Let's not wake them.", "Chut. Les fleurs de lune s'ouvrent. Ne les réveillons pas."),
+            intro: T::new("Shh. The moonflowers are opening. Let's not wake them.", "Chut. Les belles-de-lune s'ouvrent. Ne les réveillons pas."),
             first_ko: T::new("Sleep now. The moths will keep watch.", "Dors, maintenant. Les phalènes veilleront."),
             ropes: T::new("You walk through dreams like someone who knows the way.", "Tu traverses les rêves comme quelqu'un qui connaît le chemin."),
             defeat: T::new("Morning, already? Then go. You've woken the garden.", "Déjà le matin\u{202f}? Alors va. Tu as réveillé le jardin."),

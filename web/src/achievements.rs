@@ -186,11 +186,11 @@ pub fn Toaster() -> impl IntoView {
                     Toast::One(a) => (tr("Achievement", "Succès"), a.name.get().to_string(), Some(a.facets)),
                     Toast::Many(n, f) => (
                         tr("Achievements", "Succès"),
-                        tr(format!("{n} earned — see Records"), format!("{n} obtenus — voir les Succès")),
+                        tr(format!("{n} earned: see Records"), format!("{n} obtenus\u{a0}: voir les Succès")),
                         Some(f),
                     ),
                     Toast::Deck(u) => (
-                        tr("Deck unlocked — on your deck shelf", "Deck débloqué — sur votre étagère"),
+                        tr("Deck unlocked: on your deck shelf", "Deck débloqué\u{a0}: sur votre étagère"),
                         u.deck.name.to_string(),
                         None,
                     ),

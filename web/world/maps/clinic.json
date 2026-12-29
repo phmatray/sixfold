@@ -94,14 +94,14 @@
       "z": 2,
       "give": "card:trail_compass",
       "text": "Between two volumes of \"Common Ailments of the Sixty-Card Deck\": a card, used as a bookmark.",
-      "text_fr": "Entre deux tomes des « Maux courants du deck de soixante cartes » : une carte, glissée en marque-page."
+      "text_fr": "Entre deux tomes des « Maux courants du deck de soixante cartes » : une carte, glissée en marque-page."
     },
     {
       "x": 10,
       "z": 3,
       "kind": "sign",
       "text": "A chart on the wall: card names in rows, each smaller than the last. The bottom line just says \"shuffle\".",
-      "text_fr": "Un tableau au mur : des noms de cartes en lignes, de plus en plus petits. La dernière ligne dit juste « mélangez »."
+      "text_fr": "Un tableau au mur : des noms de cartes en lignes, de plus en plus petits. La dernière ligne dit juste « mélangez »."
     }
   ],
   "warps": [

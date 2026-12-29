@@ -652,7 +652,7 @@
             "The rockfall you saw from the quarry side, dug through by hand. Pick marks on every stone, chalk tallies on the timbers: one stroke per cart of spoil. There are a great many strokes."
           ],
           "lines_fr": [
-            "L'éboulement que vous aviez vu côté carrière, creusé à la main. Des traces de pic sur chaque pierre, des tailles à la craie sur les bois : un trait par wagonnet de déblais. Il y a énormément de traits."
+            "L'éboulement que vous aviez vu côté carrière, creusé à la main. Des traces de pic sur chaque pierre, des bâtons à la craie sur les bois : un trait par wagonnet de déblais. Il y a énormément de traits."
           ]
         }
       ]
@@ -735,14 +735,14 @@
       "z": 6,
       "kind": "sign",
       "text": "Painted on the timber: an arrow pointing west, and \"SCREE PASS. ANVILSTEAD UP TOP.\" Underneath, smaller: \"Mind your head.\"",
-      "text_fr": "Peint sur le bois : une flèche vers l'ouest, et « COL DES ÉBOULIS. BOURG-L'ENCLUME EN HAUT. » Dessous, plus petit : « Attention à la tête. »"
+      "text_fr": "Peint sur le bois : une flèche vers l'ouest, et « COL DES ÉBOULIS. BOURG-L'ENCLUME EN HAUT. » Dessous, plus petit : « Attention à la tête. »"
     },
     {
       "x": 46,
       "z": 8,
       "kind": "sign",
       "text": "A board nailed across a timber: \"QUARRY THIS WAY. EMBERSTEP. -O's crew.\"",
-      "text_fr": "Une planche clouée en travers d'un bois : « CARRIÈRE PAR LÀ. PAS-DE-BRAISE. -L'équipe d'O. »"
+      "text_fr": "Une planche clouée en travers d'un bois : « CARRIÈRE PAR LÀ. PAS-DE-BRAISE. -L'équipe d'O. »"
     }
   ],
   "warps": [
@@ -971,7 +971,7 @@
             "No, keep it. A curio belongs to whoever found it; I only look. But a look like that is worth a thank-you. Here."
           ],
           "lines_fr": [
-            "Un anneau de jetons de compte, de cette mine-ci ! Je peux ? Regarde les poinçons : quelqu'un a compté chaque wagonnet à la main, et l'un d'eux n'est jamais revenu chercher son compte.",
+            "Un anneau de jetons de compte, de cette mine-ci ! Je peux ? Regarde les poinçons : quelqu'un a compté chaque wagonnet à la main, et un de ces mineurs n'est jamais revenu chercher son compte.",
             "Non, garde-le. Une curiosité appartient à qui l'a trouvée ; moi, je regarde. Mais un regard pareil mérite un merci. Tiens."
           ],
           "do": [
@@ -1034,7 +1034,7 @@
           ],
           "lines_fr": [
             "Pike m'avait dit que tu viendrais peut-être. Je suis Quenby. Je collectionne les curiosités, à ma façon : je les regarde. Je ne les prends jamais.",
-            "Il y en a trois que j'ai toujours voulu voir : un anneau de jetons de mineur, une fougère dans la pierre et un dé à coudre en laiton. Montre-m'en une, et je te revaudrai le chemin."
+            "Il y en a trois que j'ai toujours voulu voir : un anneau de jetons de mineur, une fougère dans la pierre et un dé à coudre en laiton. Montre-m'en une, et tu n'auras pas fait le chemin pour rien."
           ]
         }
       ]

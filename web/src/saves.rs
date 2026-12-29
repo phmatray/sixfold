@@ -355,7 +355,7 @@ pub fn SaveSettings() -> impl IntoView {
                 restore_error.set(None);
                 status.set(tr(
                     format!("Restored “{name}”. The save it replaced is kept as a backup in this browser."),
-                    format!("« {name} » restaurée. La sauvegarde remplacée est gardée en secours dans ce navigateur."),
+                    format!("«\u{a0}{name}\u{a0}» restaurée. La sauvegarde remplacée est gardée en secours dans ce navigateur."),
                 ));
             }
             Err(e) => restore_error.set(Some(tr(
@@ -393,7 +393,7 @@ pub fn SaveSettings() -> impl IntoView {
                 Ok(name) => view! {
                     <p class="note">{tr(
                         format!("“{name}”, a save that couldn't be read before, is kept in this browser and can be restored now."),
-                        format!("« {name} », une sauvegarde illisible jusqu'ici, est gardée dans ce navigateur et peut être restaurée."),
+                        format!("«\u{a0}{name}\u{a0}», une sauvegarde illisible jusqu'ici, est gardée dans ce navigateur et peut être restaurée."),
                     )}</p>
                     <div class="row">
                         <button type="button" class="btn" on:click=restore>{tr("Restore from the kept copy", "Restaurer depuis la copie gardée")}</button>

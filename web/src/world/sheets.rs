@@ -95,7 +95,7 @@ pub(super) fn ItemGot(
         <div class="item-got">
             <div class="item-preview" node_ref=preview></div>
             <div>
-                <h2 id="world-sheet-title">{tr(format!("You got {name}!"), format!("Vous obtenez : {name} !"))}</h2>
+                <h2 id="world-sheet-title">{tr(format!("You got {name}!"), format!("Vous obtenez\u{a0}: {name}\u{202f}!"))}</h2>
                 <p class="dialog-sub">{blurb}</p>
                 {(!opens.is_empty()).then(|| view! {
                     <div class="item-opens">

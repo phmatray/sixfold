@@ -2480,7 +2480,7 @@
             "Chalked on the door: \"Gone to the Bastion. Back for supper. Don't let the dog in.\" There is no dog in sight."
           ],
           "lines_fr": [
-            "Écrit à la craie sur la porte : « Partie au Bastion. Retour pour le souper. Ne laissez pas entrer le chien. » Aucun chien en vue."
+            "Écrit à la craie sur la porte : « Partie au Bastion. Retour pour le souper. Ne laissez pas entrer le chien. » Aucun chien en vue."
           ]
         }
       ]
@@ -2516,7 +2516,7 @@
             "Window boxes of heather, and a brass plate: \"Shift captain. Knock loud.\""
           ],
           "lines_fr": [
-            "Des jardinières de bruyère, et une plaque de laiton : « Chef de poste. Frappez fort. »"
+            "Des jardinières de bruyère, et une plaque de laiton : « Chef de poste. Frappez fort. »"
           ]
         }
       ]
@@ -2534,7 +2534,7 @@
             "Children's chalk drawings all over the doorstep: carts, cairns, a tall stick-person with a pick, labelled \"MUM\"."
           ],
           "lines_fr": [
-            "Des dessins à la craie d'enfants partout sur le seuil : des wagonnets, des cairns, un grand bonhomme en bâtons avec une pioche, marqué « MAMAN »."
+            "Des dessins à la craie d'enfants partout sur le seuil : des wagonnets, des cairns, un grand bonhomme en bâtons avec une pioche, marqué « MAMAN »."
           ]
         }
       ]
@@ -2651,7 +2651,7 @@
             "Scales in the window, and jars of ore with labels in a tidy hand. A note: \"Closed for lunch. Lunch is long.\""
           ],
           "lines_fr": [
-            "Des balances à la fenêtre, et des bocaux de minerai avec des étiquettes d'une écriture soignée. Un mot : « Fermé pour le déjeuner. Le déjeuner est long. »"
+            "Des balances à la fenêtre, et des bocaux de minerai avec des étiquettes d'une écriture soignée. Un mot : « Fermé pour le déjeuner. Le déjeuner est long. »"
           ]
         }
       ]
@@ -2701,7 +2701,7 @@
             "On the windowsill, rows and rows of pebbles, sorted by colour. A label: \"DO NOT TOUCH. COUNTED.\""
           ],
           "lines_fr": [
-            "Sur le rebord de la fenêtre, des rangées et des rangées de cailloux, triés par couleur. Une étiquette : « NE PAS TOUCHER. COMPTÉS. »"
+            "Sur le rebord de la fenêtre, des rangées et des rangées de cailloux, triés par couleur. Une étiquette : « NE PAS TOUCHER. COMPTÉS. »"
           ]
         }
       ]
@@ -2737,7 +2737,7 @@
             "A slate on the door: \"Night shift. SLEEPING. This means you, Bex.\""
           ],
           "lines_fr": [
-            "Une ardoise sur la porte : « Équipe de nuit. JE DORS. Ça veut dire toi, Bex. »"
+            "Une ardoise sur la porte : « Équipe de nuit. JE DORS. Ça veut dire toi, Bex. »"
           ]
         }
       ]
@@ -2972,7 +2972,7 @@
             "Orla's seal stone up at the Bastion has a seventh face, blank as the dark. My father used to say the mountain was saving it for someone."
           ],
           "lines_fr": [
-            "Je ne dors pas. Quarante ans que j'ai travaillé là-dessous, et le noir m'appelle encore.",
+            "Je ne dors pas. J'ai travaillé quarante ans là-dessous, et le noir m'appelle encore.",
             "Les Galeries allaient de la carrière jusque sous toute la montagne. Les passages latéraux, c'est là qu'on gardait les bonnes choses : les réserves, les vieux wagonnets, nos gages. Quand le toit est tombé, tout est resté dedans.",
             "Et les cristaux. Si tu as une lanterne, regarde parmi eux. On cachait notre paie là où la lueur cache tout.",
             "La pierre du sceau d'Orla, en haut au Bastion, a une septième face, vide comme le noir. Mon père disait que la montagne la gardait pour quelqu'un."
@@ -2995,7 +2995,7 @@
             "A mountain sheep, shaggy as a slate roof. It looks at you as if you owe it something."
           ],
           "lines_fr": [
-            "Un mouton de montagne, hirsute comme un toit d'ardoise. Il te regarde comme si tu lui devais quelque chose."
+            "Un mouton de montagne, hirsute comme un toit d'ardoise. Il vous regarde comme si vous lui deviez quelque chose."
           ]
         }
       ],
@@ -3022,7 +3022,7 @@
             "A mountain sheep, shaggy as a slate roof. It looks at you as if you owe it something."
           ],
           "lines_fr": [
-            "Un mouton de montagne, hirsute comme un toit d'ardoise. Il te regarde comme si tu lui devais quelque chose."
+            "Un mouton de montagne, hirsute comme un toit d'ardoise. Il vous regarde comme si vous lui deviez quelque chose."
           ]
         }
       ],
@@ -3060,7 +3060,7 @@
       "barks": [
         {
           "say": "Clang, clang. Hear the forge?",
-          "say_fr": "Clang, clang. Vous entendez la forge ?"
+          "say_fr": "Klang, klang. Vous entendez la forge ?"
         }
       ]
     },

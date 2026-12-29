@@ -233,11 +233,11 @@ pub fn ControlsSettings() -> impl IntoView {
             r => match r.strip_prefix("taken:").and_then(Ctrl::from_id) {
                 Some(c) if pad => tr(
                     format!("Already used for “{}”.", c.name()),
-                    format!("Déjà pris pour « {} ».", c.name()),
+                    format!("Déjà pris pour «\u{a0}{}\u{a0}».", c.name()),
                 ),
                 Some(c) => tr(
                     format!("Already used for “{}”.", c.name()),
-                    format!("Déjà prise pour « {} ».", c.name()),
+                    format!("Déjà prise pour «\u{a0}{}\u{a0}».", c.name()),
                 ),
                 None => String::new(),
             },

@@ -198,7 +198,7 @@ pub fn Trader() -> impl IntoView {
                 </div>
                 <p class="rival-meta">{tr(
                     "Sell extras sells every copy of a card beyond what a deck can use.",
-                    "« Vendre le surplus » vend chaque exemplaire au-delà de ce qu'un deck peut utiliser.",
+                    "«\u{a0}Vendre le surplus\u{a0}» vend chaque exemplaire au-delà de ce qu'un deck peut utiliser.",
                 )}</p>
                 {move || sellable.with(Vec::is_empty).then(|| view! {
                     <p class="empty-note">{tr("Nothing to spare yet: open packs or win duels, then come back.", "Rien à céder pour l'instant\u{a0}: ouvrez des boosters ou gagnez des duels, puis revenez.")}</p>
@@ -557,7 +557,7 @@ pub fn Press() -> impl IntoView {
                             <CardFace id=id />
                             <span class="sr-only">{move || format!(", {}, {}", rarity_label(card(id).rarity), owned(count(id)))}</span>
                         </button>
-                        <span class="bind-count" aria-hidden="true">{move || match count(id) { 0 => "—".to_string(), n => format!("×{n}") }}</span>
+                        <span class="bind-count" aria-hidden="true">{move || match count(id) { 0 => "×0".to_string(), n => format!("×{n}") }}</span>
                     </li>
                 </For>
             </ul>
