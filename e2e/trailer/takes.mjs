@@ -198,10 +198,22 @@ export const TAKES = {
       await menu(page, "Collection").click();
     },
     async play(page, wait) {
-      for (let i = 0; i < 4; i++) {
-        await page.mouse.wheel(0, 300);
-        await wait(1500);
-      }
+      await wait(500);
+      // Scrolled from the page's own frames, one step per recorded frame (mouse.wheel lands between them, unevenly),
+      // and over within the storyboard's 3 s. 100 px only: much further and the top row of cards leaves the frame.
+      await page.evaluate(() => new Promise((done, fail) => {
+        const body = document.querySelector(".page-body");
+        const end = Math.min(100, body.scrollHeight - body.clientHeight);
+        if (end <= 0) return fail(new Error("the binder has nothing to scroll"));
+        let start;
+        const glide = (now) => {
+          const k = Math.min(1, (now - (start ??= now)) / 2000);
+          body.scrollTop = end * k * k * (3 - 2 * k); // eased in and out
+          if (k < 1) requestAnimationFrame(glide);
+          else done();
+        };
+        requestAnimationFrame(glide);
+      }));
     },
   },
 };
