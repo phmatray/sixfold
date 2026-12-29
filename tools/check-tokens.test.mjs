@@ -37,3 +37,7 @@ test("a raw colour a token covers, at any alpha, and bare px sizes fail", () => 
   assert.match(out, /font-size 14px/);
   assert.match(out, /font 13px/);
 });
+
+test("a :root with no colour token fails rather than passing everything", () => {
+  assert.match(check(":root {\n  --a: red;\n}\n.x { color: #123456; }\n"), /no colour token in :root/);
+});
