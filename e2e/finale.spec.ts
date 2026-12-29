@@ -100,3 +100,31 @@ test("a champion starts Gauntlet II, the six rivals with their Deep Seals decks"
   await page.getByRole("button", { name: "Start Gauntlet II" }).click();
   await expect.poll(async () => (await readSave(page)).progress?.[0] ?? "").toContain("g:6_");
 });
+
+// #313: the post-game Sleeper is offered at their seal stone. `t:` is the game minute (23:00).
+test("a champion at night is offered the Sleeper duel at a seal stone @phone", async ({ page }) => {
+  page.on("dialog", (d) => d.accept());
+  await title(page);
+  await menuItem(page, "Learn to play").click();
+  await page.getByRole("button", { name: "Skip the lesson" }).click();
+  await expect(menuItem(page, "Continue")).toBeVisible();
+  await editSave(
+    page,
+    `secs.progress = [(secs.progress?.[0] ?? "") + ",f:keepers,f:intro,f:reveal_kilnmouth,f:beat_warden,t:1380"]; secs.world_at = ["kilnmouth,19,13,n"];`,
+  );
+  await page.reload();
+  await titleSettled(page);
+  await menuItem(page, "Continue").click();
+  await loaded(page);
+  await expect(page.locator("[data-hero]")).toHaveAttribute("data-hero", /^19,13/);
+
+  await page.keyboard.press("e");
+  const talk = page.locator(".talk-box");
+  await expect(talk).toBeVisible({ timeout: 60_000 });
+  while (await talk.isVisible()) {
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(400);
+  }
+  const offer = page.getByRole("dialog", { name: "Challenge Tephra?" });
+  await expect(offer.getByRole("button", { name: /^Challenge/ })).toBeVisible();
+});
