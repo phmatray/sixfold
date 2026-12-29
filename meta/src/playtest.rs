@@ -55,11 +55,12 @@ fn checked(g: &mut Game, a: sixfold_engine::Action) {
 }
 
 /// Every distinct deck the game puts in front of the player: the prebuilts,
-/// then the rival decks (those that aren't a prebuilt), then the Gauntlet.
+/// then the rival lists (those that aren't a prebuilt's), then the Gauntlet.
+/// Lists, not names: Cinza's and Quill's decks are named after prebuilts.
 fn field() -> Vec<&'static Prebuilt> {
     let mut decks: Vec<&Prebuilt> = PREBUILT.to_vec();
     for r in &RIVALS {
-        if decks.iter().all(|d| d.name != r.deck.name) {
+        if decks.iter().all(|d| d.list != r.deck.list) {
             decks.push(&r.deck);
         }
     }
@@ -67,16 +68,16 @@ fn field() -> Vec<&'static Prebuilt> {
     decks
 }
 
-/// The style a rival plays this deck with (its campaign or Gauntlet deck);
-/// Balanced for a deck no rival uses.
+/// The style a rival plays this list with (its campaign or Gauntlet deck);
+/// Balanced for a list no rival uses.
 fn style_of(d: &Prebuilt) -> Style {
     RIVALS
         .iter()
-        .find(|r| r.deck.name == d.name)
+        .find(|r| r.deck.list == d.list)
         .or_else(|| {
             GAUNTLET
                 .iter()
-                .find(|g| g.deck.name == d.name)
+                .find(|g| g.deck.list == d.list)
                 .map(|g| g.rival())
         })
         .map_or(Style::Balanced, |r| r.style)
@@ -1118,5 +1119,20 @@ mod tests {
         c.add(MOSSLING, 9);
         let got = usable(&c, [HUSHMOTH, MOSSLING].into_iter());
         assert_eq!(got, [(HUSHMOTH, 1), (MOSSLING, 4)]);
+    }
+
+    #[test]
+    fn every_rival_list_is_in_the_field_with_its_style() {
+        let decks = field();
+        for r in &RIVALS {
+            let d = decks.iter().find(|d| d.list == r.deck.list);
+            let d = d.unwrap_or_else(|| panic!("{}'s list is not in the field", r.name));
+            assert_eq!(style_of(d), r.style, "{}", r.name);
+        }
+        for d in PREBUILT {
+            if RIVALS.iter().all(|r| r.deck.list != d.list) {
+                assert_eq!(style_of(d), Style::Balanced, "{}", d.name);
+            }
+        }
     }
 }

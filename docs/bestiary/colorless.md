@@ -444,10 +444,8 @@ trompes et le renvoie aussitôt (choisissez une attaque de la créature en défe
 cette attaque).*
 
 **11. People and duelists / Relations avec les humains.** EN: Gus Ferrand swears the Echopup under the
-Press floor clatters back every page he prints, mistakes included. Rook plays two: they hit you with your
-own deck, which is his whole opinion of colours. *FR : Gus Ferrand jure que l'Échouaf sous le plancher de
-l'Imprimerie lui renvoie le cliquetis de chaque page imprimée, coquilles comprises. Rook en joue deux : ils
-vous frappent avec votre propre deck, ce qui résume son avis sur les couleurs.*
+Press floor clatters back every page he prints, mistakes included. *FR : Gus Ferrand jure que l'Échouaf sous le plancher de
+l'Imprimerie lui renvoie le cliquetis de chaque page imprimée, coquilles comprises.*
 
 **12. Rarity and sightings / Rareté et observation.** EN: Uncommon. Heard far more often than seen;
 when a hedge answers you, look for two white trumpets. *FR : Peu commun. On l'entend bien plus souvent
@@ -510,10 +508,8 @@ il baisse son joug et pousse, et la barre de corne et ses pièces matelassées e
 l'adversaire de ses sabots de porcelaine.*
 
 **11. People and duelists / Relations avec les humains.** EN: Clover's fruit comes in to the cross path
-behind a Haulox, and so do the festival lanterns. Rook plays two and says they're the only Hexons that
-never ask where they're going. *FR : Les fruits de Clover arrivent au croisement des chemins derrière un Halebœuf,
-et les lampions de la fête aussi. Rook en joue deux et dit que ce sont les seuls Hexons qui ne demandent
-jamais où l'on va.*
+behind a Haulox, and so do the festival lanterns. *FR : Les fruits de Clover arrivent au croisement des chemins derrière un Halebœuf,
+et les lampions de la fête aussi.*
 
 **12. Rarity and sightings / Rareté et observation.** EN: Uncommon to own, common to see: there is one on
 every road on market days. *FR : Peu commun à posséder, courant à croiser : il y en a un sur chaque route
@@ -646,10 +642,8 @@ that has gone wrong in the fight, on both sides (removes all conditions from bot
 le combat, des deux côtés (les deux créatures Actives guérissent de toutes leurs altérations).*
 
 **11. People and duelists / Relations avec les humains.** EN: Mags Thale says it's the only doctor in
-Brightwell Square who works for crumbs. Rook added three to his Hollow Crown deck, the one he played when
-he was tired, on the lantern path at Lanternmere. *FR : Mags Thale dit que c'est le seul médecin de la
-Place de Clairpuits qui travaille pour des miettes. Rook en a ajouté trois à son deck Couronne Creuse,
-celui qu'il jouait quand il était las, sur le chemin des lanternes de Lac-aux-Lanternes.*
+Brightwell Square who works for crumbs. *FR : Mags Thale dit que c'est le seul médecin de la
+Place de Clairpuits qui travaille pour des miettes.*
 
 **12. Rarity and sightings / Rareté et observation.** EN: Uncommon. On a fence post at dawn, with two or
 three Hexons waiting below it. *FR : Peu commun. Sur un piquet à l'aube, avec deux ou trois Hexons qui
