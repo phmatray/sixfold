@@ -19,8 +19,8 @@ async function skipScene(page: Page) {
 
 /** Back to the title, add `flags` to the save and put the hero at `at`, then Continue into the world. */
 async function jumpTo(page: Page, flags: string[], at: string) {
-  await page.reload();
-  await titleSettled(page);
+  await page.reload(); // out of the world, which would save over the edit; the title writes nothing
+  await expect(page.getByRole("navigation", { name: "Main menu" })).toBeVisible({ timeout: 30_000 });
   await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "") + ",${flags.join(",")}"]; secs.world_at = ["${at}"];`);
   await page.reload();
   await titleSettled(page);
@@ -30,6 +30,9 @@ async function jumpTo(page: Page, flags: string[], at: string) {
 
 test("the full run: a new game to the post-game hall @phone @webkit", async ({ page }) => {
   page.on("dialog", (d) => d.accept());
+  // Options' "Off" (graphics.spec.ts owns the looks): the journey builds a world per stage, and on
+  // software GL the extra passes and the title's backdrop would spend the test's whole timeout.
+  await page.addInitScript(() => localStorage.setItem("sixfold.graphics", "off"));
 
   await test.step("a new player plays the guided duel to a win", async () => {
     await page.goto("/");
@@ -85,7 +88,7 @@ test("the full run: a new game to the post-game hall @phone @webkit", async ({ p
     const offer = page.getByRole("dialog", { name: "Challenge Bramble?" });
     const talk = page.locator(".talk-box");
     await expect(talk.or(offer).first()).toBeVisible();
-    while (!(await offer.isVisible())) {
+    for (let line = 0; line < 12 && !(await offer.isVisible()); line++) {
       await page.keyboard.press("Enter");
       await page.waitForTimeout(400); // as world.spec.ts: one press per line
     }
@@ -106,6 +109,7 @@ test("the full run: a new game to the post-game hall @phone @webkit", async ({ p
       await end.click();
     }
     await expect(result, "the duel with Bramble ends within 40 turns").toBeVisible();
+    await expect.poll(() => progress(page), "the result is saved").toMatch(/(won|lost):bramble/);
     await result.getByRole("button", { name: "Back to the world" }).click();
     await loaded(page);
   });
@@ -128,6 +132,7 @@ test("the full run: a new game to the post-game hall @phone @webkit", async ({ p
     const seals = ["bramble", "marlo", "cinza", "quill", "orla", "lumen", "warden"].map((r) => `f:beat_${r}`);
     await jumpTo(page, [...seals, "won:warden"], "warden,5,4,n");
     await expect(page.getByRole("dialog", { name: "Sable" })).toContainText("Every seal stone");
+    await page.waitForTimeout(450); // as skipScene; not it: the credits that follow have a Skip of their own
     await page.keyboard.press("Escape");
   });
 
@@ -143,9 +148,11 @@ test("the full run: a new game to the post-game hall @phone @webkit", async ({ p
     await loaded(page);
     await expect.poll(async () => (await readSave(page)).world_at?.[0]).toBe("shop,1,6,e");
     await expect(hero(page)).toHaveAttribute("data-hero", "1,6,e");
+    const done = await progress(page);
+    expect(done).toContain("f:finale");
+    expect(done, "the scene settles the duel it spoke for").not.toContain("won:warden");
     await page.reload();
-    await titleSettled(page);
-    await expect(menuItem(page, "Play a duel")).toBeVisible();
+    await expect(menuItem(page, "Play a duel")).toBeVisible({ timeout: 30_000 });
     await expect(menuItem(page, "Campaign")).toBeVisible();
   });
 });
@@ -199,5 +206,7 @@ test.describe("offline from a fresh install", () => {
     await page.getByRole("button", { name: "Skip the lesson" }).click();
     await menuItem(page, "Continue").click();
     await loaded(page);
+    await skipScene(page); // the intro
+    await expect(hero(page)).toHaveAttribute("data-hero", /\d/); // the world drew, not only its menu
   });
 });
