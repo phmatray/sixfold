@@ -81,7 +81,10 @@ impl Game {
             .active
             .as_ref()
             .is_some_and(|a| a.creature().stage != Stage::Basic);
-        self.players[q].effects.shield == Some(Shield::PreventAll)
+        self.players[q]
+            .effects
+            .shields()
+            .any(|s| s == Shield::PreventAll)
             || (evolved && self.passive(q, 0) == Some(PowerKind::ShieldFromEvolved))
     }
 
@@ -195,32 +198,33 @@ impl Game {
         if negated {
             return 0;
         }
-        let shield = if slot == 0 {
-            self.players[q].effects.shield
-        } else {
-            None
-        };
-        match shield {
-            Some(Shield::PreventDamage) => d = 0,
-            Some(Shield::Reduce(n)) => d -= n as i32,
-            Some(Shield::PreventBelow(n)) => {
-                if d < n as i32 {
-                    d = 0
+        let mut shielded = false;
+        let effects = self.players[q].effects;
+        for shield in effects.shields().filter(|_| slot == 0) {
+            shielded |= !matches!(shield, Shield::PreventAll | Shield::CounterKo);
+            match shield {
+                Shield::PreventDamage => d = 0,
+                Shield::Reduce(n) => d -= n as i32,
+                Shield::PreventBelow(n) => {
+                    if d < n as i32 {
+                        d = 0
+                    }
                 }
-            }
-            Some(Shield::Halve) => d = halve(d),
-            // Only without one of those does the reduction Power apply; never
-            // to Power damage.
-            // RULES: R-DMG-09 — the whole-attack shield isn't one of the step-2
-            // values, so the reduction Power may still apply under it.
-            Some(Shield::PreventAll | Shield::CounterKo) | None => {
-                if !power {
-                    d = self.reduction_power(q, slot, d)
-                }
+                Shield::Halve => d = halve(d),
+                Shield::PreventAll | Shield::CounterKo => {}
             }
         }
-        if let Some(Placed::Weaken(n)) = self.players[p].effects.placed {
-            d -= n as i32;
+        // Only without one of those does the reduction Power apply; never to
+        // Power damage.
+        // RULES: R-DMG-09 — the whole-attack shield isn't one of the step-2
+        // values, so the reduction Power may still apply under it.
+        if !shielded && !power {
+            d = self.reduction_power(q, slot, d);
+        }
+        for placed in self.players[p].effects.all_placed() {
+            if let Placed::Weaken(n) = placed {
+                d -= n as i32;
+            }
         }
         d
     }

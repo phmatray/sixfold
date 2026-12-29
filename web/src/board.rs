@@ -47,7 +47,7 @@ pub fn find_mon(g: &Game, player: usize, uid: u32) -> Option<Mon> {
         }
         let e = side.effects;
         // Worded from this Hexon's side ("Can't retreat"), not the attacker's.
-        effects.extend(e.placed.map(|p| {
+        effects.extend(e.all_placed().map(|p| {
             use sixfold_engine::Placed;
             match p {
                 Placed::CantRetreat => {
@@ -72,7 +72,7 @@ pub fn find_mon(g: &Game, player: usize, uid: u32) -> Option<Mon> {
             }
         }));
         // Its own protection, short and from its side ("Takes 20 less").
-        effects.extend(e.shield.map(|s| {
+        effects.extend(e.shields().map(|s| {
             use sixfold_engine::Shield;
             match s {
                 Shield::PreventAll => {
