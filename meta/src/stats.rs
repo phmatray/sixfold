@@ -188,7 +188,7 @@ impl Stats {
             );
             self.add("sudden_death_wins", u64::from(s.sudden_death));
             self.add("comebacks", u64::from(s.brink));
-            let clean = s.prizes == 6 && s.taken[1] == 0 && !s.sudden_death;
+            let clean = s.prizes >= 5 && s.taken[1] == 0 && !s.sudden_death;
             self.add("clean_sweeps", u64::from(clean));
         }
     }
@@ -337,7 +337,7 @@ pub static ACHIEVEMENTS: [Achievement; 41] = [
     ach!("sold_100", "Clearance" / "Liquidation", "Sell 100 cards." / "Vendre 100 cartes.", 50, false, |s, _, _| s.get("sold") >= 100),
     ach!("hoard", "Facet Hoard" / "Trésor de Facettes", "Hold ⬡ 2,000 at once." / "Détenir ⬡ 2 000 d'un coup.", 50, false, |_, p, _| p.coins() >= 2000),
     ach!("spender", "Big Spender" / "Panier percé", "Spend ⬡ 5,000 in all." / "Dépenser ⬡ 5 000 en tout.", 75, false, |s, _, _| s.get("coins_out") >= 5000),
-    ach!("clean_sweep", "Clean Sweep" / "Sans bavure", "Win a 6-prize duel without giving up a prize." / "Gagner un duel à 6 récompenses sans en céder une seule.", 100, false, |s, _, _| s.get("clean_sweeps") >= 1),
+    ach!("clean_sweep", "Clean Sweep" / "Sans bavure", "Win a duel of 5 prizes or more without giving up a prize." / "Gagner un duel à 5 récompenses ou plus sans en céder une seule.", 100, false, |s, _, _| s.get("clean_sweeps") >= 1),
     ach!("comeback", "Comeback" / "Retournement", "Win after needing four prizes or more while the opponent needed one." / "Gagner alors qu'il vous fallait quatre récompenses ou plus et à l'adversaire une seule.", 100, true, |s, _, _| s.get("comebacks") >= 1),
     ach!("deck_out", "Patience" / "Patience", "Win because the opponent's deck ran out." / "Gagner parce que le deck adverse est épuisé.", 50, false, |s, _, _| s.get("deck_out_wins") >= 1),
     ach!("empty_bench", "Empty Bench" / "Banc vide", "Win by leaving the opponent no Hexon in play." / "Gagner en ne laissant aucun Hexon en jeu à l'adversaire.", 50, false, |s, _, _| s.get("empty_bench_wins") >= 1),

@@ -191,7 +191,7 @@ can't be sold.
 | Challenge-rule duelist (1.3) | ⬡ 120 + a named single | once |
 | Rival, first win | **⬡ 300** + their packs and promo (unchanged) | once |
 | Warden, first win | **⬡ 600** + 3 Wild packs (unchanged) | once |
-| Rival rematch win | **⬡ 10 × prizes** (Bramble 10 … Lumen 60), **no pack** | yes |
+| Rival rematch win | **⬡ 10 × prizes** (Bramble 20 … Lumen 60), **no pack** | yes |
 | Rival rematch as champion (1.3) | ⬡ 80: once the Warden falls, rivals rematch with their **Gauntlet deck and prizes** in the world | yes |
 | Rook (1.4) | ⬡ 100 / 150 / 200 / 300 by episode | once each |
 | Hidden find | ⬡ 20–100, or a card, curio or pack | once |
@@ -1829,7 +1829,7 @@ them, hidden ones as "???" until earned (marked H).
 | `sold_100` | Clearance / *Liquidation* | sell 100 cards | 50 |
 | `hoard` | Facet Hoard / *Trésor de Facettes* | hold ⬡ 2,000 at once | 50 |
 | `spender` | Big Spender / *Panier percé* | spend ⬡ 5,000 in total | 75 |
-| `clean_sweep` | Clean Sweep / *Sans bavure* | win a 6-prize duel without giving up a prize | 100 |
+| `clean_sweep` | Clean Sweep / *Sans bavure* | win a duel of 5 prizes or more without giving up a prize | 100 |
 | `comeback` H | Comeback / *Retournement* | win after the opponent needed one prize and you needed four or more | 100 |
 | `deck_out` | Patience / *Patience* | win because the opponent's deck ran out | 50 |
 | `empty_bench` | Empty Bench / *Banc vide* | win by leaving the opponent no Hexon in play | 50 |

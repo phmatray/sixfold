@@ -2407,12 +2407,12 @@
           "lines": [
             "Right. Word from the crews is you've put in your shifts.",
             "Orla, foreman. The Stonebacks' seal sits in that stone, and it doesn't leave on a handshake.",
-            "Four prizes, no shortcuts. Let's break ground."
+            "Five prizes, no shortcuts. Let's break ground."
           ],
           "lines_fr": [
             "Bon. Les équipes disent que tu as fait tes heures.",
             "Orla, contremaîtresse. Le sceau des Échines de Pierre repose dans cette pierre, et il ne part pas sur une poignée de main.",
-            "Quatre cartes Récompense, pas de raccourcis. On attaque la roche."
+            "Cinq cartes Récompense, pas de raccourcis. On attaque la roche."
           ],
           "do": [
             "flag:met_orla",
@@ -2476,11 +2476,11 @@
           "if": "beat:warden",
           "lines": [
             "Champion on my quarry floor. Mind the gravel, it doesn't care about titles.",
-            "Four prizes, same as ever. Shall we?"
+            "Five prizes, same as ever. Shall we?"
           ],
           "lines_fr": [
             "Champion, dans ma carrière. Attention au gravier, il se fiche des titres.",
-            "Quatre cartes Récompense, comme toujours. On y va ?"
+            "Cinq cartes Récompense, comme toujours. On y va ?"
           ],
           "do": [
             "duel:orla"
@@ -2489,10 +2489,10 @@
         {
           "if": "beat:orla",
           "lines": [
-            "Another shift? Four prizes, same as ever."
+            "Another shift? Five prizes, same as ever."
           ],
           "lines_fr": [
-            "On rembauche ? Quatre cartes Récompense, comme toujours."
+            "On rembauche ? Cinq cartes Récompense, comme toujours."
           ],
           "do": [
             "duel:orla"
@@ -2501,11 +2501,11 @@
         {
           "lines": [
             "Hard hat zone. Well, it would be, if I had a hard hat.",
-            "Orla. I run this quarry. Four prizes, no shortcuts."
+            "Orla. I run this quarry. Five prizes, no shortcuts."
           ],
           "lines_fr": [
             "Port du casque obligatoire. Enfin, il le serait, si j'avais un casque.",
-            "Orla. C'est moi qui dirige la carrière. Quatre cartes Récompense, pas de raccourcis."
+            "Orla. C'est moi qui dirige la carrière. Cinq cartes Récompense, pas de raccourcis."
           ],
           "do": [
             "duel:orla"
@@ -2652,12 +2652,12 @@
           "lines": [
             "Right. Word from the crews is you've put in your shifts.",
             "Orla, foreman. The Stonebacks' seal sits in that stone, and it doesn't leave on a handshake.",
-            "Four prizes, no shortcuts. Let's break ground."
+            "Five prizes, no shortcuts. Let's break ground."
           ],
           "lines_fr": [
             "Bon. Les équipes disent que tu as fait tes heures.",
             "Orla, contremaîtresse. Le sceau des Échines de Pierre repose dans cette pierre, et il ne part pas sur une poignée de main.",
-            "Quatre cartes Récompense, pas de raccourcis. On attaque la roche."
+            "Cinq cartes Récompense, pas de raccourcis. On attaque la roche."
           ]
         },
         {
