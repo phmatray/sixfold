@@ -761,6 +761,36 @@
       "name_fr": "La pierre de sceau",
       "dialogue": [
         {
+          "if": "beat:warden & time:night & !flag:sleeper_storm",
+          "lines": [
+            "The Storm face crackles under your fingers. Deep in the stone, something shifts on its perch."
+          ],
+          "lines_fr": [
+            "La face Orage crépite sous vos doigts. Au cœur de la pierre, quelque chose remue sur son perchoir."
+          ],
+          "do": [
+            "duel:sleeper_storm"
+          ]
+        },
+        {
+          "if": "beat:warden & !flag:sleeper_storm",
+          "lines": [
+            "Something under the stone breathes, very slowly. It sleeps through the day: come back at night."
+          ],
+          "lines_fr": [
+            "Quelque chose respire sous la pierre, très lentement. Ça dort le jour : revenez la nuit."
+          ]
+        },
+        {
+          "if": "flag:sleeper_storm",
+          "lines": [
+            "The stone is quiet, and warmer than before. Whoever slept here is awake now."
+          ],
+          "lines_fr": [
+            "La pierre est calme, et plus chaude qu'avant. Ce qui dormait ici est réveillé."
+          ]
+        },
+        {
           "lines": [
             "The seal stone's Storm face looks out to sea and buzzes faintly under your palm. The top is smooth and blank."
           ],
@@ -1441,6 +1471,36 @@
         {
           "do": [
             "cam:hero"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wake_sleeper_storm",
+      "if": "flag:sleeper_storm & !flag:woke_storm",
+      "on": "enter",
+      "steps": [
+        {
+          "do": [
+            "cam:18:4",
+            "stone:wake",
+            "wait:900"
+          ]
+        },
+        {
+          "say": "hero",
+          "lines": [
+            "Sparks run down the six faces. A ruffled shape shakes itself on top of the stone: Rodroost is awake."
+          ],
+          "lines_fr": [
+            "Des étincelles courent le long des six faces. Une forme ébouriffée s'ébroue au sommet de la pierre : Perchorage est réveillé."
+          ]
+        },
+        {
+          "do": [
+            "cam:hero",
+            "card:rodroost",
+            "flag:woke_storm"
           ]
         }
       ]

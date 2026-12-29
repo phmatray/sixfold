@@ -813,6 +813,29 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sleepers_sable",
+      "if": "count:woke_:6 & !flag:sleepers_sable",
+      "on": "enter",
+      "steps": [
+        {
+          "say": "sable",
+          "lines": [
+            "Six stones, and not one of them asleep. I felt the last one turn over from here.",
+            "The wardens before me kept the seals shut over them. You asked each one to wake, and each one stayed. Look after them."
+          ],
+          "lines_fr": [
+            "Six pierres, et plus une seule endormie. J'ai senti la dernière se retourner d'ici.",
+            "Les gardiens avant moi maintenaient les sceaux fermés sur eux. Tu as demandé à chacun de se réveiller, et chacun est resté. Prends-en soin."
+          ]
+        },
+        {
+          "do": [
+            "flag:sleepers_sable"
+          ]
+        }
+      ]
     }
   ]
 }
