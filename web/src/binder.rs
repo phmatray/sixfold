@@ -5,7 +5,7 @@
 use std::time::Duration;
 
 use leptos::prelude::*;
-use sixfold_engine::{card, fr, set, tr, CardId, CardKind, Color, Rarity, SortBy};
+use sixfold_engine::{card, fr, set, tr, CardId, CardKind, Color, Rarity, SetId, SortBy};
 use sixfold_meta::profile::Profile;
 use sixfold_meta::Collection;
 use wasm_bindgen::JsCast;
@@ -82,12 +82,29 @@ pub enum Own {
     Missing,
 }
 
+/// A set's name and its `<option>` value.
+fn set_words(s: SetId) -> (&'static str, &'static str) {
+    match s {
+        SetId::Base => ("base", tr("First set", "Première série")),
+        SetId::Crossroads => ("crossroads", tr("Crossroads", "Carrefours")),
+        SetId::DeepSeals => ("deep-seals", tr("Deep Seals", "Sceaux profonds")),
+    }
+}
+
+/// The sets a player can filter by: those with a released card.
+fn released_sets() -> impl Iterator<Item = SetId> {
+    [SetId::Base, SetId::Crossroads, SetId::DeepSeals]
+        .into_iter()
+        .filter(|&s| set::ids_in(s).any(set::is_released))
+}
+
 /// Filter and sort state for a card list.
 #[derive(Clone, Copy)]
 pub struct Filters {
     pub color: RwSignal<Option<Color>>,
     pub kind: RwSignal<Kind>,
     pub rarity: RwSignal<Option<Rarity>>,
+    pub set: RwSignal<Option<SetId>>,
     /// None sorts by set number.
     pub sort: RwSignal<Option<SortBy>>,
     pub own: RwSignal<Own>,
@@ -99,6 +116,7 @@ impl Filters {
             color: RwSignal::new(None),
             kind: RwSignal::new(Kind::All),
             rarity: RwSignal::new(None),
+            set: RwSignal::new(None),
             sort: RwSignal::new(None),
             own: RwSignal::new(own),
         }
@@ -106,11 +124,12 @@ impl Filters {
 
     /// The set's cards that pass, sorted. Tracks every filter signal.
     pub fn apply(&self, owned: &Collection) -> Vec<CardId> {
-        let (color, kind, rarity, own) = (
+        let (color, kind, rarity, own, from) = (
             self.color.get(),
             self.kind.get(),
             self.rarity.get(),
             self.own.get(),
+            self.set.get(),
         );
         let mut ids: Vec<CardId> = set::ids()
             .filter(|&id| set::is_released(id))
@@ -129,6 +148,7 @@ impl Filters {
                         k2 => k2 == k,
                     }
                     && rarity.is_none_or(|r| def.rarity == r)
+                    && from.is_none_or(|s| set::set_of(id) == s)
                     && match own {
                         Own::All => true,
                         Own::Owned => has,
@@ -146,6 +166,7 @@ impl Filters {
         self.color.set(None);
         self.kind.set(Kind::All);
         self.rarity.set(None);
+        self.set.set(None);
     }
 }
 
@@ -182,6 +203,7 @@ pub fn FilterBar(f: Filters, #[prop(optional)] show_own: bool) -> impl IntoView 
             Rarity::Rare => "rare",
         })
     };
+    let set_value = move || f.set.get().map_or("all", |s| set_words(s).0);
     let sort_value = move || match f.sort.get() {
         None => "number",
         Some(SortBy::Color) => "color",
@@ -223,6 +245,19 @@ pub fn FilterBar(f: Filters, #[prop(optional)] show_own: bool) -> impl IntoView 
                         <option value="uncommon">{rarity_label(Rarity::Uncommon)}</option>
                         <option value="common">{rarity_label(Rarity::Common)}</option>
                         <option value="energy">{rarity_label(Rarity::Energy)}</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>{tr("Set", "Série")}</span>
+                    <select name="set" prop:value=set_value on:change=move |e| {
+                        let v = event_target_value(&e);
+                        f.set.set(released_sets().find(|&s| set_words(s).0 == v))
+                    }>
+                        <option value="all">{tr("All sets", "Toutes les séries")}</option>
+                        {released_sets().map(|s| {
+                            let (value, name) = set_words(s);
+                            view! { <option value=value>{name}</option> }
+                        }).collect_view()}
                     </select>
                 </label>
                 {show_own.then(|| view! {
@@ -383,6 +418,7 @@ pub fn CollectionPanel() -> impl IntoView {
         f.color.track();
         f.kind.track();
         f.rarity.track();
+        f.set.track();
         f.own.track();
         f.sort.track();
         page.set(0);
