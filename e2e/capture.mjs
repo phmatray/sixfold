@@ -1,10 +1,11 @@
-// The CDP screencast recorder behind life-clips.mjs; the trailer's takes will reuse it (#209).
+// The two recorders: record(), the CDP screencast behind life-clips.mjs, and recordFrames(), the frame-by-frame
+// capture behind the trailer's takes (#434).
 //
 // Frames stream to a temp folder as Chrome draws them, so a long take never holds its JPEGs in memory. The
 // frames carry timestamps, so ffmpeg rebuilds a steady 60 fps clip from whatever the machine really drew.
 // Imports only node:* modules, so `node --test` loads it on CI without Playwright installed.
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -77,4 +78,135 @@ export async function record(ctx, page, seconds, out, { width = 1920, height = 1
     await cdp.detach().catch(() => {}); // when mkdtemp throws, the inner finally above never ran
     if (dir) rmSync(dir, { recursive: true, force: true });
   }
+}
+
+// recordFrames: the screencast never draws above the viewport's CSS size, a screenshot draws at the device
+// scale factor. A screenshot takes ~150 ms at 4K, so page time is faked and stepped one frame at a time.
+
+// Runs in the page before its scripts, after page.clock.install(): once window.__takeFrame has been called,
+// animation frames queue up for the next call, and CSS animations and transitions follow the page clock.
+function frameShim() {
+  const native = window.requestAnimationFrame.bind(window);
+  const nativeCancel = window.cancelAnimationFrame.bind(window);
+  let queue = null;
+  let id = 0;
+  const began = new WeakMap();
+  window.requestAnimationFrame = (cb) => (queue ? (queue.set(--id, cb), id) : native(cb));
+  window.cancelAnimationFrame = (n) => (n < 0 ? queue?.delete(n) : nativeCancel(n));
+  window.__takeFrame = () => {
+    queue ??= new Map();
+    const callbacks = [...queue.values()];
+    queue.clear();
+    const now = performance.now();
+    for (const cb of callbacks) cb(now);
+    for (const a of document.getAnimations()) {
+      if (!began.has(a)) {
+        if (a.playState === "paused") continue; // the game's own pause
+        began.set(a, now - (a.currentTime ?? 0));
+        a.pause();
+      }
+      const at = now - began.get(a);
+      if (at < a.effect.getComputedTiming().endTime) a.currentTime = at;
+      else if (a.playState !== "finished") a.finish(); // fires animationend / transitionend
+    }
+  };
+}
+
+// Call on a new page, before goto. Page time runs as usual until recordFrames stops it.
+export async function installFrameClock(page) {
+  await page.clock.install();
+  await page.addInitScript(frameShim);
+}
+
+// The pixel size in a JPEG's start-of-frame marker.
+export function jpegSize(buf) {
+  for (let i = 2; i + 8 < buf.length; i += 2 + buf.readUInt16BE(i + 2)) {
+    if (buf[i + 1] >= 0xc0 && buf[i + 1] <= 0xc3) return { width: buf.readUInt16BE(i + 7), height: buf.readUInt16BE(i + 5) };
+  }
+  throw new Error("not a JPEG frame");
+}
+
+// The default encoder: JPEG frames piped to ffmpeg, so no frame lands on disk. The clip is renamed into place
+// only when it is whole.
+function ffmpegPipe(out, fps, crf) {
+  const part = out + ".part.mp4";
+  const child = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(fps), "-i", "-", "-vf", "format=yuv420p", "-c:v", "libx264", "-crf", String(crf), "-preset", "medium", "-movflags", "+faststart", part], { stdio: ["pipe", "ignore", "inherit"] });
+  const closed = new Promise((resolve, reject) => {
+    child.on("error", reject);
+    child.on("close", (code) => (code === 0 ? resolve() : reject(new Error(`ffmpeg exited ${code}`))));
+  });
+  closed.catch(() => {}); // reported by write() or end()
+  child.stdin.on("error", () => {}); // a dead ffmpeg is reported by its exit code
+  return {
+    async write(buf) {
+      if (!child.stdin.write(buf)) await Promise.race([new Promise((r) => child.stdin.once("drain", r)), closed]);
+    },
+    async end() {
+      child.stdin.end();
+      await closed;
+      renameSync(part, out);
+    },
+    abort() {
+      child.kill("SIGKILL");
+      rmSync(part, { force: true });
+    },
+  };
+}
+
+// Records `seconds` of `page` into `out` at `fps`, one screenshot per step of page time, while play(page, wait)
+// drives it. wait(ms) waits in page time (page.waitForTimeout would count the screenshots too) and returns
+// false when the clip ends first. Every frame is width x height as drawn: another size throws, never scaled.
+export async function recordFrames(page, play, seconds, out, { width = 3840, height = 2160, fps = 60, crf = 17, encoder = ffmpegPipe } = {}) {
+  const frames = Math.round(seconds * fps);
+  const stamp = (i) => Math.round((i * 1000) / fps);
+  const waiters = [];
+  let now = 0;
+  let ended = false;
+  const wake = (all) => {
+    for (const w of waiters.splice(0)) {
+      if (w.at <= now) w.resolve(true);
+      else if (all) w.resolve(false);
+      else waiters.push(w);
+    }
+  };
+  const wait = (ms) => new Promise((resolve) => (ended ? resolve(false) : waiters.push({ at: now + ms, resolve })));
+
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
+  const enc = encoder(out, fps, crf);
+  const started = Date.now();
+  let failed;
+  let playing;
+  try {
+    await page.evaluate(() => window.__takeFrame());
+    playing = play(page, wait);
+    let done = false;
+    playing.then(() => (done = true), (e) => (failed = e));
+    for (let i = 0; i < frames; i++) {
+      now = stamp(i);
+      wake(false);
+      if (i) await page.clock.runFor(stamp(i) - stamp(i - 1));
+      await page.evaluate(() => window.__takeFrame());
+      const shot = await page.screenshot({ type: "jpeg", quality: 95 });
+      if (!i) {
+        const size = jpegSize(shot);
+        if (size.width !== width || size.height !== height) throw new Error(`frames are ${size.width}x${size.height}, want ${width}x${height}`);
+      }
+      await enc.write(shot);
+      if (failed) throw failed;
+    }
+    now = seconds * 1000;
+    ended = true;
+    wake(true);
+    let timer;
+    await Promise.race([playing, new Promise((r) => (timer = setTimeout(r, 5000)))]).finally(() => clearTimeout(timer));
+    if (!done) throw new Error("the take ended before its play did");
+    await enc.end();
+  } catch (e) {
+    ended = true;
+    wake(true);
+    playing?.catch(() => {});
+    enc.abort();
+    throw e;
+  }
+  return `${frames} frames at ${width}x${height} in ${((Date.now() - started) / 1000).toFixed(0)} s (${((Date.now() - started) / frames).toFixed(0)} ms each)`;
 }
