@@ -93,7 +93,8 @@ jobs:
             for p in $pkgs; do
               grep -qxF "==== $p ====" web/dist/vendor/theatre/NOTICE
             done
-            if grep -rq "@theatre/studio" web/dist; then echo 'web/dist mentions @theatre/studio (AGPL)'; exit 1; fi
+            rc=0; grep -rq "@theatre/studio" web/dist || rc=$?
+            [ "$rc" -eq 1 ] || { echo 'web/dist mentions @theatre/studio (AGPL), or could not be searched'; exit 1; }
           }
       - name: The typefaces ship with the game (no CDN) and are precached
         run: |
