@@ -2292,7 +2292,7 @@ button.tally-row:hover { background: rgba(255, 255, 255, 0.05); }
   .pack-name { display: none; }
   .pack-emblem { top: 74%; }
 }
-/* "Sceaux Profonds" is wider than the wrapper at the common size. */
+/* "Sceaux profonds" is wider than the wrapper at the common size. */
 html[lang="fr"] .p-deepseals .pack-name { font-size: 11.5cqw; }
 .pack .count-badge { position: absolute; top: -9px; right: -9px; }
 

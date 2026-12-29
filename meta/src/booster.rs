@@ -120,10 +120,10 @@ pub static CROSSROADS_PACK: Booster = Booster {
 };
 
 pub static DEEP_SEALS_PACK: Booster = Booster {
-    name: T::new("Deep Seals Pack", "Booster Sceaux Profonds"),
+    name: T::new("Deep Seals Pack", "Booster Sceaux profonds"),
     description: T::new(
         "Any card of the Deep Seals set.",
-        "N'importe quelle carte de la série Sceaux Profonds.",
+        "N'importe quelle carte de la série Sceaux profonds.",
     ),
     colors: &Color::ALL,
     set: SetId::DeepSeals,

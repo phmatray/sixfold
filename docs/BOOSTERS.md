@@ -200,21 +200,21 @@ campaign playthrough and `economy_sim`.
 | 10 | emplacement Rare | **Rare Holo dans 3 boosters sur 5** (60 %), sinon une Rare (40 %) |
 
 **Une série par booster.** Le booster Carrefours ne tire que dans Carrefours (64 cartes) et le booster
-Sceaux Profonds que dans Sceaux Profonds (62 cartes) ; tous les autres, Sauvage compris, ne tirent que
+Sceaux profonds que dans Sceaux profonds (62 cartes) ; tous les autres, Sauvage compris, ne tirent que
 dans la première série. Il coûte ⬡ 150, comme un booster à
 thème, et Wynne le vend dès le premier duel contre Rook (`flag:rook_1`). Dès lors, chaque auberge vend
 aussi l'Éveil 1 Carrefours de sa couleur, et Gus imprime les cartes Carrefours. Le rayon du jour de
 Perrin reste celui de la première série.
 
-Le booster Sceaux Profonds coûte aussi ⬡ 150. Il est mis en vente avec le titre de champion
+Le booster Sceaux profonds coûte aussi ⬡ 150. Il est mis en vente avec le titre de champion
 (`beat:warden`), aux auberges de Bourg-l'Enclume et de Lac-aux-Lanternes seulement, pas au comptoir de
-Wynne ; Gus imprime dès lors les cartes Sceaux Profonds. Ses Dormeurs sont des Rares Holo comme les autres.
+Wynne ; Gus imprime dès lors les cartes Sceaux profonds. Ses Dormeurs sont des Rares Holo comme les autres.
 
 - **Rare Holo** : un Hexon Rare de n'importe quel stade : les 14 Hexons d'Éveil 2 aujourd'hui, et les
   Rares de base à partir de Crossroads. Un booster à thème ne contient que les Holo de ses types ;
-  Sauvage contient les 14, le booster Carrefours les 10 de sa série et le booster Sceaux Profonds les 14
+  Sauvage contient les 14, le booster Carrefours les 10 de sa série et le booster Sceaux profonds les 14
   de la sienne.
-- **Rare** : les 8 Objets Rares et l'énergie spéciale (9 cartes, les mêmes dans tous les boosters de la première série ; Carrefours et Sceaux Profonds ont
+- **Rare** : les 8 Objets Rares et l'énergie spéciale (9 cartes, les mêmes dans tous les boosters de la première série ; Carrefours et Sceaux profonds ont
   chacun les 4 leurs).
 - **Protection anti-doublons** : l'emplacement Rare saute toute carte que vous avez déjà en 4
   exemplaires (un jeu complet), tant qu'il reste une autre carte possible. Une Rare ne se fabrique
@@ -247,11 +247,11 @@ Roc **et Neutre**, son groupe neutre ne contient donc que des Objets.
 | Songe | Songe, Bosquet | Wraithelle, Hexarch, Elderhart, Bogcrown |
 | **Sauvage** | tous les types, **à parts égales** | les 14 |
 | **Carrefours** | tous les types, **à parts égales** | ses 10 |
-| **Sceaux Profonds** | tous les types, **à parts égales** | ses 14 |
+| **Sceaux profonds** | tous les types, **à parts égales** | ses 14 |
 
 **Sauvage** n'a pas de parts : chaque emplacement tire à parts égales parmi toutes les cartes de sa
 rareté. C'est le booster pour combler les trous de toute la première série. **Carrefours** et
-**Sceaux Profonds** tirent de la même façon dans leur propre série.
+**Sceaux profonds** tirent de la même façon dans leur propre série.
 
 ### 4. Probabilités par carte
 
@@ -279,7 +279,7 @@ Le booster Carrefours, par carte :
 |---|---|---|---|
 | 33,3 % | 9,4 % | 10,0 % | 6,0 % |
 
-Le booster Sceaux Profonds, par carte :
+Le booster Sceaux profonds, par carte :
 
 | Commune (16) | Peu commune (28) | chaque Rare (4) | chaque Rare Holo (14) |
 |---|---|---|---|
@@ -288,7 +288,7 @@ Le booster Sceaux Profonds, par carte :
 ### 5. Boosters pour compléter une série
 
 Voici le nombre de boosters pour un exemplaire de chaque carte qu'un booster vise : ses types et son
-groupe neutre (pour Sauvage, toute la première série de 105 cartes de booster ; pour Carrefours, ses 64 ; pour Sceaux Profonds, ses 62). Les Rares à 4,4 % font la longue
+groupe neutre (pour Sauvage, toute la première série de 105 cartes de booster ; pour Carrefours, ses 64 ; pour Sceaux profonds, ses 62). Les Rares à 4,4 % font la longue
 traîne : depuis la 1.3, une série à thème demande environ 12 boosters de plus (les Rares sont plus
 rares), et toute la série par Sauvage environ 24 de moins (les Holo sont plus fréquentes). Les huit cartes
 de la 1.15 ajoutent 2 à 4 boosters à une série à thème et 7 à la série complète.
@@ -299,7 +299,7 @@ de la 1.15 ajoutent 2 à 4 boosters à une série à thème et 7 à la série co
 | Roc | 51 | 59 | 57 | 80 |
 | Sauvage (toute la première série) | 105 | 79 | 76 | 97 |
 | Carrefours | 64 | 49 | 48 | 64 |
-| Sceaux Profonds | 62 | 50 | 49 | 64 |
+| Sceaux profonds | 62 | 50 | 49 | 64 |
 
 À environ 5 boosters par heure, un thème prend environ 13 heures avec les seuls boosters. Fabriquer
 les dernières Communes et Peu communes (⬡ 80 / 240 pour une carte jamais possédée) raccourcit nettement
@@ -324,7 +324,7 @@ donne une médiane de 106 duels (79–128) contre 105 (89–128) juste avant : c
 chose. Les deux sont bien au-dessus des chiffres ci-dessus, antérieurs à des changements plus récents ;
 le rééquilibrage relève de #297.
 
-Le booster Sceaux Profonds (#310) n'est mis en vente qu'une fois la campagne gagnée : la partie
+Le booster Sceaux profonds (#310) n'est mis en vente qu'une fois la campagne gagnée : la partie
 automatique ne change pas.
 
 Les decks à débloquer (1.9, `docs/BALANCE.md`) sont prêtés, pas donnés : débloquer un deck n'ajoute

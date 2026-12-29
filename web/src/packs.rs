@@ -316,7 +316,7 @@ pub fn PackOdds(b: usize) -> impl IntoView {
     } else if b == DEEP_SEALS {
         tr(
             "Every Deep Seals card, evenly: each Common, Uncommon or Rare as likely as the others of its rarity.".to_string(),
-            "Toutes les cartes Sceaux Profonds, à parts égales\u{a0}: chaque Commune, Peu commune ou Rare aussi probable que les autres de sa rareté.".to_string(),
+            "Toutes les cartes Sceaux profonds, à parts égales\u{a0}: chaque Commune, Peu commune ou Rare aussi probable que les autres de sa rareté.".to_string(),
         )
     } else if booster.is_wild() {
         tr(
