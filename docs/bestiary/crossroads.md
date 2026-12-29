@@ -296,7 +296,7 @@ FR : « Il dort sur des oreillers qui ne sont pas les siens et emporte les rêve
 
 **9. Life cycle and Awakening / Cycle de vie et Éveil.** EN: A Basic; awakens into Packram once it has carried a full season. *FR : Base ; s'éveille en Portebât après une saison pleine de portage.*
 
-**10. Abilities / Capacités.** EN: **Shoulder Nudge**: it nudges with its round shoulder. **Strap Swing**: it swings the loose strap. *FR : **Coup d'épaule** : il pousse de l'épaule. **Volée de sangle** : il fait voler sa sangle.*
+**10. Abilities / Capacités.** EN: **Shoulder Nudge**: it nudges with its round shoulder. **Strap Swing**: it swings the loose strap. *FR : **Petit coup d'épaule** : il pousse de l'épaule. **Volée de sangle** : il fait voler sa sangle.*
 
 **11. People and duelists / Relations avec les humains.** EN: Travellers tie their spare socks to it. *FR : Les voyageurs y attachent leurs chaussettes de rechange.*
 
