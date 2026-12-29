@@ -542,7 +542,7 @@ pub fn Press() -> impl IntoView {
             </label>
             // Folded away, so the cards come first on a phone.
             <details class="press-filters">
-                <summary class="btn ghost">{tr("Filters: colour, kind, rarity, owned", "Filtres\u{a0}: couleur, type, rareté, possédées")}</summary>
+                <summary class="btn ghost">{tr("Filters: colour, kind, rarity, set, owned", "Filtres\u{a0}: couleur, type, rareté, série, possédées")}</summary>
                 <FilterBar f=f show_own=true />
             </details>
             {move || shown.with(Vec::is_empty).then(|| view! {

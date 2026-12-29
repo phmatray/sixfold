@@ -895,6 +895,15 @@ pub fn EditorPanel(index: usize, on_done: Callback<()>) -> impl IntoView {
                 <section class="pane pane-cards" id="pane-cards" role="tabpanel" aria-labelledby="tab-cards" class:inactive=move || tab.get() != Tab::Cards>
                     <h2 class="pane-title">{tr("Your cards", "Vos cartes")}</h2>
                     <FilterBar f=f />
+                    {move || cards.with(Vec::is_empty).then(|| view! {
+                        <p class="empty-note">{tr("No card of yours matches these filters. ", "Aucune de vos cartes ne correspond à ces filtres. ")}
+                            <button type="button" class="btn ghost" on:click=move |_| {
+                                // The note leaves with its button: focus goes to the filters.
+                                f.clear();
+                                crate::builder::focus_later("#pane-cards .chip");
+                            }>{tr("Clear filters", "Effacer les filtres")}</button>
+                        </p>
+                    })}
                     <ul class="pick-grid" data-focus-home="">
                         <For each=move || cards.get() key=|id| id.0 let:id>
                             <PickTile id=id draft=draft msg=msg />

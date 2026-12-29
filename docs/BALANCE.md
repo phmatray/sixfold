@@ -613,6 +613,13 @@ an achievement (*Full Bloom* for Grove Bloom, *Waylaid* for Tide Mind, *Halfway 
 end of Rook's story (Dream Veil) or the Gauntlet (Sixfold Crown). The unlock state is read from those flags,
 so there is no new save section and an old save unlocks whatever it has already earned.
 
+Crossroads adds two lists that are nobody's prebuilt (#295): *Open Road*, a Neutral toolbox, at the end of
+Rook's story, and *Six Faces*, the branching line in six colours, once the collection holds all six faces
+(`flag:six_faces`, kept if a face is sold afterwards). Over the playtest field
+(`loan_sweep`, Normal mirrors, 100 games per opponent) Open Road wins 55% and Six Faces 53%. Open Road's
+Neutral Hexons are weak to Stone: it wins 10% against Stone Fist and Bedrock, which is the type chart at
+work, not something to tune. `deck_sweep`'s band stays on the six prebuilts (#297 owns the Open-field sweeps).
+
 **Decision: an unlocked deck is a loan.** It plays as it is in a Quick duel (where the prebuilts were free
 before 1.9, and where the starter is always on loan, so a duel is always possible) and can be copied to the player's decks, where the cards they don't own show as missing and
 "Complete my deck" fills the gaps from their own cards. No card is granted, because granting would have

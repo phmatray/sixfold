@@ -13,7 +13,7 @@ use crate::shop::{buy_pack, pack_price};
 use crate::stats::{award, Stats};
 use crate::Collection;
 use sixfold_engine::ai::{Ai, Difficulty, Style};
-use sixfold_engine::decks::{Prebuilt, PREBUILT, STARTER};
+use sixfold_engine::decks::{Prebuilt, OPEN_ROAD, PREBUILT, SIX_FACES, STARTER};
 use sixfold_engine::set::{self, basic_energy};
 use sixfold_engine::{card, CardId, CardKind, Color, Stage};
 use sixfold_engine::{card_id, validate_deck, Config, Game, DECK_SIZE};
@@ -174,6 +174,43 @@ fn deck_sweep() {
                 decks[j].name,
                 beat[i][j]
             );
+        }
+    }
+}
+
+/// The two Crossroads lists a player is only lent (#295) against [`field`],
+/// Normal against Normal, 100 games per opponent, seats alternating. Tuning aid:
+/// `cargo test --release -p sixfold-meta loan_sweep -- --ignored --nocapture`.
+#[test]
+#[ignore]
+fn loan_sweep() {
+    let field = field();
+    for d in [&OPEN_ROAD, &SIX_FACES] {
+        let wins: Vec<usize> = field
+            .iter()
+            .enumerate()
+            .map(|(i, o)| {
+                (0..100)
+                    .filter(|&g| {
+                        let swap = g % 2 == 1;
+                        let mut pair = [d.cards(), o.cards()];
+                        if swap {
+                            pair.swap(0, 1);
+                        }
+                        let seed = i as u64 * 1000 + g;
+                        (play(pair, seed, 6, [Difficulty::Normal; 2]) == 0) != swap
+                    })
+                    .count()
+            })
+            .collect();
+        let pre = wins[..PREBUILT.len()].iter().sum::<usize>() / PREBUILT.len();
+        let all = wins.iter().sum::<usize>() / field.len();
+        println!(
+            "{}: {all}% of the field, {pre}% of the prebuilts",
+            d.name.en
+        );
+        for (o, w) in field.iter().zip(&wins) {
+            println!("  {w:>3}% vs {}", o.name.en);
         }
     }
 }

@@ -103,7 +103,7 @@ test("the deck shelf shows locked decks and how to unlock them", async ({ page }
   await title(page);
   await menuItem(page, "My decks").click();
   const shelf = page.getByRole("region", { name: "Deck shelf" });
-  await expect(shelf.getByText("0 of 11 unlocked")).toBeVisible();
+  await expect(shelf.getByText("0 of 13 unlocked")).toBeVisible();
   const ember = shelf.getByRole("listitem").filter({ hasText: "Ember Rush" });
   await expect(ember).toContainText("Beat Cinza");
   await expect(ember.getByRole("button")).toHaveCount(0);

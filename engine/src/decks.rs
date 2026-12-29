@@ -212,6 +212,71 @@ pub static STARTER: Prebuilt = Prebuilt {
     ],
 };
 
+/// Crossroads' Neutral toolbox, lent once Rook's story is told (#295). Not one
+/// of the [`PREBUILT`] six: it unlocks, it is never a starting choice.
+pub static OPEN_ROAD: Prebuilt = Prebuilt {
+    name: T::new("Open Road", "La grand-route"),
+    description: T::new(
+        "Neutral Hexons that grow with a full Bench, powered by any energy.",
+        "Des Hexons Neutres qui grandissent avec un Banc plein, nourris par n'importe quelle énergie.",
+    ),
+    list: &[
+        (HAILPUP, 4),
+        (HORNHOUND, 3),
+        (BUNDLET, 4),
+        (PACKRAM, 3),
+        (CARAVOX, 2),
+        (QUILTLET, 3),
+        (QUILTUSK, 2),
+        (SPOOLIT, 2),
+        (TETHERFOX, 2),
+        (FIELD_GUIDE, 2),
+        (LUCKY_SATCHEL, 3),
+        (WIDE_SATCHEL, 2),
+        (CARAVAN_WHISTLE, 2),
+        (SECOND_WIND_FLASK, 2),
+        (TWOFOLD_ENERGY, 4),
+        (CAMPFIRE_ENERGY, 3),
+        (FIGHTING_ENERGY, 17),
+    ],
+};
+
+/// The six faces Blankin can take, all in one deck, lent once the collection
+/// holds them all (#295).
+pub static SIX_FACES: Prebuilt = Prebuilt {
+    name: T::new("Six Faces", "Les six visages"),
+    description: T::new(
+        "Blankin takes whichever face the moment asks for, behind a Neutral caravan.",
+        "Lissou prend le visage que le moment réclame, à l'abri d'une caravane Neutre.",
+    ),
+    list: &[
+        (BLANKIN, 4),
+        (MOSSMUZZLE, 1),
+        (EMBERFELT, 1),
+        (BRIMFELT, 1),
+        (ZAPFELT, 1),
+        (CAIRNFELT, 1),
+        (DREAMFELT, 1),
+        (BUNDLET, 4),
+        (PACKRAM, 3),
+        (CARAVOX, 2),
+        (FIELD_GUIDE, 3),
+        (LUCKY_SATCHEL, 3),
+        (WIDE_SATCHEL, 3),
+        (DRAIN_BRUSH, 2),
+        (JOLT_WIRE, 2),
+        (TRAIL_COMPASS, 2),
+        (WAYSTONE_ENERGY, 3),
+        (TWOFOLD_ENERGY, 4),
+        (GRASS_ENERGY, 3),
+        (LIGHTNING_ENERGY, 4),
+        (FIGHTING_ENERGY, 4),
+        (PSYCHIC_ENERGY, 4),
+        (FIRE_ENERGY, 2),
+        (WATER_ENERGY, 2),
+    ],
+};
+
 /// Every prebuilt deck, for the deck picker.
 pub static PREBUILT: [&Prebuilt; 6] = [
     &EMBER_RUSH,
