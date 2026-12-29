@@ -45,6 +45,9 @@ export function createLook(renderer, scene, camera) {
       ao = new N8AOPostPass(scene, camera, size.x, size.y);
       ao.setQualityMode("Performance");
       // Subtle: contact shade in corners and under props (a tile is 1 unit), not a halo.
+      // Transparency awareness stays off (#633): N8AO turns it on by itself once the scene holds a transparent
+      // object, unless the pass was built after the map had them, so the look hung on the load order.
+      ao.autoDetectTransparency = false;
       Object.assign(ao.configuration, { halfRes: true, aoRadius: 1.5, distanceFalloff: 1, intensity: 2.5, transparencyAware: false });
       composer.addPass(ao);
       ao = null; // the composer's now
