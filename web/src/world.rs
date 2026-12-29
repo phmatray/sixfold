@@ -764,13 +764,17 @@ pub fn WorldScreen() -> impl IntoView {
                 "opened" => follow(a),
                 "talk" => start_talk(a, b),
                 // A bust baked: it takes the place of its placeholder in the talk on screen.
+                // Only a change notifies: a bust that bakes late must not rebuild
+                // the sheet now open (a counter would forget its purchase, #592).
                 "bust" => {
-                    _ = sheet.try_update(|s| {
-                        if let Some(Sheet::Talk(t)) = s {
-                            if t.id == a && t.face.as_deref() == Some(BUST_PENDING) {
-                                (t.face, t.fade) = (Some(b), true);
-                            }
+                    _ = sheet.try_maybe_update(|s| match s {
+                        Some(Sheet::Talk(t))
+                            if t.id == a && t.face.as_deref() == Some(BUST_PENDING) =>
+                        {
+                            (t.face, t.fade) = (Some(b), true);
+                            (true, ())
                         }
+                        _ => (false, ()),
                     })
                 }
                 "hero_bust" => HERO_BUST.set(Some(a)),
