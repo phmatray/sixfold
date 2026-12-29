@@ -8,7 +8,7 @@
 // visible window: headless draws the world blank. HEADLESS=1 runs headless on SwiftShader instead (CI, no display).
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { REGIONS, pick, outPath, defaultOut } from "./shot-plan.mjs";
+import { REGIONS, pick, onSpot, outPath, defaultOut } from "./shot-plan.mjs";
 
 if (!process.argv[2]) {
   console.error(`usage: node world-shots.mjs <all|${Object.keys(REGIONS).join("|")}> [url] [out-dir]`);
@@ -28,6 +28,7 @@ const HIDE = ".world-top,.world-prompt,.world-controls,.world-legend,.world-pad,
 const browser = process.env.HEADLESS
   ? await chromium.launch({ headless: true, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] })
   : await chromium.launch({ channel: "chrome", headless: false });
+const SETTLE_MS = 120_000; // on SwiftShader a map takes a while to load, and a first visit plays its scene
 let failed = 0;
 for (const [device, opts] of Object.entries(DEVICES)) {
   const ctx = await browser.newContext({ ...opts, locale: "en-US", serviceWorkers: "block" });
@@ -44,18 +45,27 @@ for (const [device, opts] of Object.entries(DEVICES)) {
   for (const s of SPOTS) {
     for (const [hour, minute] of Object.entries(REGIONS[s.region].hours)) {
       try {
-        // Asked again until it lands: a warp asked during a scene or another warp's fade is ignored.
-        for (let t = 0; (await host("sixfoldStats")).area !== s.map; t++) {
-          if (t > 40) throw new Error("never reached " + s.map);
+        await host("sixfoldClock", minute);
+        // The state itself is waited on (#581): on the spot, free and the camera still for six looks in a row, so
+        // shaders are compiled and a scene's pan is over. sixfoldFacing is null while the world is busy (a fade, a
+        // scene); no warp is sent then, which would be ignored during a fade and reload the map under a scene. The
+        // camera eases back after a pan, slowly on a slow GPU: it is still once the hero's feet stay on the same
+        // pixel over a drawn frame (two animation frames, so a stalled page doesn't pass for a still one).
+        const deadline = Date.now() + SETTLE_MS;
+        for (let calm = 0, last = null; calm < 6; ) {
           if (await skip.isVisible().catch(() => false)) await skip.click().catch(() => {});
-          await host("sixfoldWarp", s.map, s.at[0], s.at[1], s.facing);
-          await page.waitForTimeout(1500);
+          await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+          const free = (await host("sixfoldFacing")) !== null;
+          const stats = await host("sixfoldStats");
+          const feet = await host("sixfoldFeet");
+          const there = onSpot(stats, s);
+          const still = !!feet && !!last && Math.hypot(feet[0] - last[0], feet[1] - last[1]) < 1;
+          last = feet;
+          calm = free && there && still ? calm + 1 : 0;
+          if (calm === 0 && Date.now() > deadline) throw new Error(`never settled on [${s.at}] ${s.facing}: ${stats.area} [${stats.at}]`);
+          if (free && !there) await host("sixfoldWarp", s.map, s.at[0], s.at[1], s.facing);
+          await page.waitForTimeout(calm ? 500 : 1500);
         }
-        await host("sixfoldWarp", s.map, s.at[0], s.at[1], s.facing);
-        await host("sixfoldClock", minute);
-        for (let t = 0; t < 6 && (await skip.isVisible().catch(() => false)); t++) await skip.click().catch(() => {}), await page.waitForTimeout(1200); // the intro scene
-        await host("sixfoldClock", minute);
-        await page.waitForTimeout(3000); // shaders compiled, the fade gone
         await page.screenshot({ path: outPath(OUT, s, hour, device), type: "jpeg", quality: 80 });
         console.log("ok  ", s.map, s.i, hour, device);
       } catch (e) {
