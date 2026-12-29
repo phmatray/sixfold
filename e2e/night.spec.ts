@@ -1,4 +1,4 @@
-import { expect, test, editSave, loaded, menuItem, title, type Page } from "./helpers";
+import { expect, test, editSave, frames, loaded, menuItem, title, type Page } from "./helpers";
 
 /** The mean brightness of a 12 x 12 patch of the page at (x, y). */
 async function brightness(page: Page, x: number, y: number) {
@@ -15,6 +15,29 @@ async function brightness(page: Page, x: number, y: number) {
   }, png);
 }
 
+/**
+ * Run `sample` with the world holding its last frame: its frame requests wait until `sample` is done. A screenshot of a
+ * page that draws waits for a new frame to be drawn, which on a loaded software GL is past the action timeout (#629).
+ */
+async function still<T>(page: Page, sample: () => Promise<T>) {
+  await page.evaluate(async () => {
+    const w = window as any;
+    const raf = (w.__raf = window.requestAnimationFrame.bind(window));
+    const held: FrameRequestCallback[] = (w.__held = []);
+    w.requestAnimationFrame = (cb: FrameRequestCallback) => held.push(cb);
+    await new Promise((r) => raf(() => raf(r))); // the frame already asked for is drawn and on screen
+  });
+  try {
+    return await sample();
+  } finally {
+    await page.evaluate(() => {
+      const w = window as any;
+      w.requestAnimationFrame = w.__raf;
+      for (const cb of w.__held) requestAnimationFrame(cb);
+    });
+  }
+}
+
 /** A new save past the lesson, stood at `spot` ("map,x,z,facing"); returns a brightness reader for an hour. */
 async function standAt(page: Page, spot: string) {
   page.on("dialog", (d) => d.accept());
@@ -29,6 +52,7 @@ async function standAt(page: Page, spot: string) {
   return async (minute: number) => {
     await page.evaluate((m) => (document.querySelector(".world-host") as any).sixfoldClock(m), minute);
     await page.waitForTimeout(3000);
+    await frames(page); // the hour is drawn: a slow frame can outlast the 3 s
   };
 }
 
@@ -38,7 +62,7 @@ test("sand darkens at night as much as the grass beside it", async ({ page }) =>
   const at = async (minute: number) => {
     await clock(minute);
     // A sand patch right of the signpost, and open grass left of the path.
-    return { sand: await brightness(page, 810, 385), grass: await brightness(page, 150, 600) };
+    return still(page, async () => ({ sand: await brightness(page, 810, 385), grass: await brightness(page, 150, 600) }));
   };
   const noon = await at(12 * 60), night = await at(22 * 60);
   const sand = night.sand / noon.sand, grass = night.grass / noon.grass;
@@ -53,7 +77,7 @@ test("the hero's night pool is soft but still lights the path beside them", asyn
   const at = async (minute: number) => {
     await clock(minute);
     // The path just left of the hero, and the same path out past the lantern's reach.
-    return { near: await brightness(page, 580, 370), far: await brightness(page, 1000, 390) };
+    return still(page, async () => ({ near: await brightness(page, 580, 370), far: await brightness(page, 1000, 390) }));
   };
   const noon = await at(12 * 60), night = await at(22 * 60);
   const near = night.near / noon.near, far = night.far / noon.far;

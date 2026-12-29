@@ -87,6 +87,26 @@ test("the first entry to Cinderwick plays the reveal shot, hands back with no ju
   expect((await log(page)).some((c) => c.shot)).toBe(false);
 });
 
+// #629: a shot's clock counts drawn frames (0.5 s each at most), so one long frame (a shader compile, a loaded machine)
+// no longer jumps past its moves and its end.
+test("a long frame on the reveal shot does not cut it short", async ({ page }) => {
+  await intoWorld(page);
+  await withMotion(page);
+  // Hold the main thread once, for longer than the whole 3.5 s shot, on the first frame it is on screen.
+  await page.evaluate(() => {
+    const tick = () => {
+      if (!(document.querySelector(".world-host") as any).sixfoldStats().camera.shot) return void requestAnimationFrame(tick);
+      const until = performance.now() + 5000;
+      while (performance.now() < until);
+    };
+    requestAnimationFrame(tick);
+  });
+  await intoCinderwick(page);
+  await expect.poll(() => revealed(page), { timeout: 90_000 }).toBe(true);
+  await expect.poll(async () => (await stats(page)).camera.shot).toBe(false);
+  expect(new Set((await log(page)).filter((c) => c.shot).map((c) => c.pitch.toFixed(2))).size).toBeGreaterThanOrEqual(3);
+});
+
 /** Reduced motion holds a reveal's landmark, not its arrival (#500): every recorded shot frame aims within 3 tiles of one. */
 async function heldOnLandmark(page: Page, map: string) {
   const { props } = await (await page.request.get(`/world/maps/${map}.json`)).json();
