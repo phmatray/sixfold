@@ -38,7 +38,7 @@ export function playShot(name, { reduced = false, studio = false } = {}) {
     if (seq) seq.position = len;
     stop();
   };
-  // The shot's own clock, a tick a drawn frame: the first holds the opening pose (its draw may compile shaders for
+  // The shot's own clock, a tick an animation frame: the first holds the opening pose (its draw may compile shaders for
   // seconds), and the last pose is up for a frame before the shot reports done.
   const run = () => {
     let t = 0, last = null;
@@ -69,7 +69,8 @@ export function playShot(name, { reduced = false, studio = false } = {}) {
       else if (reduced) {
         seq.position = state.hold ?? len;
         setTimeout(stop, CUT_HOLD * 1000);
-      } else run();
+      } else if (studio) seq.play({ range: [0, len] }).then(stop, stop); // Studio drives it: a scrub is not overwritten
+      else run();
       obj = o;
     } catch (e) {
       console.warn("world: no shot", name, e);
