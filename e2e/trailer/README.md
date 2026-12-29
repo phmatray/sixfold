@@ -51,7 +51,7 @@ page time; a take whose `play` has not finished when its clip does fails.
 | Take | Seconds |
 |------|---------|
 | `title-menu` | 8 |
-| `duel` | 60 (the seed-59 duel ends near 36 s, the last frame is held) |
+| `duel` | 60 (the seed-59 duel ends near 34 s, then holds on the result) |
 | `booster-reveal` | 10 |
 | `binder` | 6 |
 | `meadow-routines` | 8 (Pip's and Wren's loops under the main path, midday) |
@@ -59,7 +59,8 @@ page time; a take whose `play` has not finished when its clip does fails.
 | `keeper-entrance` | 10 (Marlo's entrance on the Bellflats; his first line waits on screen) |
 | `warden-entrance` | 12 (the sealed door's six bells, Sable through it, then her room) |
 
-Each run prints the fps its takes drew; the last run's are under *Review*.
+Each run prints what its takes cost; the fps under *Review* are from the
+earlier screencast takes.
 
 The `duel` seed holds: two runs' frames at 4 s match (SSIM 0.997). The four world takes start from a new save
 edited to the right flags and tile, with the HUD hidden by CSS (`HIDE`). Talk boxes, their `Skip scene` button and
