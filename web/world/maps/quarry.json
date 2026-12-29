@@ -2518,6 +2518,32 @@
   },
   "interactions": [
     {
+      "kind": "find",
+      "id": "shard_spoil",
+      "x": 6,
+      "z": 31,
+      "give": "card:ridged_shard",
+      "hidden": true,
+      "if": "beat:warden",
+      "text": "A dig spot the crew gave up on. Under the loose slate, something ridged shifts its weight.",
+      "text_fr": "Une fouille abandonnée par l'équipe. Sous l'ardoise meuble, quelque chose de strié change d'appui.",
+      "poi": "secret",
+      "secret": {
+        "id": "shard_spoil",
+        "kind": "environmental",
+        "clue": [
+          [
+            7,
+            31
+          ],
+          [
+            6,
+            30
+          ]
+        ]
+      }
+    },
+    {
       "kind": "sign",
       "text": "Emberstep Quarry. South: back to Sixfold Meadow. North, through the cutting: Cinderwick.",
       "text_fr": "Carrière de Pas-de-Braise. Sud : retour au Pré de Sixfold. Au nord, par la tranchée : Mèche-Cendre.",

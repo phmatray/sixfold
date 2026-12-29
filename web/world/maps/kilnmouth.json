@@ -4709,6 +4709,32 @@
   },
   "interactions": [
     {
+      "kind": "find",
+      "id": "shard_seam",
+      "x": 25,
+      "z": 15,
+      "give": "card:glowing_shard",
+      "hidden": true,
+      "if": "beat:warden",
+      "text": "A seam in the black rock, scraped open by someone's pick. A chip the colour of lamplight drops into your palm.",
+      "text_fr": "Un filon dans la roche noire, mis à nu par le pic de quelqu'un. Un éclat couleur de lampe vous tombe dans la main.",
+      "poi": "secret",
+      "secret": {
+        "id": "shard_seam",
+        "kind": "environmental",
+        "clue": [
+          [
+            24,
+            16
+          ],
+          [
+            24,
+            14
+          ]
+        ]
+      }
+    },
+    {
       "kind": "sign",
       "text": "South: back down to Cinderwick. Up the steps, over the rim, then down the lit stair: the bowl and its seal stone.",
       "text_fr": "Sud : retour à Mèche-Cendre. Par les marches, par-dessus le bord, puis l'escalier éclairé : la cuvette et sa pierre de sceau.",

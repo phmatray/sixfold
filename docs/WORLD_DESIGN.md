@@ -192,13 +192,13 @@ can't be sold.
 | Rival, first win | **⬡ 300** + their packs and promo (unchanged) | once |
 | Warden, first win | **⬡ 600** + 3 Wild packs (unchanged) | once |
 | Rival rematch win | **⬡ 10 × prizes** (Bramble 20 … Lumen 60), **no pack** | yes |
-| Rival rematch as champion (1.3) | ⬡ 80: once the Warden falls, rivals rematch with their **Gauntlet deck and prizes** in the world | yes |
+| Rival rematch as champion | the rematch pay above: once the Warden falls, rivals rematch with their **Gauntlet II deck** (§4.6), at their own prizes and level | yes |
 | Rook (1.4) | ⬡ 100 / 150 / 200 / 300 by episode | once each |
 | Hidden find | ⬡ 20–100, or a card, curio or pack | once |
 | Quest | ⬡ 100–300, often plus a card or pack | once |
 | Quick duel win (Play a duel) | **⬡ 10 / 20 / 40** (Easy / Normal / Hard) — **was a Wild pack** | yes |
 | Daily duel, first win of the day | ⬡ 100 + a pack (pack unchanged) | daily |
-| Gauntlet rung / clear | ⬡ 40 per rung, ⬡ 300 on clear (+ existing packs) | yes |
+| Gauntlet and Gauntlet II rung / clear | ⬡ 40 per rung, ⬡ 300 on clear (+ existing packs) | yes |
 | Selling duplicates | see §3.2 | yes |
 | Achievement (1.4) | ⬡ 25–250 each | once |
 
@@ -432,6 +432,15 @@ cards, reconsidered first.
 
 ---
 
+### 4.6 Gauntlet II and the champion's rematches (#312)
+
+After the title, the six rivals each have a Deep Seals list (`meta/src/endgame.rs` `GAUNTLET_II`): their colours' Deep
+Seals lines, their region's Sleeper and their promo. It is the list of their world rematch, and of **Gauntlet II**, a
+second ladder beside the first with the same rules and pay: Old Roots and Drowned Bell at 5 prizes, Banked Furnace,
+Deep Charge, Undermine Crew and Still Waters at 6, all on Hard. Two lists are lent by the Sleeper duels: *Lantern Lock*
+(Dream) and *Deep Strata* (Stone). Two books tell the set: *Reading the Deep Seals* (Anvilstead inn) and *Under the
+Seals* (Lanternmere inn).
+
 ## 5. Finds, curios and quests (1.2)
 
 ### 5.1 Finds
@@ -521,6 +530,10 @@ Totals: ⬡ 675 (18 finds), 11 cards, 6 curios, 3 packs; plus the three seed pac
 Hidden: 18 of the 38 (and the packets), more than the third first planned: the houses and the quarry hide
 well, and a glint on every tile would turn the maps into a checklist. The existing `lens_rock` (field lens)
 stays a quest item, not a find.
+
+**Seal shards (#312).** Four hidden secrets, there once the Warden falls (`if: beat:warden`), each a Deep Seals relic:
+two in the Undermine (`shard_cart` 15,6 Ridged, `shard_glow` 27,10 Glowing) and two dig spots, the quarry's spoil
+(`shard_spoil` 6,31 Ridged) and a seam in the Kilnmouth (`shard_seam` 25,15 Glowing).
 
 ### 5.4 1.2 quests (four new, the two old ones kept)
 

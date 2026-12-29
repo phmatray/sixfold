@@ -110,6 +110,13 @@
   },
   "interactions": [
     {
+      "x": 7,
+      "z": 1,
+      "kind": "book",
+      "id": "deep_seals_lore",
+      "if": "beat:warden"
+    },
+    {
       "x": 5,
       "z": 1,
       "kind": "sign",

@@ -6,7 +6,9 @@
 //!   [`fingerprint`] when the run starts, so changing it ends the run; so does
 //!   a loss. Each rung won gives a pack of that rival's booster and
 //!   [`RUNG_PURSE`] Facets, and clearing all six gives [`CLEAR_PACKS`] Wild
-//!   packs, [`CLEAR_PURSE`] Facets and the `gauntlet_clear` flag.
+//!   packs, [`CLEAR_PURSE`] Facets and the `gauntlet_clear` flag. **Gauntlet
+//!   II** ([`GAUNTLET_II`]) is the same run on all three sets, with the same
+//!   pay.
 //! - **Daily duel**: open to everyone. A day number picks a rival deck and a
 //!   game seed ([`daily`]); the first win of the day gives one pack and
 //!   [`DAILY_PURSE`] Facets. Turning the date into a day number is the UI's
@@ -69,18 +71,31 @@ pub fn gauntlet_open(p: &Progress) -> bool {
     champion(p)
 }
 
-/// The rung the run under way faces next, if a run is under way.
-pub fn next_rung(p: &Progress) -> Option<&'static Rung> {
-    p.gauntlet().and_then(|(beaten, _)| GAUNTLET.get(beaten))
+/// The rung at `i` of both ladders end to end: the Gauntlet, then Gauntlet II.
+/// A run's saved rung count is such an index, so the save needs nothing new.
+fn rung(i: usize) -> Option<&'static Rung> {
+    GAUNTLET.iter().chain(&GAUNTLET_II).nth(i)
 }
 
-/// Start a run with this deck (any run under way is dropped). False, and
-/// nothing changes, before the Warden falls.
-pub fn start_run(p: &mut Progress, deck: &[CardId]) -> bool {
-    if !gauntlet_open(p) {
+/// The rung the run under way faces next, if a run is under way.
+pub fn next_rung(p: &Progress) -> Option<&'static Rung> {
+    p.gauntlet().and_then(|(beaten, _)| rung(beaten))
+}
+
+/// Where the run under way stands: its ladder (0, or 1 for Gauntlet II) and
+/// the rungs beaten on it.
+pub fn run_at(p: &Progress) -> Option<(usize, usize)> {
+    p.gauntlet()
+        .map(|(beaten, _)| (beaten / GAUNTLET.len(), beaten % GAUNTLET.len()))
+}
+
+/// Start a run of `ladder` (0, or 1 for Gauntlet II) with this deck (any run
+/// under way is dropped). False, and nothing changes, before the Warden falls.
+pub fn start_run(p: &mut Progress, deck: &[CardId], ladder: usize) -> bool {
+    if !gauntlet_open(p) || ladder > 1 {
         return false;
     }
-    p.set_gauntlet(Some((0, fingerprint(deck))));
+    p.set_gauntlet(Some((ladder * GAUNTLET.len(), fingerprint(deck))));
     true
 }
 
@@ -113,7 +128,7 @@ pub struct RungResult {
 /// None when no run is under way.
 pub fn record_rung(p: &mut Progress, profile: &mut Profile, won: bool) -> Option<RungResult> {
     let (beaten, print) = p.gauntlet()?;
-    let rung = GAUNTLET.get(beaten)?;
+    let rung = rung(beaten)?;
     if !won {
         p.set_gauntlet(None);
         return Some(RungResult {
@@ -126,8 +141,10 @@ pub fn record_rung(p: &mut Progress, profile: &mut Profile, won: bool) -> Option
     }
     let booster = rung.rival().booster;
     profile.wallet.grant(booster, 1);
-    let beaten = beaten + 1;
-    let cleared = beaten == GAUNTLET.len();
+    let next = beaten + 1;
+    let cleared = next % GAUNTLET.len() == 0;
+    // Rungs beaten on this ladder: 1 to 6.
+    let beaten = beaten % GAUNTLET.len() + 1;
     let facets = RUNG_PURSE + if cleared { CLEAR_PURSE } else { 0 };
     p.earn(facets);
     if cleared {
@@ -136,7 +153,7 @@ pub fn record_rung(p: &mut Progress, profile: &mut Profile, won: bool) -> Option
             .expect("a valid flag name");
         profile.wallet.grant(crate::booster::WILD, CLEAR_PACKS);
     } else {
-        p.set_gauntlet(Some((beaten, print)));
+        p.set_gauntlet(Some((next, print)));
     }
     Some(RungResult {
         won,
@@ -358,11 +375,185 @@ pub static GAUNTLET: [Rung; 6] = [
     },
 ];
 
+/// Gauntlet II (#312): the same six on all three sets, their Sleeper beside
+/// them where it helps. A champion's rematch in the world takes these lists too
+/// ([`Rival::deck_now`]), at the rival's own prizes and level.
+pub static GAUNTLET_II: [Rung; 6] = [
+    Rung {
+        rival: "bramble",
+        deck: Prebuilt {
+            name: T::new("Old Roots", "Racines anciennes"),
+            description: T::new("The Deepgrove's buried lines, spores and stalkers behind the hedge.", "Les lignées enfouies du Bois-Profond, spores et rôdeurs derrière la haie."),
+            list: &[
+                (SPRIGGET, 4),
+                (THORNBUCK, 3),
+                (ELDERHART, 2),
+                (SPORELING, 4),
+                (SPORECAP, 3),
+                (SPORETHRONE, 2),
+                (FERNWHISK, 2),
+                (FERNSTALKER, 2),
+                                (THISTLEWICK, 3),
+                (LUCKY_SATCHEL, 3),
+                (TRAIL_COMPASS, 2),
+                (GROVE_BALM, 2),
+                (PIT_PROP, 2),
+                (STILLWATER_ENERGY, 2),
+                (GRASS_ENERGY, 24),
+            ],
+        },
+        prizes: 5,
+        difficulty: Difficulty::Hard,
+    },
+    Rung {
+        rival: "marlo",
+        deck: Prebuilt {
+            name: T::new("Drowned Bell", "La cloche engloutie"),
+            description: T::new("The Tide Sleeper's shell in front, silt and clam lines rising behind it.", "La coquille du Dormeur de Marée en tête, les lignées de vase et de palourde derrière."),
+            list: &[
+                (PUDDOCK, 4),
+                (BROOKHORN, 3),
+                (TIDEMAW, 2),
+                (BRINEMOTH, 2),
+                (WISPUN, 3),
+                (WISPELLE, 2),
+                (LUCKY_SATCHEL, 3),
+                (TRAIL_COMPASS, 2),
+                (MOSS_POULTICE, 2),
+                (DRAIN_BRUSH, 2),
+                (WATER_ENERGY, 18),
+                (PSYCHIC_ENERGY, 11),
+                (BELLSLUMBER, 1),
+                (SILTFRY, 3),
+                (SILTGILL, 2),
+            ],
+        },
+        prizes: 5,
+        difficulty: Difficulty::Hard,
+    },
+    Rung {
+        rival: "cinza",
+        deck: Prebuilt {
+            name: T::new("Banked Furnace", "Fournaise couvée"),
+            description: T::new("Ember Rush with the deep kiln's coals and the Ember Sleeper on watch.", "La ruée ardente avec les braises du four profond et le Dormeur de Braise en sentinelle."),
+            list: &[
+                (CINDREL, 4),
+                (FLARROW, 3),
+                (PYREQUILL, 2),
+                (TUSKLET, 4),
+                (GRITFANG, 2),
+                (SCAMPIT, 2),
+                (KILNFOX, 2),
+                (LUCKY_SATCHEL, 4),
+                (TRAIL_COMPASS, 2),
+                (SPIKE_CHARM, 2),
+                (SNARE_HOOK, 2),
+                (RELAY_BATON, 1),
+                (FIRE_ENERGY, 11),
+                (FIGHTING_ENERGY, 10),
+                (TWOFOLD_ENERGY, 3),
+                (KILNDOZE, 1),
+                (COALPIP, 3),
+                (COALBRUTE, 2),
+            ],
+        },
+        prizes: 6,
+        difficulty: Difficulty::Hard,
+    },
+    Rung {
+        rival: "quill",
+        deck: Prebuilt {
+            name: T::new("Deep Charge", "Charge profonde"),
+            description: T::new("Storm coils from under the Rodspire, paralysis first and the Sleeper's veil.", "Des spirales d'orage de sous l'Aiguille-Foudre, la paralysie d'abord et le voile du Dormeur."),
+            list: &[
+                (SPARKIT, 4),
+                (ARCFANG, 3),
+                (FULGUREX, 2),
+                (OHMLET, 3),
+                (OHMRUNNER, 2),
+                (SQUALLKITE, 2),
+                (RILLET, 2),
+                (STREAMFIN, 1),
+                (LUCKY_SATCHEL, 3),
+                (TRAIL_COMPASS, 2),
+                (JOLT_WIRE, 2),
+                (CLEARWATER_VIAL, 2),
+                (SNARE_HOOK, 1),
+                (DRAIN_BRUSH, 1),
+                (LIGHTNING_ENERGY, 15),
+                (WATER_ENERGY, 10),
+                (RODROOST, 1),
+                (GALVIT, 2),
+                (GALVANOX, 2),
+            ],
+        },
+        prizes: 6,
+        difficulty: Difficulty::Hard,
+    },
+    Rung {
+        rival: "orla",
+        deck: Prebuilt {
+            name: T::new("Undermine Crew", "L'équipe de la mine"),
+            description: T::new("The Stone Sleeper walls the front while the seam lines dig up to Awaken 2.", "Le Dormeur de Roc tient le front pendant que les lignées de filon creusent jusqu'à l'Éveil 2."),
+            list: &[
+                (BASTIONAP, 1),
+                (SEAMKIN, 4),
+                (SEAMBURROW, 3),
+                (STRATAKING, 2),
+                (BRAWLET, 4),
+                (IRONBRAWL, 3),
+                (ANVILBRAWL, 2),
+                (ADITLING, 3),
+                (ADITGUARD, 2),
+                (SLATEBROW, 2),
+                (LUCKY_SATCHEL, 4),
+                (TRAIL_COMPASS, 2),
+                (SPIKE_CHARM, 2),
+                (SEALSTONE_SLAB, 2),
+                (FIGHTING_ENERGY, 21),
+                (TWOFOLD_ENERGY, 3),
+            ],
+        },
+        prizes: 6,
+        difficulty: Difficulty::Hard,
+    },
+    Rung {
+        rival: "lumen",
+        deck: Prebuilt {
+            name: T::new("Still Waters", "Eaux dormantes"),
+            description: T::new("The Dream Sleeper's hush over moonlit lines, and damage that wanders.", "Le silence du Dormeur de Songe sur les lignées de lune, et des dégâts qui voyagent."),
+            list: &[
+                (WISPUN, 4),
+                (WISPELLE, 3),
+                (WRAITHELLE, 2),
+                (GLIMMOX, 2),
+                (MOONMOTH, 2),
+                (DOZEL, 3),
+                (SOMNITAR, 2),
+                (PUDDOCK, 3),
+                (BROOKHORN, 2),
+                (LUCKY_SATCHEL, 3),
+                (TRAIL_COMPASS, 2),
+                (MOSS_POULTICE, 2),
+                (DRAIN_BRUSH, 2),
+                (PSYCHIC_ENERGY, 14),
+                (WATER_ENERGY, 10),
+                (WELLDROWSE, 1),
+                (ACHE_THREAD, 2),
+                (MUFFLING_MOSS, 1),
+            ],
+        },
+        prizes: 6,
+        difficulty: Difficulty::Hard,
+    },
+];
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::campaign::record;
     use sixfold_engine::decks::{EMBER_RUSH, STORM_FRONT};
+    use sixfold_engine::set::{set_of, SetId};
     use sixfold_engine::validate_deck;
 
     fn champion_progress() -> (Progress, Profile) {
@@ -400,6 +591,73 @@ mod tests {
         }
     }
 
+    /// #312 AC1: both the rematch lists and Gauntlet II are legal deck lists
+    /// with whole lines and Deep Seals cards.
+    #[test]
+    fn gauntlet_ii_lists_are_legal_and_hold_deep_seals() {
+        for (i, g) in GAUNTLET_II.iter().enumerate() {
+            let cards = g.deck.cards();
+            let list = crate::decklist::DeckList {
+                name: g.deck.name.en.into(),
+                cards: cards.clone(),
+            };
+            let mut owned = crate::Collection::default();
+            for &c in &list.cards {
+                owned.add(c, 1);
+            }
+            assert_eq!(list.validate(&owned), Ok(()), "{}", g.deck.name);
+            assert_eq!(g.rival, GAUNTLET[i].rival);
+            assert!(
+                cards.contains(&PROMOS[i]),
+                "{} lacks its promo",
+                g.deck.name
+            );
+            assert!(cards.iter().any(|&c| set_of(c) == SetId::DeepSeals));
+            assert!(g.prizes >= GAUNTLET[i].prizes, "{}", g.deck.name);
+            assert_eq!(g.difficulty, Difficulty::Hard);
+            for cr in cards
+                .iter()
+                .filter_map(|&id| sixfold_engine::card(id).creature())
+            {
+                if let Some(from) = cr.evolves_from {
+                    assert!(
+                        cards
+                            .iter()
+                            .any(|&id| sixfold_engine::card(id).name == from),
+                        "{}: {from}",
+                        g.deck.name
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn gauntlet_ii_is_its_own_run_and_clears_after_six() {
+        let deck = EMBER_RUSH.cards();
+        let (mut p, mut pr) = champion_progress();
+        assert!(!start_run(&mut p, &deck, 2));
+        assert!(start_run(&mut p, &deck, 1));
+        assert_eq!(run_at(&p), Some((1, 0)));
+        for (i, g) in GAUNTLET_II.iter().enumerate() {
+            assert_eq!(next_rung(&p).map(|r| r.deck.name), Some(g.deck.name));
+            let r = record_rung(&mut p, &mut pr, true).unwrap();
+            assert_eq!((r.beaten, r.cleared), (i + 1, i == 5));
+        }
+        assert!(p.has_flag(CLEAR_FLAG) && p.gauntlet().is_none());
+    }
+
+    #[test]
+    fn a_champions_rematch_takes_the_deep_seals_list() {
+        let bramble = rival("bramble").unwrap();
+        let fresh = Progress::default();
+        assert_eq!(bramble.deck_now(&fresh).list, bramble.deck.list);
+        let (p, _) = champion_progress();
+        assert_eq!(bramble.deck_now(&p).list, GAUNTLET_II[0].deck.list);
+        let warden = rival("warden").unwrap();
+        assert_eq!(warden.deck_now(&p).list, warden.deck.list);
+    }
+
     #[test]
     fn fingerprint_ignores_order_but_not_cards() {
         let a = EMBER_RUSH.cards();
@@ -414,9 +672,9 @@ mod tests {
     fn the_gauntlet_opens_to_the_champion_and_one_loss_ends_it() {
         let deck = EMBER_RUSH.cards();
         let mut p = Progress::default();
-        assert!(!start_run(&mut p, &deck) && next_rung(&p).is_none());
+        assert!(!start_run(&mut p, &deck, 0) && next_rung(&p).is_none());
         let (mut p, mut pr) = champion_progress();
-        assert!(start_run(&mut p, &deck));
+        assert!(start_run(&mut p, &deck, 0));
         assert!(run_deck(&p, &deck) && !run_deck(&p, &STORM_FRONT.cards()));
         assert_eq!(next_rung(&p).unwrap().rival, "bramble");
         let packs = pr.wallet.total();
@@ -434,7 +692,7 @@ mod tests {
     #[test]
     fn clearing_all_six_rungs_pays_and_sets_the_flag() {
         let (mut p, mut pr) = champion_progress();
-        start_run(&mut p, &EMBER_RUSH.cards());
+        start_run(&mut p, &EMBER_RUSH.cards(), 0);
         let wild = pr.wallet.packs(crate::booster::WILD);
         let coins = p.coins();
         for i in 0..GAUNTLET.len() {

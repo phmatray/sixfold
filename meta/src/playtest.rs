@@ -6,14 +6,16 @@
 use crate::booster::BOOSTERS;
 use crate::campaign::{champion, record, rival, seals, RIVALS, SEALS};
 use crate::duelists::{self, Kit, DUELISTS, KITS, ROOK_SEALS, SPROUTS};
-use crate::endgame::GAUNTLET;
+use crate::endgame::{GAUNTLET, GAUNTLET_II};
 use crate::overworld::Progress;
 use crate::profile::Profile;
 use crate::shop::{buy_pack, pack_price};
 use crate::stats::{award, Stats};
 use crate::Collection;
 use sixfold_engine::ai::{Ai, Difficulty, Style};
-use sixfold_engine::decks::{Prebuilt, OPEN_ROAD, PREBUILT, SIX_FACES, STARTER};
+use sixfold_engine::decks::{
+    Prebuilt, DEEP_STRATA, LANTERN_LOCK, OPEN_ROAD, PREBUILT, SIX_FACES, STARTER,
+};
 use sixfold_engine::set::{self, basic_energy};
 use sixfold_engine::{card, CardId, CardKind, Color, Stage};
 use sixfold_engine::{card_id, validate_deck, Config, Game, DECK_SIZE};
@@ -55,7 +57,7 @@ fn checked(g: &mut Game, a: sixfold_engine::Action) {
 }
 
 /// Every distinct deck the game puts in front of the player: the prebuilts,
-/// then the rival lists (those that aren't a prebuilt's), then the Gauntlet.
+/// then the rival lists (those that aren't a prebuilt's), then both Gauntlets.
 /// Lists, not names: Cinza's and Quill's decks are named after prebuilts.
 fn field() -> Vec<&'static Prebuilt> {
     let mut decks: Vec<&Prebuilt> = PREBUILT.to_vec();
@@ -64,7 +66,7 @@ fn field() -> Vec<&'static Prebuilt> {
             decks.push(&r.deck);
         }
     }
-    decks.extend(GAUNTLET.iter().map(|g| &g.deck));
+    decks.extend(GAUNTLET.iter().chain(&GAUNTLET_II).map(|g| &g.deck));
     decks
 }
 
@@ -77,10 +79,18 @@ fn style_of(d: &Prebuilt) -> Style {
         .or_else(|| {
             GAUNTLET
                 .iter()
+                .chain(&GAUNTLET_II)
                 .find(|g| g.deck.list == d.list)
                 .map(|g| g.rival())
         })
         .map_or(Style::Balanced, |r| r.style)
+}
+
+/// The seeds of the pairing of decks `i` and `j` of [`field`]. The stride is
+/// pinned (the field's size before Gauntlet II, #312): a deck added at the end
+/// no longer redraws every other pairing's games.
+fn pair_seed(i: usize, j: usize) -> u64 {
+    (i * 19 + j) as u64 * 1000
 }
 
 /// Normal-vs-Normal round robin over [`field`], `games` per pair with seats
@@ -98,7 +108,7 @@ fn sweep(games: u64, styled: bool) -> (Vec<&'static Prebuilt>, Vec<Vec<u32>>) {
     for i in 0..n {
         for j in i + 1..n {
             for g in 0..games {
-                let seed = (i * n + j) as u64 * 1000 + g;
+                let seed = pair_seed(i, j) + g;
                 let swap = g % 2 == 1;
                 let mut pair = [decks[i].cards(), decks[j].cards()];
                 let mut seats = [seat(decks[i]), seat(decks[j])];
@@ -185,7 +195,7 @@ fn deck_sweep() {
 #[ignore]
 fn loan_sweep() {
     let field = field();
-    for d in [&OPEN_ROAD, &SIX_FACES] {
+    for d in [&OPEN_ROAD, &SIX_FACES, &LANTERN_LOCK, &DEEP_STRATA] {
         let wins: Vec<usize> = field
             .iter()
             .enumerate()
@@ -816,7 +826,7 @@ fn balance_indicators() {
     for i in 0..n {
         for j in i + 1..n {
             for k in 0..games {
-                let seed = (i * n + j) as u64 * 1000 + k;
+                let seed = pair_seed(i, j) + k;
                 let seats = if k % 2 == 1 { [j, i] } else { [i, j] };
                 let mut g =
                     Game::new(seats.map(|d| decks[d].cards()), seed, Config { prizes: 6 }).unwrap();
@@ -952,6 +962,13 @@ fn postgame_first_player_edge() {
                 .iter()
                 .map(|r| (&r.deck, r.prizes, (r.difficulty, r.rival().style)))
                 .collect::<Vec<_>>(),
+        ),
+        (
+            "Gauntlet II",
+            GAUNTLET_II
+                .iter()
+                .map(|r| (&r.deck, r.prizes, (r.difficulty, r.rival().style)))
+                .collect(),
         ),
         (
             "daily",

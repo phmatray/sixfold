@@ -504,7 +504,7 @@ mod tests {
             crate::campaign::record(r, true, &mut p, &mut pr);
         }
         p.settle();
-        assert!(crate::endgame::start_run(&mut p, &pr.decks[0].cards));
+        assert!(crate::endgame::start_run(&mut p, &pr.decks[0].cards, 0));
         crate::endgame::record_daily(&mut p, &mut pr, 20_385, true);
         s.set_progress(&p);
         s.set_profile(&pr);

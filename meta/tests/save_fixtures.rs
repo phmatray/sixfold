@@ -917,7 +917,8 @@ fn an_advanced_world_save_holds_four_seals_the_field_items_and_half_the_finds() 
             .as_array()
             .unwrap()
             .iter()
-            .filter(|i| i["kind"] == "find")
+            // Champion-only finds (#312's seal shards) don't exist for this save.
+            .filter(|i| i["kind"] == "find" && i["if"] != "beat:warden")
             .filter_map(|i| i["id"].as_str())
             .collect();
         let collected: Vec<&&str> = finds

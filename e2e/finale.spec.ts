@@ -80,3 +80,23 @@ test("the credits from the campaign: no scene, every plate by hand, and back to 
   await expect(page.getByRole("heading", { name: "Campaign", level: 1 })).toBeVisible();
   expect((await readSave(page)).world_at?.[0]).toEqual(before);
 });
+
+test("a champion starts Gauntlet II, the six rivals with their Deep Seals decks", async ({ page }) => {
+  page.on("dialog", (d) => d.accept());
+  await title(page);
+  await menuItem(page, "Learn to play").click();
+  await page.getByRole("button", { name: "Skip the lesson" }).click();
+  await expect(menuItem(page, "Continue")).toBeVisible();
+  const beaten = ["bramble", "marlo", "cinza", "quill", "orla", "lumen", "warden"].map((r) => `f:beat_${r}`);
+  await editSave(page, `secs.progress = [(secs.progress?.[0] ?? "") + ",${beaten.join(",")},f:intro,f:finale"];`);
+  await page.reload();
+  await menuItem(page, "Campaign").click();
+
+  // Both ladders are listed, and the keeper's card names the Deep Seals list their rematch takes.
+  const gauntlet = page.getByRole("region", { name: "The Gauntlet" });
+  await expect(gauntlet).toContainText("Bramble: Old Roots, 5 prizes");
+  await expect(page.getByRole("main")).toContainText("Old Roots, 2 prizes");
+  if (process.env.SHOT) await gauntlet.screenshot({ path: process.env.SHOT });
+  await page.getByRole("button", { name: "Start Gauntlet II" }).click();
+  await expect.poll(async () => (await readSave(page)).progress?.[0] ?? "").toContain("g:6_");
+});
