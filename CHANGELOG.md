@@ -5,6 +5,38 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/). Entries from 0.1.0 on are written by
 release-please from Conventional Commits.
 
+## [1.16.0](https://github.com/phmatray/sixfold/compare/v1.15.0...v1.16.0) (2026-12-29)
+
+
+### Added
+
+* **e2e:** the full run from a new game to the post-game, on every platform and offline ([#626](https://github.com/phmatray/sixfold/issues/626)) ([e3564e1](https://github.com/phmatray/sixfold/commit/e3564e120d92e933951a28458467ae0bfe0c0ab5))
+* **web:** the Sleepers get portraits and a loss line that points to their seal stone ([#625](https://github.com/phmatray/sixfold/issues/625)) ([19e0ffa](https://github.com/phmatray/sixfold/commit/19e0ffa652d402f458b0af9fd5b978601ecd79ef))
+* **world:** Crossroads balance sweeps for the Open campaign ([#577](https://github.com/phmatray/sixfold/issues/577)) ([b662f77](https://github.com/phmatray/sixfold/commit/b662f77f12c38bc9f20360aae37b0210febfb71a))
+* **world:** seal-shard finds, rematch lists and Gauntlet II ([#624](https://github.com/phmatray/sixfold/issues/624)) ([2125ebe](https://github.com/phmatray/sixfold/commit/2125ebed35fe89335440ec6b0c75179602031e8f))
+
+
+### Fixed
+
+* **e2e:** the charted-map spec enters from the title reliably on WebKit ([#617](https://github.com/phmatray/sixfold/issues/617)) ([fe698ea](https://github.com/phmatray/sixfold/commit/fe698eaf8d4879aae4cfae00799bc0c8e97a1daf)), refs [#620](https://github.com/phmatray/sixfold/issues/620)
+* **e2e:** three world specs pass without a retry ([#632](https://github.com/phmatray/sixfold/issues/632)) ([621cf00](https://github.com/phmatray/sixfold/commit/621cf00ce1ca5c3050402d8d503561bfbde9a63f))
+* **web:** the 2.0 English and French read-through ([#634](https://github.com/phmatray/sixfold/issues/634)) ([ede0228](https://github.com/phmatray/sixfold/commit/ede02283750535d370f7a48404b80a9c04bed545))
+* **world:** pin N8AO's transparencyAware so contact shading no longer depends on load order ([#635](https://github.com/phmatray/sixfold/issues/635)) ([33b3e2d](https://github.com/phmatray/sixfold/commit/33b3e2df7635e5a13c3473c692177f5bc3a0b546))
+
+
+### Changed
+
+* clear the shellcheck findings in ci.yml ([#614](https://github.com/phmatray/sixfold/issues/614)) ([c238363](https://github.com/phmatray/sixfold/commit/c238363962390417426b85c5e06682016c8d42ef))
+* drop a useless echo in desktop.yml ([#618](https://github.com/phmatray/sixfold/issues/618)) ([bc7b544](https://github.com/phmatray/sixfold/commit/bc7b544d48e3dab1b714e299377492967502c3a9))
+* **gates:** make three more gates fail closed ([#623](https://github.com/phmatray/sixfold/issues/623)) ([4f4dcb3](https://github.com/phmatray/sixfold/commit/4f4dcb3cc18a971be6df03e52f942fdf0bac4bfe))
+* make the grep and notice gates fail closed ([#619](https://github.com/phmatray/sixfold/issues/619)) ([af5a71b](https://github.com/phmatray/sixfold/commit/af5a71b529a41a93b206cc5b116ce1d9b0461aed))
+
+
+### Documentation
+
+* ENGINE_API.md names the Holo Rare's real rule ([#613](https://github.com/phmatray/sixfold/issues/613)) ([4dc6d7a](https://github.com/phmatray/sixfold/commit/4dc6d7a869caa22b3aa02d4b73da2bb1e7d3ba7c))
+* **press:** a press kit with original screenshots and EN/FR descriptions ([#631](https://github.com/phmatray/sixfold/issues/631)) ([1423e81](https://github.com/phmatray/sixfold/commit/1423e811b6f4351c47d40182613f95d4495332f9))
+
 ## [1.15.0](https://github.com/phmatray/sixfold/compare/v1.14.0...v1.15.0) (2026-12-29)
 
 
