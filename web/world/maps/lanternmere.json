@@ -1650,7 +1650,7 @@
             "An old rowboat, upturned on the shore, moss in its seams. Painted on the hull, nearly gone: \"Ambrose\". He rows a newer one now. Under it, someone keeps a jar of lantern wicks dry."
           ],
           "lines_fr": [
-            "Une vieille barque retournée sur la rive, de la mousse dans les joints. Peint sur la coque, presque effacé : « Ambrose ». Il rame dans une plus récente, maintenant. Dessous, quelqu'un garde au sec un bocal de mèches à lanterne."
+            "Une vieille barque retournée sur la rive, de la mousse dans les joints. Peint sur la coque, presque effacé : « Ambrose ». Il rame dans une plus récente, maintenant. Dessous, quelqu'un garde au sec un bocal de mèches à lanterne."
           ]
         }
       ],
@@ -1661,7 +1661,7 @@
       "z": 20,
       "kind": "sign",
       "text": "A round house on piles, lanterns hung all round the porch. A note on the door: \"Out lighting the shore. Back by dawn. Clem.\"",
-      "text_fr": "Une maison ronde sur pilotis, des lanternes tout autour du porche. Un mot sur la porte : « Parti allumer la rive. De retour à l'aube. Clem. »"
+      "text_fr": "Une maison ronde sur pilotis, des lanternes tout autour du porche. Un mot sur la porte : « Parti allumer la rive. De retour à l'aube. Clem. »"
     },
     {
       "x": 44,
@@ -1677,7 +1677,7 @@
             "You ring the jetty bell. A deckhand checks your pass, twice, as Ines taught her, and the launch slips down the river to the sea and north to Gullhaven."
           ],
           "lines_fr": [
-            "Vous sonnez la cloche de l'embarcadère. Une matelote vérifie votre laissez-passer, deux fois, comme Ines le lui a appris, et la vedette descend la rivière jusqu'à la mer puis remonte vers Havre-aux-Mouettes."
+            "Vous sonnez la cloche de l'embarcadère. Une matelot vérifie votre laissez-passer, deux fois, comme Ines le lui a appris, et la vedette descend la rivière jusqu'à la mer puis remonte vers Havre-aux-Mouettes."
           ],
           "do": [
             "warp:gullhaven:38:25:n"
@@ -1688,7 +1688,7 @@
             "A lilac launch with a brass rail, and a bell on the jetty post. A tin plate: \"GULLHAVEN. Passes from the Harbour Office there.\""
           ],
           "lines_fr": [
-            "Une vedette lilas à la rambarde de laiton, et une cloche sur le poteau de l'embarcadère. Une plaque de fer-blanc : « HAVRE-AUX-MOUETTES. Laissez-passer à la Capitainerie, là-bas. »"
+            "Une vedette lilas à la rambarde de laiton, et une cloche sur le poteau de l'embarcadère. Une plaque de fer-blanc : « HAVRE-AUX-MOUETTES. Laissez-passer à la Capitainerie, là-bas. »"
           ]
         }
       ]
@@ -1700,7 +1700,7 @@
       "z": 28,
       "give": "card:gloamowl",
       "text": "In a crate by the jetty, under a coil of rope, in a jar to keep the river out: a card. A label says \"for the first one off the boat\".",
-      "text_fr": "Dans une caisse près de l'embarcadère, sous un rouleau de corde, dans un bocal pour la garder de l'eau : une carte. Une étiquette dit « pour le premier qui descend du bateau »."
+      "text_fr": "Dans une caisse près de l'embarcadère, sous un rouleau de corde, dans un bocal pour la protéger de l'eau : une carte. Une étiquette dit « pour le premier qui descend du bateau »."
     },
     {
       "kind": "find",
@@ -1978,7 +1978,7 @@
     {
       "id": "islet_shallows",
       "name": "the shallows out to Lanternmere's islet",
-      "name_fr": "les hauts-fonds jusqu'à l'îlot du Lac-aux-Lanternes",
+      "name_fr": "les hauts-fonds jusqu'à l'îlot de Lac-aux-Lanternes",
       "tiles": [
         [
           7,
@@ -2318,7 +2318,7 @@
       "duelist": {
         "sight": 2,
         "challenge": [
-          "Lanterns for the east shore! Mind the wire. Oh, a duellist. Two prizes, while the wax sets?"
+          "Lanterns for the east shore! Mind the wire. Oh, a duelist. Two prizes, while the wax sets?"
         ],
         "challenge_fr": [
           "Des lanternes pour la rive est ! Attention au fil. Oh, un duelliste. Deux cartes Récompense, le temps que la cire prenne ?"

@@ -1894,7 +1894,7 @@
           ],
           "lines_fr": [
             "Vous ajoutez une pierre plate au sommet du cairn. C'est le sixième : chaque cairn du col porte maintenant votre pierre.",
-            "Sous la pierre du sommet, quelqu'un a laissé une boîte pour qui les construirait tous. Dedans : des Facettes, et un mot : « Bien grimpé. »"
+            "Sous la pierre du sommet, quelqu'un a laissé une boîte pour qui les construirait tous. Dedans : des Facettes, et un mot : « Bien grimpé. »"
           ],
           "do": [
             "flag:cairn_1",
@@ -1941,7 +1941,7 @@
           ],
           "lines_fr": [
             "Vous ajoutez une pierre plate au sommet du cairn. C'est le sixième : chaque cairn du col porte maintenant votre pierre.",
-            "Sous la pierre du sommet, quelqu'un a laissé une boîte pour qui les construirait tous. Dedans : des Facettes, et un mot : « Bien grimpé. »"
+            "Sous la pierre du sommet, quelqu'un a laissé une boîte pour qui les construirait tous. Dedans : des Facettes, et un mot : « Bien grimpé. »"
           ],
           "do": [
             "flag:cairn_2",
@@ -1988,7 +1988,7 @@
           ],
           "lines_fr": [
             "Vous ajoutez une pierre plate au sommet du cairn. C'est le sixième : chaque cairn du col porte maintenant votre pierre.",
-            "Sous la pierre du sommet, quelqu'un a laissé une boîte pour qui les construirait tous. Dedans : des Facettes, et un mot : « Bien grimpé. »"
+            "Sous la pierre du sommet, quelqu'un a laissé une boîte pour qui les construirait tous. Dedans : des Facettes, et un mot : « Bien grimpé. »"
           ],
           "do": [
             "flag:cairn_3",
@@ -2035,7 +2035,7 @@
           ],
           "lines_fr": [
             "Vous ajoutez une pierre plate au sommet du cairn. C'est le sixième : chaque cairn du col porte maintenant votre pierre.",
-            "Sous la pierre du sommet, quelqu'un a laissé une boîte pour qui les construirait tous. Dedans : des Facettes, et un mot : « Bien grimpé. »"
+            "Sous la pierre du sommet, quelqu'un a laissé une boîte pour qui les construirait tous. Dedans : des Facettes, et un mot : « Bien grimpé. »"
           ],
           "do": [
             "flag:cairn_4",
@@ -2082,7 +2082,7 @@
           ],
           "lines_fr": [
             "Vous ajoutez une pierre plate au sommet du cairn. C'est le sixième : chaque cairn du col porte maintenant votre pierre.",
-            "Sous la pierre du sommet, quelqu'un a laissé une boîte pour qui les construirait tous. Dedans : des Facettes, et un mot : « Bien grimpé. »"
+            "Sous la pierre du sommet, quelqu'un a laissé une boîte pour qui les construirait tous. Dedans : des Facettes, et un mot : « Bien grimpé. »"
           ],
           "do": [
             "flag:cairn_5",
@@ -2129,7 +2129,7 @@
           ],
           "lines_fr": [
             "Vous ajoutez une pierre plate au sommet du cairn. C'est le sixième : chaque cairn du col porte maintenant votre pierre.",
-            "Sous la pierre du sommet, quelqu'un a laissé une boîte pour qui les construirait tous. Dedans : des Facettes, et un mot : « Bien grimpé. »"
+            "Sous la pierre du sommet, quelqu'un a laissé une boîte pour qui les construirait tous. Dedans : des Facettes, et un mot : « Bien grimpé. »"
           ],
           "do": [
             "flag:cairn_6",
@@ -2194,7 +2194,7 @@
       "z": 34,
       "kind": "sign",
       "text": "A slate plaque on a post: \"For the miners of the Undermine, who dug the road under the mountain. Walk it, and remember them.\" Someone has left a sprig of heather.",
-      "text_fr": "Une plaque d'ardoise sur un poteau : « Aux mineurs des Galeries Basses, qui ont creusé la route sous la montagne. Empruntez-la, et souvenez-vous d'eux. » Quelqu'un a laissé un brin de bruyère."
+      "text_fr": "Une plaque d'ardoise sur un poteau : « Aux mineurs des Galeries Basses, qui ont creusé la route sous la montagne. Empruntez-la, et souvenez-vous d'eux. » Quelqu'un a laissé un brin de bruyère."
     }
   ],
   "warps": [
@@ -2268,13 +2268,13 @@
           "Struck it rich! Well. Struck it."
         ],
         "lose_fr": [
-          "J'ai fait fortune ! Enfin. J'ai frappé."
+          "J'ai touché le gros lot ! Enfin. J'ai touché."
         ],
         "after": [
           "Every stone on this pass has a story. Most of them say \"I fell off the mountain.\""
         ],
         "after_fr": [
-          "Chaque pierre de ce col a une histoire. La plupart disent : « Je suis tombée de la montagne. »"
+          "Chaque pierre de ce col a une histoire. La plupart disent : « Je suis tombée de la montagne. »"
         ]
       },
       "outfit": "#8a6a4a",
@@ -2403,9 +2403,9 @@
             "Seren, up in Anvilstead, worked the Undermine before the fall. Ask her about the side passages. She knows what's behind every one."
           ],
           "lines_fr": [
-            "Prends une pierre. Le feu, c'est la seule chose chaude du col après la nuit tombée.",
+            "Assieds-toi sur une pierre. Le feu, c'est la seule chose chaude du col après la nuit tombée.",
             "Prospecter la nuit ? Non. Regarder les étoiles. Les Échines sont près du ciel.",
-            "Seren, en haut à Bourg-l'Enclume, travaillait aux Galeries avant l'éboulement. Demande-lui pour les passages latéraux. Elle sait ce qu'il y a derrière chacun."
+            "Seren, en haut à Bourg-l'Enclume, travaillait aux Galeries avant l'éboulement. Interroge-la sur les passages latéraux. Elle sait ce qu'il y a derrière chacun."
           ]
         }
       ]

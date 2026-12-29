@@ -2667,7 +2667,7 @@
       "id": "q_cart",
       "give": "coins:40",
       "text": "In the bed of the buried cart, under the gravel: the last hauler's wages, never collected.",
-      "text_fr": "Dans la benne du wagonnet enseveli, sous le gravier : la paie du dernier haleur, jamais réclamée.",
+      "text_fr": "Dans la benne du wagonnet enseveli, sous le gravier : la paie du dernier charretier, jamais réclamée.",
       "x": 8,
       "z": 32
     },
@@ -2720,7 +2720,7 @@
             "Somebody must be squinting at blurs without it."
           ],
           "lines_fr": [
-            "Un objet en laiton est coincé sous le rocher… la longue-vue d'un ornithologue !",
+            "Un objet en laiton est coincé sous le rocher… la longue-vue d'un ornithologue !",
             "Quelqu'un doit plisser les yeux sur du flou, sans elle."
           ],
           "do": [
@@ -2754,7 +2754,7 @@
       "z": 16,
       "give": "coins:80",
       "text": "Between the pine's roots, at the very top of the quarry: a heap of Facets someone climbed a long way to hide.",
-      "text_fr": "Entre les racines du pin, tout en haut de la carrière : un tas de Facettes : quelqu'un a grimpé bien haut pour les cacher."
+      "text_fr": "Entre les racines du pin, tout en haut de la carrière : un tas de Facettes que quelqu'un est monté cacher bien haut."
     }
   ],
   "warps": [
@@ -2878,7 +2878,7 @@
             "Found something shiny up top? The falcons drop all sorts."
           ],
           "lines_fr": [
-            "Trouvé un truc brillant là-haut ? Les faucons laissent tomber de tout."
+            "Trouvé un truc brillant là-haut ? Les faucons laissent tomber de tout."
           ]
         },
         {
@@ -3103,7 +3103,7 @@
       "if": "item:grip_gloves",
       "prop": "climb_wall",
       "text": "Painted holds climb the face to a nook. You'd need a better grip than bare hands.",
-      "text_fr": "Des prises peintes grimpent la paroi jusqu'à une niche. Il faudrait une meilleure prise qu'à mains nues."
+      "text_fr": "Des prises peintes grimpent la paroi jusqu'à une niche. À mains nues, impossible de s'y tenir."
     },
     {
       "id": "quarry_stair",

@@ -241,7 +241,7 @@
       "steps": [
         {
           "text": "Take the crew's lunch pail from Dagny at the Tally Room to Ros at the Undermine's east cut.",
-          "text_fr": "Portez la gamelle de l'équipe, chez Dagny à la Salle des Comptes, jusqu'à Ros, à la saignée est des Galeries Basses.",
+          "text_fr": "Prenez la gamelle de l'équipe chez Dagny, à la Salle des Comptes, et portez-la à Ros, à la saignée est des Galeries Basses.",
           "done": "flag:rubble_1"
         },
         {
@@ -296,7 +296,7 @@
         },
         {
           "text": "Rook walks Lanternmere's lantern path at night. Find him out on the lake with five seals.",
-          "text_fr": "Rook marche la nuit sur le chemin de lanternes du Lac-aux-Lanternes. Retrouvez-le sur le lac avec cinq sceaux.",
+          "text_fr": "Rook marche la nuit sur le chemin de lanternes de Lac-aux-Lanternes. Retrouvez-le sur le lac avec cinq sceaux.",
           "done": "flag:rook_3"
         },
         {

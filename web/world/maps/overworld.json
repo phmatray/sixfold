@@ -2729,7 +2729,7 @@
     {
       "id": "garden_gate",
       "name": "the garden's back gate",
-      "name_fr": "la porte du fond du jardin",
+      "name_fr": "la barrière du fond du jardin",
       "tiles": [
         [
           35,
@@ -2877,7 +2877,7 @@
       "hidden": true,
       "give": "give:seed_packet_3",
       "text": "Caught in the roots at the meadow's edge, a twist of paper: \"Runner beans. Do NOT eat.\"",
-      "text_fr": "Coincé dans les racines, en lisière du pré, un cornet de papier : « Haricots grimpants. NE PAS MANGER. »",
+      "text_fr": "Coincé dans les racines, en lisière du pré, un cornet de papier : « Haricots grimpants. NE PAS MANGER. »",
       "if": "flag:seeds_asked"
     }
   ],
@@ -2983,7 +2983,7 @@
           "Well played. The old hands still shake, but that wasn't them. That was you."
         ],
         "win_fr": [
-          "Bien joué. Les vieilles mains tremblent encore, mais ce n'était pas ça. C'était toi."
+          "Bien joué. Les vieilles mains tremblent encore, mais ce n'était pas elles. C'était toi."
         ],
         "lose": [
           "Patience. That's the game I deal here, and the one you need. Come back another dusk."
@@ -3024,7 +3024,7 @@
             "I'm practising my shuffle. Watch! ...Okay, don't watch."
           ],
           "lines_fr": [
-            "Je m'entraîne à mélanger. Regarde ! …Bon, regarde pas."
+            "Je m'entraîne à mélanger. Regarde ! …Bon, regarde pas."
           ]
         },
         {
@@ -3034,7 +3034,7 @@
             "Sable runs a Gauntlet in the back room now. I'm not ready. I'll watch."
           ],
           "lines_fr": [
-            "T'as battu la Gardienne des Six ? Avec des cartes ? Des vraies ?",
+            "T'as battu la Gardienne des Six ? Avec des cartes ? Des vraies ?",
             "Sable fait passer l'Épreuve dans l'arrière-salle. C'est pas pour moi, pas encore. Je regarde."
           ]
         },
@@ -3045,7 +3045,7 @@
             "...I never beat Bramble. Shh."
           ],
           "lines_fr": [
-            "C'est un sceau ? Un vrai ? Bramble m'en a jamais donné, à MOI.",
+            "C'est un sceau ? Un vrai ? Bramble m'en a jamais donné, à MOI.",
             "…J'ai jamais battu Bramble. Chut."
           ]
         },
@@ -3111,7 +3111,7 @@
             "I won't correct them."
           ],
           "lines_fr": [
-            "Champion, sur ma boucle ! Tout le monde dira que je t'ai mis un tour.",
+            "Champion, sur ma boucle ! Tout le monde dira que je t'ai mis un tour.",
             "Je ne les contredirai pas."
           ]
         },
@@ -3121,7 +3121,7 @@
             "Are those running shoes? Don't lap me, it's rude."
           ],
           "lines_fr": [
-            "Ce sont des chaussures de course ? Ne me mets pas un tour, c'est malpoli."
+            "Ce sont des chaussures de course ? Ne me mets pas un tour, c'est malpoli."
           ]
         },
         {
@@ -3252,7 +3252,7 @@
             "One on the trail, one in the square, one by the west trees, I'd guess. Bring them back and I'll make it worth your while."
           ],
           "lines_fr": [
-            "Ah, c'est toi. Tu n'aurais pas vu trois cornets de papier ? Grands comme ça. Il y a écrit « NE PAS MANGER » dessus.",
+            "Ah, c'est toi. Tu n'aurais pas vu trois cornets de papier ? Grands comme ça. Il y a écrit « NE PAS MANGER » dessus.",
             "Mes graines de haricots grimpants. Elles ont fait l'aller-retour jusqu'au bois dans la poche de mon tablier, puis la place, et maintenant : envolées.",
             "Un sur le sentier, un sur la place, un près des arbres de l'ouest, à mon avis. Rapporte-les-moi et tu ne le regretteras pas."
           ]
@@ -3283,7 +3283,7 @@
             "New shoes? Lovely. Now keep them out of my beds."
           ],
           "lines_fr": [
-            "Des chaussures neuves ? Charmant. Maintenant, tiens-les loin de mes plates-bandes."
+            "Des chaussures neuves ? Charmant. Maintenant, tiens-les loin de mes plates-bandes."
           ]
         },
         {

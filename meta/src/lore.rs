@@ -544,7 +544,7 @@ pub static LORE: &[(&str, Lore)] = &[
         "Moonmoth",
         Lore {
             en: "Between its raised wings it carries a small moon of its own, full at midnight. Where it lands, the moonflowers open wider.",
-            fr: "Entre ses ailes dressées, il porte sa propre petite lune, pleine à minuit. Là où il se pose, les fleurs de lune s'ouvrent davantage.",
+            fr: "Entre ses ailes dressées, il porte sa propre petite lune, pleine à minuit. Là où il se pose, les belles-de-lune s'ouvrent davantage.",
         },
     ),
     // 068

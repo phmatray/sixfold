@@ -83,10 +83,7 @@ impl fmt::Display for Placed {
                     write!(f, "le Pouvoir du Hexon en défense ne fonctionne pas")
                 }
                 Placed::Accuracy => {
-                    write!(
-                        f,
-                        "le Hexon en défense doit obtenir face à pile ou face pour attaquer"
-                    )
+                    write!(f, "le Hexon en défense doit obtenir face pour attaquer")
                 }
                 Placed::Weaken(n) => write!(
                     f,
@@ -443,10 +440,10 @@ fn effect_fr(e: &Effect, f: &mut fmt::Formatter) -> fmt::Result {
         }
         InflictSelf(status) => write!(f, "Ce Hexon est maintenant {status}."),
         Cure { both: false } => {
-            write!(f, "Soigne toutes les altérations de votre Hexon Actif.")
+            write!(f, "Retirez toutes les altérations de votre Hexon Actif.")
         }
         Cure { both: true } => {
-            write!(f, "Soigne toutes les altérations des deux Hexons Actifs.")
+            write!(f, "Retirez toutes les altérations des deux Hexons Actifs.")
         }
         Protect { shield, coin } => {
             let during = if coin { "pendant" } else { "Pendant" };
@@ -510,8 +507,8 @@ fn effect_fr(e: &Effect, f: &mut fmt::Formatter) -> fmt::Result {
             f,
             "Échangez votre Hexon Actif contre 1 des Hexons de votre Banc."
         ),
-        Heal(n) => write!(f, "Soigne {n} dégâts de votre Hexon Actif."),
-        HealAll(n) => write!(f, "Soigne {n} dégâts de chacun de vos Hexons."),
+        Heal(n) => write!(f, "Retirez {n} dégâts de votre Hexon Actif."),
+        HealAll(n) => write!(f, "Retirez {n} dégâts de chacun de vos Hexons."),
         AttachFromDeck(Color::Colorless) => write!(
             f,
             "Cherchez une carte Énergie de base dans votre deck et attachez-la à ce Hexon, puis mélangez votre deck."

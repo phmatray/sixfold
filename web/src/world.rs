@@ -500,7 +500,7 @@ fn prompt_label(kind: &str, text: &str) -> String {
             |b| {
                 tr(
                     format!("Read “{}”", b.title.en),
-                    format!("Lire « {} »", b.title.fr),
+                    format!("Lire «\u{a0}{}\u{a0}»", b.title.fr),
                 )
             },
         ),

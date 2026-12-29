@@ -1780,7 +1780,7 @@
           "Marlo's gone back to the Bellflats, and my Kelpwardens are still in the way. Rules are rules."
         ],
         "challenge_fr": [
-          "*Tuiiit !* On ne court pas sur la jetée !",
+          "*Tuiiit !* On ne court pas sur la jetée !",
           "Marlo est reparti aux Grèves de la Cloche, et mes Gardevarech sont toujours sur le chemin. Le règlement, c'est le règlement."
         ],
         "win": [
@@ -1796,7 +1796,7 @@
           "Back to the beach, and warm up properly this time."
         ],
         "lose_fr": [
-          "*Tuiiit ! Tuiiit !* Faute ! Tu as laissé ton Hexon Actif sécher au soleil.",
+          "*Tuiiit ! Tuiiit !* Faute ! Tu as laissé ton Hexon Actif sécher au soleil.",
           "Retour à la plage, et échauffe-toi correctement cette fois."
         ],
         "after": [
@@ -1833,7 +1833,7 @@
           "lines_fr": [
             "La ligne ! La ligne de Skye ! Tiens ce bout. Tire. Doucement… DOUCEMENT…",
             "Il est libre ! Regarde-le filer !",
-            "Tiens. Maman dit que je dois te donner quelque chose, alors : un booster. Un Orage. Un temps à cerf-volant."
+            "Tiens. Maman dit que je dois te donner quelque chose, alors : un booster. C'est un booster Orage. Un temps à cerf-volant."
           ]
         },
         {
@@ -1848,7 +1848,7 @@
           ],
           "lines_fr": [
             "Tu vois la queue rouge, là-haut, sur la rambarde du phare ? C'est mon cerf-volant. C'est Skye qui me l'a fait.",
-            "Le vent l'a emporté. Maintenant il est coincé, je n'arrive pas à l'attraper, et Ottilie dit que la rambarde, « ce n'est pas pour les enfants ».",
+            "Le vent l'a emporté. Maintenant il est coincé, je n'arrive pas à l'attraper, et Ottilie dit que la rambarde, « ce n'est pas pour les enfants ».",
             "Skye a de la ligne, des tonnes. Mais elle ne donne rien tant qu'on ne l'a pas affrontée en duel. Skye, c'est comme ça."
           ]
         },
@@ -1878,7 +1878,7 @@
             "You beat Marlo? Marlo doesn't lose. Marlo told me Marlo doesn't lose."
           ],
           "lines_fr": [
-            "T'as battu Marlo ? Marlo ne perd pas. Marlo m'a dit que Marlo ne perdait pas."
+            "T'as battu Marlo ? Marlo ne perd pas. Marlo m'a dit que Marlo ne perdait pas."
           ]
         },
         {
@@ -2004,7 +2004,7 @@
           ],
           "lines_fr": [
             "D'ici, j'ai vu les lampes de la salle brûler toute la nuit. Hob dit que c'était toi.",
-            "Ma lettre, portée par un champion ! Je vais le raconter aux mouettes."
+            "Ma lettre, portée par un champion ! Je vais le raconter aux mouettes."
           ]
         },
         {
@@ -2014,7 +2014,7 @@
             "Come by at dusk some time. The lamp is worth the climb."
           ],
           "lines_fr": [
-            "Hob a déjà répondu ? Il ne répond jamais. Tu as dû le charmer.",
+            "Hob a déjà répondu ? Il ne répond jamais. Tu as dû le charmer.",
             "Passe un soir au crépuscule. La lampe vaut bien la montée."
           ]
         },
@@ -2037,7 +2037,7 @@
           ],
           "lines_fr": [
             "Attention aux marches, les embruns les rendent glissantes. C'est moi qui garde le phare.",
-            "Tu rentres dans les terres ? Tu porterais ça à mon frère Hob ? Il est boulanger, Place de Clairpuits.",
+            "Tu rentres dans les terres ? Tu porterais ça à mon frère Hob ? Il est boulanger, Place de Clairpuits.",
             "Ne la mouille pas. C'est tout le secret des lettres."
           ],
           "do": [

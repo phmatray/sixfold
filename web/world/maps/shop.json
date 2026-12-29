@@ -116,14 +116,14 @@
       "z": 4,
       "kind": "duel",
       "text": "A duel table, cards already laid out. Sit down for a six-prize practice duel?",
-      "text_fr": "Une table de duel, les cartes déjà en place. S'asseoir pour un duel d'entraînement à six cartes Récompense ?"
+      "text_fr": "Une table de duel, les cartes déjà en place. S'asseoir pour un duel d'entraînement à six cartes Récompense ?"
     },
     {
       "x": 3,
       "z": 4,
       "kind": "duel",
       "text": "A duel table, cards already laid out. Sit down for a six-prize practice duel?",
-      "text_fr": "Une table de duel, les cartes déjà en place. S'asseoir pour un duel d'entraînement à six cartes Récompense ?"
+      "text_fr": "Une table de duel, les cartes déjà en place. S'asseoir pour un duel d'entraînement à six cartes Récompense ?"
     },
     {
       "x": 9,
@@ -228,8 +228,8 @@
             "Here. Running shoes, broken in and ready. On the house."
           ],
           "lines_fr": [
-            "Entre donc ! Attention au tapis, il est plus vieux que moi.",
-            "Tout ce chemin à pied ? Avec ces semelles ?",
+            "Entre donc ! Attention au tapis, il est plus vieux que moi.",
+            "Tout ce chemin à pied ? Avec ces semelles ?",
             "Tiens. Des chaussures de course, déjà faites au pied. Cadeau de la maison."
           ],
           "do": [
@@ -257,7 +257,7 @@
             "Sable keeps a ladder back there now: the Gauntlet, and a new duel every day."
           ],
           "lines_fr": [
-            "La Gardienne des Six, battue dans mon arrière-boutique ! Je fais encadrer les traces de brûlure.",
+            "La Gardienne des Six, battue dans mon arrière-boutique ! Je fais encadrer les traces de brûlure.",
             "Sable y tient un tableau, maintenant : l'Épreuve, et le duel du jour."
           ],
           "do": [
@@ -270,7 +270,7 @@
             "How's the seal hunt? The rivals are out on the roads now: the trail west, the boardwalk east, the quarry north."
           ],
           "lines_fr": [
-            "Et cette chasse aux sceaux ? Les rivaux sont sur les routes : le sentier à l'ouest, la promenade à l'est, la carrière au nord."
+            "Et cette chasse aux sceaux ? Les rivaux sont sur les routes : le sentier à l'ouest, la promenade à l'est, la carrière au nord."
           ],
           "do": [
             "show:shop_hall"
@@ -283,7 +283,7 @@
             "Here, a Wild Pack for the collection. On the house, again."
           ],
           "lines_fr": [
-            "C'est ton premier sceau ? Fais voir. Oh, il est beau, celui-là.",
+            "C'est ton premier sceau ? Fais voir. Oh, il est beau, celui-là.",
             "Tiens, un booster Sauvage pour ta collection. Encore cadeau de la maison."
           ],
           "do": [

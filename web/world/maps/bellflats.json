@@ -1630,7 +1630,7 @@
           ],
           "lines_fr": [
             "Un grand poteau peint par bandes, planté au pied de la chaussée. Chaque soir, la mer y monte jusqu'à la bande rouge.",
-            "« Chaussée de Lac-aux-Lanternes. Basse mer uniquement, de 8 h à 18 h. Ne faites pas la course avec la marée. Vous perdriez. »"
+            "« Chaussée de Lac-aux-Lanternes. Basse mer uniquement, de 8 h à 18 h. Ne faites pas la course avec la marée. Vous perdriez. »"
           ]
         }
       ]
@@ -1652,7 +1652,7 @@
       "z": 12,
       "give": "coins:100",
       "text": "The tower's lamp is lit tonight, though no one keeps it. Under it, in a tin box tied with tarred string: Facets, and a note: \"for whoever comes to look\".",
-      "text_fr": "La lampe de la tour est allumée ce soir, alors que personne ne l'entretient. Dessous, dans une boîte en fer nouée de ficelle goudronnée : des Facettes, et un mot : « pour qui viendra voir ».",
+      "text_fr": "La lampe de la tour est allumée ce soir, alors que personne ne l'entretient. Dessous, dans une boîte en fer nouée de ficelle goudronnée : des Facettes, et un mot : « pour qui viendra voir ».",
       "if": "time:night",
       "poi": "secret",
       "secret": {
@@ -1817,7 +1817,7 @@
             "Crab pots on a line, and tide marks cut into the rail, year after year. The highest is an arm's length above the boardwalk: \"the great flood\". Nobody remembers which year."
           ],
           "lines_fr": [
-            "Des casiers au bout d'une corde, et des marques de marée gravées dans la rambarde, année après année. La plus haute est à une longueur de bras au-dessus du ponton : « la grande crue ». Personne ne se souvient de l'année."
+            "Des casiers au bout d'une corde, et des marques de marée gravées dans la rambarde, année après année. La plus haute est à une longueur de bras au-dessus du ponton : « la grande crue ». Personne ne se souvient de l'année."
           ]
         }
       ]
@@ -1836,7 +1836,7 @@
             "You cast off and pole round the outside of the flats, past the breakwater, and nose up on the sand by Old Brann's cottage."
           ],
           "lines_fr": [
-            "Une barque attachée au ponton, une perche posée dedans. Un panneau peint : « Retour à Havre-aux-Mouettes, par le plus court. Laissez-la à la cale de Brann. »",
+            "Une barque attachée au ponton, une perche posée dedans. Un panneau peint : « Retour à Havre-aux-Mouettes, par le plus court. Laissez-la à la cale de Brann. »",
             "Vous larguez l'amarre et poussez à la perche autour des grèves, le long du brise-lames, jusqu'à échouer sur le sable près de la maison du vieux Brann."
           ],
           "do": [
@@ -4511,7 +4511,7 @@
           ],
           "lines_fr": [
             "Champion, de retour sur mes grèves. Les tables des marées n'avaient rien prévu de tel.",
-            "Une autre partie ? Trois cartes Récompense, et je ne te ferai pas de cadeau."
+            "Une autre partie ? Trois cartes Récompense, et je ne te ferai pas de cadeau."
           ],
           "do": [
             "duel:marlo"
@@ -4523,7 +4523,7 @@
             "The tide's turned. Another round?"
           ],
           "lines_fr": [
-            "La marée a tourné. Une autre partie ?"
+            "La marée a tourné. Une autre partie ?"
           ],
           "do": [
             "duel:marlo"
@@ -4740,7 +4740,7 @@
             "Go on. The flats will still be here when the tide comes back in."
           ],
           "lines_fr": [
-            "Voilà. La face de la Marée l'a pris, et elle ne s'éteindra pas avec l'eau.",
+            "Voilà. La face Marée l'a pris, et elle ne s'éteindra pas avec l'eau.",
             "Ce Saumite s'est échoué avec. À toi, maintenant.",
             "Va. L'estran sera encore là quand la marée remontera."
           ]

@@ -68,8 +68,8 @@ impl Tip {
                 "Un Hexon Empoisonné subit 10 dégâts entre chaque tour. Il le reste tant qu'il est Actif ou jusqu'à un soin.",
             ),
             Tip::Retreat => tr(
-                "Retreat swaps your Active for a Benched Hexon. Pay its retreat cost in energy, once a turn. Special conditions wear off when it goes to the Bench.",
-                "La retraite échange votre Actif contre un Hexon du Banc. Payez son coût en énergie, une fois par tour. Ses états spéciaux disparaissent sur le Banc.",
+                "Retreat swaps your Active for a Benched Hexon. Pay its retreat cost in energy, once a turn. Conditions wear off when it goes to the Bench.",
+                "La retraite échange votre Actif contre un Hexon du Banc. Payez son coût en énergie, une fois par tour. Ses altérations disparaissent sur le Banc.",
             ),
             Tip::Power => tr(
                 "A Power is a Hexon's ability, used without attacking: it doesn't end your turn. An Asleep, Confused or Paralyzed Active can't use it.",

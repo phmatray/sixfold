@@ -262,7 +262,7 @@ fn open(n: usize) -> Option<String> {
         };
         tr(
             format!("“{name}” couldn't be read. {e} {what}{then}"),
-            format!("« {name} » est illisible. {e} {what}{then}"),
+            format!("«\u{a0}{name}\u{a0}» est illisible. {e} {what}{then}"),
         )
     });
     CURRENT.set((n, save));

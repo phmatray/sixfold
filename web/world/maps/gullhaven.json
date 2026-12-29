@@ -1576,8 +1576,8 @@
           ],
           "lines_fr": [
             "Un tableau peint, mis à jour à la craie ce matin :",
-            "« BASSE MER de 8 h à 18 h. Grèves praticables, chaussée de Lac-aux-Lanternes ouverte. »",
-            "« PLEINE MER de 18 h à 8 h. Grèves sous la mer, chaussée sous la mer. Prenez le ponton, ou le bac. »"
+            "« BASSE MER de 8 h à 18 h. Grèves praticables, chaussée de Lac-aux-Lanternes ouverte. »",
+            "« PLEINE MER de 18 h à 8 h. Grèves sous la mer, chaussée sous la mer. Prenez le ponton, ou le bac. »"
           ]
         }
       ],
@@ -1635,7 +1635,7 @@
             "The gangway's chained. A tin plate on the chain: \"STORMWATCH. Passes only. Harbour Office, up the quay (open by day).\""
           ],
           "lines_fr": [
-            "La passerelle est fermée par une chaîne. Une plaque de fer-blanc dessus : « GUETTE-ORAGE. Laissez-passer obligatoire. Capitainerie, en haut du quai (ouverte le jour). »"
+            "La passerelle est fermée par une chaîne. Une plaque de fer-blanc dessus : « GUETTE-ORAGE. Laissez-passer obligatoire. Capitainerie, en haut du quai (ouverte le jour). »"
           ]
         }
       ]
@@ -1665,7 +1665,7 @@
             "A lilac launch with a brass rail. The gangway's chained: \"LANTERNMERE. Passes only. Harbour Office, up the quay (open by day).\""
           ],
           "lines_fr": [
-            "Une vedette lilas à la rambarde de laiton. La passerelle est fermée par une chaîne : « LAC-AUX-LANTERNES. Laissez-passer obligatoire. Capitainerie, en haut du quai (ouverte le jour). »"
+            "Une vedette lilas à la rambarde de laiton. La passerelle est fermée par une chaîne : « LAC-AUX-LANTERNES. Laissez-passer obligatoire. Capitainerie, en haut du quai (ouverte le jour). »"
           ]
         }
       ]
@@ -1803,7 +1803,7 @@
         {
           "if": "flag:letter_delivered",
           "say": "Hob wrote back to Ottilie, you know.",
-          "say_fr": "Hob a répondu à Ottilie, vous savez."
+          "say_fr": "Hob a répondu à Ottilie, tu sais."
         },
         {
           "say": "Race you to the rail!",
@@ -1893,7 +1893,7 @@
         {
           "if": "flag:kite_done",
           "say": "Saw Dace's kite over the boardwalk!",
-          "say_fr": "J'ai vu le cerf-volant de Dace au-dessus des quais !"
+          "say_fr": "J'ai vu le cerf-volant de Dace au-dessus de la Promenade !"
         },
         {
           "say": "Last call, last call, last call!",
