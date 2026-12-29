@@ -349,9 +349,10 @@ mod tests {
     /// The procedural fallback hides a deleted or misnamed illustration, so
     /// every painted set is checked card by card.
     #[test]
-    fn every_base_and_crossroads_card_has_an_illustration() {
+    fn every_card_of_a_painted_set_has_an_illustration() {
         use sixfold_engine::set::{ids_in, SetId, CARDS};
-        for id in ids_in(SetId::Base).chain(ids_in(SetId::Crossroads)) {
+        let sets = [SetId::Base, SetId::Crossroads, SetId::DeepSeals];
+        for id in sets.into_iter().flat_map(ids_in) {
             let def = &CARDS[id.0 as usize];
             assert!(art_src(def).is_some(), "{} has no web/cards art", def.name);
         }
