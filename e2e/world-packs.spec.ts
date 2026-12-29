@@ -15,6 +15,14 @@ async function talkToWynne(page: Page) {
   }
 }
 
+/** #599: the line a counter reads out after a purchase meets AA on its sheet. */
+async function expectReadable(page: Page, bar = ".shop-said") {
+  const { violations, passes } = await new AxeBuilder({ page }).include(bar).withRules(["color-contrast"]).analyze();
+  expect(violations.flatMap((v) => v.nodes.map((n) => n.failureSummary))).toEqual([]);
+  // Measured, not merely not failed: axe files a background it cannot resolve under `incomplete`.
+  expect(passes.flatMap((p) => p.nodes.map((n) => n.html)).join(), "the status line was measured").toContain('role="status"');
+}
+
 // #194: a pack gained in the world opens from the menu's Packs tab, over the paused world, and
 // closing the menu leaves the hero on the tile they stood on (no trip to the title, no map reload).
 test("packs open from the world: Wynne's gift and her counter offer Open it now, and the hero stays put", async ({ page }) => {
@@ -76,6 +84,7 @@ test("packs open from the world: Wynne's gift and her counter offer Open it now,
   await expect(counter).not.toContainText("title screen");
   await counter.getByRole("button", { name: "Buy one Wild Pack for 200 Facets" }).click();
   await expect(counter.getByRole("status")).toContainText("You bought 1 Wild Pack.");
+  await expectReadable(page);
   await counter.getByRole("button", { name: "Open it now" }).click();
   await expect(menu.getByRole("tab", { name: "Packs (4 to open)" })).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Escape");
@@ -106,4 +115,20 @@ test("the champion buys a Deep Seals pack at Anvilstead's inn", async ({ page })
   }).toPass({ timeout: 60_000 });
   await counter.getByRole("button", { name: "Buy one Deep Seals Pack for 150 Facets" }).click();
   await expect(counter.getByRole("status")).toContainText("You bought 1 Deep Seals Pack.");
+  await expectReadable(page);
+
+  // Gus's Press keeps its line inside its own bar, with the picked card's words.
+  await editSave(page, `secs.world_at = ["press,5,5,n"];`);
+  await page.reload();
+  await menuItem(page, "Continue").click();
+  await loaded(page);
+  const bar = page.locator(".press-bar");
+  await expect(async () => {
+    await page.keyboard.press("Enter");
+    await expect(bar).toBeVisible({ timeout: 700 });
+  }).toPass({ timeout: 60_000 });
+  await page.locator(".press-card:visible").first().click();
+  await bar.getByRole("button", { name: /^Craft one / }).click();
+  await expect(bar.getByRole("status")).not.toBeEmpty();
+  await expectReadable(page, ".press-bar");
 });
