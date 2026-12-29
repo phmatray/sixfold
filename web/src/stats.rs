@@ -66,6 +66,15 @@ pub fn provide() {
         last.set_value(Some((n, p, pf)));
     });
 
+    // The six-face loan: granted once the collection holds them all (a loaded
+    // save included), then announced by the effect above.
+    Effect::new(move |_| {
+        let mut next = progress.get();
+        if profile.with(|pf| sixfold_meta::unlock::grant_faces(&mut next, &pf.collection)) {
+            progress.set(next);
+        }
+    });
+
     // Achievements: whatever is newly earned pays once and is announced.
     Effect::new(move |_| {
         let fresh = stats.with(|s| {
