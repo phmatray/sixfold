@@ -2239,7 +2239,7 @@
       "z": 12,
       "kind": "sign",
       "text": "The Moot of Rootholm. North, through the Broken Elder: the Elder Ring. East: Fernhollow Trail and the Meadow. South, over the brook: the cobbler's lane and the ford to Hushwillow Lane. West: the Knothole and the walkway.",
-      "text_fr": "Le Moot de Racinemont. Au nord, par le Vieil-Arbre brisé : le Cercle des Anciens. À l'est : le Sentier de Creuse-Fougère et le Pré. Au sud, après le ruisseau : la ruelle du cordonnier et le gué vers l'Allée des Saules-Murmures. À l'ouest : le Nœud et la passerelle."
+      "text_fr": "La Place des Palabres de Racinemont. Au nord, par le Vieil-Arbre brisé : le Cercle des Anciens. À l'est : le Sentier de Creuse-Fougère et le Pré. Au sud, après le ruisseau : la ruelle du cordonnier et le gué vers l'Allée des Saules-Murmures. À l'ouest : le Nœud et la passerelle."
     },
     {
       "x": 33,
@@ -2289,7 +2289,7 @@
       "z": 8,
       "kind": "sign",
       "text": "East: Fernhollow Trail, then the Meadow at Sixfold. West: the Moot of Rootholm.",
-      "text_fr": "À l'est : le Sentier de Creuse-Fougère, puis le Pré de Sixfold. À l'ouest : le Moot de Racinemont."
+      "text_fr": "À l'est : le Sentier de Creuse-Fougère, puis le Pré de Sixfold. À l'ouest : la Place des Palabres de Racinemont."
     },
     {
       "x": 33,
@@ -2304,7 +2304,7 @@
             "Two pairs of muddy boots on the step, one much bigger. A hedge in the garden has been clipped into a perfect hexagon, and then, on one side, very carefully, into a seventh face."
           ],
           "lines_fr": [
-            "Deux paires de bottes boueuses sur la marche, l'une bien plus grande. Une haie du jardin a été taillée en hexagone parfait, puis, sur un côté, très soigneusement, en une septième face."
+            "Deux paires de bottes boueuses sur la marche, l'une bien plus grande. Une haie du jardin a été taillée en hexagone parfait, puis, sur un côté, très soigneusement, de façon à former une septième face."
           ]
         }
       ]
@@ -2322,7 +2322,7 @@
             "The door is sticky to the touch. Honey. Everything here is a little bit honey."
           ],
           "lines_fr": [
-            "La porte colle un peu sous les doigts. Du miel. Tout est un peu du miel, ici."
+            "La porte colle un peu sous les doigts. Du miel. Ici, tout sent un peu le miel."
           ]
         }
       ]
@@ -2349,7 +2349,7 @@
       "z": 4,
       "kind": "sign",
       "text": "North, through the Broken Elder: The Elder Ring, where Bramble keeps the seal. South: the Moot.",
-      "text_fr": "Au nord, par le Vieil-Arbre brisé : Le Cercle des Anciens, où Bramble garde le sceau. Au sud : le Moot."
+      "text_fr": "Au nord, par le Vieil-Arbre brisé : Le Cercle des Anciens, où Bramble garde le sceau. Au sud : la Place des Palabres."
     }
   ],
   "warps": [
@@ -2471,7 +2471,7 @@
           ],
           "lines_fr": [
             "Ah, voilà le miel de ma Hazel ! Le même pot que je lui ai donné au printemps, la petite voleuse.",
-            "Elle te dit bonjour ? Elle ne dit jamais bonjour. Tu es gentil de mentir. Tiens, pour tes jambes."
+            "Elle te dit bonjour ? Elle ne dit jamais bonjour. C'est gentil de mentir. Tiens, pour tes jambes."
           ],
           "do": [
             "take:honey_jar",
@@ -2505,7 +2505,7 @@
             "If you pass her, tell her the clover came early, and that her mother would like a jar of the new honey. She'll know what that means."
           ],
           "lines_fr": [
-            "Attention aux ruches, mon petit. Des gestes lents, et on ne tape pas.",
+            "Attention aux ruches, trésor. Des gestes lents, et on ne tape pas.",
             "Ma fille Hazel garde des ruches sur le Sentier de Creuse-Fougère. Elle n'est pas revenue depuis le printemps.",
             "Si tu la croises, dis-lui que le trèfle est en avance, et que sa mère aimerait un pot du nouveau miel. Elle comprendra."
           ],
@@ -2533,7 +2533,7 @@
             "When you're old you find out the best music is the kind nobody plays."
           ],
           "lines_fr": [
-            "Les abeilles sont rentrées. Je m'assieds là et je les écoute bourdonner jusqu'au sommeil.",
+            "Les abeilles sont rentrées. Je m'assieds là et je les écoute bourdonner jusqu'à ce qu'elles s'endorment.",
             "Quand on est vieux, on découvre que la meilleure musique, c'est celle que personne ne joue."
           ]
         }
@@ -2642,7 +2642,7 @@
           "lines_fr": [
             "Le vieil arbre est tombé l'hiver de ma naissance. Ma mère disait que toute la vallée l'a entendu, et qu'ensuite personne n'a parlé pendant un jour.",
             "Les gens ont bâti sous les racines parce que les racines étaient là. Puis la passerelle, parce que la tourbière était là. Racinemont est comme ça : on vit là où l'arbre a laissé de la place.",
-            "Des bols, des cuillères, des tasses. Tout vient des racines. Soixante-dix ans, et je n'en ai pas usé une."
+            "Des bols, des cuillères, des tasses. Tout vient des racines. Soixante-dix ans, et je n'en ai encore vu aucun s'user."
           ]
         }
       ],
@@ -2752,7 +2752,7 @@
             "Don't tell him I'm only on six."
           ],
           "lines_fr": [
-            "Je fais la course autour du Moot. Quarante tours. Jory en a fait trente-neuf.",
+            "Je fais la course autour de la Place des Palabres. Quarante tours. Jory en a fait trente-neuf.",
             "Lui dis pas que j'en suis qu'à six."
           ]
         }
@@ -2798,7 +2798,7 @@
           "Mum says I can live up here till I'm twelve. I'm going to be twelve forever."
         ],
         "after_fr": [
-          "Maman dit que je peux vivre là-haut jusqu'à douze ans. Je vais avoir douze ans pour toujours."
+          "Maman dit que je peux habiter là-haut jusqu'à mes douze ans. Je vais avoir douze ans pour toujours."
         ]
       },
       "outfit": "#c84a3a",

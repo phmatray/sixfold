@@ -2462,7 +2462,7 @@
     {
       "kind": "sign",
       "text": "Brightwell Square. North: Bakers' Row and Sixfold Meadow. East: the Hearth Rooms. South: Mill Lane, the Green and Hushwillow Lane.",
-      "text_fr": "Place de Clairpuits. Nord : la rue des Boulangers et le Pré de Sixfold. Est : les Chambres de l'Âtre. Sud : la ruelle du Moulin, le Square et l'Allée des Saules-Murmures.",
+      "text_fr": "Place de Clairpuits. Nord : la rue des Boulangers et le Pré de Sixfold. Est : les Chambres de l'Âtre. Sud : la ruelle du Moulin, la Pelouse et l'Allée des Saules-Murmures.",
       "x": 23,
       "z": 12
     },
@@ -2756,7 +2756,7 @@
       "barks": [
         {
           "say": "Mind the broom, dear.",
-          "say_fr": "Attention au balai, mon petit."
+          "say_fr": "Attention au balai, trésor."
         }
       ]
     },
@@ -2920,7 +2920,7 @@
           "Odile says my playing would curdle milk. Hob says it helps the dough rise. I choose to believe Hob."
         ],
         "after_fr": [
-          "Odile dit que ma musique ferait tourner le lait. Hob dit que ça aide la pâte à lever. J'ai choisi de croire Hob."
+          "Odile dit que ma musique ferait tourner le lait. Hob dit que ça aide la pâte à lever. Je choisis de croire Hob."
         ]
       }
     },

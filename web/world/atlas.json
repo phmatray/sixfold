@@ -84,7 +84,7 @@
     { "id": "bellflats", "map": "bellflats", "x": 17, "z": 15, "facing": "n", "name": "The bell tower islet", "name_fr": "L'îlot de la tour" },
     { "id": "lanternmere", "map": "lanternmere", "x": 18, "z": 8, "facing": "n", "name": "Lanternmere plaza", "name_fr": "Place de Lac-aux-Lanternes" },
     { "id": "moonwell", "map": "moonwell", "x": 25, "z": 4, "facing": "n", "name": "The Moonwell gate", "name_fr": "Portail du Puits-de-Lune" },
-    { "id": "rootholm", "map": "rootholm", "x": 32, "z": 14, "facing": "n", "name": "The Moot of Rootholm", "name_fr": "Le Moot de Racinemont" },
+    { "id": "rootholm", "map": "rootholm", "x": 32, "z": 14, "facing": "n", "name": "The Moot of Rootholm", "name_fr": "La Place des Palabres de Racinemont" },
     { "id": "elder_ring", "map": "elder_ring", "x": 18, "z": 29, "facing": "n", "name": "The Elder Ring gate", "name_fr": "L'entrée du Cercle des Anciens" },
     { "id": "anvilstead", "map": "anvilstead", "x": 30, "z": 25, "facing": "n", "name": "Anvilstead plaza", "name_fr": "Place de Bourg-l'Enclume" },
     { "id": "bastion", "map": "bastion", "x": 27, "z": 6, "facing": "n", "name": "The Bastion's stone ring", "name_fr": "Le cercle de pierres du Bastion" }

@@ -223,7 +223,7 @@ pub fn FilterBar(f: Filters, #[prop(optional)] show_own: bool) -> impl IntoView 
             </div>
             <div class="selects">
                 <label class="field">
-                    <span>{tr("Kind", "Type")}</span>
+                    <span>{tr("Kind", "Catégorie")}</span>
                     <select name="kind" prop:value=kind_value on:change=move |e| f.kind.set(match event_target_value(&e).as_str() {
                         "creature" => Kind::Creature, "basic" => Kind::Basic, "gear" => Kind::Gear, "energy" => Kind::Energy, _ => Kind::All,
                     })>
@@ -279,7 +279,7 @@ pub fn FilterBar(f: Filters, #[prop(optional)] show_own: bool) -> impl IntoView 
                     })>
                         <option value="number">{tr("Set number", "Numéro")}</option>
                         <option value="color">{tr("Colour", "Couleur")}</option>
-                        <option value="kind">{tr("Kind", "Type")}</option>
+                        <option value="kind">{tr("Kind", "Catégorie")}</option>
                         <option value="rarity">{tr("Rarity", "Rareté")}</option>
                     </select>
                 </label>
@@ -809,8 +809,8 @@ fn Tally(f: Filters) -> impl IntoView {
     });
     view! {
         <details class="tally" open=wide("(min-width: 761px)")>
-            <summary>{tr("Progress by kind, rarity and type", "Progression par type, rareté et couleur")}</summary>
-            <h3>{tr("Kind", "Type")}</h3>
+            <summary>{tr("Progress by kind, rarity and type", "Progression par catégorie, rareté et couleur")}</summary>
+            <h3>{tr("Kind", "Catégorie")}</h3>
             <ul>{kinds.into_iter().collect_view()}</ul>
             <h3>{tr("Rarity", "Rareté")}</h3>
             <ul>{rarities.into_iter().collect_view()}{promo}</ul>

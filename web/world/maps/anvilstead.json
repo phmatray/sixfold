@@ -2552,7 +2552,7 @@
             "Orla's crew keeps its picks, ropes and rota here. The rota is chalked on the door, and every name on it has been crossed out once and written back in."
           ],
           "lines_fr": [
-            "L'équipe d'Orla range ici ses pioches, ses cordes et ses tours de garde. Le tableau de service est écrit à la craie sur la porte, et chaque nom a été barré une fois puis réécrit."
+            "L'équipe d'Orla range ici ses pioches, ses cordes et son planning. Le tableau des postes est écrit à la craie sur la porte, et chaque nom a été barré une fois puis réécrit."
           ]
         }
       ],
@@ -2661,7 +2661,7 @@
       "z": 14,
       "kind": "sign",
       "text": "West: The Bastion, Orla's quarry and the seal of the Stonebacks. Down the steps: the plaza and the road to Scree Pass.",
-      "text_fr": "Ouest : Le Bastion, la carrière d'Orla et le sceau des Échines. En bas des marches : la place et la route du Col des Éboulis."
+      "text_fr": "Ouest : Le Bastion, la carrière d'Orla et le sceau des Échines de Pierre. En bas des marches : la place et la route du Col des Éboulis."
     },
     {
       "kind": "waymark",
@@ -2754,7 +2754,7 @@
       "x": 26,
       "z": 19,
       "text": "West, along the rails: the Bastion and the seal of the Stonebacks. South, down the steps: the plaza.",
-      "text_fr": "Ouest, le long des rails : le Bastion et le sceau des Échines. Sud, en bas des marches : la place."
+      "text_fr": "Ouest, le long des rails : le Bastion et le sceau des Échines de Pierre. Sud, en bas des marches : la place."
     }
   ],
   "warps": [
@@ -2891,7 +2891,7 @@
             "Each one, a passage cleared. Off you go."
           ],
           "lines_fr": [
-            "Huw. Chef d'équipe d'Orla. Tu es monté par les Galeries ? Alors tu as vu ce qu'il en reste.",
+            "Huw. Chef d'équipe d'Orla. Tu arrives par les Galeries ? Alors tu as vu ce qu'il en reste.",
             "Trois passages latéraux se sont effondrés, il y a des années. L'équipe peut les dégager, mais l'équipe ne soulève pas une pioche pour rien. C'est la règle, ici : service pour service.",
             "Trois services, alors. Dagny, à la Salle des Comptes, a la gamelle de l'équipe ; porte-la à Ros, à la saignée est. J'ai perdu ma pioche porte-bonheur sur le col ; retrouve-la. Et mon neveu Jet se croit trop bon pour pousser des wagonnets. Bats-le aux cartes.",
             "Chacun, un passage dégagé. Allez, file."
@@ -3053,14 +3053,14 @@
           ],
           "lines_fr": [
             "Klang. Pardon, l'habitude. Klang.",
-            "Chaque pioche des Échines passe par cette enclume tôt ou tard. C'est pour ça que le bourg s'appelle comme ça. Enfin. Ça, et la montagne lui ressemble, si on plisse les yeux depuis le Bastion."
+            "Chaque pioche des Échines de Pierre passe par cette enclume tôt ou tard. C'est pour ça que le bourg s'appelle comme ça. Enfin. Ça, et la montagne lui ressemble, si on plisse les yeux depuis le Bastion."
           ]
         }
       ],
       "barks": [
         {
           "say": "Clang, clang. Hear the forge?",
-          "say_fr": "Klang, klang. Vous entendez la forge ?"
+          "say_fr": "Klang, klang. Tu entends la forge ?"
         }
       ]
     },
@@ -3092,7 +3092,7 @@
           "That's the Stonebacks for you. Nothing shiny, nothing wasted."
         ],
         "lose_fr": [
-          "Voilà les Échines. Rien de brillant, rien de gaspillé."
+          "Voilà les Échines de Pierre. Rien de brillant, rien de gaspillé."
         ],
         "after": [
           "Rares are for people who've never broken a nail. Ask Tova."

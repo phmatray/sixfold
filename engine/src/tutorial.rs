@@ -185,7 +185,7 @@ pub fn lesson(g: &Game) -> Lesson {
                 Some(Action::PlayBasic(h)),
                 tr(
                     format!("Choose {} in your hand, then put it in play.", name(ASHPAW)),
-                    format!("Choisissez {} dans votre main, puis mettez-la en jeu.", name(ASHPAW)),
+                    format!("Choisissez {} dans votre main, puis mettez-le en jeu.", name(ASHPAW)),
                 ),
                 tr(
                     "Your first Basic Hexon becomes your Active: the one that attacks and takes hits.",

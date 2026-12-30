@@ -104,7 +104,7 @@ pub static KEYS: [Key; 4] = [
             at("anvilstead", "brake_house", "the brake-house ledge in Anvilstead", "la corniche du frein à Bourg-l'Enclume"),
             at("quarry", "quarry_nook", "the nook above Emberstep Quarry", "la niche au-dessus de la Carrière de Pas-de-Braise"),
             at("cinderwick", "kiln_catwalk", "the flue-watchers' perch in Cinderwick", "le perchoir des guetteurs de cheminée à Mèche-Cendre"),
-            at("kilnmouth", "rim_ledge", "the ledge on the Kilnmouth's rim", "la corniche sur la lèvre de la Gueule-du-Four"),
+            at("kilnmouth", "rim_ledge", "the ledge on the Kilnmouth's rim", "la corniche sur le rebord de la Gueule-du-Four"),
             at("rodspire", "spire_ledge", "the ledge on the Rodspire", "la corniche de l'Aiguille-Foudre"),
             at("rootholm", "root_mound", "the root mound in Rootholm", "la butte des racines à Racinemont"),
         ],

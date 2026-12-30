@@ -1868,7 +1868,7 @@
             "Marlo's never even seen you fish. Marlo's still right."
           ],
           "lines_fr": [
-            "D'après Marlo, la nouvelle star du coin pêche mieux que moi.",
+            "D'après Marlo, on pêche mieux que moi depuis que le titre a changé de mains.",
             "Marlo ne sait même pas si tu pêches. Marlo a quand même raison."
           ]
         },
@@ -1892,7 +1892,7 @@
         },
         {
           "lines": [
-            "Nothing's biting. I think the fish are duelling too.",
+            "Nothing's biting. I think the fish are dueling too.",
             "Marlo's gone back out to the Bellflats, by the seal stone. Bring a good deck, the tide's on Marlo's side."
           ],
           "lines_fr": [
@@ -1938,7 +1938,7 @@
       "duelist": {
         "sight": 4,
         "challenge": [
-          "Wind's from the west, gusting four. Perfect duelling weather.",
+          "Wind's from the west, gusting four. Perfect dueling weather.",
           "I read the wind; my Stormox reads the rest. Shall we?"
         ],
         "challenge_fr": [
@@ -2004,7 +2004,7 @@
           ],
           "lines_fr": [
             "D'ici, j'ai vu les lampes de la salle brûler toute la nuit. Hob dit que c'était toi.",
-            "Ma lettre, portée par un champion ! Je vais le raconter aux mouettes."
+            "Ma lettre, portée par la gloire du coin ! Je vais le raconter aux mouettes."
           ]
         },
         {

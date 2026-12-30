@@ -654,7 +654,7 @@
             "A knife switch as long as your arm. You heave it down: a crack, a smell of hot copper, and the coil wakes up blue."
           ],
           "lines_fr": [
-            "Un levier à couteau long comme le bras. Vous le baissez de toutes vos forces : un claquement, une odeur de cuivre chaud, et la bobine s'éveille en bleu."
+            "Un levier de sectionneur long comme le bras. Vous le baissez de toutes vos forces : un claquement, une odeur de cuivre chaud, et la bobine s'éveille en bleu."
           ],
           "do": [
             "flag:pylon_1",
@@ -685,7 +685,7 @@
             "A knife switch as long as your arm. You heave it down: a crack, a smell of hot copper, and the coil wakes up blue."
           ],
           "lines_fr": [
-            "Un levier à couteau long comme le bras. Vous le baissez de toutes vos forces : un claquement, une odeur de cuivre chaud, et la bobine s'éveille en bleu."
+            "Un levier de sectionneur long comme le bras. Vous le baissez de toutes vos forces : un claquement, une odeur de cuivre chaud, et la bobine s'éveille en bleu."
           ],
           "do": [
             "flag:pylon_2",
@@ -716,7 +716,7 @@
             "A knife switch as long as your arm. You heave it down: a crack, a smell of hot copper, and the coil wakes up blue."
           ],
           "lines_fr": [
-            "Un levier à couteau long comme le bras. Vous le baissez de toutes vos forces : un claquement, une odeur de cuivre chaud, et la bobine s'éveille en bleu."
+            "Un levier de sectionneur long comme le bras. Vous le baissez de toutes vos forces : un claquement, une odeur de cuivre chaud, et la bobine s'éveille en bleu."
           ],
           "do": [
             "flag:pylon_3",
@@ -886,7 +886,7 @@
       "prop": "climb_wall_basalt",
       "rot": 270,
       "text": "Copper staples climb the stack to a ledge just out of reach. Bare hands won't hold them.",
-      "text_fr": "Des agrafes de cuivre montent le long du rocher jusqu'à une corniche hors de portée. À mains nues, impossible de s'y tenir."
+      "text_fr": "Des crampons de cuivre montent le long du rocher jusqu'à une corniche hors de portée. À mains nues, impossible de s'y tenir."
     }
   ],
   "npcs": [
@@ -918,7 +918,7 @@
           "No current in you yet. Come back charged."
         ],
         "lose_fr": [
-          "Pas encore de courant en toi. Reviens chargé."
+          "Pas encore de courant en toi. Reviens quand ça crépitera."
         ],
         "after": [
           "When the lift's live you can feel it in your teeth. Lovely feeling."
@@ -1019,7 +1019,7 @@
             "Word came down the wire: the Galewold's duelists know your name now. Quill's ready to write you up: throw the three pylon switches and ride the lift."
           ],
           "lines_fr": [
-            "La nouvelle est descendue par le câble : les duellistes des Hautes-Rafales connaissent ton nom. Quill est prêt à raconter ton duel : baisse les trois leviers des pylônes et prends l'ascenseur."
+            "La nouvelle est descendue par le câble : les duellistes des Hautes-Rafales connaissent ton nom. Quill est prête à raconter ton duel : baisse les trois leviers des pylônes et prends l'ascenseur."
           ]
         },
         {
@@ -1237,7 +1237,7 @@
         },
         {
           "lines": [
-            "Clouds are stacking up over the sea. Good duelling weather.",
+            "Clouds are stacking up over the sea. Good dueling weather.",
             "I'm Quill. I note the wind, the rain and every duel I play.",
             "Four prizes, and I'll be writing it all down."
           ],
