@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/). Entries from 0.1.0 on are written by
 release-please from Conventional Commits.
 
+## [1.17.1](https://github.com/phmatray/sixfold/compare/v1.17.0...v1.17.1) (2026-12-30)
+
+
+### Fixed
+
+* **cards:** rename nine French card and attack names chosen by the owner ([#654](https://github.com/phmatray/sixfold/issues/654)) ([3ed2c23](https://github.com/phmatray/sixfold/commit/3ed2c2304aa3d0ce726d43145718687ff5dba782))
+* **web:** clear the clipped and broken text the read-through found ([#655](https://github.com/phmatray/sixfold/issues/655)) ([aa721b3](https://github.com/phmatray/sixfold/commit/aa721b3b6a4016185d6c0425fdbb63db2b0c2e65))
+* **world:** settle the world wording left by the read-through ([#656](https://github.com/phmatray/sixfold/issues/656)) ([e901288](https://github.com/phmatray/sixfold/commit/e9012885ed62d979cf206f423d76277e029043ba))
+
 ## [1.17.0](https://github.com/phmatray/sixfold/compare/v1.16.0...v1.17.0) (2026-12-29)
 
 

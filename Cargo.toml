@@ -6,7 +6,7 @@ default-members = ["engine", "meta", "web"]
 
 [workspace.package]
 edition = "2021"
-version = "1.17.0"
+version = "1.17.1"
 license = "MIT"
 
 # WASM release builds: optimize for size.
