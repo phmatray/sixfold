@@ -706,7 +706,7 @@ pub fn DeckShelf() -> impl IntoView {
             </div>
             <p class="shelf-sub">{tr(
                 "Decks you unlock are lent to you: they join your decks under “Play a duel”, as they are. Copy one here to change it and build toward it.",
-                "Les decks débloqués vous sont prêtés : ils rejoignent vos decks dans « Jouer un duel », tels quels. Copiez-en un ici pour le modifier et vous en approcher.",
+                "Les decks débloqués vous sont prêtés : ils rejoignent vos decks dans « Jouer un duel », tels quels. Copiez-\u{2060}en un ici pour le modifier et vous en approcher.",
             )}</p>
             <ul class="shelf-grid" data-focus-home="">
                 {move || {

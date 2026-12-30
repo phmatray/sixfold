@@ -114,7 +114,7 @@ pub fn Inspector() -> impl IntoView {
             <h2 class="sr-only">{tr("Card details", "Détails de la carte")}</h2>
             <button class="btn ghost close" node_ref=close on:click=move |_| ui.sheet.set(false) aria-label=tr("Close card details", "Fermer les détails de la carte")>{tr("Close", "Fermer")}</button>
             {move || match shown_card() {
-                None => view! { <p class="empty-note">{tr("Hover or focus a card, or press and hold it, to read it here.", "Survolez ou sélectionnez une carte, ou maintenez-la appuyée, pour la lire ici.")}</p> }.into_any(),
+                None => view! { <p class="empty-note">{tr("Hover or focus a card, or press and hold it, to read it here.", "Survolez ou sélectionnez une carte, ou maintenez-\u{2060}la appuyée, pour la lire ici.")}</p> }.into_any(),
                 Some(id) => view! {
                     <div class="inspect-body">
                         <div class="inspect-card" aria-hidden="true" data-tilt=""><CardFace id=id /></div>

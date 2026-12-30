@@ -909,6 +909,9 @@ input[type="checkbox"]:checked::before { translate: 18px 0; background: var(--br
 .deck-tile:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
 .deck-tile input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .deck-star .card { --w: 76px; }
+/* The thumbnail is aria-hidden art beside the deck's name, so it carries no words of its own to truncate (#636). */
+.deck-star .card :is(.card-head, .card-stage, .card-hp) { display: none; }
+.deck-star .card .card-art { align-self: center; aspect-ratio: 1; }
 .deck-info { display: grid; gap: 4px; min-width: 0; }
 .deck-name { font-family: var(--display); font-weight: 700; font-size: var(--type-menu-label); }
 .deck-colors { display: flex; gap: 4px; font-size: var(--fs-lg); }
@@ -3347,6 +3350,8 @@ p.atlas-pick { color: var(--muted); }
 @media (hover: none) { .atlas-keys { display: none; } }
 @media (max-width: 520px) {
   .atlas-chart { transform: none; }
+  /* "Uncharted" over the coast would be cut at the chart's edge (#636). */
+  .atlas-label.region[data-region="tide"]:not(.known) { translate: -68px 0; }
   .world-sheet:has(.atlas) .sheet-head { flex-wrap: wrap; }
   /* Close stays top right; the day dial takes the second line (#371). */
   .world-sheet:has(.atlas) .sheet-head:not(.menu-head) .day-dial { order: 3; width: 100%; min-height: 0; margin: 0; }
@@ -3415,7 +3420,10 @@ p.atlas-pick { color: var(--muted); }
   .menu-tabs, .menu-panel { padding-inline: 16px; }
   /* Every tab in sight, never a strip that scrolls: three a row, two once the text is larger (seven tabs, FR "Campagne" at 150 %). */
   .menu-tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(100px * var(--ts)), 1fr)); }
-  .menu-tabs button { padding: 0 6px; }
+  .menu-tabs button { padding: 0 2px; white-space: nowrap; }
+  .menu-tabs .count-badge { margin-left: 3px; min-width: 18px; height: 18px; padding: 0 4px; }
+  /* Room above the game menu's tabs for the hand, which otherwise covers the title (#636). */
+  html.hand-cursor:not([data-input="touch"]) .menu-top .menu-tabs { padding-top: var(--space-6); }
   .menu-tabs .tab-key { display: none; }
   /* Records has two tabs: each sized to its label, or "Achievements" outgrows its column (#371). */
   .menu-tabs.records-tabs { display: flex; }
@@ -5335,6 +5343,8 @@ button.ch-deck-now:active { transform: translateY(3px); box-shadow: 0 0 0 var(--
 @media (max-width: 520px) {
   :is(.lang-switch, .shelf-switch) button { min-height: 44px; }
   .shelf-peek > summary { min-height: 44px; line-height: 44px; }
+  /* Three Graphics choices on one row, in French too (#636). */
+  .segs .seg span { padding-inline: var(--space-2); min-width: 0; }
 }
 /* Can't be used now: flat and hatched, the ink faded (still readable). */
 .btn:disabled, .btn.primary:disabled, .btn[aria-disabled="true"] {
