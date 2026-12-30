@@ -77,6 +77,11 @@ fn seals_n(n: usize) -> String {
     }
 }
 
+/// A word joiner after each hyphen, so a region's name ("Bois-Profond") never splits across two lines.
+fn whole_names(s: &str) -> String {
+    s.replace('-', "-\u{2060}")
+}
+
 /// What a win against `r` gives now, in words.
 pub fn reward_line(r: &Rival, p: &Progress) -> String {
     let (b, n) = r.prize_packs(p);
@@ -86,21 +91,21 @@ pub fn reward_line(r: &Rival, p: &Progress) -> String {
     match (r.beaten(p), r.seal) {
         (false, true) => tr(
             format!(
-                "First win: {}'s seal, {packs}, ⬡ {facets} and the {promo} promo card",
+                "First win: {}'s seal, {packs}, ⬡\u{a0}{facets} and the {promo} promo card",
                 r.name
             ),
             format!(
-                "Première victoire : le sceau {}, {packs}, ⬡ {facets} et la carte promo {promo}",
+                "Première victoire : le sceau {}, {packs}, ⬡\u{a0}{facets} et la carte promo {promo}",
                 de(r.name)
             ),
         ),
         (false, false) => tr(
-            format!("First win: the champion's title, {packs}, ⬡ {facets} and the {promo} promo card"),
-            format!("Première victoire : le titre de Champion de Sixfold, {packs}, ⬡ {facets} et la carte promo {promo}"),
+            format!("First win: the champion's title, {packs}, ⬡\u{a0}{facets} and the {promo} promo card"),
+            format!("Première victoire : le titre de Champion de Sixfold, {packs}, ⬡\u{a0}{facets} et la carte promo {promo}"),
         ),
         (true, _) => tr(
-            format!("Rematch win: ⬡ {facets}"),
-            format!("Victoire en revanche : ⬡ {facets}"),
+            format!("Rematch win: ⬡\u{a0}{facets}"),
+            format!("Victoire en revanche : ⬡\u{a0}{facets}"),
         ),
     }
 }
@@ -250,7 +255,7 @@ pub fn Roster(#[prop(default = None)] replay: Option<Callback<String>>) -> impl 
                                 <span class=format!("ch-earn t-{}", r.colors.first().map_or("colorless", |&c| color_key(c))) aria-hidden="true">
                                     {(0..r.earn).map(|i| view! { <i class:on=i < n></i> }).collect_view()}
                                 </span>
-                                {line}
+                                {whole_names(&line)}
                             }.into_any()
                         }
                         "open" => tr("Ready to duel", "Disponible pour un duel").into_any(),
@@ -851,7 +856,7 @@ pub fn Challenge(
                 view! { <div class="ch-note earn" id="ch-earn">
                     <p>{tr(
                         format!("{en_k} more {} duelist{s}, and {} will sit down.{wait}", r.region.en.trim_start_matches("the "), r.name),
-                        format!("Encore {fr_k} duelliste{s} {}, et {} s'assiéra face à vous.{wait}", r.region_de(), r.name),
+                        format!("Encore {fr_k} duelliste{s} {}, et {} s'assiéra face à vous.{wait}", whole_names(&r.region_de()), r.name),
                     )}</p>
                     <p class="ch-pips">
                         <span class=format!("ch-earn t-{tone}") role="img" aria-label=of.clone()>
