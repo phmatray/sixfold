@@ -927,6 +927,47 @@ mod tests {
         }
     }
 
+    /// The names chosen in #653: each new one is in the set, no old one is.
+    #[test]
+    fn the_renamed_names_are_the_chosen_ones() {
+        let mut all = Vec::new();
+        for f in FR {
+            all.push(f.name);
+            all.extend(f.attacks.iter().map(|(n, _)| *n));
+            all.extend(f.power.map(|(n, _)| n));
+        }
+        let new = [
+            "Énergie Étoile Guide",
+            "Énergie Jalon",
+            "Cavalcade",
+            "Cavalcade des ronces",
+            "Nourrir le brasier",
+            "Retranchement",
+            "Passage à gué",
+            "Coup de ramure",
+            "Revers de ramure",
+            "Jet de charbon",
+        ];
+        for name in new {
+            assert!(all.contains(&name), "{name} is missing from the set");
+        }
+        let old = [
+            "Énergie Filante",
+            "Énergie Pierre de route",
+            "Débandade",
+            "Débandade des ronces",
+            "Nourrit le brasier",
+            "Creuse et tiens",
+            "Entre dans l'eau",
+            "Coup de bois",
+            "Revers de bois",
+            "Jet de houille",
+        ];
+        for name in old {
+            assert!(!all.contains(&name), "{name} is an old name");
+        }
+    }
+
     /// The accessors switch with the language; the identity name doesn't.
     #[test]
     fn labels_follow_the_language() {
