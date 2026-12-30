@@ -2331,7 +2331,7 @@
         {
           "if": "beat:bramble",
           "say": "Mind my hedges, seal-bearer.",
-          "say_fr": "Attention à mes haies, porteur de sceau."
+          "say_fr": "Attention à mes haies, avec ce sceau sur toi."
         }
       ]
     }

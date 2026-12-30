@@ -795,7 +795,7 @@ pub static RIVALS: [Rival; 7] = [
             intro: T::new("Barometer's falling. Expect scattered strikes, mostly on your bench.", "Le baromètre chute. Prévois des éclairs épars, surtout sur ton Banc."),
             first_ko: T::new("Called it. I always log a direct hit.", "Je l'avais prévu. Je note toujours un coup au but."),
             ropes: T::new("Unexpected front moving in. I'll have to revise the forecast.", "Front inattendu. Je vais devoir revoir mes prévisions."),
-            defeat: T::new("Clear skies for you. Mark it in the logbook: today, I was wrong.", "Ciel dégagé pour toi. Note-le au carnet\u{a0}: aujourd'hui, je me suis trompé."),
+            defeat: T::new("Clear skies for you. Mark it in the logbook: today, I was wrong.", "Ciel dégagé pour toi. Note-le au carnet\u{a0}: aujourd'hui, je me suis trompée."),
             refuse: T::new("Come back when there's something to write down.", "Reviens quand il y aura quelque chose à noter."),
         },
     },
@@ -844,7 +844,7 @@ pub static RIVALS: [Rival; 7] = [
             first_ko: T::new("That's one block shifted. Plenty more in the pile.", "Un bloc de déplacé. Il en reste plein le tas."),
             ropes: T::new("Hm. You've found the fault line. Most don't.", "Hm. Tu as trouvé la faille. La plupart ne la voient pas."),
             defeat: T::new("Solid work. I'd hire you, if you could lift a crate.", "Du travail solide. Je t'embaucherais, si tu savais porter une caisse."),
-            refuse: T::new("Come back once you've put in your shifts.", "Reviens quand tu auras fait tes quarts."),
+            refuse: T::new("Come back once you've put in your shifts.", "Reviens quand tu auras fait tes postes."),
         },
     },
     Rival {
