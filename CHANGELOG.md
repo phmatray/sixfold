@@ -5,6 +5,27 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/). Entries from 0.1.0 on are written by
 release-please from Conventional Commits.
 
+## [1.17.0](https://github.com/phmatray/sixfold/compare/v1.16.0...v1.17.0) (2026-12-29)
+
+
+### Added
+
+* **world:** the first Gauntlet's lists carry Crossroads cards ([#642](https://github.com/phmatray/sixfold/issues/642)) ([33eb221](https://github.com/phmatray/sixfold/commit/33eb2218cdc5d6f75329efba8e758ca994113176))
+
+
+### Fixed
+
+* **cards:** settle the card wording left by the read-through ([#649](https://github.com/phmatray/sixfold/issues/649)) ([eabd435](https://github.com/phmatray/sixfold/commit/eabd435d42fc8af4061af7080767f83455ac3901))
+* **meta:** the last objective line holds for either Gauntlet ([#652](https://github.com/phmatray/sixfold/issues/652)) ([1a8d301](https://github.com/phmatray/sixfold/commit/1a8d301d7c1119fefc0d0a532af88c618e476e55))
+* **web:** the 2.0 design audit of every screen and the world ([#646](https://github.com/phmatray/sixfold/issues/646)) ([accefd9](https://github.com/phmatray/sixfold/commit/accefd9c8e173f6599df77e54c1af011fbaeaf76))
+* **web:** the Gauntlet lines name the ladder concerned ([#650](https://github.com/phmatray/sixfold/issues/650)) ([f9127ca](https://github.com/phmatray/sixfold/commit/f9127caa584482e4c0191ee58ce34c0409ee036a))
+* **web:** the result screen names Gauntlet II when it is the ladder cleared ([#643](https://github.com/phmatray/sixfold/issues/643)) ([64a0fa2](https://github.com/phmatray/sixfold/commit/64a0fa2ac912eacc6181b09af570b20b67c853d2))
+
+
+### Documentation
+
+* **balance:** the Deep Seals sweeps, and a seal stone offers the Sleeper duel ([#641](https://github.com/phmatray/sixfold/issues/641)) ([5590995](https://github.com/phmatray/sixfold/commit/5590995352f0750d2af377ed873a29dcae5a28c2)), refs [#313](https://github.com/phmatray/sixfold/issues/313)
+
 ## [1.16.0](https://github.com/phmatray/sixfold/compare/v1.15.0...v1.16.0) (2026-12-29)
 
 
