@@ -152,7 +152,7 @@ pub static FR: &[CardFr] = &[
     ], None),
     c("Thornbuck", "Brocépine", &[
         ("Salve d'épines", "Lancez une pièce. Si c'est face, le Hexon en défense est maintenant Empoisonné."),
-        ("Coup de bois", ""),
+        ("Coup de ramure", ""),
     ], None),
     c("Elderhart", "Sylvecerf", &[
         ("Écrasement sylvestre", "Retirez 20 dégâts de ce Hexon."),
@@ -346,7 +346,7 @@ pub static FR: &[CardFr] = &[
         ("Fuite au terrier", "Échangez ce Hexon contre 1 des Hexons de votre Banc."),
     ], None),
     c("Warrenking", "Garenroi", &[
-        ("Débandade", ""),
+        ("Cavalcade", ""),
         ("Séisme de garenne", ""),
     ], Some(("Bienvenue au terrier", "Quand vous jouez ce Hexon de votre main pour éveiller un Hexon, piochez 2 cartes. Cet effet ne se déclenche pas si c'est une carte Objet qui le met en jeu."))),
     c("Pecklet", "Picorin", &[
@@ -516,7 +516,7 @@ pub static FR: &[CardFr] = &[
     ], None),
     c("Cairnfelt", "Feutroche", &[
         ("Patte de pierre", ""),
-        ("Creuse et tiens", "Pendant le prochain tour de votre adversaire, ce Hexon subit 20 dégâts de moins des attaques."),
+        ("Retranchement", "Pendant le prochain tour de votre adversaire, ce Hexon subit 20 dégâts de moins des attaques."),
     ], None),
     c("Dreamfelt", "Feutronge", &[
         ("Marque de sieste", "Le Hexon en défense est maintenant Endormi."),
@@ -559,11 +559,11 @@ pub static FR: &[CardFr] = &[
         ("Langue chaude", ""),
     ], None),
     c("Bonfrog", "Grenoufeu", &[
-        ("Nourrit le brasier", "Cherchez une carte Énergie Braise dans votre deck et attachez-la à ce Hexon, puis mélangez votre deck."),
+        ("Nourrir le brasier", "Cherchez une carte Énergie Braise dans votre deck et attachez-la à ce Hexon, puis mélangez votre deck."),
         ("Ventre en feu de joie", "Défaussez 1 carte Énergie Braise attachée à ce Hexon."),
     ], None),
     c("Fordling", "Guéton", &[
-        ("Entre dans l'eau", "Cherchez une carte Hexon de Base dans votre deck et placez-la sur votre Banc, puis mélangez votre deck."),
+        ("Passage à gué", "Cherchez une carte Hexon de Base dans votre deck et placez-la sur votre Banc, puis mélangez votre deck."),
         ("Éclaboussure du gué", ""),
     ], None),
     c("Fordstrider", "Guéarpente", &[
@@ -599,7 +599,7 @@ pub static FR: &[CardFr] = &[
         ("Ruée du fourré", ""),
     ], None),
     c("Hedgestag", "Cerfourré", &[
-        ("Revers de bois", ""),
+        ("Revers de ramure", ""),
         ("Charge de la haie", ""),
     ], Some(("Abri de verdure", "Une fois pendant votre tour, vous pouvez retirer 10 dégâts de votre Hexon Actif."))),
     c("Wirewren", "Filitelet", &[
@@ -624,7 +624,7 @@ pub static FR: &[CardFr] = &[
     ], None),
     c("Bramblebore", "Ronceglier", &[
         ("Coup de groin", ""),
-        ("Débandade des ronces", "Ce Hexon s'inflige 10 dégâts."),
+        ("Cavalcade des ronces", "Ce Hexon s'inflige 10 dégâts."),
     ], None),
     c("Swarmspire", "Essaimflèche", &[
         ("Dards épars", "Inflige 10 dégâts à chacun des Hexons de Banc de votre adversaire."),
@@ -651,7 +651,7 @@ pub static FR: &[CardFr] = &[
     t("Pilgrim's Atlas", "Atlas du pèlerin", "Cherchez une carte Hexon Éveil 1 ou Éveil 2 dans votre deck, ajoutez-la à votre main, puis mélangez votre deck."),
     t("Folded Road Map", "Carte routière pliée", "Regardez les 3 cartes du dessus de votre deck, reposez-les dans l'ordre de votre choix, puis piochez une carte."),
     t("Camp Stew", "Ragoût de halte", "Retirez 10 dégâts de chacun de vos Hexons."),
-    e("Waystone Energy", "Énergie Pierre de route"),
+    e("Waystone Energy", "Énergie Jalon"),
     e("Boomerang Energy", "Énergie Boomerang"),
     e("Campfire Energy", "Énergie Feu de camp"),
     e("Rooted Energy", "Énergie Enracinée"),
@@ -796,7 +796,7 @@ pub static FR: &[CardFr] = &[
         ("Double ride", "Lancez 2 pièces. Cette attaque inflige 30 dégâts pour chaque face."),
     ], None),
     c("Coalpip", "Houillot", &[
-        ("Jet de houille", ""),
+        ("Jet de charbon", ""),
         ("Poussée chaude", "Lancez une pièce. Si c'est face, cette attaque inflige 20 dégâts de plus."),
     ], None),
     c("Coalbrute", "Houillosse", &[
@@ -855,7 +855,7 @@ pub static FR: &[CardFr] = &[
     t("Digger's Haversack", "Besace de fouille", "Cherchez dans votre deck une carte Énergie de base, ajoutez-la à votre main, mélangez votre deck, puis piochez une carte."),
     e("Faultline Energy", "Énergie Faille"),
     e("Stillwater Energy", "Énergie Eau Dormante"),
-    e("Lodestar Energy", "Énergie Filante"),
+    e("Lodestar Energy", "Énergie Étoile Guide"),
 ];
 
 #[cfg(test)]
@@ -924,6 +924,47 @@ mod tests {
                 let en = *seen.entry(*fr).or_insert(a.name);
                 assert_eq!(en, a.name, "{fr} names two attacks");
             }
+        }
+    }
+
+    /// The names chosen in #653: each new one is in the set, no old one is.
+    #[test]
+    fn the_renamed_names_are_the_chosen_ones() {
+        let mut all = Vec::new();
+        for f in FR {
+            all.push(f.name);
+            all.extend(f.attacks.iter().map(|(n, _)| *n));
+            all.extend(f.power.map(|(n, _)| n));
+        }
+        let new = [
+            "Énergie Étoile Guide",
+            "Énergie Jalon",
+            "Cavalcade",
+            "Cavalcade des ronces",
+            "Nourrir le brasier",
+            "Retranchement",
+            "Passage à gué",
+            "Coup de ramure",
+            "Revers de ramure",
+            "Jet de charbon",
+        ];
+        for name in new {
+            assert!(all.contains(&name), "{name} is missing from the set");
+        }
+        let old = [
+            "Énergie Filante",
+            "Énergie Pierre de route",
+            "Débandade",
+            "Débandade des ronces",
+            "Nourrit le brasier",
+            "Creuse et tiens",
+            "Entre dans l'eau",
+            "Coup de bois",
+            "Revers de bois",
+            "Jet de houille",
+        ];
+        for name in old {
+            assert!(!all.contains(&name), "{name} is an old name");
         }
     }
 
