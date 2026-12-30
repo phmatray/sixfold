@@ -128,7 +128,7 @@ const SCENES = [
   { name: "decks", reach: goTo("My decks", "Mes decks"), landmark: screen },
   { name: "packs", reach: goTo("Open packs", "Ouvrir des boosters"), landmark: screen },
   { name: "collection", reach: goTo("Collection", "Collection"), landmark: screen },
-  { name: "records", reach: goTo("Records", "Succès"), landmark: screen },
+  { name: "records", reach: goTo("Records", "Palmarès"), landmark: screen },
   { name: "campaign", reach: goTo("Campaign", "Campagne"), landmark: screen },
   {
     name: "language", // no Language menu entry exists: the EN/FR switch is in the title footer, and Settings is its dialog

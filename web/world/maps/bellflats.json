@@ -1817,7 +1817,7 @@
             "Crab pots on a line, and tide marks cut into the rail, year after year. The highest is an arm's length above the boardwalk: \"the great flood\". Nobody remembers which year."
           ],
           "lines_fr": [
-            "Des casiers au bout d'une corde, et des marques de marée gravées dans la rambarde, année après année. La plus haute est à une longueur de bras au-dessus du ponton : « la grande crue ». Personne ne se souvient de l'année."
+            "Des casiers au bout d'une corde, et des marques de marée gravées dans la rambarde, année après année. La plus haute est à une longueur de bras au-dessus du ponton : « la grande inondation ». Personne ne se souvient de l'année."
           ]
         }
       ]
@@ -4192,7 +4192,7 @@
             "Keep it. A bell with no tongue is still a bell. It just listens instead."
           ],
           "lines_fr": [
-            "Tu as trouvé le battant ? Alors tu es entré à marée basse. Courageux.",
+            "Tu as trouvé le battant ? Alors tu as profité de la marée basse. Quel cran.",
             "Garde-le. Une cloche sans langue reste une cloche. Elle écoute, voilà tout."
           ],
           "do": [
@@ -4223,7 +4223,7 @@
           "You leaned on your tricks. The tide doesn't care for them."
         ],
         "lose_fr": [
-          "Tu t'es reposé sur tes ruses. La marée s'en moque."
+          "Tu as trop compté sur tes ruses. La marée s'en moque."
         ],
         "after": [
           "Plain decks, plain water. There's no shame in either."
@@ -4342,7 +4342,7 @@
             "Marlo won't sit down across from a stranger. Beat one more duelist of the Saltreach and I'll ring you over."
           ],
           "lines_fr": [
-            "Marlo ne s'assoit pas en face d'un inconnu. Bats encore un duelliste de la Côte Salée et je sonnerai pour toi."
+            "Marlo ne s'assoit pas en face de n'importe qui. Bats encore un duelliste de la Côte Salée et je sonnerai pour toi."
           ]
         },
         {
@@ -4351,7 +4351,7 @@
             "Marlo won't sit down across from a stranger. Beat two more duelists of the Saltreach and I'll ring you over."
           ],
           "lines_fr": [
-            "Marlo ne s'assoit pas en face d'un inconnu. Bats encore deux duellistes de la Côte Salée et je sonnerai pour toi."
+            "Marlo ne s'assoit pas en face de n'importe qui. Bats encore deux duellistes de la Côte Salée et je sonnerai pour toi."
           ]
         },
         {
@@ -4360,7 +4360,7 @@
             "Marlo won't sit down across from a stranger. Beat three more duelists of the Saltreach and I'll ring you over."
           ],
           "lines_fr": [
-            "Marlo ne s'assoit pas en face d'un inconnu. Bats encore trois duellistes de la Côte Salée et je sonnerai pour toi."
+            "Marlo ne s'assoit pas en face de n'importe qui. Bats encore trois duellistes de la Côte Salée et je sonnerai pour toi."
           ]
         },
         {
@@ -4441,7 +4441,7 @@
           ],
           "lines_fr": [
             "Marée basse pour toi aujourd'hui. Elle finit toujours par remonter.",
-            "Le sceau attendra sur l'estran, et les duellistes de la Côte Salée que tu as battus comptent toujours."
+            "Le sceau attendra sur les grèves, et les duellistes de la Côte Salée que tu as battus comptent toujours."
           ]
         },
         {
@@ -4469,7 +4469,7 @@
           ],
           "lines_fr": [
             "Chut. C'est la marée qui parle, et elle ne te connaît pas encore.",
-            "Plus qu'un duelliste de la Côte Salée. L'estran me le dira."
+            "Plus qu'un duelliste de la Côte Salée. Les grèves me le diront."
           ],
           "do": [
             "duel:marlo"
@@ -4483,7 +4483,7 @@
           ],
           "lines_fr": [
             "Chut. C'est la marée qui parle, et elle ne te connaît pas encore.",
-            "Bats encore deux duellistes de la Côte Salée. L'estran me le dira."
+            "Bats encore deux duellistes de la Côte Salée. Les grèves me le diront."
           ],
           "do": [
             "duel:marlo"
@@ -4497,7 +4497,7 @@
           ],
           "lines_fr": [
             "Chut. C'est la marée qui parle, et elle ne te connaît pas encore.",
-            "Bats trois duellistes de la Côte Salée. L'estran me le dira."
+            "Bats trois duellistes de la Côte Salée. Les grèves me le diront."
           ],
           "do": [
             "duel:marlo"
@@ -4510,7 +4510,7 @@
             "One more round? Three prizes, and I won't go easy."
           ],
           "lines_fr": [
-            "Champion, de retour sur mes grèves. Les tables des marées n'avaient rien prévu de tel.",
+            "Le titre revient sur mes grèves. Les tables des marées n'avaient rien prévu de tel.",
             "Une autre partie ? Trois cartes Récompense, et je ne te ferai pas de cadeau."
           ],
           "do": [
@@ -4742,7 +4742,7 @@
           "lines_fr": [
             "Voilà. La face Marée l'a pris, et elle ne s'éteindra pas avec l'eau.",
             "Ce Saumite s'est échoué avec. À toi, maintenant.",
-            "Va. L'estran sera encore là quand la marée remontera."
+            "Va. Les grèves seront encore là quand la marée remontera."
           ]
         },
         {
@@ -4775,7 +4775,7 @@
           ],
           "lines_fr": [
             "Marée basse pour toi aujourd'hui. Elle finit toujours par remonter.",
-            "Le sceau attendra sur l'estran, et les duellistes de la Côte Salée que tu as battus comptent toujours."
+            "Le sceau attendra sur les grèves, et les duellistes de la Côte Salée que tu as battus comptent toujours."
           ]
         },
         {

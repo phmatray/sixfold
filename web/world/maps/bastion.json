@@ -1977,7 +1977,7 @@
             "The seal stone of the Stonebacks. Six faces, the Stone face scarred as if by knuckles. The seventh, on top, is blank, and colder than the rest."
           ],
           "lines_fr": [
-            "La pierre du sceau des Échines. Six faces, la face Roc balafrée comme par des poings. La septième, au sommet, est nue, et plus froide que les autres."
+            "La pierre du sceau des Échines de Pierre. Six faces, la face Roc balafrée comme par des poings. La septième, au sommet, est nue, et plus froide que les autres."
           ]
         }
       ]
@@ -2155,7 +2155,7 @@
             "The seal stone of the Stonebacks. Six faces, the Stone face scarred as if by knuckles. The seventh, on top, is blank, and colder than the rest."
           ],
           "lines_fr": [
-            "La pierre du sceau des Échines. Six faces, la face Roc balafrée comme par des poings. La septième, au sommet, est nue, et plus froide que les autres."
+            "La pierre du sceau des Échines de Pierre. Six faces, la face Roc balafrée comme par des poings. La septième, au sommet, est nue, et plus froide que les autres."
           ]
         }
       ]
@@ -2201,7 +2201,7 @@
             "Some nights the cut slate by the east rim shines like a seam of silver. Only after dark."
           ],
           "lines_fr": [
-            "Kessa. Cheffe d'équipe. Orla est remontée à son sceau, près de la pierre, sur la haute terrasse. Elle a fini de surveiller le vieux front de taille de Pas-de-Braise pour la saison, et tu l'auras entendue avant de la voir.",
+            "Kessa. Cheffe d'équipe. Orla est remontée garder son sceau, près de la pierre, sur la haute terrasse. Elle a fini de surveiller le vieux front de taille de Pas-de-Braise pour la saison, et tu l'auras entendue avant de la voir.",
             "Moi, je garde toujours le cercle. Sept pierres autour d'un sceau, et l'équipe jure qu'aucune n'a jamais été déplacée. Elles étaient là avant la carrière.",
             "Certaines nuits, l'ardoise taillée près du bord est brille comme un filon d'argent. Seulement après la tombée de la nuit."
           ]
@@ -2230,7 +2230,7 @@
             "Orla doesn't duel just anyone off the road. Beat one more duelist of the Stonebacks and she'll see you on the top terrace."
           ],
           "lines_fr": [
-            "Orla n'affronte pas le premier venu. Bats encore un duelliste des Échines de Pierre et elle te recevra sur la haute terrasse."
+            "Orla n'affronte pas n'importe qui. Bats encore un duelliste des Échines de Pierre et elle te recevra sur la haute terrasse."
           ]
         },
         {
@@ -2239,7 +2239,7 @@
             "Orla doesn't duel just anyone off the road. Beat two more duelists of the Stonebacks and she'll see you on the top terrace."
           ],
           "lines_fr": [
-            "Orla n'affronte pas le premier venu. Bats encore deux duellistes des Échines de Pierre et elle te recevra sur la haute terrasse."
+            "Orla n'affronte pas n'importe qui. Bats encore deux duellistes des Échines de Pierre et elle te recevra sur la haute terrasse."
           ]
         },
         {
@@ -2248,7 +2248,7 @@
             "Orla doesn't duel just anyone off the road. Beat three more duelists of the Stonebacks and she'll see you on the top terrace."
           ],
           "lines_fr": [
-            "Orla n'affronte pas le premier venu. Bats encore trois duellistes des Échines de Pierre et elle te recevra sur la haute terrasse."
+            "Orla n'affronte pas n'importe qui. Bats encore trois duellistes des Échines de Pierre et elle te recevra sur la haute terrasse."
           ]
         },
         {
@@ -2268,7 +2268,7 @@
             "I still keep the ring. Seven stones round one seal, and the crew swears none of them were ever moved. They were here before the quarry."
           ],
           "lines_fr": [
-            "Kessa. Cheffe d'équipe. Orla est remontée à son sceau, près de la pierre, sur la haute terrasse. Elle a fini de surveiller le vieux front de taille de Pas-de-Braise pour la saison, et tu l'auras entendue avant de la voir.",
+            "Kessa. Cheffe d'équipe. Orla est remontée garder son sceau, près de la pierre, sur la haute terrasse. Elle a fini de surveiller le vieux front de taille de Pas-de-Braise pour la saison, et tu l'auras entendue avant de la voir.",
             "Moi, je garde toujours le cercle. Sept pierres autour d'un sceau, et l'équipe jure qu'aucune n'a jamais été déplacée. Elles étaient là avant la carrière."
           ]
         }
@@ -2289,8 +2289,8 @@
           "Three prizes. We cut slate here; we don't cut corners."
         ],
         "challenge_fr": [
-          "Un casque ? Non ? Alors tu as intérêt à être vif.",
-          "Trois cartes Récompense. Ici, on taille l'ardoise ; on ne taille pas les virages."
+          "Un casque ? Non ? Alors tu as intérêt à avoir des réflexes.",
+          "Trois cartes Récompense. Ici, on taille l'ardoise ; on ne rogne pas sur le travail."
         ],
         "win": [
           "Split clean down the grain. Good work."
@@ -2342,7 +2342,7 @@
           "The dark's my shift. You're on my time."
         ],
         "lose_fr": [
-          "Le noir, c'est mon service. Tu es sur mon temps."
+          "Le noir, c'est mon service. Tu empiètes sur mes heures."
         ],
         "after": [
           "When the moon's up, the slate shines along its seams. Look on the top terrace. Not everything that shines is quartz."
@@ -2427,7 +2427,7 @@
           ],
           "lines_fr": [
             "Pas sur mon chantier. Personne ne s'est encore porté garant de toi.",
-            "Plus qu'un quart contre les duellistes des Échines de Pierre. Les équipes me le diront."
+            "Plus qu'un poste face aux duellistes des Échines de Pierre. Les équipes me le diront."
           ],
           "do": [
             "duel:orla"
@@ -2441,7 +2441,7 @@
           ],
           "lines_fr": [
             "Pas sur mon chantier. Personne ne s'est encore porté garant de toi.",
-            "Encore deux quarts contre les duellistes des Échines de Pierre. Les équipes me le diront."
+            "Encore deux postes face aux duellistes des Échines de Pierre. Les équipes me le diront."
           ],
           "do": [
             "duel:orla"
@@ -2455,7 +2455,7 @@
           ],
           "lines_fr": [
             "Pas sur mon chantier. Personne ne s'est encore porté garant de toi.",
-            "Fais trois postes contre les duellistes des Échines de Pierre. Les équipes me le diront."
+            "Fais trois postes face aux duellistes des Échines de Pierre. Les équipes me le diront."
           ],
           "do": [
             "duel:orla"
@@ -2479,7 +2479,7 @@
             "Five prizes, same as ever. Shall we?"
           ],
           "lines_fr": [
-            "Champion, dans ma carrière. Attention au gravier, il se fiche des titres.",
+            "Le titre en personne, dans ma carrière. Attention au gravier, il se fiche des titres.",
             "Cinq cartes Récompense, comme toujours. On y va ?"
           ],
           "do": [

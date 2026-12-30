@@ -2302,7 +2302,7 @@
           "Well stacked. You'd make a cairn builder."
         ],
         "win_fr": [
-          "Bien empilé. Tu ferais un bâtisseur de cairns."
+          "Bien empilé. Tu as le don des cairns."
         ],
         "lose": [
           "Steady base, patient top. That's a cairn, and that's a deck."
@@ -2404,7 +2404,7 @@
           ],
           "lines_fr": [
             "Assieds-toi sur une pierre. Le feu, c'est la seule chose chaude du col après la nuit tombée.",
-            "Prospecter la nuit ? Non. Regarder les étoiles. Les Échines sont près du ciel.",
+            "Prospecter la nuit ? Non. Regarder les étoiles. Les Échines de Pierre sont près du ciel.",
             "Seren, en haut à Bourg-l'Enclume, travaillait aux Galeries avant l'éboulement. Interroge-la sur les passages latéraux. Elle sait ce qu'il y a derrière chacun."
           ]
         }

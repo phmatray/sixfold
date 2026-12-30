@@ -3059,7 +3059,7 @@
       "kind": "sign",
       "id": "cullet_town",
       "name": "Glass by the rack",
-      "name_fr": "Du verre près du séchoir",
+      "name_fr": "Du verre près du râtelier",
       "glint": "flag:lantern_asked & !item:cullet_town & !flag:lantern_done",
       "dialogue": [
         {
@@ -3087,7 +3087,7 @@
             "That's the kind Clio wants."
           ],
           "lines_fr": [
-            "Sous le séchoir, parmi les éclats, un morceau de vieux vert, épais comme un pouce.",
+            "Sous le râtelier, parmi les éclats, un morceau de vieux vert, épais comme un pouce.",
             "C'est le genre que veut Clio."
           ],
           "do": [
@@ -3099,7 +3099,7 @@
             "Chips of coloured glass glitter under the rack. Pretty, and sharp."
           ],
           "lines_fr": [
-            "Des éclats de verre coloré scintillent sous le séchoir. Jolis, et coupants."
+            "Des éclats de verre coloré scintillent sous le râtelier. Jolis, et coupants."
           ]
         }
       ]
@@ -3191,7 +3191,7 @@
       "prop": "climb_wall_basalt",
       "rot": 0,
       "text": "Copper staples climb the basalt to the old flue-watchers' perch. Bare hands won't hold on them.",
-      "text_fr": "Des agrafes de cuivre grimpent le basalte jusqu'au vieux perchoir des guetteurs de cheminée. À mains nues, impossible de s'y tenir."
+      "text_fr": "Des crampons de cuivre grimpent le basalte jusqu'au vieux perchoir des guetteurs de cheminée. À mains nues, impossible de s'y tenir."
     }
   ],
   "npcs": [
@@ -3213,7 +3213,7 @@
             "Come back after dark if you want her story. Days are for stoking."
           ],
           "lines_fr": [
-            "Quarante ans que je la garde allumée. Elle ne s'est jamais éteinte, pas même l'hiver de la grande pluie.",
+            "Quarante ans que je le garde allumé. Il ne s'est jamais éteint, pas même l'hiver de la grande pluie.",
             "Reviens après la tombée de la nuit si tu veux son histoire. Le jour, on attise."
           ]
         }
@@ -3309,7 +3309,7 @@
             "Beaten fair, with Basics. Again? Fine. You're not wrong, you're just annoying."
           ],
           "lines_fr": [
-            "Battu à la loyale, avec des Bases. Encore ? Bon. Tu n'as pas tort, tu es juste agaçant."
+            "Battu à la loyale, avec des Bases. Encore ? Bon. Tu n'as pas tort, c'est juste agaçant."
           ]
         }
       ]
@@ -3336,7 +3336,7 @@
           "lines_fr": [
             "Chut. Écoute.",
             "Là. Le verre qui refroidit chante, si la nuit est assez calme. Trois heures après le feu, une bouteille sonne comme une clochette.",
-            "Ce séchoir-là chante faux, par contre. Un truc sur l'étagère du bas, emballé, trop lourd pour chanter. Va voir, si tu veux."
+            "Ce râtelier-là chante faux, par contre. Un truc sur l'étagère du bas, emballé, trop lourd pour chanter. Va voir, si tu veux."
           ],
           "do": [
             "sfx:chime",
@@ -3377,7 +3377,7 @@
             "My grandmother said it was waiting for a seventh. Nobody knows what for. Kilns keep secrets better than people."
           ],
           "lines_fr": [
-            "Regarde-la luire. Les premiers gens du four l'ont bâtie autour d'une braise montée de la Gueule-du-Four dans un pot de terre.",
+            "Regarde-le luire. Les premiers gens du four l'ont bâti autour d'une braise montée de la Gueule-du-Four dans un pot de terre.",
             "Au fond de ce cratère, il y a une pierre à six faces, une par couleur. Et un dessus, lisse et vide.",
             "Ma grand-mère disait qu'il attendait une septième. Personne ne sait pour quoi. Les fours gardent mieux les secrets que les gens."
           ]
@@ -3479,7 +3479,7 @@
           ],
           "lines_fr": [
             "T'esdupré? Pardon. Tu viens du pré ? Ma sœur, c'est Cinza. Elle est rapide. Mais genre vraiment.",
-            "Elle court la route de la carrière tous les matins. Un jour, elle fera ses duels à la Gueule-du-Four, près de la grande pierre. Elle dit.",
+            "Elle court la route de la carrière tous les matins. Un jour, elle fera ses duels à la Gueule-du-Four, près de la grande pierre. Enfin, c'est ce qu'elle dit.",
             "C'est notre maison. Touche pas à ses chaussures de course, elle les compte."
           ]
         }
