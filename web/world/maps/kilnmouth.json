@@ -4781,7 +4781,7 @@
             "Clio's third piece."
           ],
           "lines_fr": [
-            "À moitié enterré dans la cendre : un gros éclat de vieux verre vert, épais comme un pouce, tiède de la roche.",
+            "À moitié enterré dans la cendre : un gros éclat de vieux verre vert, épais comme un pouce, tiédi par la roche.",
             "Le troisième morceau pour Clio."
           ],
           "do": [
@@ -4812,7 +4812,7 @@
             "The Ember face is warm as a banked kiln, and under it something breathes, slow and heavy. It stirs."
           ],
           "lines_fr": [
-            "La face Braise est tiède comme un four couvert, et dessous, quelque chose respire, lent et lourd. Ça remue."
+            "La face Braise est tiède comme un four qu'on a couvert pour la nuit, et dessous, quelque chose respire, lent et lourd. Ça remue."
           ],
           "do": [
             "duel:sleeper_ember"
@@ -4898,7 +4898,7 @@
       "z": 23,
       "give": "card:twofold_energy",
       "text": "The vent has gone cold for the night. Tucked at its back, a kiln-keeper's old chest, the paint baked off it long ago and the hinges stiff. Inside, in a tin that never quite cooled: a card.",
-      "text_fr": "L'évent s'est refroidi pour la nuit. Calé tout au fond, le vieux coffre d'un gardien de four, la peinture cuite depuis longtemps et les charnières raides. Dedans, dans une boîte en fer jamais tout à fait refroidie : une carte.",
+      "text_fr": "L'évent s'est refroidi pour la nuit. Calé tout au fond, le vieux coffre d'un gardien de four, la peinture brûlée depuis longtemps par la chaleur et les charnières raides. Dedans, dans une boîte en fer jamais tout à fait refroidie : une carte.",
       "poi": "secret",
       "secret": {
         "id": "cold_vent",
@@ -4943,7 +4943,7 @@
       "z": 3,
       "give": "pack:ember",
       "text": "On the crater's lip, tucked under a stone where only a climber would look: a sealed booster.",
-      "text_fr": "Sur la lèvre du cratère, glissé sous une pierre où seul un grimpeur regarderait : un booster scellé.",
+      "text_fr": "Sur le rebord du cratère, glissé sous une pierre où seul un grimpeur regarderait : un booster scellé.",
       "poi": "secondary"
     }
   ],
@@ -5016,7 +5016,7 @@
     {
       "id": "cold_vent",
       "name": "the vent at the foot of the rim",
-      "name_fr": "l'évent au pied de la lèvre",
+      "name_fr": "l'évent au pied du rebord",
       "tiles": [
         [
           8,
@@ -5026,12 +5026,12 @@
       "if": "!time:day & !time:dusk",
       "prop_closed": "ember_vent",
       "text": "Hot breath pours from a crack at the foot of the rim. Behind it, in the dark, something square. The steam might drop in the cool of the night.",
-      "text_fr": "Un souffle brûlant sort d'une fente au pied de la lèvre. Derrière, dans le noir, quelque chose de carré. La vapeur tombera peut-être à la fraîche, la nuit."
+      "text_fr": "Un souffle brûlant sort d'une fente au pied du rebord. Derrière, dans le noir, quelque chose de carré. La vapeur tombera peut-être à la fraîche, la nuit."
     },
     {
       "id": "rim_ledge",
       "name": "the ledge on the Kilnmouth's rim",
-      "name_fr": "la corniche sur la lèvre de la Gueule-du-Four",
+      "name_fr": "la corniche sur le rebord de la Gueule-du-Four",
       "tiles": [
         [
           14,
@@ -5043,7 +5043,7 @@
       "prop": "climb_wall_basalt",
       "rot": 90,
       "text": "Copper staples lead up to a ledge on the crater's lip. Bare hands won't hold them.",
-      "text_fr": "Des agrafes de cuivre mènent à une corniche sur la lèvre du cratère. À mains nues, impossible de s'y tenir."
+      "text_fr": "Des crampons de cuivre mènent à une corniche sur le rebord du cratère. À mains nues, impossible de s'y tenir."
     }
   ],
   "npcs": [
@@ -5160,14 +5160,14 @@
           "Three prizes. My Blazelynx don't blink."
         ],
         "challenge_fr": [
-          "Tu es descendu par la spirale ? Alors tu supportes la chaleur.",
+          "Tu arrives par la spirale ? Alors tu supportes la chaleur.",
           "Trois cartes Récompense. Mes Brasilynx ne clignent pas des yeux."
         ],
         "win": [
           "Burnt my soles. Well walked."
         ],
         "win_fr": [
-          "Je me suis brûlé la plante des pieds. Bien marché."
+          "Je me suis brûlé la plante des pieds. Joli parcours."
         ],
         "lose": [
           "Keep your feet moving next time."
@@ -5200,7 +5200,7 @@
           "Two prizes. My Ash Sifters bring back what burns away."
         ],
         "challenge_fr": [
-          "Chaque grain de cette cendre a été un four, autrefois. Je la tamise pour ce qui reste.",
+          "Chaque grain de cette cendre a été un four, autrefois. Je la tamise pour trouver ce qu'il en reste.",
           "Deux cartes Récompense. Mes Tamis à cendres rapportent ce qui a brûlé."
         ],
         "win": [
@@ -5379,7 +5379,7 @@
             "Three prizes. Let's see if the title made you any faster."
           ],
           "lines_fr": [
-            "Champion, et tu cours la route du four comme nous autres. Ha !",
+            "Même avec le titre, tu cours la route du four comme nous autres. Ha !",
             "Trois cartes Récompense. Voyons si le titre t'a donné des ailes."
           ],
           "do": [

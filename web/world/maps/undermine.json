@@ -840,8 +840,8 @@
             "Right. For that, the fall on the first side passage comes down this afternoon. Stand back."
           ],
           "lines_fr": [
-            "À manger ! Huw a envoyé à manger ! T'es un héros. Un petit héros plein de poussière.",
-            "Bon. Pour la peine, l'éboulis du premier passage tombe cet après-midi. Recule-toi."
+            "À manger ! Huw a envoyé à manger ! Tu nous sauves. Une vraie légende, couverte de poussière.",
+            "Bon. Pour la peine, on dégage l'éboulis du premier passage cet après-midi. Recule-toi."
           ],
           "do": [
             "take:lunch_pail",
@@ -855,7 +855,7 @@
             "The three side passages fell in years ago. We clear one when Huw says, and Huw says when somebody does him a favour. That's the rule of the Stonebacks: favour for favour."
           ],
           "lines_fr": [
-            "Les trois passages latéraux se sont effondrés il y a des années. On en dégage un quand Huw le dit, et Huw le dit quand quelqu'un lui rend service. C'est la règle des Échines : service pour service."
+            "Les trois passages latéraux se sont effondrés il y a des années. On en dégage un quand Huw le dit, et Huw le dit quand quelqu'un lui rend service. C'est la règle des Échines de Pierre : service pour service."
           ]
         },
         {
@@ -971,7 +971,7 @@
             "No, keep it. A curio belongs to whoever found it; I only look. But a look like that is worth a thank-you. Here."
           ],
           "lines_fr": [
-            "Un anneau de jetons de compte, de cette mine-ci ! Je peux ? Regarde les poinçons : quelqu'un a compté chaque wagonnet à la main, et un de ces mineurs n'est jamais revenu chercher son compte.",
+            "Un anneau de jetons de mineur, de cette mine-ci ! Je peux ? Regarde les poinçons : quelqu'un a compté chaque wagonnet à la main, et un de ces mineurs n'est jamais revenu chercher son compte.",
             "Non, garde-le. Une curiosité appartient à qui l'a trouvée ; moi, je regarde. Mais un regard pareil mérite un merci. Tiens."
           ],
           "do": [

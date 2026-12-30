@@ -1821,7 +1821,7 @@
             "A pair of shears, rusted shut, grown right into the hedge. Fenna says they're Bramble's from when he was ten. Bramble says they're not."
           ],
           "lines_fr": [
-            "Un sécateur, rouillé et fermé, qui a poussé à l'intérieur de la haie. Fenna dit que c'est celui de Bramble quand il avait dix ans. Bramble dit que non."
+            "Un sécateur, rouillé et fermé, que la haie a avalé en poussant. Fenna dit que c'est celui de Bramble quand il avait dix ans. Bramble dit que non."
           ]
         }
       ]
@@ -1925,7 +1925,7 @@
       "if": "item:grip_gloves",
       "prop": "climb_wall_slate",
       "text": "The slate face of the Stonebacks, with old iron pegs hammered in a zigzag up to the ledge. Bare hands won't do; you'd need gloves with a grip.",
-      "text_fr": "La paroi d'ardoise des Échines, avec de vieux pitons de fer plantés en zigzag jusqu'à la corniche. À mains nues, impossible ; il faudrait des gants qui accrochent."
+      "text_fr": "La paroi d'ardoise des Échines de Pierre, avec de vieux pitons de fer plantés en zigzag jusqu'à la corniche. À mains nues, impossible ; il faudrait des gants qui accrochent."
     },
     {
       "id": "elder_wicket",
@@ -2031,7 +2031,7 @@
           ],
           "lines_fr": [
             "Dehors dans le noir ? Bien. Les arbres parlent davantage la nuit. Écoute : ce craquement, c'est le plus vieux, qui se retourne dans son sommeil.",
-            "Bramble est revenu à son sceau. Ça se voit : les haies se tiennent plus droites."
+            "Bramble est revenu garder son sceau. Ça se voit : les haies se tiennent plus droites."
           ]
         },
         {
@@ -2109,7 +2109,7 @@
           "Two prizes. I know every turn in this maze, you know."
         ],
         "challenge_fr": [
-          "Je t'ai eu ! Personne ne vient dans ce coin. Sauf moi. Et toi, maintenant.",
+          "Surprise ! Personne ne vient dans ce coin. Sauf moi. Et toi, maintenant.",
           "Deux cartes Récompense. Je connais chaque virage de ce labyrinthe, tu sais."
         ],
         "win": [
@@ -2245,7 +2245,7 @@
             "Just one more of the Deepgrove's duelists. The roots carry word to me."
           ],
           "lines_fr": [
-            "Pas encore, mon petit. Les haies ne te connaissent pas.",
+            "Pas encore, jeune pousse. Les haies ne te connaissent pas.",
             "Plus qu'un duelliste du Bois-Profond. Les racines me feront passer le mot."
           ],
           "do": [
@@ -2259,8 +2259,8 @@
             "Two more of the Deepgrove's duelists, dear. The roots carry word to me."
           ],
           "lines_fr": [
-            "Pas encore, mon petit. Les haies ne te connaissent pas.",
-            "Encore deux duellistes du Bois-Profond, mon petit. Les racines me feront passer le mot."
+            "Pas encore, jeune pousse. Les haies ne te connaissent pas.",
+            "Encore deux duellistes du Bois-Profond, jeune pousse. Les racines me feront passer le mot."
           ],
           "do": [
             "duel:bramble"
@@ -2273,7 +2273,7 @@
             "Beat three of the Deepgrove's duelists. The roots carry word to me."
           ],
           "lines_fr": [
-            "Pas encore, mon petit. Les haies ne te connaissent pas.",
+            "Pas encore, jeune pousse. Les haies ne te connaissent pas.",
             "Bats trois duellistes du Bois-Profond. Les racines me feront passer le mot."
           ],
           "do": [
@@ -2287,7 +2287,7 @@
             "Fancy a trim? Two prizes, as always."
           ],
           "lines_fr": [
-            "Champion ! Les haies se sont redressées en apprenant la nouvelle.",
+            "Le titre est à toi ! Les haies se sont redressées en apprenant la nouvelle.",
             "Un petit coup de sécateur ? Deux cartes Récompense, comme toujours."
           ],
           "do": [

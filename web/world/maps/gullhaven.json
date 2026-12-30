@@ -1960,7 +1960,7 @@
           ],
           "lines_fr": [
             "L'étal est fermé. Ici, c'est l'équipe de nuit : des cartes, une lanterne, et Brann qui fait semblant de ne pas gagner.",
-            "Un conseil, puisque tu es là : garde toujours un Hexon de Base sur ton Banc. Quand ton Hexon Actif tombe, tu n'es pas pris de court."
+            "Un conseil, puisque tu es là : garde toujours un Hexon de Base sur ton Banc. Quand ton Hexon Actif tombe, ça ne te prend pas de court."
           ]
         }
       ]
@@ -1993,13 +1993,13 @@
           "Tide's out on you, friend. Come back on the flood."
         ],
         "lose_fr": [
-          "La mer s'est retirée pour toi, l'ami. Reviens avec le flot."
+          "La mer s'est retirée pour toi. Reviens avec le flot."
         ],
         "after": [
           "Seventy years on this pier and you're the first to empty my pockets twice in one night. Once, I mean. Once."
         ],
         "after_fr": [
-          "Soixante-dix ans sur ce ponton, et tu es le premier à vider mes poches deux fois en une nuit. Une fois, je veux dire. Une fois."
+          "Soixante-dix ans sur ce ponton, et personne n'avait vidé mes poches deux fois en une nuit. Une fois, je veux dire. Une fois."
         ]
       },
       "outfit": "#2b3a4a",

@@ -2027,7 +2027,7 @@
             "Only at dusk, never after. I've never dared look. You might."
           ],
           "lines_fr": [
-            "Oh, et un secret, puisque tu es gentil avec les lanternes. Quand je les porte au ponton, au crépuscule, il y a quelqu'un dans les saules de la rive ouest, après la vieille barque d'Ambrose. Quelqu'un qui fredonne, et qui bat des cartes.",
+            "Oh, et un secret, puisque tu as de la douceur pour les lanternes. Quand je les porte au ponton, au crépuscule, il y a quelqu'un dans les saules de la rive ouest, après la vieille barque d'Ambrose. Quelqu'un qui fredonne, et qui bat des cartes.",
             "Au crépuscule seulement, jamais après. Je n'ai jamais osé regarder. Toi, tu pourrais."
           ],
           "do": [
@@ -2150,7 +2150,7 @@
           "lines_fr": [
             "Trois cent douze. Trois cent treize. Des phalènes. Autour de chaque lampe de Lac-aux-Lanternes.",
             "Je les compte, je ne les attrape pas. Enfin, je les attrape, je les compte, je les relâche. La phalène ne s'en formalise pas. Trop.",
-            "Des indices, pour un ami des compteurs de phalènes : les lanternes du lac portent plus que des vœux. Les massifs de belles-de-lune du Puits-de-Lune cachent quelque chose, la nuit seulement."
+            "Des indices, pour qui aide à compter les phalènes : les lanternes du lac portent plus que des vœux. Les massifs de belles-de-lune du Puits-de-Lune cachent quelque chose, la nuit seulement."
           ]
         },
         {
@@ -2162,7 +2162,7 @@
           "lines_fr": [
             "Trois cent douze. Trois cent treize. Des phalènes. Autour de chaque lampe de Lac-aux-Lanternes.",
             "Je les compte, je ne les attrape pas. Enfin, je les attrape, je les compte, je les relâche. La phalène ne s'en formalise pas. Trop.",
-            "Des indices, pour un ami des compteurs de phalènes : les lanternes du lac portent plus que des vœux. Les massifs de belles-de-lune du Puits-de-Lune cachent quelque chose, la nuit seulement. Et l'îlot : il te faudrait des bottes."
+            "Des indices, pour qui aide à compter les phalènes : les lanternes du lac portent plus que des vœux. Les massifs de belles-de-lune du Puits-de-Lune cachent quelque chose, la nuit seulement. Et l'îlot : il te faudrait des bottes."
           ]
         }
       ],
@@ -2281,7 +2281,7 @@
           "Sit a moment. Three prizes, out here in the middle of the mere. Nobody rows better at night."
         ],
         "challenge_fr": [
-          "J'ai rentré mes rames pour regarder passer les lanternes. Tu es venu à pied sur elles ? Courageux.",
+          "J'ai rentré mes rames pour regarder passer les lanternes. Tu as marché dessus pour venir ? Quel cran.",
           "Reste un moment. Trois cartes Récompense, ici, au milieu du lac. Personne ne rame mieux que moi la nuit."
         ],
         "win": [
@@ -2300,7 +2300,7 @@
           "At dawn the lanterns go home and so do I. Mind you're off the water by then. Well, they'll wait for you if you're on them."
         ],
         "after_fr": [
-          "À l'aube, les lanternes rentrent, et moi aussi. Sois sorti de l'eau d'ici là. Enfin, elles t'attendront si tu es dessus."
+          "À l'aube, les lanternes rentrent, et moi aussi. Quitte l'eau avant ça. Enfin, elles t'attendront si tu es dessus."
         ]
       },
       "outfit": "#2c3a5a",
@@ -2333,7 +2333,7 @@
           "Lit you up! Come back with a brighter deck."
         ],
         "lose_fr": [
-          "Je t'ai éclairé ! Reviens avec un deck plus lumineux."
+          "En pleine lumière ! Reviens avec un deck plus lumineux."
         ],
         "after": [
           "The long way round is the lit way round. Every post, every night. My legs know it by heart."

@@ -698,7 +698,7 @@ pub static RIVALS: [Rival; 7] = [
             first_ko: T::new("Out with the ebb. It always comes back in, you know. Mine does.", "Parti avec le reflux. Ça revient toujours, tu sais. Chez moi, en tout cas."),
             ropes: T::new("Slack water. Nothing moves, except you, apparently.", "L'étale. Plus rien ne bouge, sauf toi, visiblement."),
             defeat: T::new("High-water mark. I'll chalk it on the piling.", "Laisse de haute mer. Je la marque à la craie sur le pilotis."),
-            refuse: T::new("Come back with the flats behind you.", "Reviens quand l'estran parlera pour toi."),
+            refuse: T::new("Come back with the flats behind you.", "Reviens quand les grèves parleront pour toi."),
         },
     },
     Rival {
