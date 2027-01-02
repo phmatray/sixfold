@@ -11,10 +11,10 @@
     "master": "for s in 2160p 1080p; do ffmpeg -v error -y -i out/raw-$s.mp4 -c:v copy -af volume=20.5dB,aresample=192000,alimiter=limit=0.794:level=false:release=80,aresample=48000 -c:a aac -b:a 320k -movflags +faststart out/trailer-$s.mp4 || exit 1; done"
   },
   "dependencies": {
-    "@remotion/cli": "4.0.551",
+    "@remotion/cli": "4.0.552",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.551"
+    "remotion": "4.0.552"
   },
   "devDependencies": {
     "@types/react": "19.3.4",
